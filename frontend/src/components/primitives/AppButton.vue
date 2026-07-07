@@ -9,7 +9,7 @@ defineProps<{
   loading?: boolean
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   size?: 'sm' | 'md' | 'lg' | 'icon'
-  icon?: InstanceType<typeof SolarIcon>['$props']['name']
+  icon?: string
 }>()
 </script>
 

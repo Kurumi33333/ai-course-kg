@@ -18,3 +18,32 @@ export const statusTone = {
   admin: 'info',
   user: 'muted',
 } as const
+
+export const graphPalette = {
+  central: '#1167ff',
+  concept: '#14b8a6',
+  algorithm: '#0a84ff',
+  model: '#8b5cf6',
+  application: '#ff9500',
+  chapter: '#94a3b8',
+  relation: '#d8e2f1',
+  prerequisite: '#0a84ff',
+  label: '#111827',
+  labelOnColor: '#ffffff',
+  nodeStroke: '#ffffff',
+  nodeShadow: 'rgba(17, 103, 255, 0.16)',
+  canvas: '#fbfdff',
+} as const
+
+export const graphDesign = {
+  canvasMinHeight: 640,
+  demoNodeWidth: 126,
+  demoNodeHeight: 42,
+  demoCenterNodeWidth: 142,
+  demoCenterNodeHeight: 50,
+  demoNodeRadius: 21,
+  demoCenterNodeRadius: 25,
+  forceNodeSize: 42,
+} as const
+
+export const dashboardTrendHeights = [34, 52, 78, 100, 128, 80] as const

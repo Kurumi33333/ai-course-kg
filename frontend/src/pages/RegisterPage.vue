@@ -21,7 +21,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.register(username.value, email.value, password.value)
-    router.push('/courses')
+    router.push('/dashboard')
   } catch (err) {
     error.value = errorText(err)
   } finally {
