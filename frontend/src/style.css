@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --kg-background: #f4f4f8;
+  --kg-foreground: #1f1f26;
+  --kg-card: #ffffff;
+  --kg-card-glass: rgba(255, 255, 255, 0.78);
+  --kg-primary: #0a84ff;
+  --kg-primary-foreground: #ffffff;
+  --kg-secondary: #eef2f7;
+  --kg-secondary-foreground: #334155;
+  --kg-muted: #f1f5f9;
+  --kg-muted-foreground: #6e6e73;
+  --kg-border: #e5e7eb;
+  --kg-border-glass: rgba(255, 255, 255, 0.58);
+  --kg-ring: #0a84ff;
+  --kg-success: #34c759;
+  --kg-warning: #ff9500;
+  --kg-danger: #ff3b30;
+  --kg-info: #0a84ff;
+  --kg-radius-sm: 10px;
+  --kg-radius-md: 14px;
+  --kg-radius-lg: 20px;
+  --kg-radius-xl: 28px;
+  --kg-radius-2xl: 36px;
+  --kg-shadow-soft: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --kg-shadow-floating: 0 18px 50px rgba(15, 23, 42, 0.14);
+  --kg-shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  color: var(--kg-foreground);
+  background: var(--kg-background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--kg-background);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.kg-glass {
+  background: var(--kg-card-glass);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--kg-border-glass);
+  box-shadow: var(--kg-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.field {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--kg-border);
+  border-radius: var(--kg-radius-md);
+  background: white;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--kg-ring);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12);
+}

@@ -1,0 +1,59 @@
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.errors import not_found
+from app.models.course import Course
+from app.models.knowledge import KnowledgeNode, KnowledgeRelation
+from app.models.resource import CourseResource
+from app.schemas.course import CourseCreate, CourseRead, CourseUpdate
+
+
+def create_course(db: Session, payload: CourseCreate, user_id: int) -> Course:
+    course = Course(**payload.model_dump(), created_by=user_id)
+    db.add(course)
+    db.commit()
+    db.refresh(course)
+    return course
+
+
+def list_courses(db: Session, page: int, page_size: int) -> tuple[list[CourseRead], int]:
+    total = db.query(Course).count()
+    courses = db.scalars(select(Course).order_by(Course.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
+    return [course_to_read(db, course) for course in courses], total
+
+
+def get_course(db: Session, course_id: int) -> Course:
+    course = db.get(Course, course_id)
+    if not course:
+        raise not_found("Course not found", "COURSE_NOT_FOUND")
+    return course
+
+
+def get_course_read(db: Session, course_id: int) -> CourseRead:
+    return course_to_read(db, get_course(db, course_id))
+
+
+def update_course(db: Session, course_id: int, payload: CourseUpdate) -> Course:
+    course = get_course(db, course_id)
+    for key, value in payload.model_dump(exclude_unset=True).items():
+        setattr(course, key, value)
+    db.commit()
+    db.refresh(course)
+    return course
+
+
+def delete_course(db: Session, course_id: int) -> None:
+    course = get_course(db, course_id)
+    db.delete(course)
+    db.commit()
+
+
+def course_to_read(db: Session, course: Course) -> CourseRead:
+    resource_count = db.scalar(select(func.count()).select_from(CourseResource).where(CourseResource.course_id == course.id)) or 0
+    node_count = db.scalar(select(func.count()).select_from(KnowledgeNode).where(KnowledgeNode.course_id == course.id)) or 0
+    relation_count = db.scalar(select(func.count()).select_from(KnowledgeRelation).where(KnowledgeRelation.course_id == course.id)) or 0
+    data = CourseRead.model_validate(course)
+    data.resource_count = resource_count
+    data.node_count = node_count
+    data.relation_count = relation_count
+    return data
