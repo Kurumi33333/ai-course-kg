@@ -4,15 +4,34 @@ import {
   AddCircle,
   AltArrowLeft,
   AltArrowRight,
+  BellBing,
   Book,
+  Bookmark,
+  Chart2,
   CheckCircle,
   CloseCircle,
+  DiagramUp,
+  Document,
+  Download,
   FileText,
+  Filter,
+  Folder,
+  FullScreen,
+  Graph,
   HamburgerMenu,
+  Home2,
   Login,
   Logout,
   Magnifier,
+  MagnifierZoomIn,
+  MagnifierZoomOut,
+  MinusCircle,
+  Play,
+  QuestionCircle,
+  Route,
   Refresh,
+  Settings,
+  Target,
   TrashBin2,
   Upload,
   UserCheckRounded,
@@ -20,7 +39,7 @@ import {
   Widget2,
 } from '@solar-icons/vue'
 
-const props = defineProps<{ name: keyof typeof iconMap; size?: number }>()
+const props = defineProps<{ name: string; size?: number }>()
 
 const iconMap = {
   add: AddCircle,
@@ -31,6 +50,19 @@ const iconMap = {
   login: Login,
   logout: Logout,
   search: Magnifier,
+  home: Home2,
+  course: Book,
+  resource: Folder,
+  extraction: Document,
+  path: Route,
+  bell: BellBing,
+  help: QuestionCircle,
+  bookmark: Bookmark,
+  play: Play,
+  download: Download,
+  stats: Chart2,
+  relation: Graph,
+  target: DiagramUp,
   users: UserRounded,
   userCheck: UserCheckRounded,
   book: Book,
@@ -40,9 +72,16 @@ const iconMap = {
   next: AltArrowRight,
   refresh: Refresh,
   list: HamburgerMenu,
+  filter: Filter,
+  settings: Settings,
+  fullscreen: FullScreen,
+  zoomIn: MagnifierZoomIn,
+  zoomOut: MagnifierZoomOut,
+  minus: MinusCircle,
+  center: Target,
 } as const
 
-const icon = computed(() => iconMap[props.name])
+const icon = computed(() => iconMap[props.name as keyof typeof iconMap] || iconMap.search)
 </script>
 
 <template>

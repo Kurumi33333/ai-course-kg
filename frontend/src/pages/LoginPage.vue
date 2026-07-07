@@ -20,7 +20,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.login(username.value, password.value)
-    router.push('/courses')
+    router.push('/dashboard')
   } catch (err) {
     error.value = errorText(err)
   } finally {
