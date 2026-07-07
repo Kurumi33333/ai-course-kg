@@ -1,0 +1,18 @@
+{
+  "package": "course_kg_development_docs_v2",
+  "version": "2.0",
+  "files": [
+    "00_PROJECT_SCOPE.md",
+    "01_TECH_STACK.md",
+    "02_DATABASE_DESIGN.md",
+    "03_API_DESIGN.md",
+    "04_BACKEND_GUIDE.md",
+    "05_FRONTEND_SYSTEM.md",
+    "06_AI_KG_EXTRACTION_SYSTEM.md",
+    "07_GRAPH_SEARCH_LEARNING_PATH.md",
+    "08_IMPLEMENTATION_PHASES.md",
+    "09_AGENT_RULES.md",
+    "10_DESIGN_SYSTEM.md"
+  ],
+  "notes": "Integrated engineering development docs. Frontend/component/motion, AI KG extraction/prompt/validation, graph/search/path, and design system are consolidated to avoid fragmented context."
+}

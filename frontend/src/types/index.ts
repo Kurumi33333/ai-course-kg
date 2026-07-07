@@ -1,0 +1,17 @@
+export type Role = 'user' | 'admin'
+export type Page<T> = { items: T[]; total: number; page: number; page_size: number }
+
+export type User = { id: number; username: string; email: string; role: Role; is_active: boolean; created_at: string }
+export type AuthResponse = { access_token: string; token_type: string; user: User }
+export type Course = { id: number; name: string; code?: string | null; description?: string | null; cover_url?: string | null; resource_count: number; node_count: number; relation_count: number }
+export type Resource = { id: number; course_id: number; original_filename: string; file_type: string; file_size: number; parse_status: string; created_at: string }
+export type ExtractionTask = { id: number; course_id: number; resource_id: number; mode: string; status: string; error_message?: string | null; candidate_node_count: number; candidate_relation_count: number }
+export type CandidateNode = { id: number; name: string; type: string; chapter?: string | null; description?: string | null; keywords?: string[] | null; confidence: number; evidence_text?: string | null; status: string }
+export type CandidateRelation = { id: number; source_name: string; target_name: string; relation_type: string; confidence: number; evidence_text?: string | null; status: string; auto_created_nodes?: Array<{ id: number; name: string; type: string }> | null }
+export type NodePayload = { name: string; type: string; chapter?: string | null; description?: string | null; keywords?: string[] | null; evidence_text?: string | null }
+export type KnowledgeNode = NodePayload & { id: number; course_id: number; keywords_text?: string | null; created_by_ai: boolean }
+export type KnowledgeRelation = { id: number; course_id: number; source_node_id: number; target_node_id: number; relation_type: string; confidence?: number | null; evidence_text?: string | null }
+export type GraphNode = { id: string; node_id: number; label: string; type: string; chapter?: string | null; description?: string | null }
+export type GraphEdge = { id: string; relation_id: number; source: string; target: string; label: string; relation_type: string }
+export type GraphResponse = { nodes: GraphNode[]; edges: GraphEdge[] }
+export type SearchResult = { node_id: number; name: string; type: string; chapter?: string | null; relation_type?: string | null }
