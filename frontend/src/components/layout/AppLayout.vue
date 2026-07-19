@@ -67,7 +67,7 @@ function logout() {
       <div class="side-user-card">
         <div class="avatar">{{ initials }}</div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-sm font-bold">{{ auth.user?.role === 'admin' ? '管理员' : auth.user?.username || '张同学' }}</p>
+          <p class="truncate text-sm font-bold">{{ auth.user?.role === 'admin' ? '管理员' : auth.user?.username || '同学' }}</p>
           <p class="truncate text-xs text-[var(--kg-muted-foreground)]">{{ auth.user?.role === 'admin' ? 'admin' : '学号：20231001' }}</p>
         </div>
         <AppButton icon="logout" variant="ghost" size="icon" @click="logout" />
