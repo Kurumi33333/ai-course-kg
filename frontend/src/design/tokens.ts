@@ -5,6 +5,11 @@ export const uiConfig = {
   graphMaxNodes: 500,
   learningPathMaxDepth: 5,
   bulkAcceptMinConfidence: 0.85,
+  confidenceMin: 0,
+  confidenceMax: 1,
+  confidenceStep: 0.01,
+  graphNodePageSize: 200,
+  graphRelationPageSize: 300,
 } as const
 
 export const statusTone = {

@@ -13,7 +13,7 @@ export const router = createRouter({
     { path: '/courses/:courseId/graph', component: () => import('../pages/GraphPage.vue') },
     { path: '/courses/:courseId/review/:taskId', component: () => import('../pages/ReviewPage.vue'), meta: { admin: true } },
     { path: '/search', component: () => import('../pages/SearchPage.vue') },
-    { path: '/learning-path', component: () => import('../pages/LearningPathPage.vue') },
+    { path: '/learning-path/:nodeId?', component: () => import('../pages/LearningPathPage.vue') },
     { path: '/nodes/:nodeId', component: () => import('../pages/NodeDetailPage.vue') },
     { path: '/users', component: () => import('../pages/UsersPage.vue'), meta: { admin: true } },
   ],
