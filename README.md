@@ -11,7 +11,6 @@ cd backend
 python -m venv ..\.venv
 ..\.venv\Scripts\python -m pip install -r requirements.txt
 copy .env.example .env
-docker compose up -d
 ..\.venv\Scripts\python -m alembic upgrade head
 ..\.venv\Scripts\python scripts_create_admin.py --username admin --email admin@example.com --password admin123456
 ..\.venv\Scripts\python -m uvicorn app.main:app --reload
@@ -38,4 +37,4 @@ cd frontend
 pnpm build
 ```
 
-Docker Desktop must be running before starting MySQL.
+开发环境默认使用 `backend/course_kg.db`，无需安装或启动独立数据库。

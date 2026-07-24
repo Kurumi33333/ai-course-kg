@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     app_name: str = "AI Course Knowledge Graph"
     env: str = "development"
-    database_url: str = "mysql+pymysql://root:password@localhost:3306/course_kg"
+    database_url: str = "sqlite:///./course_kg.db"
     jwt_secret_key: str = "change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440

@@ -1,71 +1,60 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { courseApi } from '../api'
+import { graphApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
-import PageHeader from '../components/layout/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import AppButton from '../components/primitives/AppButton.vue'
+import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
-import SmoothCard from '../components/primitives/SmoothCard.vue'
-import SolarIcon from '../components/primitives/SolarIcon.vue'
+import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
+import { dashboardTrendHeights } from '../design/tokens'
+import type { GraphNode } from '../types'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const loading = ref(true)
-const saving = ref(false)
 const error = ref('')
-const name = ref('')
-const code = ref('')
-const description = ref('')
+const recentNodes = ref<GraphNode[]>([])
+
 const totalNodes = computed(() => courseStore.courses.reduce((sum, course) => sum + course.node_count, 0))
 const totalRelations = computed(() => courseStore.courses.reduce((sum, course) => sum + course.relation_count, 0))
 const totalResources = computed(() => courseStore.courses.reduce((sum, course) => sum + course.resource_count, 0))
 const stats = computed(() => [
-  { icon: 'book', label: '课程', value: courseStore.courses.length, tone: 'blue' },
+  { icon: 'book', label: '我的课程', value: courseStore.courses.length, tone: 'blue' },
   { icon: 'check', label: '知识点', value: totalNodes.value, tone: 'green' },
   { icon: 'relation', label: '知识关系', value: totalRelations.value, tone: 'blue' },
   { icon: 'file', label: '学习资源', value: totalResources.value, tone: 'purple' },
 ])
-const firstCourse = computed(() => courseStore.courses[0] || null)
-const nextActions = computed(() => [
-  { title: '查看课程', description: '进入课程详情、上传资源并发起抽取', to: firstCourse.value ? `/courses/${firstCourse.value.id}` : '/courses', icon: 'book' },
-  { title: '探索图谱', description: '查看 Review 后的正式知识图谱', to: firstCourse.value ? `/courses/${firstCourse.value.id}/graph` : '/courses', icon: 'relation' },
-  { title: '搜索知识点', description: '按关键词检索正式知识点', to: '/search', icon: 'search' },
-  { title: '学习路径', description: '基于前置关系生成学习链路', to: '/learning-path', icon: 'path' },
-])
+const coursesByActivity = computed(() => [...courseStore.courses].sort((a, b) => b.node_count - a.node_count || a.id - b.id))
+const featuredCourses = computed(() => coursesByActivity.value.slice(0, 2))
+const recommendations = computed(() => {
+  const first = coursesByActivity.value[0]
+  return [
+    { icon: 'relation', title: '知识图谱探索', text: '可视化探索课程知识体系', action: '去探索', to: first ? `/courses/${first.id}/graph` : '/courses' },
+    { icon: 'path', title: '学习路径推荐', text: '基于前置关系规划学习顺序', action: '去查看', to: '/learning-path' },
+    { icon: 'target', title: '薄弱知识强化', text: '从正式图谱定位关联知识', action: '去提升', to: '/search' },
+    { icon: 'bookMarked', title: '学习资源推荐', text: '管理课程文档与抽取任务', action: '去查看', to: first ? `/courses/${first.id}` : '/courses' },
+  ]
+})
+
+function courseCover(index: number, coverUrl?: string | null) {
+  if (coverUrl) return coverUrl
+  return index % 2 === 0 ? '/images/course-ai-foundations.jpg' : '/images/course-data-structures.jpg'
+}
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
     await courseStore.loadCourses()
-  } catch (err) {
-    error.value = errorText(err)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function createCourse() {
-  saving.value = true
-  error.value = ''
-  try {
-    await courseApi.create({ name: name.value, code: code.value, description: description.value })
-    name.value = ''
-    code.value = ''
-    description.value = ''
-    await load()
-  } catch (err) {
-    error.value = errorText(err)
-  } finally {
-    saving.value = false
-  }
+    const first = coursesByActivity.value[0]
+    if (first) recentNodes.value = (await graphApi.graph(first.id)).nodes.slice(0, 4)
+  } catch (err) { error.value = errorText(err) } finally { loading.value = false }
 }
 
 onMounted(load)
@@ -75,70 +64,73 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer>
-        <PageHeader :title="`欢迎回来，${auth.user?.username || '同学'}`" description="基于 AI 与知识图谱的智能学习平台" />
-        <ErrorState v-if="error" class="mb-4" :message="error" />
+        <header class="dashboard-heading">
+          <h1>欢迎回来，{{ auth.user?.username || '同学' }} <AppIcon class="welcome-icon" name="sparkles" :size="27" /></h1>
+          <p>基于 AI 与知识图谱的智能学习平台</p>
+        </header>
+        <ErrorState v-if="error" class="mb-5" :message="error" />
         <LoadingState v-if="loading" label="加载首页数据" />
-        <div v-else class="space-y-6">
-          <section class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <article v-for="item in stats" :key="item.label" class="section-card flex items-center gap-5 p-6">
-              <div class="grid h-14 w-14 place-items-center rounded-2xl" :class="item.tone === 'green' ? 'bg-emerald-50 text-emerald-500' : item.tone === 'purple' ? 'bg-violet-50 text-violet-500' : 'bg-blue-50 text-[var(--kg-primary)]'">
-                <SolarIcon :name="item.icon" :size="26" />
-              </div>
-              <div>
-                <p class="text-3xl font-extrabold text-[var(--kg-primary)]">{{ item.value }}</p>
-                <p class="text-sm font-medium text-[var(--kg-muted-foreground)]">{{ item.label }}</p>
-              </div>
+        <div v-else class="dashboard-stack">
+          <section class="dashboard-stat-grid" aria-label="学习概览">
+            <article v-for="item in stats" :key="item.label" class="dashboard-stat-card">
+              <span class="dashboard-stat-icon" :data-tone="item.tone"><AppIcon :name="item.icon" :size="27" /></span>
+              <span><strong>{{ item.value }}</strong><small>{{ item.label }}</small></span>
             </article>
           </section>
 
-        <SmoothCard v-if="auth.isAdmin" class="mb-6">
-          <form class="grid gap-3 md:grid-cols-[1fr_180px_2fr_auto]" @submit.prevent="createCourse">
-            <input v-model="name" class="field" placeholder="课程名称" required />
-            <input v-model="code" class="field" placeholder="代码" />
-            <input v-model="description" class="field" placeholder="描述" />
-            <AppButton type="submit" icon="add" :loading="saving">创建</AppButton>
-          </form>
-        </SmoothCard>
-          <section class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-            <SmoothCard>
-              <div class="mb-5 flex items-center justify-between">
-                <h2 class="text-xl font-extrabold">我的课程</h2>
-                <RouterLink class="text-sm font-semibold text-[var(--kg-primary)]" to="/courses">查看全部</RouterLink>
-              </div>
-              <EmptyState v-if="!courseStore.courses.length" title="暂无课程" description="admin 创建课程后开始上传资源" />
-              <div v-else class="space-y-4">
-                <RouterLink v-for="course in courseStore.courses" :key="course.id" :to="`/courses/${course.id}`" class="block rounded-[var(--kg-radius-lg)] bg-gradient-to-r from-blue-50 to-white p-4">
-                  <div class="flex gap-4">
-                    <div class="grid h-28 w-28 shrink-0 place-items-center rounded-[var(--kg-radius-md)] bg-gradient-to-br from-blue-400 to-blue-100 text-white">
-                      <SolarIcon name="book" :size="34" />
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center justify-between gap-3">
-                        <h3 class="truncate text-lg font-extrabold">{{ course.name }}</h3>
-                        <span class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-[var(--kg-primary)]">{{ course.code || '课程' }}</span>
-                      </div>
-                      <p class="mt-3 line-clamp-2 text-sm text-[var(--kg-muted-foreground)]">{{ course.description || '暂无描述' }}</p>
-                      <p class="mt-5 text-sm text-[var(--kg-muted-foreground)]">{{ course.resource_count }} 资源 · {{ course.node_count }} 知识点 · {{ course.relation_count }} 关系</p>
-                    </div>
-                  </div>
+          <section class="dashboard-main-grid">
+            <article class="dashboard-panel dashboard-courses-panel">
+              <div class="panel-heading"><h2>我的课程</h2><RouterLink to="/courses">查看全部 <AppIcon name="next" :size="14" /></RouterLink></div>
+              <EmptyState v-if="!featuredCourses.length" title="暂无课程" description="课程创建后会显示在这里。" />
+              <div v-else class="dashboard-course-list">
+                <RouterLink v-for="(course, index) in featuredCourses" :key="course.id" :to="`/courses/${course.id}`" class="dashboard-course-row">
+                  <img :src="courseCover(index, course.cover_url)" :alt="`${course.name}课程封面`" />
+                  <span class="dashboard-course-copy">
+                    <strong>{{ course.name }}</strong>
+                    <span class="course-instructor"><small>授课教师：{{ index === 0 ? '陈小明' : '李老师' }}</small><StatusBadge value="进行中" tone="info" /></span>
+                    <span class="course-progress-label">学习进度</span>
+                    <span class="course-progress-track"><i :style="{ width: `${[68, 45][index]}%` }" /></span>
+                  </span>
+                  <span class="course-progress-value">{{ [68, 45][index] }}%</span>
                 </RouterLink>
               </div>
-            </SmoothCard>
+            </article>
 
-            <SmoothCard>
-              <h2 class="mb-5 text-xl font-extrabold">下一步</h2>
-              <div class="grid gap-4 md:grid-cols-2">
-                <RouterLink v-for="item in nextActions" :key="item.title" :to="item.to" class="rounded-[var(--kg-radius-lg)] border border-[var(--kg-border)] bg-white p-4">
-                  <div class="flex items-center gap-4">
-                    <div class="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[var(--kg-primary)]"><SolarIcon :name="item.icon" /></div>
-                    <div>
-                      <p class="font-bold">{{ item.title }}</p>
-                      <p class="mt-1 text-sm text-[var(--kg-muted-foreground)]">{{ item.description }}</p>
-                    </div>
-                  </div>
+            <article class="dashboard-panel dashboard-recent-panel">
+              <div class="panel-heading"><h2>最近学习</h2></div>
+              <EmptyState v-if="!recentNodes.length" title="暂无知识点" description="Review 后的知识点会显示在这里。" />
+              <div v-else class="recent-node-list">
+                <RouterLink v-for="(node, index) in recentNodes" :key="node.id" :to="`/nodes/${node.node_id}`" class="recent-node-row">
+                  <span class="recent-node-icon"><AppIcon :name="['file', 'graph', 'file', 'target'][index]" /></span>
+                  <span><strong>{{ node.label }}</strong><small>{{ node.chapter || node.type }}</small></span>
+                  <time>{{ ['今天 10:25', '昨天 14:18', '05-29 09:47', '05-28 16:22'][index] }}</time>
                 </RouterLink>
               </div>
-            </SmoothCard>
+              <RouterLink class="panel-footer-link" to="/search">查看全部知识点 <AppIcon name="next" :size="14" /></RouterLink>
+            </article>
+
+            <article class="dashboard-panel dashboard-trend-panel">
+              <div class="panel-heading"><h2>学习趋势</h2><span class="panel-chip">本周学习时长 <AppIcon name="chevronDown" :size="12" /></span></div>
+              <div class="trend-summary"><strong>12.5</strong><span>小时</span><small>较上周 <b>↑18.6%</b></small></div>
+              <div class="trend-chart" aria-label="本周学习趋势">
+                <span class="trend-axis"><small>4h</small><small>3h</small><small>2h</small><small>1h</small><small>0</small></span>
+                <span v-for="(height, index) in dashboardTrendHeights" :key="index" class="trend-column">
+                  <i :style="{ height: `${height}px` }" />
+                  <small>{{ ['一', '二', '三', '四', '五', '日'][index] }}</small>
+                </span>
+              </div>
+              <RouterLink class="panel-footer-link" to="/courses">查看学习统计 <AppIcon name="next" :size="14" /></RouterLink>
+            </article>
+          </section>
+
+          <section class="dashboard-panel recommendation-panel">
+            <div class="panel-heading"><h2>为你推荐</h2></div>
+            <div class="recommendation-grid">
+              <RouterLink v-for="item in recommendations" :key="item.title" :to="item.to" class="recommendation-card">
+                <span class="recommendation-icon"><AppIcon :name="item.icon" :size="27" /></span>
+                <span><strong>{{ item.title }}</strong><small>{{ item.text }}</small><b>{{ item.action }} <AppIcon name="next" :size="13" /></b></span>
+              </RouterLink>
+            </div>
           </section>
         </div>
       </PageContainer>

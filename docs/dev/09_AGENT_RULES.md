@@ -7,7 +7,7 @@
 AI 抽取结果不得自动入正式图谱。必须先入候选表，Review 后才能写正式表。
 
 ## 技术硬规则
-前端必须使用 Vue 3、TypeScript、Vite、Pinia、Tailwind、shadcn-vue、AntV G6、motion-v。后端必须使用 FastAPI、MySQL、JWT、bcrypt、SQLAlchemy/SQLModel、python-docx、pypdf、OpenAI-compatible LLM Client。
+前端必须使用 Vue 3、TypeScript、Vite、Pinia、Tailwind、shadcn-vue、AntV G6、motion-v。后端必须使用 FastAPI、SQLite、JWT、bcrypt、SQLAlchemy/SQLModel、python-docx、pypdf、OpenAI-compatible LLM Client。
 
 禁止 Neo4j、复杂 RBAC、Chatbot、在线考试、学习画像、移动端 App、OCR/PPT 作为 MVP 必需功能、AI 自动入库。
 

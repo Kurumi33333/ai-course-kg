@@ -54,7 +54,7 @@ G6 使用字符串 id，业务操作用 node_id/relation_id。必须限制 cours
 
 ## LLM 意图检索
 `POST /api/courses/{course_id}/search/intent`。
-LLM 输出 intent + keyword 后由后端查 MySQL。支持：
+LLM 输出 intent + keyword 后由后端查 SQLite。支持：
 - keyword_search：普通搜索。
 - prerequisite_search：查目标节点前置知识。
 - successor_search：查学完某节点后续知识。

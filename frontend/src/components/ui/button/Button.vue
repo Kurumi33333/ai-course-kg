@@ -2,8 +2,8 @@
 defineProps<{
   type?: 'button' | 'submit'
   disabled?: boolean
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg' | 'icon'
+  variant?: 'primary' | 'secondary' | 'secondary-outline' | 'ghost' | 'danger' | 'primary-outline' | 'success-outline' | 'danger-outline'
+  size?: 'sm' | 'md' | 'lg' | 'wide' | 'hero' | 'icon'
 }>()
 </script>
 
@@ -16,11 +16,17 @@ defineProps<{
       size === 'sm' && 'h-9 rounded-[var(--kg-radius-sm)] px-3 text-sm',
       (!size || size === 'md') && 'h-10 rounded-[var(--kg-radius-md)] px-4 text-sm',
       size === 'lg' && 'h-12 rounded-[var(--kg-radius-lg)] px-5 text-base',
+      size === 'wide' && 'h-12 min-w-44 rounded-[var(--kg-radius-lg)] px-8 text-base',
+      size === 'hero' && 'h-12 min-w-[var(--kg-hero-action-min-width)] rounded-[var(--kg-radius-lg)] px-5 text-base',
       size === 'icon' && 'h-10 w-10 rounded-[var(--kg-radius-md)] p-0',
       (!variant || variant === 'primary') && 'border-transparent bg-[var(--kg-primary)] text-[var(--kg-primary-foreground)] shadow-[var(--kg-shadow-card)]',
       variant === 'secondary' && 'border-transparent bg-[var(--kg-secondary)] text-[var(--kg-secondary-foreground)]',
+      variant === 'secondary-outline' && 'border-[var(--kg-border)] bg-white text-[var(--kg-foreground)] shadow-[var(--kg-shadow-card)]',
       variant === 'ghost' && 'border-transparent bg-transparent text-[var(--kg-foreground)]',
       variant === 'danger' && 'border-transparent bg-[var(--kg-danger)] text-white',
+      variant === 'primary-outline' && 'border-blue-200 bg-white text-[var(--kg-primary)]',
+      variant === 'success-outline' && 'border-emerald-200 bg-emerald-50 text-emerald-600',
+      variant === 'danger-outline' && 'border-red-200 bg-red-50 text-red-500',
     ]"
   >
     <slot />

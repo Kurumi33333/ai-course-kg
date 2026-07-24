@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func
-from sqlalchemy.dialects.mysql import MEDIUMTEXT
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -35,7 +34,7 @@ class ResourceSegment(Base):
     resource_id: Mapped[int] = mapped_column(ForeignKey("course_resources.id", ondelete="CASCADE"), nullable=False)
     segment_index: Mapped[int] = mapped_column(Integer, nullable=False)
     title: Mapped[str | None] = mapped_column(String(255))
-    content: Mapped[str] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
     position_label: Mapped[str | None] = mapped_column(String(255))
     char_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())

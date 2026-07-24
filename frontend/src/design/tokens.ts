@@ -36,6 +36,10 @@ export const graphPalette = {
   label: '#111827',
   labelOnColor: '#ffffff',
   nodeStroke: '#ffffff',
+  softNodeStroke: '#dce7f7',
+  softBlue: '#eef4ff',
+  softGreen: '#edf8f3',
+  softPurple: '#f4efff',
   nodeShadow: 'rgba(17, 103, 255, 0.16)',
   canvas: '#fbfdff',
 } as const
@@ -49,6 +53,7 @@ export const graphDesign = {
   demoNodeRadius: 21,
   demoCenterNodeRadius: 25,
   forceNodeSize: 42,
+  clusterViewportOffsetY: -45,
 } as const
 
 export const dashboardTrendHeights = [34, 52, 78, 100, 128, 80] as const
