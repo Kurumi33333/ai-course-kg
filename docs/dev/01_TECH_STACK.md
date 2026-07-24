@@ -19,7 +19,7 @@
 - FastAPI
 - SQLAlchemy 2.x 或 SQLModel，二选一，不混用
 - Pydantic
-- MySQL
+- SQLite
 - JWT + bcrypt
 - python-docx
 - pypdf
@@ -48,7 +48,7 @@ backend/app/
 ```env
 APP_NAME=AI Course Knowledge Graph
 ENV=development
-DATABASE_URL=mysql+pymysql://root:password@localhost:3306/course_kg
+DATABASE_URL=sqlite:///./course_kg.db
 JWT_SECRET_KEY=change-me
 JWT_ALGORITHM=HS256
 JWT_EXPIRE_MINUTES=1440

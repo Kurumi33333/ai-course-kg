@@ -1,7 +1,9 @@
 # 数据库设计
 
 ## 原则
-MySQL 单数据库。MVP 不使用 Neo4j。正式图谱由 `knowledge_nodes` 和 `knowledge_relations` 表表达。AI 结果先进入候选表，Review 后才进入正式表。
+SQLite 单数据库，实际结构以 SQLAlchemy 模型和 Alembic 迁移为准。MVP 不使用 Neo4j。正式图谱由 `knowledge_nodes` 和 `knowledge_relations` 表表达。AI 结果先进入候选表，Review 后才进入正式表。
+
+下方 DDL 是早期 MySQL 版逻辑结构参考，不作为 SQLite 建表脚本执行。
 
 ## 枚举
 用户角色：`user`、`admin`。

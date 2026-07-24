@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@antv/g6": "^5.1.1",
-    "@solar-icons/vue": "^1.2.1",
+    "@lucide/vue": "^1.25.0",
     "axios": "^1.18.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

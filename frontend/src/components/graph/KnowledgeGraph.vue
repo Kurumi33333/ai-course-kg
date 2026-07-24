@@ -9,10 +9,12 @@ const props = defineProps<{
   edges: GraphEdge[]
   highlightedNodeIds?: number[]
   layoutMode?: 'force' | 'preset'
+  appearance?: 'default' | 'soft' | 'cluster'
 }>()
 const emit = defineEmits<{ nodeClick: [nodeId: number]; edgeClick: [relationId: number] }>()
 const container = ref<HTMLDivElement | null>(null)
 let graph: Graph | null = null
+let renderVersion = 0
 
 type VisualGraphNode = GraphNode & {
   x?: number
@@ -21,13 +23,17 @@ type VisualGraphNode = GraphNode & {
   size?: [number, number]
   central?: boolean
 }
+type VisualGraphEdge = GraphEdge & { color?: string; lineWidth?: number }
 
-function renderGraph() {
-  if (!container.value) return
+async function renderGraph() {
+  const version = ++renderVersion
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  if (!container.value || !container.value.isConnected || version !== renderVersion) return
   graph?.destroy()
   const highlighted = new Set((props.highlightedNodeIds || []).map((id) => `node-${id}`))
   const isPreset = props.layoutMode === 'preset'
-  graph = new Graph({
+  const isSoft = props.appearance === 'soft' || props.appearance === 'cluster'
+  const localGraph = new Graph({
     container: container.value,
     autoFit: 'view',
     data: {
@@ -47,10 +53,10 @@ function renderGraph() {
                 ? graphDesign.forceNodeSize
                 : graphDesign.forceNodeSize - 8,
             radius: visualNode.central ? graphDesign.demoCenterNodeRadius : graphDesign.demoNodeRadius,
-            fill: highlighted.has(node.id) ? graphPalette.central : visualNode.color || nodeColor(node.type),
-            stroke: graphPalette.nodeStroke,
-            lineWidth: isPreset ? 3 : 2,
-            labelFill: isPreset ? graphPalette.labelOnColor : graphPalette.label,
+            fill: visualNode.central || highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`) ? graphPalette.central : visualNode.color || nodeColor(node.type),
+            stroke: isSoft && !visualNode.central ? graphPalette.softNodeStroke : graphPalette.nodeStroke,
+            lineWidth: isSoft ? 1.2 : isPreset ? 3 : 2,
+            labelFill: isPreset && (!isSoft || visualNode.central) ? graphPalette.labelOnColor : graphPalette.label,
             labelFontSize: isPreset ? 13 : 12,
             labelFontWeight: visualNode.central ? 800 : 700,
             labelPlacement: 'center',
@@ -58,42 +64,51 @@ function renderGraph() {
             labelTextBaseline: 'middle',
             labelZIndex: 2,
             shadowColor: graphPalette.nodeShadow,
-            shadowBlur: isPreset ? 18 : 0,
-            shadowOffsetY: isPreset ? 8 : 0,
+            shadowBlur: isPreset && (!isSoft || visualNode.central) ? 18 : 0,
+            shadowOffsetY: isPreset && (!isSoft || visualNode.central) ? 8 : 0,
           },
         }
       }),
-      edges: props.edges.map((edge) => ({
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        data: edge,
-        style: {
+      edges: props.edges.map((edge) => {
+        const visualEdge = edge as VisualGraphEdge
+        return {
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          data: edge,
+          style: {
           labelText: isPreset ? '' : edge.label,
           endArrow: true,
-          stroke: edgeColor(edge.relation_type),
-          lineWidth: edge.relation_type === '前置关系' ? 2.4 : 1.6,
+          stroke: visualEdge.color || edgeColor(edge.relation_type),
+          lineWidth: visualEdge.lineWidth || (edge.relation_type === '前置关系' ? 2.4 : 1.6),
           opacity: isPreset ? 0.82 : 1,
-        },
-      })),
+          },
+        }
+      }),
     },
     behaviors: ['drag-canvas', 'zoom-canvas', 'drag-element', 'hover-activate'],
     ...(isPreset ? {} : { layout: { type: 'force', preventOverlap: true, nodeSize: graphDesign.forceNodeSize } }),
     animation: false,
   })
-  graph.on(NodeEvent.CLICK, (event) => {
+  graph = localGraph
+  await localGraph.render()
+  if (props.appearance === 'cluster') await localGraph.translateBy([0, graphDesign.clusterViewportOffsetY], false)
+  if (version !== renderVersion) {
+    localGraph.destroy()
+    return
+  }
+  localGraph.on(NodeEvent.CLICK, (event) => {
     const target = (event as unknown as { target?: { id?: string } }).target
     const id = String(target?.id || '')
     const node = props.nodes.find((item) => item.id === id)
     if (node) emit('nodeClick', node.node_id)
   })
-  graph.on(EdgeEvent.CLICK, (event) => {
+  localGraph.on(EdgeEvent.CLICK, (event) => {
     const target = (event as unknown as { target?: { id?: string } }).target
     const id = String(target?.id || '')
     const edge = props.edges.find((item) => item.id === id)
     if (edge) emit('edgeClick', edge.relation_id)
   })
-  graph.render()
 }
 
 function nodeColor(type: string) {
@@ -123,9 +138,9 @@ function fitView() {
   ;(graph as unknown as { fitView?: () => void })?.fitView?.()
 }
 
-watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode], renderGraph, { deep: true })
+watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode, props.appearance], renderGraph, { deep: true })
 onMounted(renderGraph)
-onBeforeUnmount(() => graph?.destroy())
+onBeforeUnmount(() => { renderVersion += 1; graph?.destroy() })
 defineExpose({ zoomIn, zoomOut, fitView })
 </script>
 

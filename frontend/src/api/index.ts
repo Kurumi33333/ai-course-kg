@@ -23,8 +23,8 @@ export const extractionApi = {
 }
 
 export const reviewApi = {
-  nodes: (taskId: number) => api.get<Page<CandidateNode>>(`/extraction-tasks/${taskId}/candidate-nodes?status=pending&page_size=50`).then((r) => r.data),
-  relations: (taskId: number) => api.get<Page<CandidateRelation>>(`/extraction-tasks/${taskId}/candidate-relations?status=pending&page_size=50`).then((r) => r.data),
+  nodes: (taskId: number, options: { status?: string; page?: number; pageSize?: number } = {}) => api.get<Page<CandidateNode>>(`/extraction-tasks/${taskId}/candidate-nodes`, { params: { status: options.status ?? 'pending', page: options.page ?? 1, page_size: options.pageSize ?? 50 } }).then((r) => r.data),
+  relations: (taskId: number, options: { status?: string; page?: number; pageSize?: number } = {}) => api.get<Page<CandidateRelation>>(`/extraction-tasks/${taskId}/candidate-relations`, { params: { status: options.status ?? 'pending', page: options.page ?? 1, page_size: options.pageSize ?? 50 } }).then((r) => r.data),
   acceptNode: (id: number) => api.post<CandidateNode>(`/candidate-nodes/${id}/accept`).then((r) => r.data),
   acceptNodeEdit: (id: number, payload: CandidateNodeEdit) => api.post<CandidateNode>(`/candidate-nodes/${id}/accept-with-edit`, payload).then((r) => r.data),
   rejectNode: (id: number) => api.post<CandidateNode>(`/candidate-nodes/${id}/reject`, {}).then((r) => r.data),
