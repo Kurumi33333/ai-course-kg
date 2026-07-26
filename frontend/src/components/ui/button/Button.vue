@@ -1,16 +1,19 @@
 <script setup lang="ts">
 defineProps<{
+  as?: 'button' | 'span'
   type?: 'button' | 'submit'
   disabled?: boolean
   variant?: 'primary' | 'secondary' | 'secondary-outline' | 'ghost' | 'danger' | 'primary-outline' | 'success-outline' | 'danger-outline'
-  size?: 'sm' | 'md' | 'lg' | 'wide' | 'hero' | 'icon'
+  size?: 'sm' | 'md' | 'lg' | 'wide' | 'hero' | 'icon' | 'block'
 }>()
 </script>
 
 <template>
-  <button
-    :type="type ?? 'button'"
-    :disabled="disabled"
+  <component
+    :is="as ?? 'button'"
+    :type="as ? undefined : (type ?? 'button')"
+    :disabled="as ? undefined : disabled"
+    :aria-disabled="as && disabled ? 'true' : undefined"
     class="inline-flex items-center justify-center gap-2 whitespace-nowrap border font-medium outline-none disabled:cursor-not-allowed disabled:opacity-55"
     :class="[
       size === 'sm' && 'h-9 rounded-[var(--kg-radius-sm)] px-3 text-sm',
@@ -19,6 +22,7 @@ defineProps<{
       size === 'wide' && 'h-12 min-w-44 rounded-[var(--kg-radius-lg)] px-8 text-base',
       size === 'hero' && 'h-12 min-w-[var(--kg-hero-action-min-width)] rounded-[var(--kg-radius-lg)] px-5 text-base',
       size === 'icon' && 'h-10 w-10 rounded-[var(--kg-radius-md)] p-0',
+      size === 'block' && 'h-12 w-full rounded-[var(--kg-radius-lg)] px-5 text-base',
       (!variant || variant === 'primary') && 'border-transparent bg-[var(--kg-primary)] text-[var(--kg-primary-foreground)] shadow-[var(--kg-shadow-card)]',
       variant === 'secondary' && 'border-transparent bg-[var(--kg-secondary)] text-[var(--kg-secondary-foreground)]',
       variant === 'secondary-outline' && 'border-[var(--kg-border)] bg-white text-[var(--kg-foreground)] shadow-[var(--kg-shadow-card)]',
@@ -30,5 +34,5 @@ defineProps<{
     ]"
   >
     <slot />
-  </button>
+  </component>
 </template>

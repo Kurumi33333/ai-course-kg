@@ -14,4 +14,7 @@ export const motionTokens = {
     iconButton: { scale: 0.92, y: 0 },
     card: { scale: 0.985, y: 0 },
   },
+  hover: {
+    card: { y: -3, scale: 1.004 },
+  },
 } as const
