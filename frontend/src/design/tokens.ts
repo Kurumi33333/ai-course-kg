@@ -40,6 +40,7 @@ export const graphPalette = {
   softBlue: '#eef4ff',
   softGreen: '#edf8f3',
   softPurple: '#f4efff',
+  mutedNode: '#f3f6fb',
   supervised: '#54c878',
   supervisedSoft: '#e9f8ee',
   neural: '#ff9800',
@@ -62,6 +63,20 @@ export const graphDesign = {
   demoCenterNodeRadius: 25,
   forceNodeSize: 42,
   clusterViewportOffsetY: -45,
+  searchPreviewMaxNodes: 8,
+  searchPreviewMaxEdges: 10,
+  searchPreviewPrimarySize: [148, 50],
+  searchPreviewRelatedSize: [118, 42],
+  searchPreviewPositions: [
+    [350, 255],
+    [550, 255],
+    [185, 105],
+    [450, 85],
+    [715, 120],
+    [170, 430],
+    [450, 455],
+    [720, 420],
+  ],
 } as const
 
 export const dashboardTrendHeights = [34, 52, 78, 100, 128, 80] as const

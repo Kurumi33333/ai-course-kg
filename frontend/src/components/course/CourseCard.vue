@@ -17,12 +17,14 @@ defineProps<{ course: Course }>()
         <span class="course-library-icon"><AppIcon name="book" /></span>
       </span>
       <p>{{ course.description || '暂无课程描述' }}</p>
-      <span class="course-library-stats">
-        <span><strong>{{ course.resource_count }}</strong><small>资源</small></span>
-        <span><strong>{{ course.node_count }}</strong><small>节点</small></span>
-        <span><strong>{{ course.relation_count }}</strong><small>关系</small></span>
+      <span class="course-library-bottom">
+        <span class="course-library-stats">
+          <span><strong>{{ course.resource_count }}</strong><small>资源</small></span>
+          <span><strong>{{ course.node_count }}</strong><small>节点</small></span>
+          <span><strong>{{ course.relation_count }}</strong><small>关系</small></span>
+        </span>
+        <span class="course-library-footer">进入课程 <AppIcon name="next" :size="14" /></span>
       </span>
-      <span class="course-library-footer">进入课程 <AppIcon name="next" :size="14" /></span>
     </article>
   </AppCardLink>
 </template>

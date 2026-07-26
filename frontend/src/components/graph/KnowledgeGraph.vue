@@ -145,5 +145,5 @@ defineExpose({ zoomIn, zoomOut, fitView })
 </script>
 
 <template>
-  <div ref="container" class="h-[calc(100vh-180px)] min-h-[520px] w-full overflow-hidden rounded-[var(--kg-radius-xl)] border border-[var(--kg-border)] bg-[var(--kg-card)]" />
+  <div ref="container" class="knowledge-graph-canvas" />
 </template>
