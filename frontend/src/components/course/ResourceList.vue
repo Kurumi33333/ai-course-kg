@@ -19,12 +19,19 @@ function uploadedAt(value: string) {
 function canExtract(status: string) {
   return status === 'parsed'
 }
+
+function resourceIcon(fileType: string) {
+  if (fileType === 'link') return 'resourceLink'
+  if (fileType === 'pptx') return 'resourcePresentation'
+  if (fileType === 'mp4') return 'resourceVideo'
+  return 'file'
+}
 </script>
 
 <template>
   <div class="resource-list">
     <article v-for="resource in resources" :key="resource.id" class="resource-row">
-      <span class="resource-file-icon" :data-type="resource.file_type"><AppIcon name="file" :size="21" /></span>
+      <span class="resource-file-icon"><AppIcon :name="resourceIcon(resource.file_type)" /></span>
       <span class="resource-row-copy">
         <strong>{{ resource.original_filename }}</strong>
         <span>

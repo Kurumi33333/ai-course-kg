@@ -15,8 +15,17 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { graphDesign, graphPalette } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
-import type { GraphResponse, SearchResult } from '../types'
+import type { GraphNode, GraphResponse, SearchResult } from '../types'
+
+type SearchPreviewNode = GraphNode & {
+  x: number
+  y: number
+  color: string
+  size: [number, number]
+  central?: boolean
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -46,6 +55,15 @@ const visibleResults = computed(() =>
     ? results.value
     : results.value.filter((item) => item.type === activeType.value),
 )
+
+function previewNodeColor(type: string) {
+  if (type === '算法') return graphPalette.softBlue
+  if (type === '模型') return graphPalette.softPurple
+  if (type === '应用') return graphPalette.neuralSoft
+  if (type === '章节') return graphPalette.mutedNode
+  return graphPalette.softGreen
+}
+
 const miniGraph = computed<GraphResponse>(() => {
   const seedIds = new Set(visibleResults.value.map((item) => `node-${item.node_id}`))
   if (!seedIds.size) return { nodes: [], edges: [] }
@@ -55,11 +73,31 @@ const miniGraph = computed<GraphResponse>(() => {
       selectedIds.add(edge.source)
       selectedIds.add(edge.target)
     }
-    if (selectedIds.size >= 12) break
+    if (selectedIds.size >= graphDesign.searchPreviewMaxNodes) break
   }
-  const nodes = graph.value.nodes.filter((node) => selectedIds.has(node.id)).slice(0, 12)
+  const selectedNodes = graph.value.nodes
+    .filter((node) => selectedIds.has(node.id))
+    .sort((left, right) => Number(seedIds.has(right.id)) - Number(seedIds.has(left.id)))
+    .slice(0, graphDesign.searchPreviewMaxNodes)
+  const nodes: SearchPreviewNode[] = selectedNodes.map((node, index) => {
+    const position = graphDesign.searchPreviewPositions[index]
+    const central = seedIds.has(node.id)
+    return {
+      ...node,
+      x: position[0],
+      y: position[1],
+      color: central ? graphPalette.central : previewNodeColor(node.type),
+      size: [...(central ? graphDesign.searchPreviewPrimarySize : graphDesign.searchPreviewRelatedSize)],
+      central,
+    }
+  })
   const finalIds = new Set(nodes.map((node) => node.id))
-  const edges = graph.value.edges.filter((edge) => finalIds.has(edge.source) && finalIds.has(edge.target))
+  const edges = graph.value.edges
+    .filter((edge) =>
+      finalIds.has(edge.source)
+      && finalIds.has(edge.target)
+      && (seedIds.has(edge.source) || seedIds.has(edge.target)))
+    .slice(0, graphDesign.searchPreviewMaxEdges)
   return { nodes, edges }
 })
 
@@ -191,6 +229,7 @@ onMounted(async () => {
                 :nodes="miniGraph.nodes"
                 :edges="miniGraph.edges"
                 :highlighted-node-ids="visibleResults.map((item) => item.node_id)"
+                layout-mode="preset"
                 appearance="soft"
                 class="search-mini-graph"
                 @node-click="openNode"
