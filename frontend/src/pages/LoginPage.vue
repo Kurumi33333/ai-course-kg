@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { errorText } from '../api/client'
+import AuthShell from '../components/layout/AuthShell.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
+import AppField from '../components/primitives/AppField.vue'
+import AppTextLink from '../components/primitives/AppTextLink.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import GlassPanel from '../components/primitives/GlassPanel.vue'
 import { useAuthStore } from '../stores/auth.store'
 
 const auth = useAuthStore()
@@ -31,18 +33,21 @@ async function submit() {
 
 <template>
   <MotionPage>
-    <div class="grid min-h-screen place-items-center px-6">
-      <GlassPanel class="w-full max-w-[420px]">
-        <h1 class="text-[28px] font-bold leading-9">登录</h1>
-        <p class="mt-2 text-sm text-[var(--kg-muted-foreground)]">课程知识图谱系统</p>
-        <form class="mt-6 space-y-4" @submit.prevent="submit">
-          <input v-model="username" class="field" placeholder="用户名或邮箱" autocomplete="username" />
-          <input v-model="password" class="field" type="password" placeholder="密码" autocomplete="current-password" />
-          <ErrorState v-if="error" :message="error" />
-          <AppButton type="submit" icon="login" class="w-full" :loading="loading">登录</AppButton>
-        </form>
-        <RouterLink class="mt-4 block text-sm text-[var(--kg-primary)]" to="/register">注册新账号</RouterLink>
-      </GlassPanel>
-    </div>
+    <AuthShell
+      eyebrow="欢迎回来"
+      title="登录学习工作台"
+      description="使用你的账号继续课程知识图谱与学习路径。"
+    >
+      <form class="auth-form" @submit.prevent="submit">
+        <AppField v-model="username" label="账号" icon="users" placeholder="用户名或邮箱" autocomplete="username" required :disabled="loading" />
+        <AppField v-model="password" label="密码" icon="lock" type="password" placeholder="输入登录密码" autocomplete="current-password" required :disabled="loading" />
+        <ErrorState v-if="error" :message="error" />
+        <AppButton type="submit" icon="login" size="block" :loading="loading">登录</AppButton>
+      </form>
+      <template #footer>
+        <span>还没有账号？</span>
+        <AppTextLink to="/register" label="注册新账号">注册新账号</AppTextLink>
+      </template>
+    </AuthShell>
   </MotionPage>
 </template>

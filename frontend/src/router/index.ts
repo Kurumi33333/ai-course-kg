@@ -3,6 +3,10 @@ import { useAuthStore } from '../stores/auth.store'
 
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to) {
+    if (to.hash) return { el: to.hash }
+    return { top: 0 }
+  },
   routes: [
     { path: '/', redirect: '/dashboard' },
     { path: '/login', component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
@@ -15,7 +19,9 @@ export const router = createRouter({
     { path: '/search', component: () => import('../pages/SearchPage.vue') },
     { path: '/learning-path/:nodeId?', component: () => import('../pages/LearningPathPage.vue') },
     { path: '/nodes/:nodeId', component: () => import('../pages/NodeDetailPage.vue') },
+    { path: '/profile', component: () => import('../pages/ProfilePage.vue') },
     { path: '/users', component: () => import('../pages/UsersPage.vue'), meta: { admin: true } },
+    { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
   ],
 })
 

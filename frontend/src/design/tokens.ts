@@ -1,7 +1,7 @@
 export const uiConfig = {
   searchDebounceMs: 300,
   defaultPageSize: 20,
-  reviewPageSize: 50,
+  reviewPageSize: 10,
   graphMaxNodes: 500,
   learningPathMaxDepth: 5,
   bulkAcceptMinConfidence: 0.85,
@@ -40,6 +40,14 @@ export const graphPalette = {
   softBlue: '#eef4ff',
   softGreen: '#edf8f3',
   softPurple: '#f4efff',
+  supervised: '#54c878',
+  supervisedSoft: '#e9f8ee',
+  neural: '#ff9800',
+  neuralSoft: '#fff1df',
+  reinforcement: '#ff5d64',
+  reinforcementSoft: '#ffecee',
+  optimization: '#46afe5',
+  optimizationSoft: '#e9f6fd',
   nodeShadow: 'rgba(17, 103, 255, 0.16)',
   canvas: '#fbfdff',
 } as const

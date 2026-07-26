@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import AppIcon from './AppIcon.vue'
+
+withDefaults(defineProps<{
+  modelValue: string
+  label: string
+  type?: 'text' | 'email' | 'password'
+  placeholder?: string
+  autocomplete?: string
+  icon: string
+  required?: boolean
+  disabled?: boolean
+  minLength?: number
+  maxLength?: number
+}>(), {
+  type: 'text',
+  placeholder: '',
+  autocomplete: undefined,
+  required: false,
+  disabled: false,
+})
+
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+</script>
+
+<template>
+  <label class="app-field">
+    <span>{{ label }}</span>
+    <span class="app-field-control">
+      <AppIcon :name="icon" />
+      <input
+        :value="modelValue"
+        :type="type"
+        :placeholder="placeholder"
+        :autocomplete="autocomplete"
+        :required="required"
+        :disabled="disabled"
+        :minlength="minLength"
+        :maxlength="maxLength"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+      />
+    </span>
+  </label>
+</template>

@@ -15,5 +15,5 @@ def users(_: AdminUser, db: DbSession, page: int = Query(1, ge=1), page_size: in
 
 
 @router.patch("/{user_id}/role", response_model=UserRead)
-def role(user_id: int, payload: UserRoleUpdate, _: AdminUser, db: DbSession):
-    return update_role(db, user_id, payload.role)
+def role(user_id: int, payload: UserRoleUpdate, current_user: AdminUser, db: DbSession):
+    return update_role(db, user_id, payload.role, current_user.id)

@@ -27,12 +27,14 @@ def list_users(db: Session, page: int, page_size: int) -> tuple[list[User], int]
     return list(users), total
 
 
-def update_role(db: Session, user_id: int, role: str) -> User:
+def update_role(db: Session, user_id: int, role: str, actor_user_id: int) -> User:
     if role not in USER_ROLES:
         raise bad_request("Invalid role", "INVALID_ROLE")
     user = db.get(User, user_id)
     if not user:
         raise not_found("User not found", "USER_NOT_FOUND")
+    if user.id == actor_user_id and user.role != role:
+        raise bad_request("You cannot change your own role", "SELF_ROLE_CHANGE_FORBIDDEN")
     user.role = role
     db.commit()
     db.refresh(user)

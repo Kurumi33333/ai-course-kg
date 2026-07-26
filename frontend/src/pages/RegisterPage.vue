@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { errorText } from '../api/client'
+import AuthShell from '../components/layout/AuthShell.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
+import AppField from '../components/primitives/AppField.vue'
+import AppTextLink from '../components/primitives/AppTextLink.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import GlassPanel from '../components/primitives/GlassPanel.vue'
 import { useAuthStore } from '../stores/auth.store'
 
 const auth = useAuthStore()
@@ -32,18 +34,22 @@ async function submit() {
 
 <template>
   <MotionPage>
-    <div class="grid min-h-screen place-items-center px-6">
-      <GlassPanel class="w-full max-w-[420px]">
-        <h1 class="text-[28px] font-bold leading-9">注册</h1>
-        <form class="mt-6 space-y-4" @submit.prevent="submit">
-          <input v-model="username" class="field" placeholder="用户名" autocomplete="username" />
-          <input v-model="email" class="field" placeholder="邮箱" autocomplete="email" />
-          <input v-model="password" class="field" type="password" placeholder="至少 8 位密码" autocomplete="new-password" />
-          <ErrorState v-if="error" :message="error" />
-          <AppButton type="submit" icon="userCheck" class="w-full" :loading="loading">注册并登录</AppButton>
-        </form>
-        <RouterLink class="mt-4 block text-sm text-[var(--kg-primary)]" to="/login">已有账号，去登录</RouterLink>
-      </GlassPanel>
-    </div>
+    <AuthShell
+      eyebrow="创建学习账号"
+      title="开始构建知识地图"
+      description="注册后即可查看课程图谱、搜索知识点并生成学习路径。"
+    >
+      <form class="auth-form" @submit.prevent="submit">
+        <AppField v-model="username" label="用户名" icon="userCheck" placeholder="输入用户名" autocomplete="username" required :min-length="2" :max-length="64" :disabled="loading" />
+        <AppField v-model="email" label="邮箱" icon="mail" type="email" placeholder="name@example.com" autocomplete="email" required :disabled="loading" />
+        <AppField v-model="password" label="密码" icon="lock" type="password" placeholder="至少 8 位密码" autocomplete="new-password" required :min-length="8" :max-length="128" :disabled="loading" />
+        <ErrorState v-if="error" :message="error" />
+        <AppButton type="submit" icon="userCheck" size="block" :loading="loading">注册并登录</AppButton>
+      </form>
+      <template #footer>
+        <span>已有账号？</span>
+        <AppTextLink to="/login" label="返回登录">返回登录</AppTextLink>
+      </template>
+    </AuthShell>
   </MotionPage>
 </template>

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { graphApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
+import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppButton from '../components/primitives/AppButton.vue'
+import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
@@ -24,29 +26,15 @@ const selectedNodeId = ref<number | null>(null)
 const courseId = ref<number | null>(null)
 const pathResult = ref<LearningPathResponse | null>(null)
 const saved = ref(false)
-type DisplayPathNode = GraphNode & { displayLabel: string; displayType: string; displayDescription: string; minutes: number; relatedCount: number }
-const pathProfiles = [
-  { label: '感知机', type: '基础概念', description: '了解感知机的基本原理，掌握线性分类模型的思想。', minutes: 30, related: 3 },
-  { label: '激活函数', type: '基础概念', description: '学习常见激活函数及其特性，理解非线性变换的作用。', minutes: 45, related: 4 },
-  { label: '反向传播', type: '核心算法', description: '理解梯度下降与链式法则，掌握反向传播算法原理。', minutes: 60, related: 5 },
-  { label: '神经网络', type: '核心概念', description: '构建多层神经网络模型，理解前向传播过程与参数学习。', minutes: 60, related: 6 },
-  { label: '深度神经网络', type: '核心概念', description: '深入理解深度网络的表示能力与训练挑战，掌握常见架构。', minutes: 75, related: 6 },
-  { label: '卷积神经网络', type: '应用方向', description: '学习卷积运算与特征提取，理解CNN在图像任务中的应用。', minutes: 90, related: 7 },
-  { label: '训练技巧', type: '实践技能', description: '掌握正则化、优化器、学习率调度等提升模型性能的方法。', minutes: 60, related: 5 },
-  { label: '实践项目', type: '综合应用', description: '通过实践项目巩固所学知识，完成完整模型训练与评估。', minutes: 120, related: 8 },
-] as const
-const displayPath = computed<DisplayPathNode[]>(() => {
-  const source = pathResult.value?.path || []
-  if (!source.length) return []
-  return pathProfiles.map((profile, index) => ({
-    ...source[index % source.length],
-    displayLabel: profile.label,
-    displayType: profile.type,
-    displayDescription: profile.description,
-    minutes: profile.minutes,
-    relatedCount: profile.related,
-  }))
-})
+
+const pathNodes = computed(() => pathResult.value?.path ?? [])
+const targetNode = computed(() =>
+  pathNodes.value.find((node) => node.node_id === pathResult.value?.target_node_id)
+  ?? pathNodes.value.at(-1)
+  ?? null,
+)
+const prerequisiteCount = computed(() => Math.max(pathNodes.value.length - 1, 0))
+const chapterCount = computed(() => new Set(pathNodes.value.map((node) => node.chapter).filter(Boolean)).size)
 
 async function resolveNodeId() {
   const routeNodeId = Number(route.params.nodeId)
@@ -56,7 +44,10 @@ async function resolveNodeId() {
   if (!course) return null
   courseId.value = course.id
   const graph = await graphApi.graph(course.id)
-  return graph.nodes.find((node) => node.label === '深度学习')?.node_id || graph.nodes.find((node) => node.label === '机器学习')?.node_id || graph.nodes[0]?.node_id || null
+  return graph.nodes.find((node) => node.label === '深度学习')?.node_id
+    || graph.nodes.find((node) => node.label === '机器学习')?.node_id
+    || graph.nodes[0]?.node_id
+    || null
 }
 
 async function load() {
@@ -72,21 +63,25 @@ async function load() {
       const detail = await graphApi.node(pathResult.value.path[0].node_id)
       courseId.value = detail.course_id
     }
-    if (!route.params.nodeId) router.replace(`/learning-path/${nodeId}`)
-  } catch (err) { error.value = errorText(err) } finally { loading.value = false }
+    if (!route.params.nodeId) await router.replace(`/learning-path/${nodeId}`)
+  } catch (err) {
+    error.value = errorText(err)
+  } finally {
+    loading.value = false
+  }
 }
 
 function nodeTone(node: GraphNode) {
-  if (node.node_id === pathResult.value?.target_node_id) return 'success'
+  if (node.node_id === targetNode.value?.node_id) return 'success'
   return node.type === '章节' ? 'muted' : 'info'
 }
 
 function exportPath() {
-  if (!pathResult.value) return
-  const text = displayPath.value.map((node, index) => `${index + 1}. ${node.displayLabel}（${node.displayType}）`).join('\n')
+  if (!pathNodes.value.length) return
+  const text = pathNodes.value.map((node, index) => `${index + 1}. ${node.label}（${node.type}）`).join('\n')
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-  link.download = '深度学习入门学习路径.txt'
+  link.download = `${targetNode.value?.label || '学习目标'}学习路径.txt`
   link.click()
   URL.revokeObjectURL(link.href)
 }
@@ -99,37 +94,101 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer class="learning-page-container">
-        <div class="path-breadcrumb">学习路径 <AppIcon name="next" :size="13" /> 路径推荐</div>
         <ErrorState v-if="error" class="mb-4" :message="error" />
         <LoadingState v-if="loading" label="加载学习路径" />
-        <EmptyState v-else-if="!pathResult || !pathResult.path.length" title="暂无学习路径" description="当前课程还没有可用于路径推荐的正式前置关系。" />
+        <EmptyState
+          v-else-if="!pathResult || !pathNodes.length"
+          title="暂无学习路径"
+          description="当前目标还没有可用于路径推荐的正式前置关系。"
+        />
         <template v-else>
-          <RouterLink :to="selectedNodeId ? `/nodes/${selectedNodeId}` : '/courses'"><AppButton icon="back" variant="ghost" size="sm">返回</AppButton></RouterLink>
           <header class="path-hero">
-            <div><div class="path-title-row"><h1>深度学习 入门学习路径</h1><StatusBadge value="推荐" tone="info" /></div><p>适合深度学习零基础学习者的系统化学习路径，从基础概念到实践应用，循序渐进掌握核心知识与技能。</p></div>
-            <div class="path-hero-actions"><RouterLink :to="`/nodes/${displayPath[0]?.node_id}`"><AppButton icon="play" size="hero">开始学习</AppButton></RouterLink><AppButton icon="bookmark" size="hero" variant="secondary-outline" @click="saved = !saved">{{ saved ? '已保存' : '保存路径' }}</AppButton></div>
+            <div class="path-heading">
+              <span class="path-eyebrow"><AppIcon name="sparkles" :size="15" />智能学习规划</span>
+              <div class="path-title-row">
+                <h1>{{ targetNode?.label }}学习路径</h1>
+                <StatusBadge value="系统推荐" tone="info" />
+              </div>
+              <p>根据知识图谱的正式前置关系生成，从基础节点依次学习到目标知识点。</p>
+            </div>
+            <div class="path-hero-actions">
+              <AppActionLink :to="`/nodes/${pathNodes[0].node_id}`" label="开始学习路径" icon="play">开始学习</AppActionLink>
+              <AppButton icon="bookmark" size="hero" variant="secondary-outline" @click="saved = !saved">
+                {{ saved ? '已保存' : '保存路径' }}
+              </AppButton>
+            </div>
           </header>
 
-          <section class="section-card path-stats">
-            <article><span><AppIcon name="path" /></span><div><strong>8</strong><small>知识点节点</small></div></article>
-            <article><span><AppIcon name="clock" /></span><div><strong>约 6.5 <b>小时</b></strong><small>预计总学习时长</small></div></article>
-            <article><span><AppIcon name="book" /></span><div><strong>24</strong><small>关联知识点</small></div></article>
-            <article><span><AppIcon name="sparkles" /></span><div><strong>92%</strong><small>学习者推荐度</small></div></article>
+          <section class="path-stat-grid" aria-label="路径概览">
+            <article class="path-stat-card">
+              <span><AppIcon name="path" /></span>
+              <div><strong>{{ pathNodes.length }}</strong><small>学习步骤</small></div>
+            </article>
+            <article class="path-stat-card">
+              <span data-tone="green"><AppIcon name="relation" /></span>
+              <div><strong>{{ prerequisiteCount }}</strong><small>前置知识点</small></div>
+            </article>
+            <article class="path-stat-card">
+              <span data-tone="purple"><AppIcon name="book" /></span>
+              <div><strong>{{ chapterCount || 1 }}</strong><small>涉及章节</small></div>
+            </article>
+            <article class="path-stat-card">
+              <span data-tone="amber"><AppIcon name="target" /></span>
+              <div><strong>{{ targetNode?.type }}</strong><small>目标类型</small></div>
+            </article>
           </section>
 
-          <section class="section-card path-board">
-            <div class="path-number-row" :style="{ gridTemplateColumns: `repeat(${displayPath.length}, minmax(0, 1fr))` }">
-              <div v-for="(step, index) in displayPath" :key="`${step.id}-${index}`" class="path-number-item"><span :class="index >= 3 ? 'target' : ''">{{ index + 1 }}</span><i v-if="index < displayPath.length - 1" /></div>
-            </div>
-            <div class="path-card-row" :style="{ gridTemplateColumns: `repeat(${displayPath.length}, minmax(0, 1fr))` }">
-              <RouterLink v-for="(step, index) in displayPath" :key="`${step.id}-${index}`" :to="`/nodes/${step.node_id}`" class="path-step-card">
-                <h2>{{ step.displayLabel }}</h2><StatusBadge :value="step.displayType" :tone="index >= 3 ? 'success' : nodeTone(step)" />
-                <p><AppIcon name="clock" :size="14" />约 {{ step.minutes }} 分钟</p><div>{{ step.displayDescription }}</div><small><AppIcon name="relation" :size="14" />{{ step.relatedCount }} 个知识点</small>
-              </RouterLink>
-            </div>
-          </section>
+          <div class="path-workspace-grid">
+            <section class="path-workspace">
+              <div class="path-workspace-header">
+                <div>
+                  <span class="section-eyebrow">推荐顺序</span>
+                  <h2>你的学习路线</h2>
+                </div>
+                <small>共 {{ pathNodes.length }} 步</small>
+              </div>
+              <ol class="path-step-list">
+                <li v-for="(step, index) in pathNodes" :key="step.node_id" :class="{ 'is-target': step.node_id === targetNode?.node_id }">
+                  <span class="path-step-index">{{ index + 1 }}</span>
+                  <AppCardLink :to="`/nodes/${step.node_id}`" :label="`学习第 ${index + 1} 步：${step.label}`">
+                    <div class="path-step-content">
+                      <div class="path-step-heading">
+                        <div>
+                          <small>{{ step.chapter || `第 ${index + 1} 步` }}</small>
+                          <h3>{{ step.label }}</h3>
+                        </div>
+                        <StatusBadge :value="step.node_id === targetNode?.node_id ? '学习目标' : step.type" :tone="nodeTone(step)" />
+                      </div>
+                      <p>{{ step.description || '查看知识点详情、关联关系与配套学习资源。' }}</p>
+                      <span class="path-step-open">查看知识点 <AppIcon name="next" :size="14" /></span>
+                    </div>
+                  </AppCardLink>
+                </li>
+              </ol>
+            </section>
 
-          <section class="section-card path-advice"><AppIcon name="lightbulb" :size="24" /><div><h2>学习建议</h2><p>建议按照顺序学习各知识点，完成每个节点的学习和练习后再进入下一步，保持持续练习效果更佳。</p></div><AppButton icon="download" variant="secondary" @click="exportPath">导出路径</AppButton></section>
+            <aside class="path-support">
+              <section class="path-focus-card">
+                <span class="section-eyebrow">本次目标</span>
+                <div class="path-focus-icon"><AppIcon name="target" :size="24" /></div>
+                <h2>{{ targetNode?.label }}</h2>
+                <p>{{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}</p>
+                <dl>
+                  <div><dt>知识类型</dt><dd>{{ targetNode?.type }}</dd></div>
+                  <div><dt>所属章节</dt><dd>{{ targetNode?.chapter || '暂未归类' }}</dd></div>
+                </dl>
+              </section>
+
+              <section class="path-advice">
+                <AppIcon name="lightbulb" :size="22" />
+                <div>
+                  <h2>学习建议</h2>
+                  <p>按顺序完成每一步，再进入目标节点，可减少知识断层。</p>
+                </div>
+                <AppButton icon="download" variant="secondary" @click="exportPath">导出路径</AppButton>
+              </section>
+            </aside>
+          </div>
         </template>
       </PageContainer>
     </MotionPage>

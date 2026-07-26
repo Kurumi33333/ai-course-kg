@@ -51,6 +51,6 @@ export const graphApi = {
 }
 
 export const userApi = {
-  list: () => api.get<Page<User>>('/users').then((r) => r.data),
+  list: (page = 1, pageSize = 20) => api.get<Page<User>>('/users', { params: { page, page_size: pageSize } }).then((r) => r.data),
   role: (id: number, role: string) => api.patch<User>(`/users/${id}/role`, { role }).then((r) => r.data),
 }
