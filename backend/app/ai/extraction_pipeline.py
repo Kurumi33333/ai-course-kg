@@ -2,7 +2,7 @@ import asyncio
 import json
 import re
 
-from app.ai.llm_client import LLMClient
+from app.ai.llm_client import LLMClient, LLMError
 from app.ai.local_rules import run_local_extraction
 from app.ai.normalizer import clamp_confidence, normalize_node_name
 from app.ai.prompt_builder import build_extraction_messages, build_json_repair_messages
@@ -31,17 +31,24 @@ async def run(
             llm_result = await _run_llm(course_name, resource_name, segments)
             raw_nodes.extend(llm_result.get("nodes", []))
             raw_relations.extend(llm_result.get("relations", []))
-        except Exception as exc:
+        except (LLMError, json.JSONDecodeError) as exc:
             error_message = str(exc)
             if mode == "llm":
                 raise
 
     nodes = [node for node in (validate_node(item, segment_by_index) for item in raw_nodes) if node]
-    relations = [rel for rel in (validate_relation(item, segment_by_index) for item in raw_relations) if rel]
-    return {"nodes": _dedupe_nodes(nodes, segments), "relations": _dedupe_relations(relations)}, error_message
+    relations = [
+        rel for rel in (validate_relation(item, segment_by_index) for item in raw_relations) if rel
+    ]
+    return {
+        "nodes": _dedupe_nodes(nodes, segments),
+        "relations": _dedupe_relations(relations),
+    }, error_message
 
 
-def run_sync(course_name: str, resource_name: str, segments: list[dict], mode: str = "hybrid") -> tuple[dict, str | None]:
+def run_sync(
+    course_name: str, resource_name: str, segments: list[dict], mode: str = "hybrid"
+) -> tuple[dict, str | None]:
     return asyncio.run(run(course_name, resource_name, segments, mode))
 
 
@@ -79,7 +86,10 @@ def _batch_segments(segments: list[dict]) -> list[list[dict]]:
     current: list[dict] = []
     chars = 0
     for seg in segments:
-        if current and (len(current) >= settings.extraction_batch_size or chars + len(seg["content"]) > settings.extraction_batch_max_chars):
+        if current and (
+            len(current) >= settings.extraction_batch_size
+            or chars + len(seg["content"]) > settings.extraction_batch_max_chars
+        ):
             batches.append(current)
             current = []
             chars = 0
@@ -105,14 +115,20 @@ def _dedupe_nodes(nodes: list[dict], segments: list[dict]) -> list[dict]:
             merged[key] = node
         else:
             existing = merged[key]
-            existing["keywords"] = sorted(set((existing.get("keywords") or []) + (node.get("keywords") or [])))
+            existing["keywords"] = sorted(
+                set((existing.get("keywords") or []) + (node.get("keywords") or []))
+            )
     return list(merged.values())
 
 
 def _dedupe_relations(relations: list[dict]) -> list[dict]:
     merged: dict[tuple[str, str, str], dict] = {}
     for rel in relations:
-        key = (normalize_node_name(rel["source"]), normalize_node_name(rel["target"]), rel["relation_type"])
+        key = (
+            normalize_node_name(rel["source"]),
+            normalize_node_name(rel["target"]),
+            rel["relation_type"],
+        )
         if key not in merged or rel["confidence"] > merged[key]["confidence"]:
             merged[key] = rel
     return list(merged.values())

@@ -10,7 +10,13 @@ RELATION_TYPES = {"包含关系", "前置关系", "相关关系", "应用关系"
 TASK_STATUSES = {"pending", "running", "completed", "failed"}
 CANDIDATE_STATUSES = {"pending", "accepted", "rejected", "edited"}
 EXTRACTION_MODES = {"local", "llm", "hybrid"}
-SEARCH_INTENTS = {"keyword_search", "prerequisite_search", "successor_search", "related_search", "application_search"}
+SEARCH_INTENTS = {
+    "keyword_search",
+    "prerequisite_search",
+    "successor_search",
+    "related_search",
+    "application_search",
+}
 
 
 class Page(BaseModel, Generic[T]):

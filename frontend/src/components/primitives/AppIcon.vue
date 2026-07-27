@@ -113,5 +113,10 @@ const icon = computed(() => iconMap[props.name as keyof typeof iconMap] || iconM
 </script>
 
 <template>
-  <component :is="icon" :size="size ?? 18" :stroke-width="2" aria-hidden="true" />
+  <component
+    :is="icon"
+    :size="size ?? 18"
+    :stroke-width="2"
+    aria-hidden="true"
+  />
 </template>

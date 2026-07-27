@@ -45,12 +45,23 @@ function modeLabel(mode: string) {
 
 <template>
   <div class="extraction-task-list">
-    <article v-for="task in tasks" :key="task.id" class="extraction-task-row" :data-status="task.status">
-      <span class="extraction-task-status"><AppIcon :name="statusIcon(task.status)" :size="21" /></span>
+    <article
+      v-for="task in tasks"
+      :key="task.id"
+      class="extraction-task-row"
+      :data-status="task.status"
+    >
+      <span class="extraction-task-status"><AppIcon
+        :name="statusIcon(task.status)"
+        :size="21"
+      /></span>
       <span class="extraction-task-copy">
         <span class="extraction-task-title">
           <strong>抽取任务 #{{ task.id }}</strong>
-          <StatusBadge :value="statusLabel(task.status)" :tone="statusTone(task.status)" />
+          <StatusBadge
+            :value="statusLabel(task.status)"
+            :tone="statusTone(task.status)"
+          />
         </span>
         <small>{{ statusDescription(task) }}</small>
         <span class="extraction-task-meta">
@@ -67,7 +78,10 @@ function modeLabel(mode: string) {
       >
         进入 Review
       </AppButton>
-      <span v-else class="extraction-task-state">{{ statusLabel(task.status) }}</span>
+      <span
+        v-else
+        class="extraction-task-state"
+      >{{ statusLabel(task.status) }}</span>
     </article>
   </div>
 </template>

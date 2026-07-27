@@ -7,10 +7,10 @@ import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import ExtractionTaskList from '../components/course/ExtractionTaskList.vue'
 import ResourceList from '../components/course/ResourceList.vue'
+import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppFilePicker from '../components/primitives/AppFilePicker.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
-import AppIconButton from '../components/primitives/AppIconButton.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -135,14 +135,16 @@ onUnmounted(() => {
         <header class="course-detail-hero">
           <div class="course-detail-heading">
             <span class="dashboard-eyebrow">
-              <AppIcon :name="activeSection === 'resources' ? 'resource' : 'extraction'" :size="15" />
+              <AppIcon
+                :name="activeSection === 'resources' ? 'resource' : 'extraction'"
+                :size="15"
+              />
               {{ activeSection === 'resources' ? '课程资源' : '知识抽取' }}
             </span>
             <h1>{{ courseStore.currentCourse?.name || '课程详情' }}</h1>
             <p>{{ activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。' }}</p>
           </div>
           <div class="course-detail-actions">
-            <AppIconButton icon="graph" label="打开知识图谱" @click="router.push(`/courses/${courseId}/graph`)" />
             <AppFilePicker
               v-if="activeSection === 'resources' && auth.isAdmin"
               accept=".txt,.docx,.pdf"
@@ -152,40 +154,92 @@ onUnmounted(() => {
           </div>
         </header>
 
-        <ErrorState v-if="loadError" class="mb-4" :message="loadError" />
-        <LoadingState v-if="loading" label="加载课程详情" />
+        <CourseWorkflowNav
+          :course-id="courseId"
+          :active="activeSection"
+          :resource-count="resources.length"
+          :node-count="courseStore.currentCourse?.node_count || 0"
+        />
+
+        <ErrorState
+          v-if="loadError"
+          class="mb-4"
+          :message="loadError"
+        />
+        <LoadingState
+          v-if="loading"
+          label="加载课程详情"
+        />
 
         <template v-else>
-          <section v-if="activeSection === 'resources'" id="resources" class="resource-workspace course-anchor-section">
+          <section
+            v-if="activeSection === 'resources'"
+            id="resources"
+            class="resource-workspace course-anchor-section"
+          >
             <header class="resource-workspace-header">
               <div>
                 <span class="panel-kicker">资源库</span>
                 <h2>课程资料</h2>
                 <p>支持 TXT、DOCX 与 PDF，解析完成后可发起智能抽取。</p>
               </div>
-              <div class="resource-summary" aria-label="资源概览">
+              <div
+                class="resource-summary"
+                aria-label="资源概览"
+              >
                 <span><strong>{{ resourceSummary.total }}</strong><small>全部资源</small></span>
                 <span><strong>{{ resourceSummary.ready }}</strong><small>可抽取</small></span>
                 <span><strong>{{ resourceSummary.size }}</strong><small>总容量</small></span>
               </div>
             </header>
-            <ErrorState v-if="operationError" class="resource-operation-error" :message="operationError" />
-            <EmptyState v-if="!resources.length" title="暂无资源" description="上传课程资料后，可继续解析并抽取知识。" />
-            <ResourceList v-else :resources="resources" :extracting-id="extractingId" @extract="extract" />
+            <ErrorState
+              v-if="operationError"
+              class="resource-operation-error"
+              :message="operationError"
+            />
+            <EmptyState
+              v-if="!resources.length"
+              title="暂无资源"
+              description="上传课程资料后，可继续解析并抽取知识。"
+            />
+            <ResourceList
+              v-else
+              :resources="resources"
+              :extracting-id="extractingId"
+              @extract="extract"
+            />
           </section>
 
-          <section v-else id="extraction" class="extraction-workspace course-anchor-section">
+          <section
+            v-else
+            id="extraction"
+            class="extraction-workspace course-anchor-section"
+          >
             <header class="resource-workspace-header">
               <div><span class="panel-kicker">任务中心</span><h2>抽取任务</h2><p>查看处理状态，并进入 Review 确认知识点和关系。</p></div>
-              <div class="resource-summary" aria-label="任务概览">
+              <div
+                class="resource-summary"
+                aria-label="任务概览"
+              >
                 <span><strong>{{ taskSummary.total }}</strong><small>全部任务</small></span>
                 <span><strong>{{ taskSummary.running }}</strong><small>处理中</small></span>
                 <span><strong>{{ taskSummary.completed }}</strong><small>已完成</small></span>
               </div>
             </header>
-            <ErrorState v-if="operationError" class="resource-operation-error" :message="operationError" />
-            <EmptyState v-if="!tasks.length" title="暂无抽取任务" description="从课程资源发起智能抽取后，任务会显示在这里。" />
-            <ExtractionTaskList v-else :tasks="tasks" />
+            <ErrorState
+              v-if="operationError"
+              class="resource-operation-error"
+              :message="operationError"
+            />
+            <EmptyState
+              v-if="!tasks.length"
+              title="暂无抽取任务"
+              description="从课程资源发起智能抽取后，任务会显示在这里。"
+            />
+            <ExtractionTaskList
+              v-else
+              :tasks="tasks"
+            />
           </section>
         </template>
       </PageContainer>

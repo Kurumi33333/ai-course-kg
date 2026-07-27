@@ -1,4 +1,4 @@
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.normalizer import keywords_text
@@ -7,21 +7,41 @@ from app.models.course import Course
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.schemas.common import NODE_TYPES, RELATION_TYPES
 from app.schemas.knowledge import NodePayload, NodeUpdate, RelationPayload, RelationUpdate
+from app.services.query import count_rows
 
 
-def list_nodes(db: Session, course_id: int, page: int, page_size: int) -> tuple[list[KnowledgeNode], int]:
+def list_nodes(
+    db: Session, course_id: int, page: int, page_size: int
+) -> tuple[list[KnowledgeNode], int]:
     _require_course(db, course_id)
-    total = db.query(KnowledgeNode).filter(KnowledgeNode.course_id == course_id).count()
+    total = count_rows(db, KnowledgeNode, KnowledgeNode.course_id == course_id)
     items = db.scalars(
-        select(KnowledgeNode).where(KnowledgeNode.course_id == course_id).order_by(KnowledgeNode.id.desc()).offset((page - 1) * page_size).limit(page_size)
+        select(KnowledgeNode)
+        .where(KnowledgeNode.course_id == course_id)
+        .order_by(KnowledgeNode.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     ).all()
     return list(items), total
 
 
-def create_node(db: Session, course_id: int, payload: NodePayload, user_id: int | None, *, created_by_ai: bool = False, source_resource_id: int | None = None, source_candidate_id: int | None = None) -> KnowledgeNode:
+def create_node(
+    db: Session,
+    course_id: int,
+    payload: NodePayload,
+    user_id: int | None,
+    *,
+    created_by_ai: bool = False,
+    source_resource_id: int | None = None,
+    source_candidate_id: int | None = None,
+) -> KnowledgeNode:
     _require_course(db, course_id)
     _validate_node_payload(payload.name, payload.type)
-    existing = db.scalar(select(KnowledgeNode).where(KnowledgeNode.course_id == course_id, KnowledgeNode.name == payload.name))
+    existing = db.scalar(
+        select(KnowledgeNode).where(
+            KnowledgeNode.course_id == course_id, KnowledgeNode.name == payload.name
+        )
+    )
     if existing:
         raise conflict("Duplicate node name in course", "DUPLICATE_NODE")
     node = KnowledgeNode(
@@ -59,7 +79,11 @@ def update_node(db: Session, node_id: int, payload: NodeUpdate, user_id: int) ->
     name = data.get("name", node.name)
     _validate_node_payload(name, node_type)
     if name != node.name:
-        existing = db.scalar(select(KnowledgeNode).where(KnowledgeNode.course_id == node.course_id, KnowledgeNode.name == name))
+        existing = db.scalar(
+            select(KnowledgeNode).where(
+                KnowledgeNode.course_id == node.course_id, KnowledgeNode.name == name
+            )
+        )
         if existing:
             raise conflict("Duplicate node name in course", "DUPLICATE_NODE")
     for key, value in data.items():
@@ -78,16 +102,31 @@ def delete_node(db: Session, node_id: int) -> None:
     db.commit()
 
 
-def list_relations(db: Session, course_id: int, page: int, page_size: int) -> tuple[list[KnowledgeRelation], int]:
+def list_relations(
+    db: Session, course_id: int, page: int, page_size: int
+) -> tuple[list[KnowledgeRelation], int]:
     _require_course(db, course_id)
-    total = db.query(KnowledgeRelation).filter(KnowledgeRelation.course_id == course_id).count()
+    total = count_rows(db, KnowledgeRelation, KnowledgeRelation.course_id == course_id)
     items = db.scalars(
-        select(KnowledgeRelation).where(KnowledgeRelation.course_id == course_id).order_by(KnowledgeRelation.id.desc()).offset((page - 1) * page_size).limit(page_size)
+        select(KnowledgeRelation)
+        .where(KnowledgeRelation.course_id == course_id)
+        .order_by(KnowledgeRelation.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     ).all()
     return list(items), total
 
 
-def create_relation(db: Session, course_id: int, payload: RelationPayload, user_id: int | None, *, created_by_ai: bool = False, source_resource_id: int | None = None, source_candidate_id: int | None = None) -> KnowledgeRelation:
+def create_relation(
+    db: Session,
+    course_id: int,
+    payload: RelationPayload,
+    user_id: int | None,
+    *,
+    created_by_ai: bool = False,
+    source_resource_id: int | None = None,
+    source_candidate_id: int | None = None,
+) -> KnowledgeRelation:
     source = get_node(db, payload.source_node_id)
     target = get_node(db, payload.target_node_id)
     _validate_relation(course_id, source, target, payload.relation_type)
@@ -127,7 +166,9 @@ def get_relation(db: Session, relation_id: int) -> KnowledgeRelation:
     return relation
 
 
-def update_relation(db: Session, relation_id: int, payload: RelationUpdate, user_id: int) -> KnowledgeRelation:
+def update_relation(
+    db: Session, relation_id: int, payload: RelationUpdate, user_id: int
+) -> KnowledgeRelation:
     relation = get_relation(db, relation_id)
     data = payload.model_dump(exclude_unset=True)
     source = get_node(db, data.get("source_node_id", relation.source_node_id))
@@ -148,8 +189,19 @@ def delete_relation(db: Session, relation_id: int) -> None:
     db.commit()
 
 
-def find_or_create_min_node(db: Session, course_id: int, name: str, user_id: int | None, source_resource_id: int | None, source_candidate_id: int | None) -> tuple[KnowledgeNode, bool]:
-    node = db.scalar(select(KnowledgeNode).where(KnowledgeNode.course_id == course_id, KnowledgeNode.name == name))
+def find_or_create_min_node(
+    db: Session,
+    course_id: int,
+    name: str,
+    user_id: int | None,
+    source_resource_id: int | None,
+    source_candidate_id: int | None,
+) -> tuple[KnowledgeNode, bool]:
+    node = db.scalar(
+        select(KnowledgeNode).where(
+            KnowledgeNode.course_id == course_id, KnowledgeNode.name == name
+        )
+    )
     if node:
         return node, False
     node = KnowledgeNode(
@@ -181,7 +233,9 @@ def _validate_node_payload(name: str, node_type: str) -> None:
         raise bad_request("Invalid node type", "INVALID_NODE_TYPE")
 
 
-def _validate_relation(course_id: int, source: KnowledgeNode, target: KnowledgeNode, relation_type: str) -> None:
+def _validate_relation(
+    course_id: int, source: KnowledgeNode, target: KnowledgeNode, relation_type: str
+) -> None:
     if source.course_id != course_id or target.course_id != course_id:
         raise bad_request("Relation nodes must belong to same course", "COURSE_MISMATCH")
     if source.id == target.id:

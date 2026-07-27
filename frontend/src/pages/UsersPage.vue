@@ -101,64 +101,109 @@ onMounted(load)
       <PageContainer class="users-page-container">
         <header class="users-page-hero">
           <div class="users-page-heading">
-            <span class="users-eyebrow"><AppIcon name="userCheck" :size="15" />系统治理</span>
+            <span class="users-eyebrow"><AppIcon
+              name="userCheck"
+              :size="15"
+            />系统治理</span>
             <h1>用户管理</h1>
             <p>查看系统账号状态，并谨慎分配学习者与管理员权限。</p>
           </div>
-          <StatusBadge value="仅管理员可访问" tone="info" />
+          <StatusBadge
+            value="仅管理员可访问"
+            tone="info"
+          />
         </header>
 
-        <section class="users-stat-grid" aria-label="用户概览">
-          <article class="users-stat-card">
-            <span><AppIcon name="users" /></span>
-            <div><strong>{{ total }}</strong><small>系统用户</small></div>
-          </article>
-          <article class="users-stat-card">
-            <span data-tone="purple"><AppIcon name="userCheck" /></span>
-            <div><strong>{{ adminCount }}</strong><small>本页管理员</small></div>
-          </article>
-          <article class="users-stat-card">
-            <span data-tone="green"><AppIcon name="check" /></span>
-            <div><strong>{{ activeCount }}</strong><small>本页启用账号</small></div>
-          </article>
+        <section
+          class="users-summary-strip"
+          aria-label="用户概览"
+        >
+          <div><AppIcon name="users" /><span><strong>{{ total }}</strong><small>系统用户</small></span></div>
+          <div><AppIcon name="userCheck" /><span><strong>{{ adminCount }}</strong><small>本页管理员</small></span></div>
+          <div><AppIcon name="check" /><span><strong>{{ activeCount }}</strong><small>本页启用账号</small></span></div>
         </section>
 
-        <ErrorState v-if="error" class="mb-4" :message="error" />
-        <LoadingState v-if="loading" label="加载系统用户" />
-        <section v-else class="users-workspace">
+        <ErrorState
+          v-if="error"
+          class="mb-4"
+          :message="error"
+        />
+        <LoadingState
+          v-if="loading"
+          label="加载系统用户"
+        />
+        <section
+          v-else
+          class="users-workspace"
+        >
           <div class="users-command-bar">
             <div>
               <span class="section-eyebrow">账号目录</span>
               <h2>系统用户</h2>
             </div>
             <label class="users-search-field">
-              <AppIcon name="search" :size="17" />
-              <input v-model="filterQuery" aria-label="搜索用户" placeholder="搜索用户名或邮箱" />
+              <AppIcon
+                name="search"
+                :size="17"
+              />
+              <input
+                v-model="filterQuery"
+                aria-label="搜索用户"
+                placeholder="搜索用户名或邮箱"
+              >
             </label>
             <label class="users-role-filter">
               <span>角色</span>
-              <select v-model="filterRole" aria-label="筛选用户角色">
+              <select
+                v-model="filterRole"
+                aria-label="筛选用户角色"
+              >
                 <option value="all">全部</option>
                 <option value="user">学习者</option>
                 <option value="admin">管理员</option>
               </select>
-              <AppIcon name="chevronDown" :size="14" />
+              <AppIcon
+                name="chevronDown"
+                :size="14"
+              />
             </label>
           </div>
 
-          <div class="users-list-head" aria-hidden="true">
+          <div
+            class="users-list-head"
+            aria-hidden="true"
+          >
             <span>用户</span><span>加入时间</span><span>状态</span><span>权限</span><span>操作</span>
           </div>
           <div class="users-list">
-            <article v-for="user in filteredUsers" :key="user.id" class="users-row">
-              <span class="users-avatar" aria-hidden="true">{{ initials(user.username) }}</span>
+            <article
+              v-for="user in filteredUsers"
+              :key="user.id"
+              class="users-row"
+            >
+              <span
+                class="users-avatar"
+                aria-hidden="true"
+              >{{ initials(user.username) }}</span>
               <div class="users-identity">
-                <div><strong>{{ user.username }}</strong><StatusBadge v-if="user.id === auth.user?.id" value="当前账号" tone="info" /></div>
+                <div>
+                  <strong>{{ user.username }}</strong><StatusBadge
+                    v-if="user.id === auth.user?.id"
+                    value="当前账号"
+                    tone="info"
+                  />
+                </div>
                 <small>{{ user.email }}</small>
               </div>
               <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
-              <StatusBadge :value="user.is_active ? '启用' : '停用'" :tone="user.is_active ? 'success' : 'danger'" />
-              <StatusBadge :value="user.role === 'admin' ? '管理员' : '学习者'" :tone="user.role === 'admin' ? 'info' : 'muted'" />
+              <StatusBadge
+                :value="user.is_active ? '启用' : '停用'"
+                :tone="user.is_active ? 'success' : 'danger'"
+              />
+              <StatusBadge
+                :value="user.role === 'admin' ? '管理员' : '学习者'"
+                :tone="user.role === 'admin' ? 'info' : 'muted'"
+              />
               <AppButton
                 icon="refresh"
                 size="sm"
@@ -170,14 +215,35 @@ onMounted(load)
                 {{ user.id === auth.user?.id ? '当前账号' : '变更角色' }}
               </AppButton>
             </article>
-            <p v-if="!filteredUsers.length" class="users-filter-empty">当前筛选条件下没有用户。</p>
+            <p
+              v-if="!filteredUsers.length"
+              class="users-filter-empty"
+            >
+              当前筛选条件下没有用户。
+            </p>
           </div>
 
           <footer class="users-pagination">
             <span>第 {{ page }} / {{ pageCount }} 页，共 {{ total }} 个账号</span>
             <div>
-              <AppButton icon="back" size="sm" variant="secondary" :disabled="page <= 1" @click="changePage(page - 1)">上一页</AppButton>
-              <AppButton icon="next" size="sm" variant="secondary" :disabled="page >= pageCount" @click="changePage(page + 1)">下一页</AppButton>
+              <AppButton
+                icon="back"
+                size="sm"
+                variant="secondary"
+                :disabled="page <= 1"
+                @click="changePage(page - 1)"
+              >
+                上一页
+              </AppButton>
+              <AppButton
+                icon="next"
+                size="sm"
+                variant="secondary"
+                :disabled="page >= pageCount"
+                @click="changePage(page + 1)"
+              >
+                下一页
+              </AppButton>
             </div>
           </footer>
         </section>
@@ -189,7 +255,10 @@ onMounted(load)
           @close="pendingUser = null"
         >
           <div class="users-role-confirm">
-            <span><AppIcon name="userCheck" :size="24" /></span>
+            <span><AppIcon
+              name="userCheck"
+              :size="24"
+            /></span>
             <h3>权限将在确认后立即生效</h3>
             <p>管理员可以管理课程、知识图谱、抽取审核和系统用户。请确认该账号确实需要相应权限。</p>
             <dl v-if="pendingUser">
@@ -198,8 +267,19 @@ onMounted(load)
               <div><dt>变更为</dt><dd>{{ nextRoleLabel }}</dd></div>
             </dl>
             <div class="users-role-confirm-actions">
-              <AppButton variant="secondary" @click="pendingUser = null">取消</AppButton>
-              <AppButton icon="check" :loading="busy === pendingUser?.id" @click="confirmRoleChange">确认变更</AppButton>
+              <AppButton
+                variant="secondary"
+                @click="pendingUser = null"
+              >
+                取消
+              </AppButton>
+              <AppButton
+                icon="check"
+                :loading="busy === pendingUser?.id"
+                @click="confirmRoleChange"
+              >
+                确认变更
+              </AppButton>
             </div>
           </div>
         </AppSheet>

@@ -39,16 +39,64 @@ async function submit() {
       title="开始构建知识地图"
       description="注册后即可查看课程图谱、搜索知识点并生成学习路径。"
     >
-      <form class="auth-form" @submit.prevent="submit">
-        <AppField v-model="username" label="用户名" icon="userCheck" placeholder="输入用户名" autocomplete="username" required :min-length="2" :max-length="64" :disabled="loading" />
-        <AppField v-model="email" label="邮箱" icon="mail" type="email" placeholder="name@example.com" autocomplete="email" required :disabled="loading" />
-        <AppField v-model="password" label="密码" icon="lock" type="password" placeholder="至少 8 位密码" autocomplete="new-password" required :min-length="8" :max-length="128" :disabled="loading" />
-        <ErrorState v-if="error" :message="error" />
-        <AppButton type="submit" icon="userCheck" size="block" :loading="loading">注册并登录</AppButton>
+      <form
+        class="auth-form"
+        @submit.prevent="submit"
+      >
+        <AppField
+          v-model="username"
+          label="用户名"
+          icon="userCheck"
+          placeholder="输入用户名"
+          autocomplete="username"
+          required
+          :min-length="2"
+          :max-length="64"
+          :disabled="loading"
+        />
+        <AppField
+          v-model="email"
+          label="邮箱"
+          icon="mail"
+          type="email"
+          placeholder="name@example.com"
+          autocomplete="email"
+          required
+          :disabled="loading"
+        />
+        <AppField
+          v-model="password"
+          label="密码"
+          icon="lock"
+          type="password"
+          placeholder="至少 8 位密码"
+          autocomplete="new-password"
+          required
+          :min-length="8"
+          :max-length="128"
+          :disabled="loading"
+        />
+        <ErrorState
+          v-if="error"
+          :message="error"
+        />
+        <AppButton
+          type="submit"
+          icon="userCheck"
+          size="block"
+          :loading="loading"
+        >
+          注册并登录
+        </AppButton>
       </form>
       <template #footer>
         <span>已有账号？</span>
-        <AppTextLink to="/login" label="返回登录">返回登录</AppTextLink>
+        <AppTextLink
+          to="/login"
+          label="返回登录"
+        >
+          返回登录
+        </AppTextLink>
       </template>
     </AuthShell>
   </MotionPage>

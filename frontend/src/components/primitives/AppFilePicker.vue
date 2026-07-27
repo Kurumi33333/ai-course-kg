@@ -28,7 +28,18 @@ function onChange(event: Event) {
 
 <template>
   <span class="app-file-picker">
-    <input ref="input" type="file" :accept="accept" :disabled="disabled || loading" @change="onChange" />
-    <AppButton icon="upload" :loading="loading" :disabled="disabled" @click="openPicker">上传资源</AppButton>
+    <input
+      ref="input"
+      type="file"
+      :accept="accept"
+      :disabled="disabled || loading"
+      @change="onChange"
+    >
+    <AppButton
+      icon="upload"
+      :loading="loading"
+      :disabled="disabled"
+      @click="openPicker"
+    >上传资源</AppButton>
   </span>
 </template>

@@ -10,5 +10,11 @@ defineProps<{
 </script>
 
 <template>
-  <AppButton :icon="icon" :label="label" :disabled="disabled" :variant="variant ?? 'secondary'" size="icon" />
+  <AppButton
+    :icon="icon"
+    :label="label"
+    :disabled="disabled"
+    :variant="variant ?? 'secondary'"
+    size="icon"
+  />
 </template>

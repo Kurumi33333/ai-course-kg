@@ -6,15 +6,23 @@ from app.core.security import hash_password
 from app.models.user import User
 from app.schemas.common import USER_ROLES
 from app.schemas.user import UserCreate
+from app.services.query import count_rows
 
 
 def create_user(db: Session, payload: UserCreate, role: str = "user") -> User:
     if role not in USER_ROLES:
         raise bad_request("Invalid role", "INVALID_ROLE")
-    exists = db.scalar(select(User).where(or_(User.username == payload.username, User.email == payload.email)))
+    exists = db.scalar(
+        select(User).where(or_(User.username == payload.username, User.email == payload.email))
+    )
     if exists:
         raise conflict("Username or email already exists", "USER_EXISTS")
-    user = User(username=payload.username, email=payload.email, password_hash=hash_password(payload.password), role=role)
+    user = User(
+        username=payload.username,
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        role=role,
+    )
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -22,7 +30,7 @@ def create_user(db: Session, payload: UserCreate, role: str = "user") -> User:
 
 
 def list_users(db: Session, page: int, page_size: int) -> tuple[list[User], int]:
-    total = db.query(User).count()
+    total = count_rows(db, User)
     users = db.scalars(select(User).offset((page - 1) * page_size).limit(page_size)).all()
     return list(users), total
 

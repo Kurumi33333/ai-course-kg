@@ -35,6 +35,12 @@ const targetNode = computed(() =>
 )
 const prerequisiteCount = computed(() => Math.max(pathNodes.value.length - 1, 0))
 const chapterCount = computed(() => new Set(pathNodes.value.map((node) => node.chapter).filter(Boolean)).size)
+const pathSummary = computed(() => {
+  const first = pathNodes.value[0]?.label
+  const target = targetNode.value?.label
+  if (!first || !target) return '按前置关系逐步完成学习。'
+  return `从“${first}”开始，依次完成 ${pathNodes.value.length} 个步骤，最终掌握“${target}”。`
+})
 
 async function resolveNodeId() {
   const routeNodeId = Number(route.params.nodeId)
@@ -94,8 +100,15 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer class="learning-page-container">
-        <ErrorState v-if="error" class="mb-4" :message="error" />
-        <LoadingState v-if="loading" label="加载学习路径" />
+        <ErrorState
+          v-if="error"
+          class="mb-4"
+          :message="error"
+        />
+        <LoadingState
+          v-if="loading"
+          label="加载学习路径"
+        />
         <EmptyState
           v-else-if="!pathResult || !pathNodes.length"
           title="暂无学习路径"
@@ -104,63 +117,84 @@ onMounted(load)
         <template v-else>
           <header class="path-hero">
             <div class="path-heading">
-              <span class="path-eyebrow"><AppIcon name="sparkles" :size="15" />智能学习规划</span>
+              <span class="path-eyebrow"><AppIcon
+                name="sparkles"
+                :size="15"
+              />智能学习规划</span>
               <div class="path-title-row">
-                <h1>{{ targetNode?.label }}学习路径</h1>
-                <StatusBadge value="系统推荐" tone="info" />
+                <h1>掌握{{ targetNode?.label }}</h1>
+                <StatusBadge
+                  value="系统推荐"
+                  tone="info"
+                />
               </div>
-              <p>根据知识图谱的正式前置关系生成，从基础节点依次学习到目标知识点。</p>
+              <p>{{ pathSummary }}</p>
             </div>
             <div class="path-hero-actions">
-              <AppActionLink :to="`/nodes/${pathNodes[0].node_id}`" label="开始学习路径" icon="play">开始学习</AppActionLink>
-              <AppButton icon="bookmark" size="hero" variant="secondary-outline" @click="saved = !saved">
+              <AppActionLink
+                :to="`/nodes/${pathNodes[0].node_id}`"
+                label="开始学习路径"
+                icon="play"
+              >
+                开始第一步
+              </AppActionLink>
+              <AppButton
+                icon="bookmark"
+                size="hero"
+                variant="secondary-outline"
+                @click="saved = !saved"
+              >
                 {{ saved ? '已保存' : '保存路径' }}
               </AppButton>
             </div>
           </header>
 
-          <section class="path-stat-grid" aria-label="路径概览">
-            <article class="path-stat-card">
-              <span><AppIcon name="path" /></span>
-              <div><strong>{{ pathNodes.length }}</strong><small>学习步骤</small></div>
-            </article>
-            <article class="path-stat-card">
-              <span data-tone="green"><AppIcon name="relation" /></span>
-              <div><strong>{{ prerequisiteCount }}</strong><small>前置知识点</small></div>
-            </article>
-            <article class="path-stat-card">
-              <span data-tone="purple"><AppIcon name="book" /></span>
-              <div><strong>{{ chapterCount || 1 }}</strong><small>涉及章节</small></div>
-            </article>
-            <article class="path-stat-card">
-              <span data-tone="amber"><AppIcon name="target" /></span>
-              <div><strong>{{ targetNode?.type }}</strong><small>目标类型</small></div>
-            </article>
+          <section
+            class="path-meta-strip"
+            aria-label="路径概览"
+          >
+            <div><AppIcon name="path" /><span><strong>{{ pathNodes.length }} 步</strong><small>学习顺序</small></span></div>
+            <div><AppIcon name="relation" /><span><strong>{{ prerequisiteCount }} 个</strong><small>前置知识点</small></span></div>
+            <div><AppIcon name="book" /><span><strong>{{ chapterCount || 1 }} 章</strong><small>涉及范围</small></span></div>
+            <div><AppIcon name="target" /><span><strong>{{ targetNode?.type }}</strong><small>目标类型</small></span></div>
           </section>
 
           <div class="path-workspace-grid">
             <section class="path-workspace">
               <div class="path-workspace-header">
                 <div>
-                  <span class="section-eyebrow">推荐顺序</span>
-                  <h2>你的学习路线</h2>
+                  <span class="section-eyebrow">按顺序完成</span>
+                  <h2>学习路线</h2>
                 </div>
-                <small>共 {{ pathNodes.length }} 步</small>
+                <small>点击任一步查看知识与资料</small>
               </div>
               <ol class="path-step-list">
-                <li v-for="(step, index) in pathNodes" :key="step.node_id" :class="{ 'is-target': step.node_id === targetNode?.node_id }">
+                <li
+                  v-for="(step, index) in pathNodes"
+                  :key="step.node_id"
+                  :class="{ 'is-target': step.node_id === targetNode?.node_id }"
+                >
                   <span class="path-step-index">{{ index + 1 }}</span>
-                  <AppCardLink :to="`/nodes/${step.node_id}`" :label="`学习第 ${index + 1} 步：${step.label}`">
+                  <AppCardLink
+                    :to="`/nodes/${step.node_id}`"
+                    :label="`学习第 ${index + 1} 步：${step.label}`"
+                  >
                     <div class="path-step-content">
                       <div class="path-step-heading">
                         <div>
                           <small>{{ step.chapter || `第 ${index + 1} 步` }}</small>
                           <h3>{{ step.label }}</h3>
                         </div>
-                        <StatusBadge :value="step.node_id === targetNode?.node_id ? '学习目标' : step.type" :tone="nodeTone(step)" />
+                        <StatusBadge
+                          :value="step.node_id === targetNode?.node_id ? '学习目标' : step.type"
+                          :tone="nodeTone(step)"
+                        />
                       </div>
                       <p>{{ step.description || '查看知识点详情、关联关系与配套学习资源。' }}</p>
-                      <span class="path-step-open">查看知识点 <AppIcon name="next" :size="14" /></span>
+                      <span class="path-step-open">查看知识点 <AppIcon
+                        name="next"
+                        :size="14"
+                      /></span>
                     </div>
                   </AppCardLink>
                 </li>
@@ -168,24 +202,34 @@ onMounted(load)
             </section>
 
             <aside class="path-support">
-              <section class="path-focus-card">
-                <span class="section-eyebrow">本次目标</span>
-                <div class="path-focus-icon"><AppIcon name="target" :size="24" /></div>
-                <h2>{{ targetNode?.label }}</h2>
-                <p>{{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}</p>
+              <section class="path-guide-panel">
+                <span class="path-guide-icon"><AppIcon
+                  name="target"
+                  :size="22"
+                /></span>
+                <div>
+                  <span class="section-eyebrow">最终目标</span>
+                  <h2>{{ targetNode?.label }}</h2>
+                  <p>{{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}</p>
+                </div>
                 <dl>
                   <div><dt>知识类型</dt><dd>{{ targetNode?.type }}</dd></div>
                   <div><dt>所属章节</dt><dd>{{ targetNode?.chapter || '暂未归类' }}</dd></div>
                 </dl>
-              </section>
-
-              <section class="path-advice">
-                <AppIcon name="lightbulb" :size="22" />
-                <div>
-                  <h2>学习建议</h2>
+                <div class="path-guide-advice">
+                  <AppIcon
+                    name="lightbulb"
+                    :size="18"
+                  />
                   <p>按顺序完成每一步，再进入目标节点，可减少知识断层。</p>
                 </div>
-                <AppButton icon="download" variant="secondary" @click="exportPath">导出路径</AppButton>
+                <AppButton
+                  icon="download"
+                  variant="secondary"
+                  @click="exportPath"
+                >
+                  导出路径
+                </AppButton>
               </section>
             </aside>
           </div>

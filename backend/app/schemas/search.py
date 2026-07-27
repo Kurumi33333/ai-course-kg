@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class SearchResult(BaseModel):
@@ -10,7 +10,7 @@ class SearchResult(BaseModel):
 
 
 class IntentSearchRequest(BaseModel):
-    query: str
+    query: str = Field(min_length=1, max_length=500)
 
 
 class IntentSearchResponse(BaseModel):

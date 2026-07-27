@@ -1,5 +1,8 @@
 .venv/
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.serena/
 *.py[cod]
 .env
 *.db

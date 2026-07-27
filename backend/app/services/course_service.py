@@ -6,6 +6,7 @@ from app.models.course import Course
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.models.resource import CourseResource
 from app.schemas.course import CourseCreate, CourseRead, CourseUpdate
+from app.services.query import count_rows
 
 
 def create_course(db: Session, payload: CourseCreate, user_id: int) -> Course:
@@ -17,9 +18,45 @@ def create_course(db: Session, payload: CourseCreate, user_id: int) -> Course:
 
 
 def list_courses(db: Session, page: int, page_size: int) -> tuple[list[CourseRead], int]:
-    total = db.query(Course).count()
-    courses = db.scalars(select(Course).order_by(Course.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
-    return [course_to_read(db, course) for course in courses], total
+    total = count_rows(db, Course)
+    resource_count = (
+        select(func.count())
+        .where(CourseResource.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+    )
+    node_count = (
+        select(func.count())
+        .where(KnowledgeNode.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+    )
+    relation_count = (
+        select(func.count())
+        .where(KnowledgeRelation.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+    )
+    rows = db.execute(
+        select(
+            Course,
+            resource_count.label("resource_count"),
+            node_count.label("node_count"),
+            relation_count.label("relation_count"),
+        )
+        .order_by(Course.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+
+    items: list[CourseRead] = []
+    for course, resources, nodes, relations in rows:
+        item = CourseRead.model_validate(course)
+        item.resource_count = resources
+        item.node_count = nodes
+        item.relation_count = relations
+        items.append(item)
+    return items, total
 
 
 def get_course(db: Session, course_id: int) -> Course:
@@ -49,11 +86,10 @@ def delete_course(db: Session, course_id: int) -> None:
 
 
 def course_to_read(db: Session, course: Course) -> CourseRead:
-    resource_count = db.scalar(select(func.count()).select_from(CourseResource).where(CourseResource.course_id == course.id)) or 0
-    node_count = db.scalar(select(func.count()).select_from(KnowledgeNode).where(KnowledgeNode.course_id == course.id)) or 0
-    relation_count = db.scalar(select(func.count()).select_from(KnowledgeRelation).where(KnowledgeRelation.course_id == course.id)) or 0
     data = CourseRead.model_validate(course)
-    data.resource_count = resource_count
-    data.node_count = node_count
-    data.relation_count = relation_count
+    data.resource_count = count_rows(db, CourseResource, CourseResource.course_id == course.id)
+    data.node_count = count_rows(db, KnowledgeNode, KnowledgeNode.course_id == course.id)
+    data.relation_count = count_rows(
+        db, KnowledgeRelation, KnowledgeRelation.course_id == course.id
+    )
     return data

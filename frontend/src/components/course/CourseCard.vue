@@ -7,7 +7,11 @@ defineProps<{ course: Course }>()
 </script>
 
 <template>
-  <AppCardLink class="course-library-link" :to="`/courses/${course.id}`" :label="`打开课程${course.name}`">
+  <AppCardLink
+    class="course-library-link"
+    :to="`/courses/${course.id}`"
+    :label="`打开课程${course.name}`"
+  >
     <article class="course-library-card">
       <span class="course-library-heading">
         <span>
@@ -23,7 +27,10 @@ defineProps<{ course: Course }>()
           <span><strong>{{ course.node_count }}</strong><small>节点</small></span>
           <span><strong>{{ course.relation_count }}</strong><small>关系</small></span>
         </span>
-        <span class="course-library-footer">进入课程 <AppIcon name="next" :size="14" /></span>
+        <span class="course-library-footer">进入课程 <AppIcon
+          name="next"
+          :size="14"
+        /></span>
       </span>
     </article>
   </AppCardLink>

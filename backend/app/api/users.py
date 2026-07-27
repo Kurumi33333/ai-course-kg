@@ -9,7 +9,12 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.get("", response_model=Page[UserRead])
-def users(_: AdminUser, db: DbSession, page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100)):
+def users(
+    _: AdminUser,
+    db: DbSession,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
     items, total = list_users(db, page, page_size)
     return Page(items=items, total=total, page=page, page_size=page_size)
 

@@ -9,9 +9,14 @@ from app.ai.prompts import PROMPT_VERSION
 from app.core.database import SessionLocal
 from app.core.errors import bad_request, not_found
 from app.models.course import Course
-from app.models.extraction import ExtractionCandidateNode, ExtractionCandidateRelation, ExtractionTask
+from app.models.extraction import (
+    ExtractionCandidateNode,
+    ExtractionCandidateRelation,
+    ExtractionTask,
+)
 from app.models.resource import CourseResource, ResourceSegment
 from app.schemas.common import EXTRACTION_MODES
+from app.services.query import count_rows
 
 
 def start_extraction(db: Session, resource_id: int, mode: str, user_id: int) -> ExtractionTask:
@@ -46,7 +51,9 @@ def run_extraction_task(task_id: int) -> None:
         resource = db.get(CourseResource, task.resource_id)
         course = db.get(Course, task.course_id)
         segments = db.scalars(
-            select(ResourceSegment).where(ResourceSegment.resource_id == task.resource_id).order_by(ResourceSegment.segment_index)
+            select(ResourceSegment)
+            .where(ResourceSegment.resource_id == task.resource_id)
+            .order_by(ResourceSegment.segment_index)
         ).all()
         segment_payloads = [
             {
@@ -63,7 +70,12 @@ def run_extraction_task(task_id: int) -> None:
         ]
         segment_id_by_index = {seg.segment_index: seg.id for seg in segments}
         try:
-            result, warning = run_sync(course.name if course else "", resource.original_filename if resource else "", segment_payloads, task.mode)
+            result, warning = run_sync(
+                course.name if course else "",
+                resource.original_filename if resource else "",
+                segment_payloads,
+                task.mode,
+            )
             for node in result["nodes"]:
                 db.add(
                     ExtractionCandidateNode(
@@ -101,9 +113,12 @@ def run_extraction_task(task_id: int) -> None:
             task.error_message = warning
             task.finished_at = datetime.utcnow()
         except Exception as exc:
-            task.status = "failed"
-            task.error_message = str(exc)
-            task.finished_at = datetime.utcnow()
+            db.rollback()
+            failed_task = db.get(ExtractionTask, task_id)
+            if failed_task:
+                failed_task.status = "failed"
+                failed_task.error_message = str(exc)
+                failed_task.finished_at = datetime.utcnow()
         db.commit()
     finally:
         db.close()
@@ -116,15 +131,29 @@ def get_task(db: Session, task_id: int) -> ExtractionTask:
     return task
 
 
-def list_tasks(db: Session, course_id: int, page: int, page_size: int) -> tuple[list[ExtractionTask], int]:
-    total = db.query(ExtractionTask).filter(ExtractionTask.course_id == course_id).count()
+def list_tasks(
+    db: Session, course_id: int, page: int, page_size: int
+) -> tuple[list[ExtractionTask], int]:
+    total = count_rows(db, ExtractionTask, ExtractionTask.course_id == course_id)
     items = db.scalars(
-        select(ExtractionTask).where(ExtractionTask.course_id == course_id).order_by(ExtractionTask.id.desc()).offset((page - 1) * page_size).limit(page_size)
+        select(ExtractionTask)
+        .where(ExtractionTask.course_id == course_id)
+        .order_by(ExtractionTask.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     ).all()
     return list(items), total
 
 
 def count_task_candidates(db: Session, task_id: int) -> tuple[int, int]:
-    nodes = db.query(ExtractionCandidateNode).filter(ExtractionCandidateNode.task_id == task_id).count()
-    relations = db.query(ExtractionCandidateRelation).filter(ExtractionCandidateRelation.task_id == task_id).count()
+    nodes = count_rows(
+        db,
+        ExtractionCandidateNode,
+        ExtractionCandidateNode.task_id == task_id,
+    )
+    relations = count_rows(
+        db,
+        ExtractionCandidateRelation,
+        ExtractionCandidateRelation.task_id == task_id,
+    )
     return nodes, relations

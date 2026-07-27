@@ -7,7 +7,8 @@ KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT = """你是课程知识图谱抽取助手。
 JSON 顶层必须包含 nodes 和 relations。
 知识点类型只能是：概念、算法、模型、应用、章节。
 关系类型只能是：包含关系、前置关系、相关关系、应用关系。
-每个知识点必须包含 name,type,chapter,description,keywords,confidence,evidence_text,source_segment_index。
+每个知识点必须包含 name,type,chapter,description,keywords,confidence,
+evidence_text,source_segment_index。
 每条关系必须包含 source,target,relation_type,confidence,evidence_text,source_segment_index。
 evidence_text 必须是输入文本中的原句或短语。找不到 evidence_text 就不要输出。
 confidence 必须是 0 到 1。
@@ -30,7 +31,8 @@ JSON_REPAIR_USER_PROMPT_TEMPLATE = "修复以下 JSON：\n{raw_output}"
 
 SEARCH_INTENT_SYSTEM_PROMPT = """你只做课程知识图谱搜索意图识别。
 只能输出 JSON：{"intent":"keyword_search","keyword":"..."}。
-intent 只能是 keyword_search/prerequisite_search/successor_search/related_search/application_search。
+intent 只能是 keyword_search/prerequisite_search/successor_search/
+related_search/application_search。
 不得输出 answer/message/assistant_response。
 """
 SEARCH_INTENT_USER_PROMPT_TEMPLATE = "用户查询：{query}"

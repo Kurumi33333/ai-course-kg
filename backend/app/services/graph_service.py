@@ -6,9 +6,21 @@ from app.schemas.graph import GraphEdge, GraphNode, GraphResponse, LearningPathR
 
 
 def get_course_graph(db: Session, course_id: int) -> GraphResponse:
-    nodes = list(db.scalars(select(KnowledgeNode).where(KnowledgeNode.course_id == course_id).order_by(KnowledgeNode.id)).all())
+    nodes = list(
+        db.scalars(
+            select(KnowledgeNode)
+            .where(KnowledgeNode.course_id == course_id)
+            .order_by(KnowledgeNode.id)
+        ).all()
+    )
     node_ids = {node.id for node in nodes}
-    relations = list(db.scalars(select(KnowledgeRelation).where(KnowledgeRelation.course_id == course_id).order_by(KnowledgeRelation.id)).all())
+    relations = list(
+        db.scalars(
+            select(KnowledgeRelation)
+            .where(KnowledgeRelation.course_id == course_id)
+            .order_by(KnowledgeRelation.id)
+        ).all()
+    )
     graph_nodes = [_to_graph_node(node) for node in nodes]
     graph_edges = [
         GraphEdge(
@@ -32,7 +44,10 @@ def get_node_neighbors(db: Session, node_id: int) -> dict:
     relations = db.scalars(
         select(KnowledgeRelation).where(
             KnowledgeRelation.course_id == node.course_id,
-            or_(KnowledgeRelation.source_node_id == node_id, KnowledgeRelation.target_node_id == node_id),
+            or_(
+                KnowledgeRelation.source_node_id == node_id,
+                KnowledgeRelation.target_node_id == node_id,
+            ),
         )
     ).all()
     neighbor_ids = {node_id}
@@ -68,24 +83,41 @@ def get_learning_path(db: Session, node_id: int, max_depth: int) -> LearningPath
             ordered.append(node)
 
     visit(node_id, 0)
-    return LearningPathResponse(target_node_id=node_id, path=[_to_graph_node(item) for item in ordered])
+    return LearningPathResponse(
+        target_node_id=node_id, path=[_to_graph_node(item) for item in ordered]
+    )
 
 
 def node_detail_groups(db: Session, node: KnowledgeNode) -> dict[str, list[KnowledgeNode]]:
     relations = db.scalars(
         select(KnowledgeRelation).where(
             KnowledgeRelation.course_id == node.course_id,
-            or_(KnowledgeRelation.source_node_id == node.id, KnowledgeRelation.target_node_id == node.id),
+            or_(
+                KnowledgeRelation.source_node_id == node.id,
+                KnowledgeRelation.target_node_id == node.id,
+            ),
         )
     ).all()
-    groups = {"prerequisites": [], "successors": [], "related": [], "applications": [], "contains": [], "contained_by": []}
+    groups = {
+        "prerequisites": [],
+        "successors": [],
+        "related": [],
+        "applications": [],
+        "contains": [],
+        "contained_by": [],
+    }
     for rel in relations:
         if rel.relation_type == "前置关系" and rel.target_node_id == node.id:
             groups["prerequisites"].append(db.get(KnowledgeNode, rel.source_node_id))
         elif rel.relation_type == "前置关系" and rel.source_node_id == node.id:
             groups["successors"].append(db.get(KnowledgeNode, rel.target_node_id))
         elif rel.relation_type == "相关关系":
-            groups["related"].append(db.get(KnowledgeNode, rel.target_node_id if rel.source_node_id == node.id else rel.source_node_id))
+            groups["related"].append(
+                db.get(
+                    KnowledgeNode,
+                    rel.target_node_id if rel.source_node_id == node.id else rel.source_node_id,
+                )
+            )
         elif rel.relation_type == "应用关系" and rel.source_node_id == node.id:
             groups["applications"].append(db.get(KnowledgeNode, rel.target_node_id))
         elif rel.relation_type == "包含关系" and rel.source_node_id == node.id:
@@ -96,4 +128,11 @@ def node_detail_groups(db: Session, node: KnowledgeNode) -> dict[str, list[Knowl
 
 
 def _to_graph_node(node: KnowledgeNode) -> GraphNode:
-    return GraphNode(id=f"node-{node.id}", node_id=node.id, label=node.name, type=node.type, chapter=node.chapter, description=node.description)
+    return GraphNode(
+        id=f"node-{node.id}",
+        node_id=node.id,
+        label=node.name,
+        type=node.type,
+        chapter=node.chapter,
+        description=node.description,
+    )
