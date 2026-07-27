@@ -1,5 +1,7 @@
 import argparse
 
+from sqlalchemy import select
+
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.models.user import User
@@ -15,14 +17,20 @@ def main() -> None:
     args = parser.parse_args()
     db = SessionLocal()
     try:
-        user = db.query(User).filter((User.username == args.username) | (User.email == args.email)).first()
+        user = db.scalar(
+            select(User).where((User.username == args.username) | (User.email == args.email))
+        )
         if user:
             user.role = "admin"
             user.password_hash = hash_password(args.password)
             db.commit()
             print(f"updated admin: {user.username}")
         else:
-            user = create_user(db, UserCreate(username=args.username, email=args.email, password=args.password), role="admin")
+            user = create_user(
+                db,
+                UserCreate(username=args.username, email=args.email, password=args.password),
+                role="admin",
+            )
             print(f"created admin: {user.username}")
     finally:
         db.close()

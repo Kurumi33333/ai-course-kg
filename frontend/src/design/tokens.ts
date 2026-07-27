@@ -55,12 +55,10 @@ export const graphPalette = {
 
 export const graphDesign = {
   canvasMinHeight: 640,
-  demoNodeWidth: 126,
-  demoNodeHeight: 42,
-  demoCenterNodeWidth: 142,
-  demoCenterNodeHeight: 50,
-  demoNodeRadius: 21,
-  demoCenterNodeRadius: 25,
+  presetNodeWidth: 126,
+  presetNodeHeight: 42,
+  presetNodeRadius: 21,
+  presetCenterNodeRadius: 25,
   forceNodeSize: 42,
   clusterViewportOffsetY: -45,
   searchPreviewMaxNodes: 8,
@@ -78,5 +76,3 @@ export const graphDesign = {
     [720, 420],
   ],
 } as const
-
-export const dashboardTrendHeights = [34, 52, 78, 100, 128, 80] as const

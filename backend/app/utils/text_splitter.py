@@ -2,7 +2,9 @@ import re
 
 from app.core.config import settings
 
-TITLE_RE = re.compile(r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*[\.、]?)\s*(.+)?$")
+TITLE_RE = re.compile(
+    r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*[\.、]?)\s*(.+)?$"
+)
 
 
 def clean_text(text: str) -> str:
@@ -60,12 +62,13 @@ def split_text(text: str) -> list[dict]:
         for start in range(0, len(content), settings.segment_max_chars):
             part = content[start : start + settings.segment_max_chars].strip()
             if part:
+                part_number = start // settings.segment_max_chars + 1
                 normalized.append(
                     {
                         "segment_index": len(normalized),
                         "title": seg["title"],
                         "content": part,
-                        "position_label": f"{seg['position_label']} #{start // settings.segment_max_chars + 1}",
+                        "position_label": f"{seg['position_label']} #{part_number}",
                         "char_count": len(part),
                     }
                 )

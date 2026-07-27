@@ -25,13 +25,29 @@ router = APIRouter(tags=["review"])
 
 
 @router.get("/extraction-tasks/{task_id}/candidate-nodes", response_model=Page[CandidateNodeRead])
-def candidate_nodes(task_id: int, _: AdminUser, db: DbSession, status: str | None = None, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=100)):
+def candidate_nodes(
+    task_id: int,
+    _: AdminUser,
+    db: DbSession,
+    status: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+):
     items, total = list_candidate_nodes(db, task_id, status, page, page_size)
     return Page(items=items, total=total, page=page, page_size=page_size)
 
 
-@router.get("/extraction-tasks/{task_id}/candidate-relations", response_model=Page[CandidateRelationRead])
-def candidate_relations(task_id: int, _: AdminUser, db: DbSession, status: str | None = None, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=100)):
+@router.get(
+    "/extraction-tasks/{task_id}/candidate-relations", response_model=Page[CandidateRelationRead]
+)
+def candidate_relations(
+    task_id: int,
+    _: AdminUser,
+    db: DbSession,
+    status: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=100),
+):
     items, total = list_candidate_relations(db, task_id, status, page, page_size)
     return Page(items=items, total=total, page=page, page_size=page_size)
 
@@ -42,12 +58,16 @@ def accept_candidate_node(candidate_id: int, admin: AdminUser, db: DbSession):
 
 
 @router.post("/candidate-nodes/{candidate_id}/accept-with-edit", response_model=CandidateNodeRead)
-def edit_candidate_node(candidate_id: int, payload: CandidateNodeEdit, admin: AdminUser, db: DbSession):
+def edit_candidate_node(
+    candidate_id: int, payload: CandidateNodeEdit, admin: AdminUser, db: DbSession
+):
     return accept_node(db, candidate_id, admin.id, payload)
 
 
 @router.post("/candidate-nodes/{candidate_id}/reject", response_model=CandidateNodeRead)
-def reject_candidate_node(candidate_id: int, payload: RejectRequest, admin: AdminUser, db: DbSession):
+def reject_candidate_node(
+    candidate_id: int, payload: RejectRequest, admin: AdminUser, db: DbSession
+):
     return reject_node(db, candidate_id, admin.id, payload.review_note)
 
 
@@ -56,13 +76,19 @@ def accept_candidate_relation(candidate_id: int, admin: AdminUser, db: DbSession
     return accept_relation(db, candidate_id, admin.id)
 
 
-@router.post("/candidate-relations/{candidate_id}/accept-with-edit", response_model=CandidateRelationRead)
-def edit_candidate_relation(candidate_id: int, payload: CandidateRelationEdit, admin: AdminUser, db: DbSession):
+@router.post(
+    "/candidate-relations/{candidate_id}/accept-with-edit", response_model=CandidateRelationRead
+)
+def edit_candidate_relation(
+    candidate_id: int, payload: CandidateRelationEdit, admin: AdminUser, db: DbSession
+):
     return accept_relation(db, candidate_id, admin.id, payload)
 
 
 @router.post("/candidate-relations/{candidate_id}/reject", response_model=CandidateRelationRead)
-def reject_candidate_relation(candidate_id: int, payload: RejectRequest, admin: AdminUser, db: DbSession):
+def reject_candidate_relation(
+    candidate_id: int, payload: RejectRequest, admin: AdminUser, db: DbSession
+):
     return reject_relation(db, candidate_id, admin.id, payload.review_note)
 
 

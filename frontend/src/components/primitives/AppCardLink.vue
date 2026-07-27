@@ -19,7 +19,11 @@ const reducedMotion = useReducedMotion()
     :while-tap="reducedMotion ? {} : motionTokens.press.card"
     :transition="motionTokens.spring.gentle"
   >
-    <RouterLink class="app-card-link" :to="to" :aria-label="label">
+    <RouterLink
+      class="app-card-link"
+      :to="to"
+      :aria-label="label"
+    >
       <slot />
     </RouterLink>
   </motion.div>

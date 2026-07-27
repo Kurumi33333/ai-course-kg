@@ -26,7 +26,9 @@ TERMS = [
     "专家系统",
 ]
 
-TITLE_RE = re.compile(r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*)")
+TITLE_RE = re.compile(
+    r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*)"
+)
 
 
 def infer_type(name: str, content: str = "") -> str:
@@ -104,7 +106,10 @@ def extract_relations(segments: list[dict]) -> list[dict]:
                 target = _clean_name(target)
                 if source and target and source != target:
                     relations.append(_rel(source, target, "包含关系", 0.84, match.group(0), seg))
-        for match in re.finditer(r"(?:理解|学习)([^。；;]{2,20})(?:之前需要|需要先)(?:掌握|学习|理解)?([^。；;]{2,20})", content):
+        for match in re.finditer(
+            r"(?:理解|学习)([^。；;]{2,20})(?:之前需要|需要先)(?:掌握|学习|理解)?([^。；;]{2,20})",
+            content,
+        ):
             target = _clean_name(match.group(1))
             source = _clean_name(match.group(2))
             if source and target and source != target:
@@ -130,7 +135,9 @@ def run_local_extraction(segments: list[dict]) -> dict:
     }
 
 
-def _rel(source: str, target: str, relation_type: str, confidence: float, evidence: str, seg: dict) -> dict:
+def _rel(
+    source: str, target: str, relation_type: str, confidence: float, evidence: str, seg: dict
+) -> dict:
     return {
         "source": source,
         "target": target,
@@ -149,6 +156,8 @@ def _sentence_with(content: str, term: str) -> str:
 
 
 def _clean_name(value: str) -> str:
-    value = re.sub(r"^(，|。|、|和|与|及|其|其中|通常|一般|主要|可以|能够|是|的)+", "", value.strip())
+    value = re.sub(
+        r"^(，|。|、|和|与|及|其|其中|通常|一般|主要|可以|能够|是|的)+", "", value.strip()
+    )
     value = re.sub(r"(等|以及|包括|组成)$", "", value)
     return value.strip(" ：:，,。；;、")

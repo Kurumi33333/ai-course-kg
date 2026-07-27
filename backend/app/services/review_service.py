@@ -9,29 +9,47 @@ from app.models.extraction import ExtractionCandidateNode, ExtractionCandidateRe
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.schemas.common import NODE_TYPES, RELATION_TYPES
 from app.schemas.extraction import BulkAcceptRequest, CandidateNodeEdit, CandidateRelationEdit
-from app.schemas.knowledge import NodePayload, RelationPayload
 from app.services.knowledge_service import find_or_create_min_node
+from app.services.query import count_rows
 
 
-def list_candidate_nodes(db: Session, task_id: int, status: str | None, page: int, page_size: int) -> tuple[list[ExtractionCandidateNode], int]:
-    query = db.query(ExtractionCandidateNode).filter(ExtractionCandidateNode.task_id == task_id)
+def list_candidate_nodes(
+    db: Session, task_id: int, status: str | None, page: int, page_size: int
+) -> tuple[list[ExtractionCandidateNode], int]:
+    criteria = [ExtractionCandidateNode.task_id == task_id]
     if status:
-        query = query.filter(ExtractionCandidateNode.status == status)
-    total = query.count()
-    items = query.order_by(ExtractionCandidateNode.confidence.desc(), ExtractionCandidateNode.id).offset((page - 1) * page_size).limit(page_size).all()
-    return items, total
+        criteria.append(ExtractionCandidateNode.status == status)
+    total = count_rows(db, ExtractionCandidateNode, *criteria)
+    items = db.scalars(
+        select(ExtractionCandidateNode)
+        .where(*criteria)
+        .order_by(ExtractionCandidateNode.confidence.desc(), ExtractionCandidateNode.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return list(items), total
 
 
-def list_candidate_relations(db: Session, task_id: int, status: str | None, page: int, page_size: int) -> tuple[list[ExtractionCandidateRelation], int]:
-    query = db.query(ExtractionCandidateRelation).filter(ExtractionCandidateRelation.task_id == task_id)
+def list_candidate_relations(
+    db: Session, task_id: int, status: str | None, page: int, page_size: int
+) -> tuple[list[ExtractionCandidateRelation], int]:
+    criteria = [ExtractionCandidateRelation.task_id == task_id]
     if status:
-        query = query.filter(ExtractionCandidateRelation.status == status)
-    total = query.count()
-    items = query.order_by(ExtractionCandidateRelation.confidence.desc(), ExtractionCandidateRelation.id).offset((page - 1) * page_size).limit(page_size).all()
-    return items, total
+        criteria.append(ExtractionCandidateRelation.status == status)
+    total = count_rows(db, ExtractionCandidateRelation, *criteria)
+    items = db.scalars(
+        select(ExtractionCandidateRelation)
+        .where(*criteria)
+        .order_by(ExtractionCandidateRelation.confidence.desc(), ExtractionCandidateRelation.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return list(items), total
 
 
-def accept_node(db: Session, candidate_id: int, user_id: int, edit: CandidateNodeEdit | None = None) -> ExtractionCandidateNode:
+def accept_node(
+    db: Session, candidate_id: int, user_id: int, edit: CandidateNodeEdit | None = None
+) -> ExtractionCandidateNode:
     cand = _get_pending_node(db, candidate_id)
     payload = edit or CandidateNodeEdit(
         name=cand.name,
@@ -43,7 +61,11 @@ def accept_node(db: Session, candidate_id: int, user_id: int, edit: CandidateNod
     )
     if payload.type not in NODE_TYPES:
         raise bad_request("Invalid node type", "INVALID_NODE_TYPE")
-    node = db.scalar(select(KnowledgeNode).where(KnowledgeNode.course_id == cand.course_id, KnowledgeNode.name == payload.name))
+    node = db.scalar(
+        select(KnowledgeNode).where(
+            KnowledgeNode.course_id == cand.course_id, KnowledgeNode.name == payload.name
+        )
+    )
     if not node:
         node = KnowledgeNode(
             course_id=cand.course_id,
@@ -73,7 +95,9 @@ def accept_node(db: Session, candidate_id: int, user_id: int, edit: CandidateNod
     return cand
 
 
-def reject_node(db: Session, candidate_id: int, user_id: int, note: str | None) -> ExtractionCandidateNode:
+def reject_node(
+    db: Session, candidate_id: int, user_id: int, note: str | None
+) -> ExtractionCandidateNode:
     cand = _get_pending_node(db, candidate_id)
     cand.status = "rejected"
     cand.reviewed_by = user_id
@@ -84,7 +108,9 @@ def reject_node(db: Session, candidate_id: int, user_id: int, note: str | None) 
     return cand
 
 
-def accept_relation(db: Session, candidate_id: int, user_id: int, edit: CandidateRelationEdit | None = None) -> ExtractionCandidateRelation:
+def accept_relation(
+    db: Session, candidate_id: int, user_id: int, edit: CandidateRelationEdit | None = None
+) -> ExtractionCandidateRelation:
     cand = _get_pending_relation(db, candidate_id)
     source_name = edit.source_name if edit else cand.source_name
     target_name = edit.target_name if edit else cand.target_name
@@ -95,8 +121,12 @@ def accept_relation(db: Session, candidate_id: int, user_id: int, edit: Candidat
         raise bad_request("Invalid relation type", "INVALID_RELATION_TYPE")
     if source_name == target_name:
         raise bad_request("source and target cannot be same", "INVALID_RELATION")
-    source, created_source = find_or_create_min_node(db, cand.course_id, source_name, user_id, cand.resource_id, cand.id)
-    target, created_target = find_or_create_min_node(db, cand.course_id, target_name, user_id, cand.resource_id, cand.id)
+    source, created_source = find_or_create_min_node(
+        db, cand.course_id, source_name, user_id, cand.resource_id, cand.id
+    )
+    target, created_target = find_or_create_min_node(
+        db, cand.course_id, target_name, user_id, cand.resource_id, cand.id
+    )
     existing = db.scalar(
         select(KnowledgeRelation).where(
             KnowledgeRelation.course_id == cand.course_id,
@@ -140,7 +170,9 @@ def accept_relation(db: Session, candidate_id: int, user_id: int, edit: Candidat
     return cand
 
 
-def reject_relation(db: Session, candidate_id: int, user_id: int, note: str | None) -> ExtractionCandidateRelation:
+def reject_relation(
+    db: Session, candidate_id: int, user_id: int, note: str | None
+) -> ExtractionCandidateRelation:
     cand = _get_pending_relation(db, candidate_id)
     cand.status = "rejected"
     cand.reviewed_by = user_id
@@ -169,6 +201,7 @@ def bulk_accept(db: Session, task_id: int, payload: BulkAcceptRequest, user_id: 
                 accept_node(db, cand.id, user_id)
                 accepted_nodes += 1
             except Exception as exc:
+                db.rollback()
                 failed_nodes.append({"candidate_id": cand.id, "reason": str(exc)})
     if payload.include_relations:
         relations = db.scalars(
@@ -183,6 +216,7 @@ def bulk_accept(db: Session, task_id: int, payload: BulkAcceptRequest, user_id: 
                 accept_relation(db, cand.id, user_id)
                 accepted_relations += 1
             except Exception as exc:
+                db.rollback()
                 failed_relations.append({"candidate_id": cand.id, "reason": str(exc)})
     return {
         "accepted_nodes": accepted_nodes,

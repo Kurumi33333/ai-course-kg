@@ -18,6 +18,8 @@ withDefaults(defineProps<{
   autocomplete: undefined,
   required: false,
   disabled: false,
+  minLength: undefined,
+  maxLength: undefined,
 })
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -38,7 +40,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
         :minlength="minLength"
         :maxlength="maxLength"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-      />
+      >
     </span>
   </label>
 </template>

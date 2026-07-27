@@ -4,13 +4,25 @@ from app.core.deps import AdminUser, CurrentUser, DbSession
 from app.schemas.common import Page
 from app.schemas.knowledge import NodeDetail, NodePayload, NodeRead, NodeUpdate
 from app.services.graph_service import node_detail_groups
-from app.services.knowledge_service import create_node, delete_node, get_node, list_nodes, update_node
+from app.services.knowledge_service import (
+    create_node,
+    delete_node,
+    get_node,
+    list_nodes,
+    update_node,
+)
 
 router = APIRouter(tags=["nodes"])
 
 
 @router.get("/courses/{course_id}/nodes", response_model=Page[NodeRead])
-def nodes(course_id: int, _: CurrentUser, db: DbSession, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200)):
+def nodes(
+    course_id: int,
+    _: CurrentUser,
+    db: DbSession,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+):
     items, total = list_nodes(db, course_id, page, page_size)
     return Page(items=items, total=total, page=page, page_size=page_size)
 

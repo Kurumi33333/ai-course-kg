@@ -100,7 +100,11 @@ onBeforeUnmount(() => {
         :exit="{ opacity: 0 }"
         :transition="{ duration: motionTokens.duration.fast, ease: motionTokens.easing.standard }"
       >
-        <AppClickable class="app-sheet-backdrop" label="关闭面板" @click="close" />
+        <AppClickable
+          class="app-sheet-backdrop"
+          label="关闭面板"
+          @click="close"
+        />
         <motion.aside
           :ref="setPanelRef"
           class="app-sheet-panel"
@@ -117,10 +121,19 @@ onBeforeUnmount(() => {
         >
           <header class="app-sheet-header">
             <div>
-              <h2 :id="titleId">{{ title }}</h2>
-              <p v-if="description">{{ description }}</p>
+              <h2 :id="titleId">
+                {{ title }}
+              </h2>
+              <p v-if="description">
+                {{ description }}
+              </p>
             </div>
-            <AppIconButton icon="x" label="关闭面板" variant="ghost" @click="close" />
+            <AppIconButton
+              icon="x"
+              label="关闭面板"
+              variant="ghost"
+              @click="close"
+            />
           </header>
           <div class="app-sheet-content">
             <slot />

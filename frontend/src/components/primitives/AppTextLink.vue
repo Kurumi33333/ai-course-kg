@@ -11,9 +11,16 @@ defineProps<{
 
 <template>
   <Pressable mode="button">
-    <RouterLink class="app-text-link" :to="to" :aria-label="label">
+    <RouterLink
+      class="app-text-link"
+      :to="to"
+      :aria-label="label"
+    >
       <slot />
-      <AppIcon name="next" :size="14" />
+      <AppIcon
+        name="next"
+        :size="14"
+      />
     </RouterLink>
   </Pressable>
 </template>

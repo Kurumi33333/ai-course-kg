@@ -14,7 +14,7 @@ def validate_node(raw: dict, segment_by_index: dict[int, dict]) -> dict | None:
     confidence = clamp_confidence(raw.get("confidence", 0))
     content = segment_by_index[segment_index]["content"]
     if evidence not in content:
-        confidence = clamp_confidence(confidence - 0.2)
+        return None
     if len(name) > 40:
         confidence = clamp_confidence(confidence - 0.1)
     return {
@@ -35,7 +35,13 @@ def validate_relation(raw: dict, segment_by_index: dict[int, dict]) -> dict | No
     relation_type = str(raw.get("relation_type") or "").strip()
     evidence = str(raw.get("evidence_text") or "").strip()
     segment_index = raw.get("source_segment_index")
-    if not source or not target or source == target or relation_type not in RELATION_TYPES or not evidence:
+    if (
+        not source
+        or not target
+        or source == target
+        or relation_type not in RELATION_TYPES
+        or not evidence
+    ):
         return None
     if segment_index not in segment_by_index:
         return None

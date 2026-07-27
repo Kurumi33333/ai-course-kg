@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { EdgeEvent, Graph, NodeEvent } from '@antv/g6'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { graphDesign, graphPalette } from '../../design/tokens'
 import type { GraphEdge, GraphNode } from '../../types'
+import { EdgeEvent, Graph, NodeEvent } from '../../vendor/g6Runtime'
 
 const props = defineProps<{
   nodes: GraphNode[]
   edges: GraphEdge[]
   highlightedNodeIds?: number[]
-  layoutMode?: 'force' | 'preset'
+  layoutMode?: 'circular' | 'force' | 'preset'
   appearance?: 'default' | 'soft' | 'cluster'
 }>()
 const emit = defineEmits<{ nodeClick: [nodeId: number]; edgeClick: [relationId: number] }>()
@@ -48,11 +48,11 @@ async function renderGraph() {
             x: visualNode.x,
             y: visualNode.y,
             size: isPreset
-              ? visualNode.size || [graphDesign.demoNodeWidth, graphDesign.demoNodeHeight]
+              ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
               : node.type === '章节'
                 ? graphDesign.forceNodeSize
                 : graphDesign.forceNodeSize - 8,
-            radius: visualNode.central ? graphDesign.demoCenterNodeRadius : graphDesign.demoNodeRadius,
+            radius: visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius,
             fill: visualNode.central || highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`) ? graphPalette.central : visualNode.color || nodeColor(node.type),
             stroke: isSoft && !visualNode.central ? graphPalette.softNodeStroke : graphPalette.nodeStroke,
             lineWidth: isSoft ? 1.2 : isPreset ? 3 : 2,
@@ -87,7 +87,11 @@ async function renderGraph() {
       }),
     },
     behaviors: ['drag-canvas', 'zoom-canvas', 'drag-element', 'hover-activate'],
-    ...(isPreset ? {} : { layout: { type: 'force', preventOverlap: true, nodeSize: graphDesign.forceNodeSize } }),
+    ...(isPreset ? {} : {
+      layout: props.layoutMode === 'circular'
+        ? { type: 'circular', preventOverlap: true, nodeSize: graphDesign.forceNodeSize }
+        : { type: 'force', preventOverlap: true, nodeSize: graphDesign.forceNodeSize },
+    }),
     animation: false,
   })
   graph = localGraph
@@ -145,5 +149,8 @@ defineExpose({ zoomIn, zoomOut, fitView })
 </script>
 
 <template>
-  <div ref="container" class="knowledge-graph-canvas" />
+  <div
+    ref="container"
+    class="knowledge-graph-canvas"
+  />
 </template>

@@ -24,7 +24,9 @@ def build_segments_text(segments: list[dict]) -> str:
     return "\n\n---\n\n".join(parts)
 
 
-def build_extraction_messages(course_name: str, resource_name: str, batch_index: int, segments: list[dict]) -> list[dict]:
+def build_extraction_messages(
+    course_name: str, resource_name: str, batch_index: int, segments: list[dict]
+) -> list[dict]:
     return [
         {"role": "system", "content": KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT},
         {

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
+import AppAvatar from '../components/primitives/AppAvatar.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
@@ -37,30 +38,38 @@ function logout() {
       <PageContainer class="profile-page-container">
         <header class="profile-page-hero">
           <div class="profile-page-heading">
-            <span class="profile-eyebrow"><AppIcon name="users" :size="15" />账户与权限</span>
+            <span class="profile-eyebrow"><AppIcon
+              name="users"
+              :size="15"
+            />账户与权限</span>
             <h1>个人中心</h1>
             <p>查看当前登录账号、系统权限和会话状态。</p>
           </div>
-          <StatusBadge :value="statusLabel" :tone="auth.user?.is_active ? 'success' : 'danger'" />
+          <StatusBadge
+            :value="statusLabel"
+            :tone="auth.user?.is_active ? 'success' : 'danger'"
+          />
         </header>
 
-        <div class="profile-workspace">
-          <section class="profile-identity-card">
-            <img src="/images/student-avatar.jpg" alt="用户头像" />
-            <span class="profile-role-label">{{ roleLabel }}</span>
-            <h2>{{ auth.user?.username || '未登录用户' }}</h2>
-            <p>{{ auth.user?.email || '未绑定邮箱' }}</p>
-            <div class="profile-identity-status">
-              <span><i />当前会话已验证</span>
-              <small>账号 ID {{ auth.user?.id ?? '—' }}</small>
+        <section class="profile-account-panel">
+          <header class="profile-account-identity">
+            <AppAvatar :name="auth.user?.username || '未登录用户'" />
+            <div>
+              <span class="profile-role-label">{{ roleLabel }}</span>
+              <h2>{{ auth.user?.username || '未登录用户' }}</h2>
+              <p>{{ auth.user?.email || '未绑定邮箱' }}</p>
             </div>
-          </section>
+            <span class="profile-account-status"><i />{{ statusLabel }}</span>
+          </header>
 
-          <div class="profile-detail-stack">
-            <section class="profile-detail-panel">
+          <div class="profile-account-sections">
+            <section class="profile-settings-section">
               <div class="profile-panel-header">
-                <div><span class="section-eyebrow">基本资料</span><h2>账号信息</h2></div>
-                <AppIcon name="userCheck" :size="21" />
+                <div><span class="section-eyebrow">个人资料</span><h2>账号信息</h2></div>
+                <AppIcon
+                  name="userCheck"
+                  :size="21"
+                />
               </div>
               <dl class="profile-detail-list">
                 <div><dt>用户名</dt><dd>{{ auth.user?.username || '—' }}</dd></div>
@@ -70,28 +79,47 @@ function logout() {
               </dl>
             </section>
 
-            <section class="profile-permission-panel">
-              <div class="profile-permission-icon"><AppIcon name="userCheck" :size="23" /></div>
+            <section class="profile-settings-section profile-permission-panel">
+              <div class="profile-permission-icon">
+                <AppIcon
+                  name="userCheck"
+                  :size="23"
+                />
+              </div>
               <div>
-                <span class="section-eyebrow">访问权限</span>
-                <h2>{{ roleLabel }}权限</h2>
+                <span class="section-eyebrow">权限管理</span>
+                <h2>{{ roleLabel }}访问范围</h2>
                 <p>{{ permissionDescription }}</p>
               </div>
-              <AppCardLink v-if="auth.isAdmin" class="profile-admin-link" to="/users" label="进入用户管理">
-                <span>管理系统用户 <AppIcon name="next" :size="15" /></span>
+              <AppCardLink
+                v-if="auth.isAdmin"
+                class="profile-admin-link"
+                to="/users"
+                label="进入用户管理"
+              >
+                <span>管理系统用户 <AppIcon
+                  name="next"
+                  :size="15"
+                /></span>
               </AppCardLink>
             </section>
-
-            <section class="profile-session-panel">
-              <div>
-                <span class="section-eyebrow">登录会话</span>
-                <h2>会话与安全</h2>
-                <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
-              </div>
-              <AppButton icon="logout" variant="secondary" @click="logout">退出登录</AppButton>
-            </section>
           </div>
-        </div>
+
+          <footer class="profile-session-panel">
+            <div>
+              <span class="section-eyebrow">安全</span>
+              <h2>退出当前设备</h2>
+              <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
+            </div>
+            <AppButton
+              icon="logout"
+              variant="danger-outline"
+              @click="logout"
+            >
+              退出登录
+            </AppButton>
+          </footer>
+        </section>
       </PageContainer>
     </MotionPage>
   </AppLayout>

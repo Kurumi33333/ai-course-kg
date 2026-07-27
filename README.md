@@ -31,10 +31,18 @@ Frontend default URL: `http://localhost:5173`
 
 ## Verification
 
+首次安装开发工具：
+
 ```powershell
-python -m compileall backend\app
-cd frontend
-pnpm build
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 ```
+
+完整质量门禁：
+
+```powershell
+.\scripts\verify.ps1
+```
+
+门禁包含 Ruff lint/format、Pyright、pytest、Python 字节码编译、Vue ESLint、TypeScript 检查和生产构建。
 
 开发环境默认使用 `backend/course_kg.db`，无需安装或启动独立数据库。

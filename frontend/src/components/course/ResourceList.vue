@@ -26,21 +26,46 @@ function resourceIcon(fileType: string) {
   if (fileType === 'mp4') return 'resourceVideo'
   return 'file'
 }
+
+function resourceTone(fileType: string) {
+  if (fileType === 'link') return 'link'
+  if (fileType === 'pptx') return 'presentation'
+  if (fileType === 'mp4') return 'video'
+  return 'document'
+}
 </script>
 
 <template>
   <div class="resource-list">
-    <article v-for="resource in resources" :key="resource.id" class="resource-row">
-      <span class="resource-file-icon"><AppIcon :name="resourceIcon(resource.file_type)" /></span>
+    <article
+      v-for="resource in resources"
+      :key="resource.id"
+      class="resource-row"
+    >
+      <span
+        class="resource-file-icon"
+        :data-tone="resourceTone(resource.file_type)"
+      >
+        <AppIcon :name="resourceIcon(resource.file_type)" />
+      </span>
       <span class="resource-row-copy">
         <strong>{{ resource.original_filename }}</strong>
         <span>
-          <StatusBadge :value="resource.file_type" tone="muted" />
+          <StatusBadge
+            :value="resource.file_type"
+            tone="muted"
+          />
           <StatusBadge :value="resource.parse_status" />
         </span>
       </span>
       <span class="resource-row-meta"><strong>{{ fileSize(resource.file_size) }}</strong><small>{{ uploadedAt(resource.created_at) }} 上传</small></span>
-      <AppButton icon="sparkles" variant="secondary" :disabled="!canExtract(resource.parse_status)" :loading="extractingId === resource.id" @click="$emit('extract', resource)">
+      <AppButton
+        icon="sparkles"
+        variant="secondary"
+        :disabled="!canExtract(resource.parse_status)"
+        :loading="extractingId === resource.id"
+        @click="$emit('extract', resource)"
+      >
         智能抽取
       </AppButton>
     </article>

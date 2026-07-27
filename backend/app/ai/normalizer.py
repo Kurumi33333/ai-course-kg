@@ -1,4 +1,5 @@
 import re
+from typing import Any
 
 
 def normalize_node_name(name: str) -> str:
@@ -21,5 +22,9 @@ def keywords_text(keywords: list[str] | None) -> str | None:
     return ",".join(deduped) if deduped else None
 
 
-def clamp_confidence(value: float) -> float:
-    return max(0.0, min(1.0, round(float(value), 4)))
+def clamp_confidence(value: Any) -> float:
+    try:
+        confidence = float(value)
+    except (TypeError, ValueError):
+        confidence = 0.0
+    return max(0.0, min(1.0, round(confidence, 4)))

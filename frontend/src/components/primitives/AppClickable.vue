@@ -8,8 +8,16 @@ const attrs = useAttrs()
 </script>
 
 <template>
-  <Pressable class="w-full" :mode="mode || 'button'">
-    <button v-bind="attrs" type="button" :aria-label="label" :aria-expanded="expanded">
+  <Pressable
+    class="w-full"
+    :mode="mode || 'button'"
+  >
+    <button
+      v-bind="attrs"
+      type="button"
+      :aria-label="label"
+      :aria-expanded="expanded"
+    >
       <slot />
     </button>
   </Pressable>

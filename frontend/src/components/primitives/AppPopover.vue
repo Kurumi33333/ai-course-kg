@@ -57,9 +57,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="root" class="app-popover">
+  <span
+    ref="root"
+    class="app-popover"
+  >
     <span class="app-popover-trigger">
-      <AppButton :icon="icon" :expanded="open" variant="secondary" @click="setOpen(!open)">{{ label }}</AppButton>
+      <AppButton
+        :icon="icon"
+        :expanded="open"
+        variant="secondary"
+        @click="setOpen(!open)"
+      >{{ label }}</AppButton>
     </span>
     <AnimatePresence>
       <motion.div
