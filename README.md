@@ -16,6 +16,12 @@ copy .env.example .env
 ..\.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
+一键启动前后端：
+
+```powershell
+.\scripts\dev.ps1
+```
+
 API health check: `GET http://localhost:8000/api/health`
 
 ## Frontend
