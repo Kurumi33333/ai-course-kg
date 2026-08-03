@@ -1,0 +1,120 @@
+- generic [ref=f1e657]:
+  - complementary [ref=f1e658]:
+    - link [ref=f1e659] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e666]:
+      - generic [ref=f1e667]:
+        - link "概览" [ref=f1e668] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e672] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e675]:
+        - link "资料与抽取" [ref=f1e676] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e679] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e685] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e690]:
+        - link "全局搜索" [ref=f1e691] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e695] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e701] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e708] [cursor=pointer]:
+      - strong [ref=f1e709]: A
+  - main [ref=f1e710]:
+    - generic [ref=f1e711]:
+      - generic [ref=f1e712]: 课程资源
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f1e713] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f1e720] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e721]: A
+    - main [ref=f1e722]:
+      - generic [ref=f1e723]:
+        - generic [ref=f1e724]:
+          - generic [ref=f1e727]:
+            - generic [ref=f1e728]: 课程资源
+            - heading "人工智能基础" [level=1] [ref=f1e731]
+            - paragraph [ref=f1e732]: 集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。
+          - generic [ref=f1e734]:
+            - button "Choose File" [ref=f1e735]
+            - button "上传资源" [ref=f1e737] [cursor=pointer]
+        - navigation "课程建设流程" [ref=f1e741]:
+          - link "准备资料" [ref=f1e743] [cursor=pointer]:
+            - /url: /courses/1#resources
+            - generic [ref=f1e744]: "01"
+            - generic [ref=f1e748]:
+              - strong [ref=f1e749]: 准备资料
+              - generic [ref=f1e750]: 4 份资源已就绪
+          - link "抽取与审核" [ref=f1e754] [cursor=pointer]:
+            - /url: /courses/1#extraction
+            - generic [ref=f1e755]: "02"
+            - generic [ref=f1e760]:
+              - strong [ref=f1e761]: 抽取与审核
+              - generic [ref=f1e762]: 16 个知识点已确认
+          - link "浏览知识图谱" [ref=f1e766] [cursor=pointer]:
+            - /url: /courses/1/graph
+            - generic [ref=f1e767]: "03"
+            - generic [ref=f1e773]:
+              - strong [ref=f1e774]: 浏览知识图谱
+              - generic [ref=f1e775]: 查看结构与关系
+        - generic [ref=f1e778]:
+          - generic [ref=f1e779]:
+            - generic [ref=f1e780]:
+              - text: 资源库
+              - heading "课程资料" [level=2] [ref=f1e781]
+              - paragraph [ref=f1e782]: 支持 TXT、DOCX 与 PDF，解析完成后可发起智能抽取。
+            - generic "资源概览" [ref=f1e783]:
+              - generic [ref=f1e784]:
+                - strong [ref=f1e785]: "4"
+                - generic [ref=f1e786]: 全部资源
+              - generic [ref=f1e787]:
+                - strong [ref=f1e788]: "4"
+                - generic [ref=f1e789]: 可抽取
+              - generic [ref=f1e790]:
+                - strong [ref=f1e791]: 333.3 MB
+                - generic [ref=f1e792]: 总容量
+          - generic [ref=f1e793]:
+            - article [ref=f1e794]:
+              - generic [ref=f1e799]:
+                - strong [ref=f1e800]: 深度学习与神经网络入门指南
+                - generic [ref=f1e801]:
+                  - generic [ref=f1e802]: 网页链接
+                  - generic [ref=f1e803]: 已完成
+              - generic [ref=f1e804]:
+                - strong [ref=f1e805]: 1 KB
+                - generic [ref=f1e806]: 05/18 上传
+              - button "智能抽取" [disabled] [ref=f1e808]
+            - article [ref=f1e812]:
+              - generic [ref=f1e817]:
+                - strong [ref=f1e818]: 神经网络结构与训练.pptx
+                - generic [ref=f1e819]:
+                  - generic [ref=f1e820]: 演示文稿
+                  - generic [ref=f1e821]: 已完成
+              - generic [ref=f1e822]:
+                - strong [ref=f1e823]: 8.7 MB
+                - generic [ref=f1e824]: 05/15 上传
+              - button "智能抽取" [disabled] [ref=f1e826]
+            - article [ref=f1e830]:
+              - generic [ref=f1e835]:
+                - strong [ref=f1e836]: 神经网络原理与实现（视频课）
+                - generic [ref=f1e837]:
+                  - generic [ref=f1e838]: 视频
+                  - generic [ref=f1e839]: 已完成
+              - generic [ref=f1e840]:
+                - strong [ref=f1e841]: 320.5 MB
+                - generic [ref=f1e842]: 05/12 上传
+              - button "智能抽取" [disabled] [ref=f1e844]
+            - article [ref=f1e848]:
+              - generic [ref=f1e853]:
+                - strong [ref=f1e854]: 人工智能基础课程讲义.pdf
+                - generic [ref=f1e855]:
+                  - generic [ref=f1e856]: PDF 文档
+                  - generic [ref=f1e857]: 已完成
+              - generic [ref=f1e858]:
+                - strong [ref=f1e859]: 4.1 MB
+                - generic [ref=f1e860]: 07/20 上传
+              - button "智能抽取" [disabled] [ref=f1e862]

@@ -142,6 +142,7 @@ onMounted(load)
                 icon="bookmark"
                 size="hero"
                 variant="secondary-outline"
+                :pressed="saved"
                 @click="saved = !saved"
               >
                 {{ saved ? '已保存' : '保存路径' }}

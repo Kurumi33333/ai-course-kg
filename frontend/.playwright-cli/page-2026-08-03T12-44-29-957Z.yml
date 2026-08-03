@@ -1,0 +1,132 @@
+- generic [ref=f1e1280]:
+  - complementary [ref=f1e1281]:
+    - link [ref=f1e1282] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e1289]:
+      - generic [ref=f1e1290]:
+        - link "概览" [ref=f1e1291] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e1295] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e1298]:
+        - link "资料与抽取" [ref=f1e1299] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e1302] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e1308] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e1313]:
+        - link "全局搜索" [ref=f1e1314] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e1318] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e1324] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e1331] [cursor=pointer]:
+      - strong [ref=f1e1332]: A
+  - main [ref=f1e1333]:
+    - generic [ref=f1e1334]:
+      - generic [ref=f1e1335]: 学习路径
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f1e1336] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f1e1343] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e1344]: A
+    - main [ref=f1e1345]:
+      - generic [ref=f1e1346]:
+        - generic [ref=f1e1347]:
+          - generic [ref=f1e1348]:
+            - generic [ref=f1e1349]: 智能学习规划
+            - generic [ref=f1e1353]:
+              - heading "掌握深度学习" [level=1] [ref=f1e1354]
+              - generic [ref=f1e1355]: 系统推荐
+            - paragraph [ref=f1e1356]: 从“线性代数”开始，依次完成 4 个步骤，最终掌握“深度学习”。
+          - generic [ref=f1e1357]:
+            - link "开始学习路径" [ref=f1e1359] [cursor=pointer]:
+              - /url: /nodes/5
+              - generic [ref=f1e1360]: 开始第一步
+            - button "保存路径" [ref=f1e1364] [cursor=pointer]
+        - region "路径概览" [ref=f1e1367]:
+          - generic [ref=f1e1373]:
+            - strong [ref=f1e1374]: 4 步
+            - generic [ref=f1e1375]: 学习顺序
+          - generic [ref=f1e1382]:
+            - strong [ref=f1e1383]: 3 个
+            - generic [ref=f1e1384]: 前置知识点
+          - generic [ref=f1e1388]:
+            - strong [ref=f1e1389]: 3 章
+            - generic [ref=f1e1390]: 涉及范围
+          - generic [ref=f1e1396]:
+            - strong [ref=f1e1397]: 概念
+            - generic [ref=f1e1398]: 目标类型
+        - generic [ref=f1e1399]:
+          - generic [ref=f1e1400]:
+            - generic [ref=f1e1401]:
+              - generic [ref=f1e1402]:
+                - text: 按顺序完成
+                - heading "学习路线" [level=2] [ref=f1e1403]
+              - generic [ref=f1e1404]: 点击任一步查看知识与资料
+            - list [ref=f1e1405]:
+              - listitem [ref=f1e1406]:
+                - generic [ref=f1e1407]: "1"
+                - link "学习第 1 步：线性代数" [ref=f1e1409] [cursor=pointer]:
+                  - /url: /nodes/5
+                  - generic [ref=f1e1410]:
+                    - generic [ref=f1e1411]:
+                      - generic [ref=f1e1412]:
+                        - generic [ref=f1e1413]: 预备知识
+                        - heading "线性代数" [level=3] [ref=f1e1414]
+                      - generic [ref=f1e1415]: 基础知识
+                    - paragraph [ref=f1e1416]: 描述向量、矩阵与线性变换的数学基础。
+                    - generic [ref=f1e1417]: 查看知识点
+              - listitem [ref=f1e1420]:
+                - generic [ref=f1e1421]: "2"
+                - link "学习第 2 步：概率论" [ref=f1e1423] [cursor=pointer]:
+                  - /url: /nodes/6
+                  - generic [ref=f1e1424]:
+                    - generic [ref=f1e1425]:
+                      - generic [ref=f1e1426]:
+                        - generic [ref=f1e1427]: 预备知识
+                        - heading "概率论" [level=3] [ref=f1e1428]
+                      - generic [ref=f1e1429]: 基础知识
+                    - paragraph [ref=f1e1430]: 研究随机现象及其规律的数学工具。
+                    - generic [ref=f1e1431]: 查看知识点
+              - listitem [ref=f1e1434]:
+                - generic [ref=f1e1435]: "3"
+                - link "学习第 3 步：机器学习" [ref=f1e1437] [cursor=pointer]:
+                  - /url: /nodes/2
+                  - generic [ref=f1e1438]:
+                    - generic [ref=f1e1439]:
+                      - generic [ref=f1e1440]:
+                        - generic [ref=f1e1441]: 第二章
+                        - heading "机器学习" [level=3] [ref=f1e1442]
+                      - generic [ref=f1e1443]: 概念
+                    - paragraph [ref=f1e1444]: 通过数据和经验自动改进性能的方法。
+                    - generic [ref=f1e1445]: 查看知识点
+              - listitem [ref=f1e1448]:
+                - generic [ref=f1e1449]: "4"
+                - link "学习第 4 步：深度学习" [ref=f1e1451] [cursor=pointer]:
+                  - /url: /nodes/3
+                  - generic [ref=f1e1452]:
+                    - generic [ref=f1e1453]:
+                      - generic [ref=f1e1454]:
+                        - generic [ref=f1e1455]: 第五章
+                        - heading "深度学习" [level=3] [ref=f1e1456]
+                      - generic [ref=f1e1457]: 学习目标
+                    - paragraph [ref=f1e1458]: 使用多层神经网络学习复杂表征的方法。
+                    - generic [ref=f1e1459]: 查看知识点
+          - complementary [ref=f1e1462]:
+            - generic [ref=f1e1463]:
+              - generic [ref=f1e1469]:
+                - text: 最终目标
+                - heading "深度学习" [level=2] [ref=f1e1470]
+                - paragraph [ref=f1e1471]: 使用多层神经网络学习复杂表征的方法。
+              - generic [ref=f1e1472]:
+                - generic [ref=f1e1473]:
+                  - term [ref=f1e1474]: 知识类型
+                  - definition [ref=f1e1475]: 概念
+                - generic [ref=f1e1476]:
+                  - term [ref=f1e1477]: 所属章节
+                  - definition [ref=f1e1478]: 第五章
+              - paragraph [ref=f1e1482]: 按顺序完成每一步，再进入目标节点，可减少知识断层。
+              - button "导出路径" [ref=f1e1484] [cursor=pointer]

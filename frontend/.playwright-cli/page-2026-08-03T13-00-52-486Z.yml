@@ -1,0 +1,105 @@
+- generic [ref=f8e3]:
+  - complementary [ref=f8e4]:
+    - link "课程知识图谱系统" [ref=f8e5] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f8e13]:
+      - generic [ref=f8e14]:
+        - generic [ref=f8e15]: 工作台
+        - link "概览" [ref=f8e17] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f8e22] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f8e26]:
+        - generic [ref=f8e27]:
+          - generic [ref=f8e28]: 当前课程
+          - generic [ref=f8e29]: 人工智能基础
+        - link "资料与抽取" [ref=f8e30] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f8e34] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f8e41] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f8e47]:
+        - generic [ref=f8e48]: 工具
+        - link "全局搜索" [ref=f8e50] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f8e55] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f8e62] [cursor=pointer]:
+          - /url: /users
+    - button "admin admin@example.com" [ref=f8e70] [cursor=pointer]:
+      - strong [ref=f8e71]: A
+      - generic [ref=f8e72]:
+        - strong [ref=f8e73]: admin
+        - generic [ref=f8e74]: admin@example.com
+  - main [ref=f8e77]:
+    - generic [ref=f8e78]:
+      - generic [ref=f8e79]: 知识图谱
+      - link "打开个人中心" [ref=f8e82] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f8e83]: A
+    - main [ref=f8e84]:
+      - generic [ref=f8e85]:
+        - generic [ref=f8e86]:
+          - generic [ref=f8e87]:
+            - generic [ref=f8e88]: 知识空间
+            - heading "人工智能基础" [level=1] [ref=f8e94]
+            - paragraph [ref=f8e95]: 探索课程概念、算法与关系，拖动、缩放或搜索定位知识点。
+          - generic "图谱概览" [ref=f8e96]:
+            - generic [ref=f8e97]:
+              - strong [ref=f8e98]: "16"
+              - generic [ref=f8e99]: 知识点
+            - generic [ref=f8e100]:
+              - strong [ref=f8e101]: "25"
+              - generic [ref=f8e102]: 知识关系
+        - navigation "课程建设流程" [ref=f8e103]:
+          - link "准备资料" [ref=f8e105] [cursor=pointer]:
+            - /url: /courses/1#resources
+            - generic [ref=f8e106]: "01"
+            - generic [ref=f8e110]:
+              - strong [ref=f8e111]: 准备资料
+              - generic [ref=f8e112]: 4 份资源已就绪
+          - link "抽取与审核" [ref=f8e116] [cursor=pointer]:
+            - /url: /courses/1#extraction
+            - generic [ref=f8e117]: "02"
+            - generic [ref=f8e122]:
+              - strong [ref=f8e123]: 抽取与审核
+              - generic [ref=f8e124]: 16 个知识点已确认
+          - link "浏览知识图谱" [ref=f8e128] [cursor=pointer]:
+            - /url: /courses/1/graph
+            - generic [ref=f8e129]: "03"
+            - generic [ref=f8e135]:
+              - strong [ref=f8e136]: 浏览知识图谱
+              - generic [ref=f8e137]: 查看结构与关系
+        - generic [ref=f8e140]:
+          - generic [ref=f8e141]:
+            - generic [ref=f8e145]:
+              - generic [ref=f8e146]: 当前课程
+              - combobox "当前课程" [ref=f8e147]:
+                - option "操作系统"
+                - option "数据库原理"
+                - option "计算机网络"
+                - option "机器学习"
+                - option "数据结构"
+                - option "人工智能基础" [selected]
+            - textbox [ref=f8e154]:
+              - /placeholder: 搜索知识点、概念、算法...
+            - generic [ref=f8e155]:
+              - generic [ref=f8e156]: 布局
+              - combobox "图谱布局" [ref=f8e157]:
+                - option "环形布局" [selected]
+                - option "力导布局"
+            - button "筛选" [ref=f8e163] [cursor=pointer]
+            - button "刷新图谱" [ref=f8e167] [cursor=pointer]
+            - button "全屏查看" [active] [ref=f8e174] [cursor=pointer]
+          - generic [ref=f8e180]:
+            - generic [ref=f8e183]:
+              - button "放大" [ref=f8e185] [cursor=pointer]
+              - button "缩小" [ref=f8e190] [cursor=pointer]
+              - button "居中" [ref=f8e195] [cursor=pointer]
+            - generic [ref=f8e198]:
+              - generic [ref=f8e199]: 概念
+              - generic [ref=f8e201]: 算法
+              - generic [ref=f8e203]: 模型
+              - generic [ref=f8e205]: 应用
+              - generic [ref=f8e207]: 章节

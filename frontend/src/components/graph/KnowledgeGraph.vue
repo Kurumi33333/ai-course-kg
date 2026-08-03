@@ -23,7 +23,13 @@ type VisualGraphNode = GraphNode & {
   size?: [number, number]
   central?: boolean
 }
-type VisualGraphEdge = GraphEdge & { color?: string; lineWidth?: number }
+type VisualGraphEdge = GraphEdge & { lineWidth?: number }
+
+function fitGraphView(instance: Graph | null) {
+  if (!instance) return
+  instance.fitView()
+  instance.fitCenter()
+}
 
 async function renderGraph() {
   const version = ++renderVersion
@@ -36,6 +42,7 @@ async function renderGraph() {
   const localGraph = new Graph({
     container: container.value,
     autoFit: 'view',
+    padding: graphDesign.viewportPadding,
     data: {
       nodes: props.nodes.map((node) => {
         const visualNode = node as VisualGraphNode
@@ -59,7 +66,8 @@ async function renderGraph() {
             labelFill: isPreset && (!isSoft || visualNode.central) ? graphPalette.labelOnColor : graphPalette.label,
             labelFontSize: isPreset ? 13 : 12,
             labelFontWeight: visualNode.central ? 800 : 700,
-            labelPlacement: 'center',
+            labelPlacement: isPreset ? 'center' : 'bottom',
+            labelOffsetY: isPreset ? 0 : graphDesign.nodeLabelOffset,
             labelTextAlign: 'center',
             labelTextBaseline: 'middle',
             labelZIndex: 2,
@@ -75,13 +83,14 @@ async function renderGraph() {
           id: edge.id,
           source: edge.source,
           target: edge.target,
+          type: 'line',
           data: edge,
           style: {
-          labelText: isPreset ? '' : edge.label,
-          endArrow: true,
-          stroke: visualEdge.color || edgeColor(edge.relation_type),
-          lineWidth: visualEdge.lineWidth || (edge.relation_type === '前置关系' ? 2.4 : 1.6),
-          opacity: isPreset ? 0.82 : 1,
+            labelText: '',
+            endArrow: true,
+            stroke: edgeColor(edge.relation_type),
+            lineWidth: visualEdge.lineWidth || (edge.relation_type === '前置关系' ? 2.4 : 1.6),
+            opacity: isPreset ? 0.82 : 1,
           },
         }
       }),
@@ -89,13 +98,26 @@ async function renderGraph() {
     behaviors: ['drag-canvas', 'zoom-canvas', 'drag-element', 'hover-activate'],
     ...(isPreset ? {} : {
       layout: props.layoutMode === 'circular'
-        ? { type: 'circular', preventOverlap: true, nodeSize: graphDesign.forceNodeSize }
-        : { type: 'force', preventOverlap: true, nodeSize: graphDesign.forceNodeSize },
+        ? {
+          type: 'circular',
+          preventOverlap: true,
+          nodeSize: graphDesign.forceNodeSize,
+          radius: graphDesign.circularRadius,
+        }
+        : {
+          type: 'force',
+          preventOverlap: true,
+          nodeSize: graphDesign.forceNodeSize,
+          linkDistance: graphDesign.forceLinkDistance,
+          nodeStrength: graphDesign.forceNodeStrength,
+          edgeStrength: graphDesign.forceEdgeStrength,
+        },
     }),
     animation: false,
   })
   graph = localGraph
   await localGraph.render()
+  fitGraphView(localGraph)
   if (props.appearance === 'cluster') await localGraph.translateBy([0, graphDesign.clusterViewportOffsetY], false)
   if (version !== renderVersion) {
     localGraph.destroy()
@@ -139,7 +161,7 @@ function zoomOut() {
 }
 
 function fitView() {
-  ;(graph as unknown as { fitView?: () => void })?.fitView?.()
+  fitGraphView(graph)
 }
 
 watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode, props.appearance], renderGraph, { deep: true })

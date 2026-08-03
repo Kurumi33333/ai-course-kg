@@ -11,7 +11,9 @@ import AppCardLink from '../components/primitives/AppCardLink.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
+import AppMetricStrip from '../components/primitives/AppMetricStrip.vue'
 import AppSheet from '../components/primitives/AppSheet.vue'
+import AppFormField from '../components/primitives/AppFormField.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import CourseCard from '../components/course/CourseCard.vue'
 import { useAuthStore } from '../stores/auth.store'
@@ -37,10 +39,10 @@ const totals = computed(() => courseStore.courses.reduce(
   { resources: 0, nodes: 0, relations: 0 },
 ))
 const stats = computed(() => [
-  { icon: 'book', label: '全部课程', value: courseStore.courses.length, tone: 'blue' },
-  { icon: 'file', label: '课程资源', value: totals.value.resources, tone: 'purple' },
-  { icon: 'check', label: '知识点', value: totals.value.nodes, tone: 'green' },
-  { icon: 'relation', label: '知识关系', value: totals.value.relations, tone: 'blue' },
+  { icon: 'book', label: '全部课程', value: courseStore.courses.length },
+  { icon: 'file', label: '课程资源', value: totals.value.resources },
+  { icon: 'check', label: '知识点', value: totals.value.nodes },
+  { icon: 'relation', label: '知识关系', value: totals.value.relations },
 ])
 const remainingCourses = computed(() => courseStore.coursesByKnowledgeSize.filter(
   (course) => course.id !== courseStore.featuredCourse?.id,
@@ -122,25 +124,10 @@ onMounted(load)
           v-else
           class="course-management-stack"
         >
-          <section
-            class="dashboard-stat-grid"
-            aria-label="课程概览"
-          >
-            <article
-              v-for="item in stats"
-              :key="item.label"
-              class="dashboard-stat-card"
-            >
-              <span
-                class="dashboard-stat-icon"
-                :data-tone="item.tone"
-              ><AppIcon
-                :name="item.icon"
-                :size="27"
-              /></span>
-              <span><strong>{{ item.value }}</strong><small>{{ item.label }}</small></span>
-            </article>
-          </section>
+          <AppMetricStrip
+            :items="stats"
+            label="课程概览"
+          />
 
           <section
             v-if="courseStore.featuredCourse"
@@ -158,7 +145,7 @@ onMounted(load)
               <article class="course-feature-card">
                 <CourseCover
                   class="course-feature-cover"
-                  :src="courseStore.featuredCourse.cover_url"
+                  :course="courseStore.featuredCourse"
                 />
                 <span class="course-feature-copy">
                   <small>{{ courseStore.featuredCourse.code || '重点课程' }}</small>
@@ -209,31 +196,27 @@ onMounted(load)
           v-if="createError"
           :message="createError"
         />
-        <label>
-          <span>课程名称</span>
-          <input
-            v-model="name"
-            class="field"
-            placeholder="例如：人工智能基础"
-            required
-          >
-        </label>
-        <label>
-          <span>课程代码</span>
-          <input
-            v-model="code"
-            class="field"
-            placeholder="例如：AI-101"
-          >
-        </label>
-        <label>
-          <span>课程描述</span>
-          <textarea
-            v-model="description"
-            class="field course-description-field"
-            placeholder="简要说明课程目标与主要内容"
-          />
-        </label>
+        <AppFormField
+          id="course-name"
+          v-model="name"
+          label="课程名称"
+          placeholder="例如：人工智能基础"
+          required
+        />
+        <AppFormField
+          id="course-code"
+          v-model="code"
+          label="课程代码"
+          placeholder="例如：AI-101"
+        />
+        <AppFormField
+          id="course-description"
+          v-model="description"
+          class="course-description-field"
+          label="课程描述"
+          control="textarea"
+          placeholder="简要说明课程目标与主要内容"
+        />
         <div class="course-create-actions">
           <AppButton
             type="button"

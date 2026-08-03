@@ -1,0 +1,182 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e3]:
+    - complementary [ref=f2e4]:
+      - link [ref=f2e5] [cursor=pointer]:
+        - /url: /dashboard
+      - navigation "主导航" [ref=f2e12]:
+        - generic [ref=f2e13]:
+          - link "概览" [ref=f2e14] [cursor=pointer]:
+            - /url: /dashboard
+          - link "全部课程" [ref=f2e18] [cursor=pointer]:
+            - /url: /courses
+        - generic [ref=f2e21]:
+          - link "资料与抽取" [ref=f2e22] [cursor=pointer]:
+            - /url: /courses/1#resources
+          - link "知识图谱" [ref=f2e25] [cursor=pointer]:
+            - /url: /courses/1/graph
+          - link "学习路径" [ref=f2e31] [cursor=pointer]:
+            - /url: /learning-path
+        - generic [ref=f2e36]:
+          - link "全局搜索" [ref=f2e37] [cursor=pointer]:
+            - /url: /search
+          - link "账号设置" [ref=f2e41] [cursor=pointer]:
+            - /url: /profile
+          - link "用户管理" [ref=f2e47] [cursor=pointer]:
+            - /url: /users
+      - button [ref=f2e54] [cursor=pointer]:
+        - strong [ref=f2e55]: A
+    - main [ref=f2e56]:
+      - generic [ref=f2e57]:
+        - generic [ref=f2e58]: 课程资源
+        - link "搜索知识点、课程、资源、学习路径..." [ref=f2e59] [cursor=pointer]:
+          - /url: /search
+        - link "打开个人中心" [ref=f2e66] [cursor=pointer]:
+          - /url: /profile
+          - strong [ref=f2e67]: A
+      - main [ref=f2e68]:
+        - generic [ref=f2e69]:
+          - generic [ref=f2e70]:
+            - generic [ref=f2e71]:
+              - generic [ref=f2e72]: "人工智能基础 · 任务 #1"
+              - heading "审核候选知识" [level=1] [ref=f2e77]
+              - paragraph [ref=f2e78]: 先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。
+            - button "通过高置信候选" [ref=f2e80] [cursor=pointer]
+          - navigation "课程建设流程" [ref=f2e84]:
+            - link "准备资料" [ref=f2e86] [cursor=pointer]:
+              - /url: /courses/1#resources
+              - generic [ref=f2e87]: "01"
+              - generic [ref=f2e91]:
+                - strong [ref=f2e92]: 准备资料
+                - generic [ref=f2e93]: 4 份资源已就绪
+            - link "抽取与审核" [ref=f2e97] [cursor=pointer]:
+              - /url: /courses/1#extraction
+              - generic [ref=f2e98]: "02"
+              - generic [ref=f2e103]:
+                - strong [ref=f2e104]: 抽取与审核
+                - generic [ref=f2e105]: 16 个知识点已确认
+            - link "浏览知识图谱" [ref=f2e109] [cursor=pointer]:
+              - /url: /courses/1/graph
+              - generic [ref=f2e110]: "03"
+              - generic [ref=f2e116]:
+                - strong [ref=f2e117]: 浏览知识图谱
+                - generic [ref=f2e118]: 查看结构与关系
+          - region "当前审核进度" [ref=f2e121]:
+            - generic [ref=f2e122]:
+              - generic [ref=f2e123]: 关系候选
+              - strong [ref=f2e124]: 4 条待处理
+              - generic [ref=f2e125]: 已完成 0 / 4 条
+            - generic "审核进度 0%" [ref=f2e442]:
+              - strong [ref=f2e129]: 0%
+            - generic [ref=f2e130]:
+              - generic [ref=f2e131]:
+                - term [ref=f2e132]: 已通过
+                - definition [ref=f2e133]: "0"
+              - generic [ref=f2e134]:
+                - term [ref=f2e135]: 已拒绝
+                - definition [ref=f2e136]: "0"
+          - generic [ref=f2e137]:
+            - generic [ref=f2e138]:
+              - generic [ref=f2e139]:
+                - text: 当前队列
+                - heading "逐条确认候选内容" [level=2] [ref=f2e140]
+                - generic [ref=f2e141]: 建议先处理高置信内容，详情中可核对原文证据。
+              - tablist "候选类型" [ref=f2e142]:
+                - tab "知识点" [ref=f2e144] [cursor=pointer]
+                - tab "关系" [selected] [ref=f2e146] [cursor=pointer]
+            - tablist "审核状态" [ref=f2e147]:
+              - tab "待审核（4）" [selected] [ref=f2e443] [cursor=pointer]
+              - tab "已通过（0）" [ref=f2e444] [cursor=pointer]
+              - tab "已拒绝（0）" [ref=f2e445] [cursor=pointer]
+            - generic [ref=f2e446]:
+              - generic [ref=f2e447]: 候选内容
+              - generic [ref=f2e448]: 类型
+              - generic [ref=f2e449]: 置信度
+              - generic [ref=f2e450]: 抽取来源
+              - generic [ref=f2e451]: 操作
+            - generic [ref=f2e452]:
+              - article [ref=f2e453]:
+                - generic [ref=f2e454]:
+                  - strong [ref=f2e455]: 知识表示 → 专家系统
+                  - generic [ref=f2e456]: 材料中说明知识表示与专家系统之间存在应用关系。
+                - generic [ref=f2e457]: 应用关系
+                - strong [ref=f2e461]: 94%
+                - generic [ref=f2e462]: 人工智能基础课程讲义.pdf
+                - generic [ref=f2e463]:
+                  - button "通过" [ref=f2e465] [cursor=pointer]
+                  - button "拒绝" [ref=f2e470] [cursor=pointer]
+                  - button "详情" [ref=f2e476] [cursor=pointer]
+              - article [ref=f2e480]:
+                - generic [ref=f2e481]:
+                  - strong [ref=f2e482]: 搜索算法 → 启发式搜索
+                  - generic [ref=f2e483]: 材料中说明搜索算法与启发式搜索之间存在包含关系。
+                - generic [ref=f2e484]: 包含关系
+                - strong [ref=f2e488]: 88%
+                - generic [ref=f2e489]: 人工智能基础课程讲义.pdf
+                - generic [ref=f2e490]:
+                  - button "通过" [ref=f2e492] [cursor=pointer]
+                  - button "拒绝" [ref=f2e497] [cursor=pointer]
+                  - button "详情" [ref=f2e503] [cursor=pointer]
+              - article [ref=f2e507]:
+                - generic [ref=f2e508]:
+                  - strong [ref=f2e509]: 智能体 → 强化学习
+                  - generic [ref=f2e510]: 材料中说明智能体与强化学习之间存在相关关系。
+                - generic [ref=f2e511]: 相关关系
+                - strong [ref=f2e515]: 86%
+                - generic [ref=f2e516]: 人工智能基础课程讲义.pdf
+                - generic [ref=f2e517]:
+                  - button "通过" [ref=f2e519] [cursor=pointer]
+                  - button "拒绝" [ref=f2e524] [cursor=pointer]
+                  - button "详情" [ref=f2e530] [cursor=pointer]
+              - article [ref=f2e534]:
+                - generic [ref=f2e535]:
+                  - strong [ref=f2e536]: 图灵测试 → 人工智能
+                  - generic [ref=f2e537]: 材料中说明图灵测试与人工智能之间存在相关关系。
+                - generic [ref=f2e538]: 相关关系
+                - strong [ref=f2e542]: 83%
+                - generic [ref=f2e543]: 人工智能基础课程讲义.pdf
+                - generic [ref=f2e544]:
+                  - button "通过" [ref=f2e546] [cursor=pointer]
+                  - button "拒绝" [ref=f2e551] [cursor=pointer]
+                  - button "详情" [ref=f2e557] [cursor=pointer]
+            - generic [ref=f2e431]:
+              - generic [ref=f2e432]: 第 1 / 1 页，共 4 条
+              - generic [ref=f2e433]:
+                - button "上一页" [disabled] [ref=f2e435]
+                - button "下一页" [disabled] [ref=f2e439]
+  - generic [ref=f2e561]:
+    - button "关闭面板" [ref=f2e562]
+    - dialog [ref=f2e563]:
+      - banner [ref=f2e564]:
+        - generic [ref=f2e565]:
+          - heading "编辑候选关系" [level=2] [ref=f2e566]
+          - paragraph [ref=f2e567]: 核对证据并修正字段，保存后将直接写入正式知识图谱。
+        - button "关闭面板" [active] [ref=f2e569] [cursor=pointer]
+      - generic [ref=f2e574]:
+        - generic [ref=f2e575]:
+          - generic [ref=f2e576]: 源节点
+          - textbox "源节点" [ref=f2e577]:
+            - /placeholder: ""
+            - text: 知识表示
+        - generic [ref=f2e578]:
+          - generic [ref=f2e579]: 目标节点
+          - textbox "目标节点" [ref=f2e580]:
+            - /placeholder: ""
+            - text: 专家系统
+        - generic [ref=f2e581]:
+          - generic [ref=f2e582]: 关系类型
+          - combobox "关系类型" [ref=f2e583]:
+            - option "包含关系"
+            - option "前置关系"
+            - option "相关关系"
+            - option "应用关系" [selected]
+        - generic [ref=f2e584]:
+          - generic [ref=f2e585]: 置信度
+          - spinbutton "置信度" [ref=f2e586]: "0.94"
+        - generic [ref=f2e587]:
+          - generic [ref=f2e588]: 证据
+          - textbox "证据" [ref=f2e589]:
+            - /placeholder: ""
+            - text: 材料中说明知识表示与专家系统之间存在应用关系。
+        - generic [ref=f2e590]:
+          - button "取消" [ref=f2e592] [cursor=pointer]
+          - button "保存并确认" [ref=f2e594] [cursor=pointer]

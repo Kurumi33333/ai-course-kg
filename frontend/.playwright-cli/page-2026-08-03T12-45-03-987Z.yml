@@ -1,0 +1,112 @@
+- generic [ref=f1e1489]:
+  - complementary [ref=f1e1490]:
+    - link [ref=f1e1491] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e1498]:
+      - generic [ref=f1e1499]:
+        - link "概览" [ref=f1e1500] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e1504] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e1507]:
+        - link "资料与抽取" [ref=f1e1508] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e1511] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e1517] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e1522]:
+        - link "全局搜索" [ref=f1e1523] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e1527] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e1533] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e1540] [cursor=pointer]:
+      - strong [ref=f1e1541]: A
+  - main [ref=f1e1542]:
+    - generic [ref=f1e1543]:
+      - generic [ref=f1e1544]: 知识点详情
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f1e1545] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f1e1552] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e1553]: A
+    - main [ref=f1e1554]:
+      - generic [ref=f1e1555]:
+        - generic [ref=f1e1556]:
+          - generic [ref=f1e1557]: 知识图谱
+          - generic [ref=f1e1560]: 知识点详情
+        - generic [ref=f1e1568]:
+          - generic [ref=f1e1569]: 人工智能基础 · 预备知识
+          - generic [ref=f1e1570]:
+            - heading "线性代数" [level=1] [ref=f1e1571]
+            - generic [ref=f1e1572]: 基础知识
+          - paragraph [ref=f1e1573]: 按知识说明、前置关系和课程资源完成学习，再进入推荐的下一步。
+        - main [ref=f1e1574]:
+          - generic [ref=f1e1575]:
+            - generic [ref=f1e1576]: "01"
+            - generic [ref=f1e1577]:
+              - text: 知识说明
+              - heading "线性代数" [level=2] [ref=f1e1578]
+              - paragraph [ref=f1e1579]: 描述向量、矩阵与线性变换的数学基础。
+              - list [ref=f1e1580]:
+                - listitem [ref=f1e1581]: 向量
+                - listitem [ref=f1e1582]: 矩阵
+          - generic [ref=f1e1583]:
+            - generic [ref=f1e1584]: "02"
+            - generic [ref=f1e1585]:
+              - generic [ref=f1e1586]:
+                - generic [ref=f1e1587]:
+                  - text: 学习准备
+                  - heading "前置关系" [level=2] [ref=f1e1588]
+                - generic [ref=f1e1589]: 0 个知识点
+              - paragraph [ref=f1e1590]: 当前知识点没有前置要求，可以直接开始。
+          - generic [ref=f1e1591]:
+            - generic [ref=f1e1592]: "03"
+            - generic [ref=f1e1593]:
+              - generic [ref=f1e1594]:
+                - generic [ref=f1e1595]:
+                  - text: 配套材料
+                  - heading "学习资源" [level=2] [ref=f1e1596]
+                - generic [ref=f1e1597]: 4 项
+              - generic [ref=f1e1598]:
+                - link "预览资源 人工智能基础课程讲义.pdf" [ref=f1e1600] [cursor=pointer]:
+                  - /url: /courses/1#resources
+                  - generic [ref=f1e1606]:
+                    - strong [ref=f1e1607]: 人工智能基础课程讲义.pdf
+                    - generic [ref=f1e1608]: PDF 文档 · 4.1 MB
+                - link "访问资源 深度学习与神经网络入门指南" [ref=f1e1612] [cursor=pointer]:
+                  - /url: /courses/1#resources
+                  - generic [ref=f1e1618]:
+                    - strong [ref=f1e1619]: 深度学习与神经网络入门指南
+                    - generic [ref=f1e1620]: 网页链接 · —
+                - link "预览资源 神经网络结构与训练.pptx" [ref=f1e1624] [cursor=pointer]:
+                  - /url: /courses/1#resources
+                  - generic [ref=f1e1630]:
+                    - strong [ref=f1e1631]: 神经网络结构与训练.pptx
+                    - generic [ref=f1e1632]: 演示文稿 · 8.7 MB
+                - link "播放资源 神经网络原理与实现（视频课）" [ref=f1e1636] [cursor=pointer]:
+                  - /url: /courses/1#resources
+                  - generic [ref=f1e1641]:
+                    - strong [ref=f1e1642]: 神经网络原理与实现（视频课）
+                    - generic [ref=f1e1643]: 视频 · 320.5 MB
+          - generic [ref=f1e1646]:
+            - generic [ref=f1e1647]: "04"
+            - generic [ref=f1e1648]:
+              - text: 继续学习
+              - heading "下一步" [level=2] [ref=f1e1649]
+              - paragraph [ref=f1e1650]: 选择后续知识继续探索，或生成包含前置关系的完整学习路径。
+              - generic [ref=f1e1651]:
+                - link "继续学习 机器学习" [ref=f1e1653] [cursor=pointer]:
+                  - /url: /nodes/2
+                  - generic [ref=f1e1654]:
+                    - strong [ref=f1e1655]: 机器学习
+                    - generic [ref=f1e1656]: 第二章
+                - link "继续学习 神经网络" [ref=f1e1660] [cursor=pointer]:
+                  - /url: /nodes/4
+                  - generic [ref=f1e1661]:
+                    - strong [ref=f1e1662]: 神经网络
+                    - generic [ref=f1e1663]: 机器学习
+              - link "生成学习路径" [ref=f1e1667] [cursor=pointer]:
+                - /url: /learning-path/5

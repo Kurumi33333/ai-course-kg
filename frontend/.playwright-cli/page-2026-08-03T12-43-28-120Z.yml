@@ -1,0 +1,60 @@
+- generic [ref=f1e1120]:
+  - complementary [ref=f1e1121]:
+    - link [ref=f1e1122] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e1129]:
+      - generic [ref=f1e1130]:
+        - link "概览" [ref=f1e1131] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e1135] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e1138]:
+        - link "资料与抽取" [ref=f1e1139] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e1142] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e1148] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e1153]:
+        - link "全局搜索" [ref=f1e1154] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e1158] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e1164] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e1171] [cursor=pointer]:
+      - strong [ref=f1e1172]: A
+  - main [ref=f1e1173]:
+    - generic [ref=f1e1174]:
+      - generic [ref=f1e1175]: 全局搜索
+      - link "打开个人中心" [ref=f1e1178] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e1179]: A
+    - main [ref=f1e1180]:
+      - generic [ref=f1e1181]:
+        - generic [ref=f1e1182]:
+          - generic [ref=f1e1183]:
+            - generic [ref=f1e1184]: 知识发现
+            - heading "智能搜索" [level=1] [ref=f1e1188]
+            - paragraph [ref=f1e1189]: 从课程正式知识图谱中定位知识点，并查看它在知识网络中的上下文。
+          - generic [ref=f1e1194]:
+            - generic [ref=f1e1195]: 搜索范围
+            - combobox "搜索课程范围" [ref=f1e1196]:
+              - option "操作系统"
+              - option "数据库原理"
+              - option "计算机网络"
+              - option "机器学习"
+              - option "数据结构"
+              - option "人工智能基础" [selected]
+        - search [ref=f1e1199]:
+          - textbox "搜索内容" [ref=f1e1203]:
+            - /placeholder: 输入知识点名称、章节或关键词
+          - button "搜索" [ref=f1e1205] [cursor=pointer]
+        - generic [ref=f1e1206]:
+          - heading "搜索课程知识" [level=2] [ref=f1e1211]
+          - paragraph [ref=f1e1212]: 输入知识点、章节或关键词。结果会先以列表呈现，需要时再展开关系图谱。
+          - generic "搜索建议" [ref=f1e1213]:
+            - generic [ref=f1e1214]: 可以试试
+            - button "机器学习" [ref=f1e1216] [cursor=pointer]
+            - button "神经网络" [ref=f1e1218] [cursor=pointer]
+            - button "深度学习" [ref=f1e1220] [cursor=pointer]

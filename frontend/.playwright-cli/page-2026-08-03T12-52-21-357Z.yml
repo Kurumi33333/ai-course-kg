@@ -1,0 +1,158 @@
+- generic [ref=f4e49]:
+  - button "关闭导航" [ref=f4e328]
+  - complementary [ref=f4e50]:
+    - link "课程知识图谱系统" [ref=f4e51] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f4e59]:
+      - generic [ref=f4e60]:
+        - generic [ref=f4e61]: 工作台
+        - link "概览" [ref=f4e63] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f4e68] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f4e72]:
+        - generic [ref=f4e73]:
+          - generic [ref=f4e74]: 当前课程
+          - generic [ref=f4e75]: 人工智能基础
+        - link "资料与抽取" [ref=f4e76] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f4e80] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f4e87] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f4e93]:
+        - generic [ref=f4e94]: 工具
+        - link "全局搜索" [ref=f4e96] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f4e101] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f4e108] [cursor=pointer]:
+          - /url: /users
+    - button "admin admin@example.com" [ref=f4e116] [cursor=pointer]:
+      - strong [ref=f4e117]: A
+      - generic [ref=f4e118]:
+        - strong [ref=f4e119]: admin
+        - generic [ref=f4e120]: admin@example.com
+  - main [ref=f4e123]:
+    - generic [ref=f4e124]:
+      - button "打开导航" [active] [ref=f4e126] [cursor=pointer]
+      - link [ref=f4e128] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f4e134] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f4e135]: A
+    - main [ref=f4e136]:
+      - generic [ref=f4e137]:
+        - generic [ref=f4e139]:
+          - heading "欢迎回来，admin" [level=1] [ref=f4e140]
+          - paragraph [ref=f4e141]: 查看课程建设进度，继续完善课程知识图谱。
+        - generic [ref=f4e142]:
+          - region "学习概览" [ref=f4e143]:
+            - article [ref=f4e144]:
+              - generic [ref=f4e148]:
+                - strong [ref=f4e149]: "6"
+                - generic [ref=f4e150]: 我的课程
+            - article [ref=f4e151]:
+              - generic [ref=f4e156]:
+                - strong [ref=f4e157]: "16"
+                - generic [ref=f4e158]: 知识点
+            - article [ref=f4e159]:
+              - generic [ref=f4e166]:
+                - strong [ref=f4e167]: "25"
+                - generic [ref=f4e168]: 知识关系
+            - article [ref=f4e169]:
+              - generic [ref=f4e174]:
+                - strong [ref=f4e175]: "4"
+                - generic [ref=f4e176]: 学习资源
+          - generic [ref=f4e177]:
+            - generic [ref=f4e178]:
+              - generic [ref=f4e179]:
+                - generic [ref=f4e180]:
+                  - heading "我的课程" [level=2] [ref=f4e181]
+                  - paragraph [ref=f4e182]: 按知识规模展示重点课程
+                - link "查看全部课程" [ref=f4e184] [cursor=pointer]:
+                  - /url: /courses
+                  - text: 查看全部
+              - generic [ref=f4e187]:
+                - link "打开课程人工智能基础" [ref=f4e189] [cursor=pointer]:
+                  - /url: /courses/1
+                  - article [ref=f4e190]:
+                    - generic [ref=f4e192]:
+                      - strong [ref=f4e194]: 人工智能基础
+                      - generic [ref=f4e195]:
+                        - generic [ref=f4e196]:
+                          - strong [ref=f4e197]: "4"
+                          - generic [ref=f4e198]: 资源
+                        - generic [ref=f4e199]:
+                          - strong [ref=f4e200]: "16"
+                          - generic [ref=f4e201]: 节点
+                        - generic [ref=f4e202]:
+                          - strong [ref=f4e203]: "25"
+                          - generic [ref=f4e204]: 关系
+                - link "打开课程数据结构" [ref=f4e206] [cursor=pointer]:
+                  - /url: /courses/2
+                  - article [ref=f4e207]:
+                    - generic [ref=f4e209]:
+                      - strong [ref=f4e211]: 数据结构
+                      - generic [ref=f4e212]:
+                        - generic [ref=f4e213]:
+                          - strong [ref=f4e214]: "0"
+                          - generic [ref=f4e215]: 资源
+                        - generic [ref=f4e216]:
+                          - strong [ref=f4e217]: "0"
+                          - generic [ref=f4e218]: 节点
+                        - generic [ref=f4e219]:
+                          - strong [ref=f4e220]: "0"
+                          - generic [ref=f4e221]: 关系
+                - link "打开课程机器学习" [ref=f4e223] [cursor=pointer]:
+                  - /url: /courses/3
+                  - article [ref=f4e224]:
+                    - generic [ref=f4e226]:
+                      - strong [ref=f4e228]: 机器学习
+                      - generic [ref=f4e229]:
+                        - generic [ref=f4e230]:
+                          - strong [ref=f4e231]: "0"
+                          - generic [ref=f4e232]: 资源
+                        - generic [ref=f4e233]:
+                          - strong [ref=f4e234]: "0"
+                          - generic [ref=f4e235]: 节点
+                        - generic [ref=f4e236]:
+                          - strong [ref=f4e237]: "0"
+                          - generic [ref=f4e238]: 关系
+            - complementary [ref=f4e239]:
+              - generic [ref=f4e241]:
+                - heading "知识预览" [level=2] [ref=f4e242]
+                - paragraph [ref=f4e243]: 人工智能基础
+              - generic [ref=f4e244]:
+                - link "打开知识点人工智能" [ref=f4e246] [cursor=pointer]:
+                  - /url: /nodes/1
+                  - generic [ref=f4e253]:
+                    - strong [ref=f4e254]: 人工智能
+                    - generic [ref=f4e255]: 第一章
+                - link "打开知识点机器学习" [ref=f4e259] [cursor=pointer]:
+                  - /url: /nodes/2
+                  - generic [ref=f4e266]:
+                    - strong [ref=f4e267]: 机器学习
+                    - generic [ref=f4e268]: 第二章
+                - link "打开知识点深度学习" [ref=f4e272] [cursor=pointer]:
+                  - /url: /nodes/3
+                  - generic [ref=f4e279]:
+                    - strong [ref=f4e280]: 深度学习
+                    - generic [ref=f4e281]: 第五章
+                - link "打开知识点神经网络" [ref=f4e285] [cursor=pointer]:
+                  - /url: /nodes/4
+                  - generic [ref=f4e292]:
+                    - strong [ref=f4e293]: 神经网络
+                    - generic [ref=f4e294]: 机器学习
+                - link "打开知识点线性代数" [ref=f4e298] [cursor=pointer]:
+                  - /url: /nodes/5
+                  - generic [ref=f4e305]:
+                    - strong [ref=f4e306]: 线性代数
+                    - generic [ref=f4e307]: 预备知识
+                - link "打开知识点概率论" [ref=f4e311] [cursor=pointer]:
+                  - /url: /nodes/6
+                  - generic [ref=f4e318]:
+                    - strong [ref=f4e319]: 概率论
+                    - generic [ref=f4e320]: 预备知识
+              - link "查看全部知识点" [ref=f4e325] [cursor=pointer]:
+                - /url: /search

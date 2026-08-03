@@ -14,7 +14,8 @@ defineProps<{
     :type="as ? undefined : (type ?? 'button')"
     :disabled="as ? undefined : disabled"
     :aria-disabled="as && disabled ? 'true' : undefined"
-    class="inline-flex items-center justify-center gap-2 whitespace-nowrap border font-medium outline-none disabled:cursor-not-allowed disabled:opacity-55"
+    :data-variant="variant ?? 'primary'"
+    class="app-button inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap border font-medium outline-none disabled:cursor-not-allowed disabled:opacity-55"
     :class="[
       size === 'sm' && 'h-9 rounded-[var(--kg-radius-sm)] px-3 text-sm',
       (!size || size === 'md') && 'h-10 rounded-[var(--kg-radius-md)] px-4 text-sm',
@@ -25,12 +26,12 @@ defineProps<{
       size === 'block' && 'h-12 w-full rounded-[var(--kg-radius-lg)] px-5 text-base',
       (!variant || variant === 'primary') && 'border-transparent bg-[var(--kg-primary)] text-[var(--kg-primary-foreground)] shadow-[var(--kg-shadow-card)]',
       variant === 'secondary' && 'border-transparent bg-[var(--kg-secondary)] text-[var(--kg-secondary-foreground)]',
-      variant === 'secondary-outline' && 'border-[var(--kg-border)] bg-white text-[var(--kg-foreground)] shadow-[var(--kg-shadow-card)]',
+      variant === 'secondary-outline' && 'border-[var(--kg-border)] bg-[var(--kg-card)] text-[var(--kg-foreground)] shadow-[var(--kg-shadow-card)]',
       variant === 'ghost' && 'border-transparent bg-transparent text-[var(--kg-foreground)]',
-      variant === 'danger' && 'border-transparent bg-[var(--kg-danger)] text-white',
-      variant === 'primary-outline' && 'border-blue-200 bg-white text-[var(--kg-primary)]',
-      variant === 'success-outline' && 'border-emerald-200 bg-emerald-50 text-emerald-600',
-      variant === 'danger-outline' && 'border-red-200 bg-red-50 text-red-500',
+      variant === 'danger' && 'border-transparent bg-[var(--kg-danger)] text-[var(--kg-danger-foreground)]',
+      variant === 'primary-outline' && 'border-[var(--kg-primary-border)] bg-[var(--kg-card)] text-[var(--kg-primary)]',
+      variant === 'success-outline' && 'border-[var(--kg-success-border)] bg-[var(--kg-success-soft-surface)] text-[var(--kg-success-soft-foreground)]',
+      variant === 'danger-outline' && 'border-[var(--kg-danger-border)] bg-[var(--kg-danger-soft-surface)] text-[var(--kg-danger-soft-foreground)]',
     ]"
   >
     <slot />

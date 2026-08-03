@@ -1,0 +1,45 @@
+- main [ref=f2e680]:
+  - main [ref=f2e681]:
+    - generic [ref=f2e682]:
+      - complementary "产品介绍" [ref=f2e683]:
+        - strong [ref=f2e691]: 课程知识图谱系统
+        - generic [ref=f2e692]:
+          - text: KNOWLEDGE WORKSPACE
+          - heading "让课程知识 成为可探索的地图" [level=1] [ref=f2e693]: 让课程知识成为可探索的地图
+          - paragraph [ref=f2e694]: 从课程资源、知识关系到学习路径，在同一个工作台持续推进。
+        - list [ref=f2e695]:
+          - listitem [ref=f2e696]:
+            - generic [ref=f2e703]:
+              - strong [ref=f2e704]: 结构化知识
+              - generic [ref=f2e705]: 把分散知识点组织成清晰关系
+          - listitem [ref=f2e706]:
+            - generic [ref=f2e710]:
+              - strong [ref=f2e711]: 回到课程上下文
+              - generic [ref=f2e712]: 关联讲义、视频与学习证据
+          - listitem [ref=f2e713]:
+            - generic [ref=f2e719]:
+              - strong [ref=f2e720]: 持续学习
+              - generic [ref=f2e721]: 沿学习路径继续上次进度
+      - generic [ref=f2e722]:
+        - generic [ref=f2e723]:
+          - generic [ref=f2e724]: 创建学习账号
+          - heading "开始构建知识地图" [level=2] [ref=f2e725]
+          - paragraph [ref=f2e726]: 注册后即可查看课程图谱、搜索知识点并生成学习路径。
+        - generic [ref=f2e727]:
+          - generic [ref=f2e728]:
+            - generic [ref=f2e729]: 用户名
+            - textbox "用户名" [active] [ref=f2e735]:
+              - /placeholder: 输入用户名
+          - generic [ref=f2e736]:
+            - generic [ref=f2e737]: 邮箱
+            - textbox "邮箱" [ref=f2e742]:
+              - /placeholder: name@example.com
+          - generic [ref=f2e743]:
+            - generic [ref=f2e744]: 密码
+            - textbox "密码" [ref=f2e750]:
+              - /placeholder: 至少 8 位密码
+          - button "注册并登录" [ref=f2e752] [cursor=pointer]
+        - generic [ref=f2e757]:
+          - generic [ref=f2e758]: 已有账号？
+          - link "返回登录" [ref=f2e760] [cursor=pointer]:
+            - /url: /login

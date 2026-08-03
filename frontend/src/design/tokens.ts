@@ -31,7 +31,7 @@ export const graphPalette = {
   model: '#8b5cf6',
   application: '#ff9500',
   chapter: '#94a3b8',
-  relation: '#d8e2f1',
+  relation: '#64748b',
   prerequisite: '#0a84ff',
   label: '#111827',
   labelOnColor: '#ffffff',
@@ -54,12 +54,18 @@ export const graphPalette = {
 } as const
 
 export const graphDesign = {
-  canvasMinHeight: 640,
+  canvasMinHeight: 380,
   presetNodeWidth: 126,
   presetNodeHeight: 42,
   presetNodeRadius: 21,
   presetCenterNodeRadius: 25,
   forceNodeSize: 42,
+  circularRadius: 165,
+  forceLinkDistance: 88,
+  forceNodeStrength: -50,
+  forceEdgeStrength: 0.5,
+  nodeLabelOffset: 9,
+  viewportPadding: 48,
   clusterViewportOffsetY: -45,
   searchPreviewMaxNodes: 8,
   searchPreviewMaxEdges: 10,

@@ -1,0 +1,152 @@
+- generic [ref=f5e3]:
+  - complementary [ref=f5e4]:
+    - link "课程知识图谱系统" [ref=f5e5] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f5e13]:
+      - generic [ref=f5e14]:
+        - generic [ref=f5e15]: 工作台
+        - link "概览" [ref=f5e17] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f5e22] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f5e26]:
+        - generic [ref=f5e27]:
+          - generic [ref=f5e28]: 当前课程
+          - generic [ref=f5e29]: 人工智能基础
+        - link "资料与抽取" [ref=f5e30] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f5e34] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f5e41] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f5e47]:
+        - generic [ref=f5e48]: 工具
+        - link "全局搜索" [ref=f5e50] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f5e55] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f5e62] [cursor=pointer]:
+          - /url: /users
+    - button "admin admin@example.com" [ref=f5e70] [cursor=pointer]:
+      - strong [ref=f5e71]: A
+      - generic [ref=f5e72]:
+        - strong [ref=f5e73]: admin
+        - generic [ref=f5e74]: admin@example.com
+  - main [ref=f5e77]:
+    - generic [ref=f5e78]:
+      - generic [ref=f5e79]: 课程资源
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f5e80] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f5e87] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f5e88]: A
+    - main [ref=f5e89]:
+      - generic [ref=f5e90]:
+        - generic [ref=f5e91]:
+          - generic [ref=f5e92]:
+            - generic [ref=f5e93]: "人工智能基础 · 任务 #1"
+            - heading "审核候选知识" [level=1] [ref=f5e98]
+            - paragraph [ref=f5e99]: 先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。
+          - button "通过高置信候选" [ref=f5e101] [cursor=pointer]
+        - navigation "课程建设流程" [ref=f5e105]:
+          - link "准备资料" [ref=f5e107] [cursor=pointer]:
+            - /url: /courses/1#resources
+            - generic [ref=f5e108]: "01"
+            - generic [ref=f5e112]:
+              - strong [ref=f5e113]: 准备资料
+              - generic [ref=f5e114]: 4 份资源已就绪
+          - link "抽取与审核" [ref=f5e118] [cursor=pointer]:
+            - /url: /courses/1#extraction
+            - generic [ref=f5e119]: "02"
+            - generic [ref=f5e124]:
+              - strong [ref=f5e125]: 抽取与审核
+              - generic [ref=f5e126]: 16 个知识点已确认
+          - link "浏览知识图谱" [ref=f5e130] [cursor=pointer]:
+            - /url: /courses/1/graph
+            - generic [ref=f5e131]: "03"
+            - generic [ref=f5e137]:
+              - strong [ref=f5e138]: 浏览知识图谱
+              - generic [ref=f5e139]: 查看结构与关系
+        - region "当前审核进度" [ref=f5e142]:
+          - generic [ref=f5e143]:
+            - generic [ref=f5e144]: 关系候选
+            - strong [ref=f5e145]: 4 条待处理
+            - generic [ref=f5e146]: 已完成 0 / 4 条
+          - generic "审核进度 0%" [ref=f5e1370]:
+            - strong [ref=f5e150]: 0%
+          - generic [ref=f5e151]:
+            - generic [ref=f5e152]:
+              - term [ref=f5e153]: 已通过
+              - definition [ref=f5e154]: "0"
+            - generic [ref=f5e155]:
+              - term [ref=f5e156]: 已拒绝
+              - definition [ref=f5e157]: "0"
+        - generic [ref=f5e158]:
+          - generic [ref=f5e159]:
+            - generic [ref=f5e160]:
+              - text: 当前队列
+              - heading "逐条确认候选内容" [level=2] [ref=f5e1051]
+              - generic [ref=f5e1052]: 建议先处理高置信内容，详情中可核对原文证据。
+            - tablist "候选类型" [ref=f5e163]:
+              - tab "知识点" [ref=f5e165] [cursor=pointer]
+              - tab "关系" [active] [selected] [ref=f5e167] [cursor=pointer]
+          - tablist "审核状态" [ref=f5e168]:
+            - tab "待审核（4）" [selected] [ref=f5e1371] [cursor=pointer]
+            - tab "已通过（0）" [ref=f5e1372] [cursor=pointer]
+            - tab "已拒绝（0）" [ref=f5e1373] [cursor=pointer]
+          - generic [ref=f5e1374]:
+            - generic [ref=f5e1375]: 候选内容
+            - generic [ref=f5e1376]: 类型
+            - generic [ref=f5e1377]: 置信度
+            - generic [ref=f5e1378]: 抽取来源
+            - generic [ref=f5e1379]: 操作
+          - generic [ref=f5e1380]:
+            - article [ref=f5e1381]:
+              - generic [ref=f5e1382]:
+                - strong [ref=f5e1383]: 知识表示 → 专家系统
+                - generic [ref=f5e1384]: 材料中说明知识表示与专家系统之间存在应用关系。
+              - generic [ref=f5e1385]: 应用关系
+              - strong [ref=f5e1389]: 94%
+              - generic [ref=f5e1390]: 人工智能基础课程讲义.pdf
+              - generic [ref=f5e1391]:
+                - button "通过" [ref=f5e1393] [cursor=pointer]
+                - button "拒绝" [ref=f5e1398] [cursor=pointer]
+                - button "详情" [ref=f5e1404] [cursor=pointer]
+            - article [ref=f5e1408]:
+              - generic [ref=f5e1409]:
+                - strong [ref=f5e1410]: 搜索算法 → 启发式搜索
+                - generic [ref=f5e1411]: 材料中说明搜索算法与启发式搜索之间存在包含关系。
+              - generic [ref=f5e1412]: 包含关系
+              - strong [ref=f5e1416]: 88%
+              - generic [ref=f5e1417]: 人工智能基础课程讲义.pdf
+              - generic [ref=f5e1418]:
+                - button "通过" [ref=f5e1420] [cursor=pointer]
+                - button "拒绝" [ref=f5e1425] [cursor=pointer]
+                - button "详情" [ref=f5e1431] [cursor=pointer]
+            - article [ref=f5e1435]:
+              - generic [ref=f5e1436]:
+                - strong [ref=f5e1437]: 智能体 → 强化学习
+                - generic [ref=f5e1438]: 材料中说明智能体与强化学习之间存在相关关系。
+              - generic [ref=f5e1439]: 相关关系
+              - strong [ref=f5e1443]: 86%
+              - generic [ref=f5e1444]: 人工智能基础课程讲义.pdf
+              - generic [ref=f5e1445]:
+                - button "通过" [ref=f5e1447] [cursor=pointer]
+                - button "拒绝" [ref=f5e1452] [cursor=pointer]
+                - button "详情" [ref=f5e1458] [cursor=pointer]
+            - article [ref=f5e1462]:
+              - generic [ref=f5e1463]:
+                - strong [ref=f5e1464]: 图灵测试 → 人工智能
+                - generic [ref=f5e1465]: 材料中说明图灵测试与人工智能之间存在相关关系。
+              - generic [ref=f5e1466]: 相关关系
+              - strong [ref=f5e1470]: 83%
+              - generic [ref=f5e1471]: 人工智能基础课程讲义.pdf
+              - generic [ref=f5e1472]:
+                - button "通过" [ref=f5e1474] [cursor=pointer]
+                - button "拒绝" [ref=f5e1479] [cursor=pointer]
+                - button "详情" [ref=f5e1485] [cursor=pointer]
+          - generic [ref=f5e452]:
+            - generic [ref=f5e453]: 第 1 / 1 页，共 4 条
+            - generic [ref=f5e454]:
+              - button "上一页" [disabled] [ref=f5e456]
+              - button "下一页" [disabled] [ref=f5e460]

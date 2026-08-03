@@ -1,0 +1,97 @@
+- generic [ref=f1e866]:
+  - complementary [ref=f1e867]:
+    - link [ref=f1e868] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e875]:
+      - generic [ref=f1e876]:
+        - link "概览" [ref=f1e877] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e881] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e884]:
+        - link "资料与抽取" [ref=f1e885] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e888] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e894] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e899]:
+        - link "全局搜索" [ref=f1e900] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e904] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e910] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e917] [cursor=pointer]:
+      - strong [ref=f1e918]: A
+  - main [ref=f1e919]:
+    - generic [ref=f1e920]:
+      - generic [ref=f1e921]: 知识图谱
+      - link "打开个人中心" [ref=f1e924] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e925]: A
+    - main [ref=f1e926]:
+      - generic [ref=f1e927]:
+        - generic [ref=f1e928]:
+          - generic [ref=f1e929]:
+            - generic [ref=f1e930]: 知识空间
+            - heading "人工智能基础" [level=1] [ref=f1e936]
+            - paragraph [ref=f1e937]: 探索课程概念、算法与关系，拖动、缩放或搜索定位知识点。
+          - generic "图谱概览" [ref=f1e938]:
+            - generic [ref=f1e939]:
+              - strong [ref=f1e940]: "16"
+              - generic [ref=f1e941]: 知识点
+            - generic [ref=f1e942]:
+              - strong [ref=f1e943]: "25"
+              - generic [ref=f1e944]: 知识关系
+        - navigation "课程建设流程" [ref=f1e945]:
+          - link "准备资料" [ref=f1e947] [cursor=pointer]:
+            - /url: /courses/1#resources
+            - generic [ref=f1e948]: "01"
+            - generic [ref=f1e952]:
+              - strong [ref=f1e953]: 准备资料
+              - generic [ref=f1e954]: 4 份资源已就绪
+          - link "抽取与审核" [ref=f1e958] [cursor=pointer]:
+            - /url: /courses/1#extraction
+            - generic [ref=f1e959]: "02"
+            - generic [ref=f1e964]:
+              - strong [ref=f1e965]: 抽取与审核
+              - generic [ref=f1e966]: 16 个知识点已确认
+          - link "浏览知识图谱" [ref=f1e970] [cursor=pointer]:
+            - /url: /courses/1/graph
+            - generic [ref=f1e971]: "03"
+            - generic [ref=f1e977]:
+              - strong [ref=f1e978]: 浏览知识图谱
+              - generic [ref=f1e979]: 查看结构与关系
+        - generic [ref=f1e1051]:
+          - generic [ref=f1e1052]:
+            - generic [ref=f1e1056]:
+              - generic [ref=f1e1057]: 当前课程
+              - combobox "当前课程" [ref=f1e1058]:
+                - option "操作系统"
+                - option "数据库原理"
+                - option "计算机网络"
+                - option "机器学习"
+                - option "数据结构"
+                - option "人工智能基础" [selected]
+            - textbox [ref=f1e1065]:
+              - /placeholder: 搜索知识点、概念、算法...
+            - generic [ref=f1e1066]:
+              - generic [ref=f1e1067]: 布局
+              - combobox "图谱布局" [ref=f1e1068]:
+                - option "环形布局"
+                - option "力导布局" [selected]
+            - button "筛选" [ref=f1e1074] [cursor=pointer]
+            - button "刷新图谱" [ref=f1e1078] [cursor=pointer]
+            - button "全屏查看" [ref=f1e1085] [cursor=pointer]
+          - generic [ref=f1e1091]:
+            - generic [ref=f1e1094]:
+              - button "放大" [ref=f1e1096] [cursor=pointer]
+              - button "缩小" [ref=f1e1101] [cursor=pointer]
+              - button "居中" [ref=f1e1106] [cursor=pointer]
+            - generic [ref=f1e1109]:
+              - generic [ref=f1e1110]: 概念
+              - generic [ref=f1e1112]: 算法
+              - generic [ref=f1e1114]: 模型
+              - generic [ref=f1e1116]: 应用
+              - generic [ref=f1e1118]: 章节

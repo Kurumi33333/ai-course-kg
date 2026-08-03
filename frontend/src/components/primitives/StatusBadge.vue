@@ -37,14 +37,8 @@ function resolvedTone() {
 
 <template>
   <span
-    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
-    :class="[
-      resolvedTone() === 'success' && 'bg-green-50 text-green-700',
-      resolvedTone() === 'warning' && 'bg-orange-50 text-orange-700',
-      resolvedTone() === 'danger' && 'bg-red-50 text-red-700',
-      resolvedTone() === 'info' && 'bg-blue-50 text-blue-700',
-      resolvedTone() === 'muted' && 'bg-slate-100 text-slate-600',
-    ]"
+    class="status-badge inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+    :data-tone="resolvedTone()"
   >
     {{ displayValue }}
   </span>

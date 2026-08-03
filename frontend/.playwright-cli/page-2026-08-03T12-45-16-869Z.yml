@@ -1,0 +1,82 @@
+- generic [ref=f1e1673]:
+  - complementary [ref=f1e1674]:
+    - link [ref=f1e1675] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f1e1682]:
+      - generic [ref=f1e1683]:
+        - link "概览" [ref=f1e1684] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f1e1688] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f1e1691]:
+        - link "资料与抽取" [ref=f1e1692] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f1e1695] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f1e1701] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f1e1706]:
+        - link "全局搜索" [ref=f1e1707] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f1e1711] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f1e1717] [cursor=pointer]:
+          - /url: /users
+    - button [ref=f1e1724] [cursor=pointer]:
+      - strong [ref=f1e1725]: A
+  - main [ref=f1e1726]:
+    - generic [ref=f1e1727]:
+      - generic [ref=f1e1728]: 账号设置
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f1e1729] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f1e1736] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f1e1737]: A
+    - main [ref=f1e1738]:
+      - generic [ref=f1e1739]:
+        - generic [ref=f1e1740]:
+          - generic [ref=f1e1741]:
+            - generic [ref=f1e1742]: 账户与权限
+            - heading "个人中心" [level=1] [ref=f1e1748]
+            - paragraph [ref=f1e1749]: 查看当前登录账号、系统权限和会话状态。
+          - generic [ref=f1e1750]: 账号正常
+        - generic [ref=f1e1751]:
+          - generic [ref=f1e1752]:
+            - strong [ref=f1e1753]: A
+            - generic [ref=f1e1754]:
+              - generic [ref=f1e1755]: 管理员
+              - heading "admin" [level=2] [ref=f1e1756]
+              - paragraph [ref=f1e1757]: admin@example.com
+            - generic [ref=f1e1758]: 账号正常
+          - generic [ref=f1e1760]:
+            - generic [ref=f1e1761]:
+              - generic [ref=f1e1763]:
+                - text: 个人资料
+                - heading "账号信息" [level=2] [ref=f1e1764]
+              - generic [ref=f1e1769]:
+                - generic [ref=f1e1770]:
+                  - term [ref=f1e1771]: 用户名
+                  - definition [ref=f1e1772]: admin
+                - generic [ref=f1e1773]:
+                  - term [ref=f1e1774]: 邮箱地址
+                  - definition [ref=f1e1775]: admin@example.com
+                - generic [ref=f1e1776]:
+                  - term [ref=f1e1777]: 系统角色
+                  - definition [ref=f1e1778]: 管理员
+                - generic [ref=f1e1779]:
+                  - term [ref=f1e1780]: 加入时间
+                  - definition [ref=f1e1781]: 2026年8月3日
+            - generic [ref=f1e1782]:
+              - generic [ref=f1e1788]:
+                - text: 权限管理
+                - heading "管理员访问范围" [level=2] [ref=f1e1789]
+                - paragraph [ref=f1e1790]: 可管理课程、正式知识图谱、抽取审核与系统用户。
+              - link "进入用户管理" [ref=f1e1792] [cursor=pointer]:
+                - /url: /users
+                - generic [ref=f1e1793]: 管理系统用户
+          - generic [ref=f1e1796]:
+            - generic [ref=f1e1797]:
+              - text: 安全
+              - heading "退出当前设备" [level=2] [ref=f1e1798]
+              - paragraph [ref=f1e1799]: 退出后将清除本机登录凭证，需要重新登录才能访问系统。
+            - button "退出登录" [ref=f1e1801] [cursor=pointer]

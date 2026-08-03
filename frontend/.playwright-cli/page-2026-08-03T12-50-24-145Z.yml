@@ -1,0 +1,41 @@
+- main [ref=f2e604]:
+  - main [ref=f2e605]:
+    - generic [ref=f2e606]:
+      - complementary "产品介绍" [ref=f2e607]:
+        - strong [ref=f2e615]: 课程知识图谱系统
+        - generic [ref=f2e616]:
+          - text: KNOWLEDGE WORKSPACE
+          - heading "让课程知识 成为可探索的地图" [level=1] [ref=f2e617]: 让课程知识成为可探索的地图
+          - paragraph [ref=f2e618]: 从课程资源、知识关系到学习路径，在同一个工作台持续推进。
+        - list [ref=f2e619]:
+          - listitem [ref=f2e620]:
+            - generic [ref=f2e627]:
+              - strong [ref=f2e628]: 结构化知识
+              - generic [ref=f2e629]: 把分散知识点组织成清晰关系
+          - listitem [ref=f2e630]:
+            - generic [ref=f2e634]:
+              - strong [ref=f2e635]: 回到课程上下文
+              - generic [ref=f2e636]: 关联讲义、视频与学习证据
+          - listitem [ref=f2e637]:
+            - generic [ref=f2e643]:
+              - strong [ref=f2e644]: 持续学习
+              - generic [ref=f2e645]: 沿学习路径继续上次进度
+      - generic [ref=f2e646]:
+        - generic [ref=f2e647]:
+          - generic [ref=f2e648]: 欢迎回来
+          - heading "登录学习工作台" [level=2] [ref=f2e649]
+          - paragraph [ref=f2e650]: 使用你的账号继续课程知识图谱与学习路径。
+        - generic [ref=f2e651]:
+          - generic [ref=f2e652]:
+            - generic [ref=f2e653]: 账号
+            - textbox "账号" [ref=f2e660]:
+              - /placeholder: 用户名或邮箱
+          - generic [ref=f2e661]:
+            - generic [ref=f2e662]: 密码
+            - textbox "密码" [ref=f2e668]:
+              - /placeholder: 输入登录密码
+          - button "登录" [ref=f2e670] [cursor=pointer]
+        - generic [ref=f2e674]:
+          - generic [ref=f2e675]: 还没有账号？
+          - link "注册新账号" [ref=f2e677] [cursor=pointer]:
+            - /url: /register

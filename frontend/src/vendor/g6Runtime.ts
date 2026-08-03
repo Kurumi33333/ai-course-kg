@@ -11,6 +11,14 @@ import { CircularLayout, ForceLayout } from '@antv/g6/esm/layouts'
 import { register } from '@antv/g6/esm/registry/register'
 import { Graph } from '@antv/g6/esm/runtime/graph'
 import { light } from '@antv/g6/esm/themes'
+import {
+  ArrangeDrawOrder,
+  CollapseExpandCombo,
+  CollapseExpandNode,
+  GetEdgeActualEnds,
+  ProcessParallelEdges,
+  UpdateRelatedEdge,
+} from '@antv/g6/esm/transforms'
 
 register('node', 'circle', Circle)
 register('node', 'rect', Rect)
@@ -22,5 +30,11 @@ register('behavior', 'zoom-canvas', ZoomCanvas)
 register('layout', 'circular', CircularLayout)
 register('layout', 'force', ForceLayout)
 register('theme', 'light', light)
+register('transform', 'update-related-edges', UpdateRelatedEdge)
+register('transform', 'collapse-expand-node', CollapseExpandNode)
+register('transform', 'collapse-expand-combo', CollapseExpandCombo)
+register('transform', 'get-edge-actual-ends', GetEdgeActualEnds)
+register('transform', 'arrange-draw-order', ArrangeDrawOrder)
+register('transform', 'process-parallel-edges', ProcessParallelEdges)
 
 export { EdgeEvent, Graph, NodeEvent }

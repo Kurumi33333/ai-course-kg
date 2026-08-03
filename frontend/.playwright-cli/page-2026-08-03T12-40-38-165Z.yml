@@ -1,0 +1,210 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e349]:
+    - complementary [ref=f1e350]:
+      - link [ref=f1e351] [cursor=pointer]:
+        - /url: /dashboard
+      - navigation "主导航" [ref=f1e358]:
+        - generic [ref=f1e359]:
+          - link "概览" [ref=f1e360] [cursor=pointer]:
+            - /url: /dashboard
+          - link "全部课程" [ref=f1e364] [cursor=pointer]:
+            - /url: /courses
+        - generic [ref=f1e367]:
+          - link "资料与抽取" [ref=f1e368] [cursor=pointer]:
+            - /url: /courses/1#resources
+          - link "知识图谱" [ref=f1e371] [cursor=pointer]:
+            - /url: /courses/1/graph
+          - link "学习路径" [ref=f1e377] [cursor=pointer]:
+            - /url: /learning-path
+        - generic [ref=f1e382]:
+          - link "全局搜索" [ref=f1e383] [cursor=pointer]:
+            - /url: /search
+          - link "账号设置" [ref=f1e387] [cursor=pointer]:
+            - /url: /profile
+          - link "用户管理" [ref=f1e393] [cursor=pointer]:
+            - /url: /users
+      - button [ref=f1e400] [cursor=pointer]:
+        - strong [ref=f1e401]: A
+    - main [ref=f1e402]:
+      - generic [ref=f1e403]:
+        - generic [ref=f1e404]: 课程管理
+        - link "搜索知识点、课程、资源、学习路径..." [ref=f1e405] [cursor=pointer]:
+          - /url: /search
+        - link "打开个人中心" [ref=f1e412] [cursor=pointer]:
+          - /url: /profile
+          - strong [ref=f1e413]: A
+      - main [ref=f1e414]:
+        - generic [ref=f1e415]:
+          - generic [ref=f1e416]:
+            - generic [ref=f1e417]:
+              - generic [ref=f1e418]: 课程空间
+              - heading "课程管理" [level=1] [ref=f1e422]
+              - paragraph [ref=f1e423]: 集中管理课程内容、知识建设进度与学习资源。
+            - button "创建课程" [ref=f1e425] [cursor=pointer]
+          - generic [ref=f1e428]:
+            - region "课程概览" [ref=f1e429]:
+              - article [ref=f1e430]:
+                - generic [ref=f1e434]:
+                  - strong [ref=f1e435]: "6"
+                  - generic [ref=f1e436]: 全部课程
+              - article [ref=f1e437]:
+                - generic [ref=f1e442]:
+                  - strong [ref=f1e443]: "4"
+                  - generic [ref=f1e444]: 课程资源
+              - article [ref=f1e445]:
+                - generic [ref=f1e450]:
+                  - strong [ref=f1e451]: "16"
+                  - generic [ref=f1e452]: 知识点
+              - article [ref=f1e453]:
+                - generic [ref=f1e460]:
+                  - strong [ref=f1e461]: "25"
+                  - generic [ref=f1e462]: 知识关系
+            - generic [ref=f1e463]:
+              - generic [ref=f1e464]:
+                - generic [ref=f1e465]:
+                  - generic [ref=f1e466]: 重点
+                  - heading "主课程" [level=2] [ref=f1e467]
+                - generic [ref=f1e468]: 按知识图谱规模排序
+              - link "打开课程人工智能基础" [ref=f1e470] [cursor=pointer]:
+                - /url: /courses/1
+                - article [ref=f1e471]:
+                  - generic [ref=f1e473]:
+                    - generic [ref=f1e474]: UIQA-AI
+                    - strong [ref=f1e475]: 人工智能基础
+                    - paragraph [ref=f1e476]: 探索人工智能的核心概念、机器学习方法与实际应用。
+                    - generic [ref=f1e477]:
+                      - generic [ref=f1e478]:
+                        - strong [ref=f1e479]: "4"
+                        - generic [ref=f1e480]: 资源
+                      - generic [ref=f1e481]:
+                        - strong [ref=f1e482]: "16"
+                        - generic [ref=f1e483]: 节点
+                      - generic [ref=f1e484]:
+                        - strong [ref=f1e485]: "25"
+                        - generic [ref=f1e486]: 关系
+            - generic [ref=f1e490]:
+              - generic [ref=f1e491]:
+                - generic [ref=f1e492]:
+                  - generic [ref=f1e493]: 课程库
+                  - heading "其他课程" [level=2] [ref=f1e494]
+                - generic [ref=f1e495]: 5 门课程
+              - generic [ref=f1e496]:
+                - link "打开课程数据结构" [ref=f1e498] [cursor=pointer]:
+                  - /url: /courses/2
+                  - article [ref=f1e499]:
+                    - generic [ref=f1e502]:
+                      - generic [ref=f1e503]: UIQA-DS
+                      - strong [ref=f1e504]: 数据结构
+                    - paragraph [ref=f1e508]: 掌握线性表、树、图与经典算法。
+                    - generic [ref=f1e509]:
+                      - generic [ref=f1e510]:
+                        - generic [ref=f1e511]:
+                          - strong [ref=f1e512]: "0"
+                          - generic [ref=f1e513]: 资源
+                        - generic [ref=f1e514]:
+                          - strong [ref=f1e515]: "0"
+                          - generic [ref=f1e516]: 节点
+                        - generic [ref=f1e517]:
+                          - strong [ref=f1e518]: "0"
+                          - generic [ref=f1e519]: 关系
+                      - generic [ref=f1e520]: 进入课程
+                - link "打开课程机器学习" [ref=f1e524] [cursor=pointer]:
+                  - /url: /courses/3
+                  - article [ref=f1e525]:
+                    - generic [ref=f1e528]:
+                      - generic [ref=f1e529]: UIQA-ML
+                      - strong [ref=f1e530]: 机器学习
+                    - paragraph [ref=f1e534]: 从监督学习到模型评估的系统课程。
+                    - generic [ref=f1e535]:
+                      - generic [ref=f1e536]:
+                        - generic [ref=f1e537]:
+                          - strong [ref=f1e538]: "0"
+                          - generic [ref=f1e539]: 资源
+                        - generic [ref=f1e540]:
+                          - strong [ref=f1e541]: "0"
+                          - generic [ref=f1e542]: 节点
+                        - generic [ref=f1e543]:
+                          - strong [ref=f1e544]: "0"
+                          - generic [ref=f1e545]: 关系
+                      - generic [ref=f1e546]: 进入课程
+                - link "打开课程计算机网络" [ref=f1e550] [cursor=pointer]:
+                  - /url: /courses/4
+                  - article [ref=f1e551]:
+                    - generic [ref=f1e554]:
+                      - generic [ref=f1e555]: UIQA-NET
+                      - strong [ref=f1e556]: 计算机网络
+                    - paragraph [ref=f1e560]: 理解网络体系结构与协议栈。
+                    - generic [ref=f1e561]:
+                      - generic [ref=f1e562]:
+                        - generic [ref=f1e563]:
+                          - strong [ref=f1e564]: "0"
+                          - generic [ref=f1e565]: 资源
+                        - generic [ref=f1e566]:
+                          - strong [ref=f1e567]: "0"
+                          - generic [ref=f1e568]: 节点
+                        - generic [ref=f1e569]:
+                          - strong [ref=f1e570]: "0"
+                          - generic [ref=f1e571]: 关系
+                      - generic [ref=f1e572]: 进入课程
+                - link "打开课程数据库原理" [ref=f1e576] [cursor=pointer]:
+                  - /url: /courses/5
+                  - article [ref=f1e577]:
+                    - generic [ref=f1e580]:
+                      - generic [ref=f1e581]: UIQA-DB
+                      - strong [ref=f1e582]: 数据库原理
+                    - paragraph [ref=f1e586]: 学习关系模型、SQL 与事务。
+                    - generic [ref=f1e587]:
+                      - generic [ref=f1e588]:
+                        - generic [ref=f1e589]:
+                          - strong [ref=f1e590]: "0"
+                          - generic [ref=f1e591]: 资源
+                        - generic [ref=f1e592]:
+                          - strong [ref=f1e593]: "0"
+                          - generic [ref=f1e594]: 节点
+                        - generic [ref=f1e595]:
+                          - strong [ref=f1e596]: "0"
+                          - generic [ref=f1e597]: 关系
+                      - generic [ref=f1e598]: 进入课程
+                - link "打开课程操作系统" [ref=f1e602] [cursor=pointer]:
+                  - /url: /courses/6
+                  - article [ref=f1e603]:
+                    - generic [ref=f1e606]:
+                      - generic [ref=f1e607]: UIQA-OS
+                      - strong [ref=f1e608]: 操作系统
+                    - paragraph [ref=f1e612]: 理解进程、内存与文件系统。
+                    - generic [ref=f1e613]:
+                      - generic [ref=f1e614]:
+                        - generic [ref=f1e615]:
+                          - strong [ref=f1e616]: "0"
+                          - generic [ref=f1e617]: 资源
+                        - generic [ref=f1e618]:
+                          - strong [ref=f1e619]: "0"
+                          - generic [ref=f1e620]: 节点
+                        - generic [ref=f1e621]:
+                          - strong [ref=f1e622]: "0"
+                          - generic [ref=f1e623]: 关系
+                      - generic [ref=f1e624]: 进入课程
+  - generic [ref=f1e627]:
+    - button "关闭面板" [ref=f1e628]
+    - dialog [ref=f1e629]:
+      - banner [ref=f1e630]:
+        - generic [ref=f1e631]:
+          - heading "创建课程" [level=2] [ref=f1e632]
+          - paragraph [ref=f1e633]: 添加课程基础信息，后续可继续上传资源并构建图谱。
+        - button "关闭面板" [active] [ref=f1e635] [cursor=pointer]
+      - generic [ref=f1e640]:
+        - generic [ref=f1e641]:
+          - generic [ref=f1e642]: 课程名称
+          - textbox "课程名称" [ref=f1e643]:
+            - /placeholder: 例如：人工智能基础
+        - generic [ref=f1e644]:
+          - generic [ref=f1e645]: 课程代码
+          - textbox "课程代码" [ref=f1e646]:
+            - /placeholder: 例如：AI-101
+        - generic [ref=f1e647]:
+          - generic [ref=f1e648]: 课程描述
+          - textbox "课程描述" [ref=f1e649]:
+            - /placeholder: 简要说明课程目标与主要内容
+        - generic [ref=f1e650]:
+          - button "取消" [ref=f1e652] [cursor=pointer]
+          - button "创建课程" [ref=f1e654] [cursor=pointer]

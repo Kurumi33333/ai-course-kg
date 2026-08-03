@@ -1,0 +1,131 @@
+- generic [ref=f5e3]:
+  - complementary [ref=f5e4]:
+    - link "课程知识图谱系统" [ref=f5e5] [cursor=pointer]:
+      - /url: /dashboard
+    - navigation "主导航" [ref=f5e13]:
+      - generic [ref=f5e14]:
+        - generic [ref=f5e15]: 工作台
+        - link "概览" [ref=f5e17] [cursor=pointer]:
+          - /url: /dashboard
+        - link "全部课程" [ref=f5e22] [cursor=pointer]:
+          - /url: /courses
+      - generic [ref=f5e26]:
+        - generic [ref=f5e27]:
+          - generic [ref=f5e28]: 当前课程
+          - generic [ref=f5e29]: 人工智能基础
+        - link "资料与抽取" [ref=f5e30] [cursor=pointer]:
+          - /url: /courses/1#resources
+        - link "知识图谱" [ref=f5e34] [cursor=pointer]:
+          - /url: /courses/1/graph
+        - link "学习路径" [ref=f5e41] [cursor=pointer]:
+          - /url: /learning-path
+      - generic [ref=f5e47]:
+        - generic [ref=f5e48]: 工具
+        - link "全局搜索" [ref=f5e50] [cursor=pointer]:
+          - /url: /search
+        - link "账号设置" [ref=f5e55] [cursor=pointer]:
+          - /url: /profile
+        - link "用户管理" [ref=f5e62] [cursor=pointer]:
+          - /url: /users
+    - button "admin admin@example.com" [ref=f5e70] [cursor=pointer]:
+      - strong [ref=f5e71]: A
+      - generic [ref=f5e72]:
+        - strong [ref=f5e73]: admin
+        - generic [ref=f5e74]: admin@example.com
+  - main [ref=f5e77]:
+    - generic [ref=f5e78]:
+      - generic [ref=f5e79]: 课程资源
+      - link "搜索知识点、课程、资源、学习路径..." [ref=f5e80] [cursor=pointer]:
+        - /url: /search
+      - link "打开个人中心" [ref=f5e87] [cursor=pointer]:
+        - /url: /profile
+        - strong [ref=f5e88]: A
+    - main [ref=f5e89]:
+      - generic [ref=f5e90]:
+        - generic [ref=f5e91]:
+          - generic [ref=f5e92]:
+            - generic [ref=f5e93]: "人工智能基础 · 任务 #1"
+            - heading "审核候选知识" [level=1] [ref=f5e98]
+            - paragraph [ref=f5e99]: 先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。
+          - button "通过高置信候选" [ref=f5e101] [cursor=pointer]
+        - navigation "课程建设流程" [ref=f5e105]:
+          - link "准备资料" [ref=f5e107] [cursor=pointer]:
+            - /url: /courses/1#resources
+            - generic [ref=f5e108]: "01"
+            - generic [ref=f5e112]:
+              - strong [ref=f5e113]: 准备资料
+              - generic [ref=f5e114]: 4 份资源已就绪
+          - link "抽取与审核" [ref=f5e118] [cursor=pointer]:
+            - /url: /courses/1#extraction
+            - generic [ref=f5e119]: "02"
+            - generic [ref=f5e124]:
+              - strong [ref=f5e125]: 抽取与审核
+              - generic [ref=f5e126]: 16 个知识点已确认
+          - link "浏览知识图谱" [ref=f5e130] [cursor=pointer]:
+            - /url: /courses/1/graph
+            - generic [ref=f5e131]: "03"
+            - generic [ref=f5e137]:
+              - strong [ref=f5e138]: 浏览知识图谱
+              - generic [ref=f5e139]: 查看结构与关系
+        - region "当前审核进度" [ref=f5e142]:
+          - generic [ref=f5e143]:
+            - generic [ref=f5e144]: 知识点候选
+            - strong [ref=f5e145]: 24 条待处理
+            - generic [ref=f5e146]: 已完成 6 / 30 条
+          - generic "审核进度 20%" [ref=f5e992]:
+            - strong [ref=f5e150]: 20%
+          - generic [ref=f5e151]:
+            - generic [ref=f5e152]:
+              - term [ref=f5e153]: 已通过
+              - definition [ref=f5e154]: "3"
+            - generic [ref=f5e155]:
+              - term [ref=f5e156]: 已拒绝
+              - definition [ref=f5e157]: "3"
+        - generic [ref=f5e158]:
+          - generic [ref=f5e159]:
+            - generic [ref=f5e160]:
+              - text: 当前队列
+              - heading "已拒绝记录" [level=2] [ref=f5e988]
+            - tablist "候选类型" [ref=f5e163]:
+              - tab "知识点" [active] [selected] [ref=f5e165] [cursor=pointer]
+              - tab "关系" [ref=f5e167] [cursor=pointer]
+          - tablist "审核状态" [ref=f5e168]:
+            - tab "待审核（24）" [ref=f5e993] [cursor=pointer]
+            - tab "已通过（3）" [ref=f5e994] [cursor=pointer]
+            - tab "已拒绝（3）" [selected] [ref=f5e995] [cursor=pointer]
+          - generic [ref=f5e996]:
+            - generic [ref=f5e997]: 候选内容
+            - generic [ref=f5e998]: 类型
+            - generic [ref=f5e999]: 置信度
+            - generic [ref=f5e1000]: 抽取来源
+            - generic [ref=f5e1001]: 操作
+          - generic [ref=f5e1002]:
+            - article [ref=f5e1003]:
+              - generic [ref=f5e1004]:
+                - strong [ref=f5e1005]: 已拒绝候选1
+                - generic [ref=f5e1006]: 历史审核记录。
+              - generic [ref=f5e1007]: 概念
+              - strong [ref=f5e1011]: 90%
+              - generic [ref=f5e1012]: 人工智能基础课程讲义.pdf
+              - button "详情" [ref=f5e1015] [cursor=pointer]
+            - article [ref=f5e1019]:
+              - generic [ref=f5e1020]:
+                - strong [ref=f5e1021]: 已拒绝候选2
+                - generic [ref=f5e1022]: 历史审核记录。
+              - generic [ref=f5e1023]: 概念
+              - strong [ref=f5e1027]: 90%
+              - generic [ref=f5e1028]: 人工智能基础课程讲义.pdf
+              - button "详情" [ref=f5e1031] [cursor=pointer]
+            - article [ref=f5e1035]:
+              - generic [ref=f5e1036]:
+                - strong [ref=f5e1037]: 已拒绝候选3
+                - generic [ref=f5e1038]: 历史审核记录。
+              - generic [ref=f5e1039]: 概念
+              - strong [ref=f5e1043]: 90%
+              - generic [ref=f5e1044]: 人工智能基础课程讲义.pdf
+              - button "详情" [ref=f5e1047] [cursor=pointer]
+          - generic [ref=f5e452]:
+            - generic [ref=f5e453]: 第 1 / 1 页，共 3 条
+            - generic [ref=f5e454]:
+              - button "上一页" [disabled] [ref=f5e456]
+              - button "下一页" [disabled] [ref=f5e460]

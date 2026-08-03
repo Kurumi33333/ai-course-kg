@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import AppIcon from './AppIcon.vue'
 
 withDefaults(defineProps<{
@@ -23,14 +24,19 @@ withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const inputId = `app-field-${useId()}`
 </script>
 
 <template>
-  <label class="app-field">
+  <label
+    class="app-field"
+    :for="inputId"
+  >
     <span>{{ label }}</span>
     <span class="app-field-control">
       <AppIcon :name="icon" />
       <input
+        :id="inputId"
         :value="modelValue"
         :type="type"
         :placeholder="placeholder"
