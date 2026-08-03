@@ -2,6 +2,7 @@
 import type { Course } from '../../types'
 import AppCardLink from '../primitives/AppCardLink.vue'
 import AppIcon from '../primitives/AppIcon.vue'
+import CourseCover from './CourseCover.vue'
 
 defineProps<{ course: Course }>()
 </script>
@@ -13,6 +14,10 @@ defineProps<{ course: Course }>()
     :label="`打开课程${course.name}`"
   >
     <article class="course-library-card">
+      <CourseCover
+        class="course-library-cover"
+        :course="course"
+      />
       <span class="course-library-heading">
         <span>
           <small>{{ course.code || '课程空间' }}</small>

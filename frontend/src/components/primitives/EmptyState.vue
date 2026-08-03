@@ -3,7 +3,11 @@ defineProps<{ title: string; description?: string }>()
 </script>
 
 <template>
-  <div class="empty-state rounded-[var(--kg-radius-xl)] border border-dashed border-[var(--kg-border)] bg-white/60 p-8 text-center">
+  <div
+    class="empty-state rounded-[var(--kg-radius-xl)] border border-dashed border-[var(--kg-border)] bg-[var(--kg-empty-surface)] p-8 text-center"
+    role="status"
+    aria-live="polite"
+  >
     <p class="text-base font-semibold">
       {{ title }}
     </p>

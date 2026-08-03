@@ -12,6 +12,7 @@ defineProps<{
   icon?: string
   label?: string
   expanded?: boolean
+  pressed?: boolean
 }>()
 </script>
 
@@ -28,6 +29,8 @@ defineProps<{
       :size="size"
       :aria-label="label"
       :aria-expanded="expanded"
+      :aria-pressed="pressed === undefined ? undefined : String(pressed)"
+      :aria-busy="loading ? 'true' : undefined"
     >
       <AppIcon
         v-if="icon"
@@ -36,7 +39,8 @@ defineProps<{
       />
       <span
         v-if="loading"
-        class="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent"
+        aria-hidden="true"
+        class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
       />
       <slot />
     </Button>

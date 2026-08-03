@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { AnimatePresence, motion } from 'motion-v'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useReducedMotion } from '../../composables/useReducedMotion'
+import { motionTokens } from '../../design/motion'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
@@ -17,8 +20,21 @@ const route = useRoute()
 const router = useRouter()
 const sidebarOpen = ref(false)
 const userMenuOpen = ref(false)
+const reducedMotion = useReducedMotion()
 
 const currentCourseName = computed(() => courseStore.currentCourse?.name || courseStore.featuredCourse?.name || '选择课程')
+const pageTitle = computed(() => {
+  if (route.path === '/dashboard') return '学习工作台'
+  if (route.path === '/courses') return '课程管理'
+  if (route.path.includes('/graph')) return '知识图谱'
+  if (route.path.startsWith('/courses/')) return '课程资源'
+  if (route.path.startsWith('/learning-path')) return '学习路径'
+  if (route.path === '/search') return '全局搜索'
+  if (route.path.startsWith('/nodes/')) return '知识点详情'
+  if (route.path === '/profile') return '账号设置'
+  if (route.path === '/users') return '用户管理'
+  return '知识工作台'
+})
 const navSections = computed(() => [
   {
     label: '工作台',
@@ -160,19 +176,27 @@ onMounted(async () => {
             :size="16"
           />
         </AppClickable>
-        <div
-          v-if="userMenuOpen"
-          class="account-menu"
-        >
-          <AppButton
-            class="w-full"
-            icon="logout"
-            variant="ghost"
-            @click="logout"
+        <AnimatePresence>
+          <motion.div
+            v-if="userMenuOpen"
+            class="account-menu"
+            :initial="reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }"
+            :animate="reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }"
+            :exit="reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 4 }"
+            :transition="reducedMotion
+              ? { duration: motionTokens.duration.fast, ease: motionTokens.easing.standard }
+              : motionTokens.spring.snappy"
           >
-            退出登录
-          </AppButton>
-        </div>
+            <AppButton
+              class="w-full"
+              icon="logout"
+              variant="ghost"
+              @click="logout"
+            >
+              退出登录
+            </AppButton>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </aside>
 
@@ -184,6 +208,7 @@ onMounted(async () => {
           label="打开导航"
           @click="sidebarOpen = true"
         />
+        <span class="topbar-context">{{ pageTitle }}</span>
         <RouterLink
           v-if="!hideTopSearch"
           class="top-search"

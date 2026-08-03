@@ -4,6 +4,7 @@ import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
+import AppFormField from '../components/primitives/AppFormField.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import AppSheet from '../components/primitives/AppSheet.vue'
 import AppTab from '../components/primitives/AppTab.vue'
@@ -127,6 +128,7 @@ const {
             </div>
             <nav
               class="review-kind-tabs"
+              role="tablist"
               aria-label="候选类型"
             >
               <AppTab
@@ -146,6 +148,7 @@ const {
 
           <nav
             class="review-status-tabs"
+            role="tablist"
             aria-label="审核状态"
           >
             <AppTab
@@ -261,100 +264,119 @@ const {
           description="核对证据并修正字段，保存后将直接写入正式知识图谱。"
           @close="closeDetail"
         >
-          <div
+          <form
             v-if="editingNode"
             class="review-form"
+            @submit.prevent="saveNode"
           >
-            <label>名称<input
+            <AppFormField
+              id="review-node-name"
               v-model="nodeEdit.name"
-              class="field"
-            ></label>
-            <label>类型<select
+              label="名称"
+            />
+            <AppFormField
+              id="review-node-type"
               v-model="nodeEdit.type"
-              class="field"
-            ><option
-              v-for="item in nodeTypes"
-              :key="item"
-            >{{ item }}</option></select></label>
-            <label>章节<input
+              label="类型"
+              control="select"
+              :options="nodeTypes"
+            />
+            <AppFormField
+              id="review-node-chapter"
               v-model="nodeEdit.chapter"
-              class="field"
-            ></label>
-            <label>关键词<input
+              label="章节"
+            />
+            <AppFormField
+              id="review-node-keywords"
               v-model="nodeEdit.keywordsText"
-              class="field"
-            ></label>
-            <label class="span-2">描述<textarea
+              label="关键词"
+            />
+            <AppFormField
+              id="review-node-description"
               v-model="nodeEdit.description"
-              class="field"
-            /></label>
-            <label class="span-2">证据<textarea
+              class="span-2"
+              label="描述"
+              control="textarea"
+            />
+            <AppFormField
+              id="review-node-evidence"
               v-model="nodeEdit.evidence_text"
-              class="field"
-            /></label>
+              class="span-2"
+              label="证据"
+              control="textarea"
+            />
             <div class="span-2 review-form-actions">
               <AppButton
+                type="button"
                 variant="secondary"
                 @click="closeDetail"
               >
                 取消
               </AppButton>
               <AppButton
+                type="submit"
                 icon="check"
                 :loading="busy === editingNode.id"
-                @click="saveNode"
               >
                 保存并确认
               </AppButton>
             </div>
-          </div>
-          <div
+          </form>
+          <form
             v-if="editingRelation"
             class="review-form"
+            @submit.prevent="saveRelation"
           >
-            <label>源节点<input
+            <AppFormField
+              id="review-relation-source"
               v-model="relationEdit.source_name"
-              class="field"
-            ></label>
-            <label>目标节点<input
+              label="源节点"
+            />
+            <AppFormField
+              id="review-relation-target"
               v-model="relationEdit.target_name"
-              class="field"
-            ></label>
-            <label>关系类型<select
+              label="目标节点"
+            />
+            <AppFormField
+              id="review-relation-type"
               v-model="relationEdit.relation_type"
-              class="field"
-            ><option
-              v-for="item in relationTypes"
-              :key="item"
-            >{{ item }}</option></select></label>
-            <label>置信度<input
-              v-model.number="relationEdit.confidence"
-              class="field"
+              label="关系类型"
+              control="select"
+              :options="relationTypes"
+            />
+            <AppFormField
+              id="review-relation-confidence"
+              v-model="relationEdit.confidence"
+              label="置信度"
               type="number"
               min="0"
               max="1"
               step="0.01"
-            ></label>
-            <label class="span-2">证据<textarea
+            />
+            <AppFormField
+              id="review-relation-evidence"
               v-model="relationEdit.evidence_text"
-              class="field"
-            /></label>
+              class="span-2"
+              label="证据"
+              control="textarea"
+            />
             <div class="span-2 review-form-actions">
               <AppButton
+                type="button"
                 variant="secondary"
                 @click="closeDetail"
               >
                 取消
               </AppButton>
               <AppButton
+                type="submit"
                 icon="check"
                 :loading="busy === editingRelation.id"
-                @click="saveRelation"
               >
                 保存并确认
               </AppButton>
             </div>
-          </div>
+          </form>
         </AppSheet>
 
         <AppSheet

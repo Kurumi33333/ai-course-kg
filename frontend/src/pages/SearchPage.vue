@@ -161,6 +161,7 @@ const {
         <template v-else-if="searched">
           <nav
             class="search-tabs"
+            role="tablist"
             aria-label="搜索结果类型"
           >
             <AppTab
@@ -184,6 +185,7 @@ const {
                     icon="graph"
                     size="sm"
                     variant="secondary"
+                    :pressed="showGraph"
                     @click="showGraph = !showGraph"
                   >
                     {{ showGraph ? '收起关系图' : '查看关系图' }}

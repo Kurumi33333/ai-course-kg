@@ -12,8 +12,8 @@ const transition = computed(() => reducedMotion.value
 
 <template>
   <motion.main
-    :initial="{ opacity: 0 }"
-    :animate="{ opacity: 1 }"
+    :initial="reducedMotion ? { opacity: 0 } : { opacity: 0, y: motionTokens.distance.pageEnter }"
+    :animate="reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }"
     :transition="transition"
   >
     <slot />

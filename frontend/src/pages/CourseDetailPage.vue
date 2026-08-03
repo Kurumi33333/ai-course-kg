@@ -8,6 +8,7 @@ import PageContainer from '../components/layout/PageContainer.vue'
 import ExtractionTaskList from '../components/course/ExtractionTaskList.vue'
 import ResourceList from '../components/course/ResourceList.vue'
 import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
+import CourseCover from '../components/course/CourseCover.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppFilePicker from '../components/primitives/AppFilePicker.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
@@ -134,15 +135,22 @@ onUnmounted(() => {
       <PageContainer class="course-detail-page">
         <header class="course-detail-hero">
           <div class="course-detail-heading">
-            <span class="dashboard-eyebrow">
-              <AppIcon
-                :name="activeSection === 'resources' ? 'resource' : 'extraction'"
-                :size="15"
-              />
-              {{ activeSection === 'resources' ? '课程资源' : '知识抽取' }}
-            </span>
-            <h1>{{ courseStore.currentCourse?.name || '课程详情' }}</h1>
-            <p>{{ activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。' }}</p>
+            <CourseCover
+              v-if="courseStore.currentCourse"
+              class="course-detail-cover"
+              :course="courseStore.currentCourse"
+            />
+            <div class="course-detail-copy">
+              <span class="dashboard-eyebrow">
+                <AppIcon
+                  :name="activeSection === 'resources' ? 'resource' : 'extraction'"
+                  :size="15"
+                />
+                {{ activeSection === 'resources' ? '课程资源' : '知识抽取' }}
+              </span>
+              <h1>{{ courseStore.currentCourse?.name || '课程详情' }}</h1>
+              <p>{{ activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。' }}</p>
+            </div>
           </div>
           <div class="course-detail-actions">
             <AppFilePicker
