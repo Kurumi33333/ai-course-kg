@@ -5,6 +5,7 @@ import { graphApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
+import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppButton from '../components/primitives/AppButton.vue'
@@ -169,44 +170,37 @@ onBeforeUnmount(() => {
   <AppLayout>
     <MotionPage>
       <PageContainer class="learning-page-container learning-page-optimized">
-        <header class="path-hero">
-          <div class="path-heading">
-            <span class="path-eyebrow"><AppIcon
-              name="path"
-              :size="15"
-            /> 学习规划</span>
-            <div class="path-title-row">
-              <h1>掌握{{ targetNode?.label || '课程知识' }}</h1>
-              <StatusBadge
-                value="系统推荐"
-                tone="info"
-              />
-            </div>
-            <p>{{ pathSummary }}</p>
-          </div>
-          <div
-            v-if="pathNodes.length"
-            class="path-hero-actions"
-          >
-            <AppActionLink
-              :to="`/nodes/${pathNodes[0].node_id}`"
-              label="开始学习路径"
-              icon="play"
-            >
-              开始第一步
-            </AppActionLink>
-            <AppButton
-              icon="bookmark"
-              size="hero"
-              variant="secondary-outline"
-              :pressed="saved"
-              :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
-              @click="toggleSavedState"
-            >
-              {{ saved ? '已标记' : '标记路径' }}
-            </AppButton>
-          </div>
-        </header>
+        <PageHeader
+          eyebrow="学习规划"
+          :title="`掌握${targetNode?.label || '课程知识'}`"
+          :description="pathSummary"
+        >
+          <template #actions>
+            <StatusBadge
+              value="系统推荐"
+              tone="info"
+            />
+            <template v-if="pathNodes.length">
+              <AppActionLink
+                :to="`/nodes/${pathNodes[0].node_id}`"
+                label="开始学习路径"
+                icon="play"
+              >
+                开始第一步
+              </AppActionLink>
+              <AppButton
+                icon="bookmark"
+                size="hero"
+                variant="secondary-outline"
+                :pressed="saved"
+                :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
+                @click="toggleSavedState"
+              >
+                {{ saved ? '已标记' : '标记路径' }}
+              </AppButton>
+            </template>
+          </template>
+        </PageHeader>
 
         <ErrorState
           v-if="error"

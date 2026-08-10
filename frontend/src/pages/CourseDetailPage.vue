@@ -10,9 +10,9 @@ import ResourceList from '../components/course/ResourceList.vue'
 import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
 import CourseCover from '../components/course/CourseCover.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
+import PageHeader from '../components/app/PageHeader.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppFilePicker from '../components/primitives/AppFilePicker.vue'
-import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -389,26 +389,19 @@ onUnmounted(() => {
   <AppLayout>
     <MotionPage>
       <PageContainer class="course-detail-page">
-        <header class="course-detail-hero">
-          <div class="course-detail-heading">
+        <PageHeader
+          :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
+          :title="courseStore.currentCourse?.name || '课程详情'"
+          :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
+        >
+          <template #leading>
             <CourseCover
               v-if="courseStore.currentCourse"
               class="course-detail-cover"
               :course="courseStore.currentCourse"
             />
-            <div class="course-detail-copy">
-              <span class="dashboard-eyebrow">
-                <AppIcon
-                  :name="activeSection === 'resources' ? 'resource' : 'extraction'"
-                  :size="15"
-                />
-                {{ activeSection === 'resources' ? '课程资源' : '知识抽取' }}
-              </span>
-              <h1>{{ courseStore.currentCourse?.name || '课程详情' }}</h1>
-              <p>{{ activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。' }}</p>
-            </div>
-          </div>
-          <div class="course-detail-actions">
+          </template>
+          <template #actions>
             <AppFilePicker
               v-if="auth.isAdmin"
               :accept="resourceUploadAccept"
@@ -418,8 +411,8 @@ onUnmounted(() => {
               :loading="uploading"
               @select="upload"
             />
-          </div>
-        </header>
+          </template>
+        </PageHeader>
 
         <CourseWorkflowNav
           :course-id="courseId"
