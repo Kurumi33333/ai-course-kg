@@ -17,7 +17,7 @@ const steps = computed(() => [
     label: '准备资料',
     description: props.resourceCount ? `${props.resourceCount} 份资源已就绪` : '上传第一份课程资料',
     icon: 'resource',
-    to: `/courses/${props.courseId}#resources`,
+    to: `/courses/${props.courseId}/resources`,
     complete: props.resourceCount > 0,
   },
   {
@@ -26,7 +26,7 @@ const steps = computed(() => [
     label: '抽取与审核',
     description: props.nodeCount ? `${props.nodeCount} 个知识点已确认` : '从资料提取知识',
     icon: 'extraction',
-    to: `/courses/${props.courseId}#extraction`,
+    to: `/courses/${props.courseId}/extraction`,
     complete: props.nodeCount > 0,
   },
   {

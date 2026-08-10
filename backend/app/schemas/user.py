@@ -13,6 +13,10 @@ class UserRoleUpdate(BaseModel):
     role: str
 
 
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+
 class UserRead(BaseModel):
     id: int
     username: str

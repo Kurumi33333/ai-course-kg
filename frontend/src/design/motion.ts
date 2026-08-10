@@ -1,5 +1,5 @@
 export const motionTokens = {
-  duration: { instant: 0.08, fast: 0.16, normal: 0.24, slow: 0.36 },
+  duration: { instant: 0.08, fast: 0.16, normal: 0.24, slow: 0.36, sheetReduced: 0.2 },
   distance: { pageEnter: 8 },
   spring: {
     buttonPress: { type: 'spring', stiffness: 700, damping: 34, mass: 0.55 },

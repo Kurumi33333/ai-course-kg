@@ -20,9 +20,11 @@ defineProps<{ course: Course }>()
       />
       <span class="course-summary-copy">
         <span class="course-summary-heading">
+          <small class="course-summary-status">当前课程</small>
           <strong>{{ course.name }}</strong>
           <small>{{ course.code || '课程空间' }}</small>
         </span>
+        <p>{{ course.description || '从课程资料开始，逐步构建正式知识图谱。' }}</p>
         <span class="course-summary-metrics">
           <span><strong>{{ course.resource_count }}</strong><small>资源</small></span>
           <span><strong>{{ course.node_count }}</strong><small>节点</small></span>

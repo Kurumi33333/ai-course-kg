@@ -19,8 +19,9 @@ defineProps<{
       :aria-label="label"
     >
       <Button
+        class="min-w-[var(--kg-hero-action-min-width)]"
         as="span"
-        size="hero"
+        size="lg"
       >
         <AppIcon
           :name="icon"

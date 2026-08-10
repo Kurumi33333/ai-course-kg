@@ -1,7 +1,12 @@
 import { computed, ref, type Ref } from 'vue'
 import { reviewApi } from '../api'
 import { errorText } from '../api/client'
-import { isCandidateNode, type ReviewCandidate } from '../domain/reviewModel'
+import {
+  isCandidateNode,
+  type ReviewCandidate,
+  validateNodeEditFields,
+  validateRelationEditFields,
+} from '../domain/reviewModel'
 import type {
   CandidateNode,
   CandidateNodeEdit,
@@ -26,9 +31,17 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
     target_name: '',
     relation_type: '相关关系',
   })
+  const nodeEditError = ref('')
+  const relationEditError = ref('')
+  const nodeFieldErrors = ref<Record<string, string>>({})
+  const relationFieldErrors = ref<Record<string, string>>({})
   const detailOpen = computed(() => Boolean(editingNode.value || editingRelation.value))
 
   function openDetail(candidate: ReviewCandidate) {
+    nodeEditError.value = ''
+    relationEditError.value = ''
+    nodeFieldErrors.value = {}
+    relationFieldErrors.value = {}
     if (isCandidateNode(candidate)) {
       editingNode.value = candidate
       editingRelation.value = null
@@ -60,22 +73,31 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
   function closeDetail() {
     editingNode.value = null
     editingRelation.value = null
+    nodeEditError.value = ''
+    relationEditError.value = ''
+    nodeFieldErrors.value = {}
+    relationFieldErrors.value = {}
   }
 
   async function saveNode() {
     if (!editingNode.value) return
 
+    const { keywordsText, ...payload } = nodeEdit.value
+    const nodePayload: CandidateNodeEdit = {
+      ...payload,
+      keywords: keywordsText
+        .split(/[，,]/)
+        .map((keyword) => keyword.trim())
+        .filter(Boolean),
+    }
+    nodeFieldErrors.value = validateNodeEditFields(nodePayload)
+    nodeEditError.value = Object.values(nodeFieldErrors.value)[0] || ''
+    if (nodeEditError.value) return
+
     options.busy.value = editingNode.value.id
     options.error.value = ''
     try {
-      const { keywordsText, ...payload } = nodeEdit.value
-      await reviewApi.acceptNodeEdit(editingNode.value.id, {
-        ...payload,
-        keywords: keywordsText
-          .split(/[，,]/)
-          .map((keyword) => keyword.trim())
-          .filter(Boolean),
-      })
+      await reviewApi.acceptNodeEdit(editingNode.value.id, nodePayload)
       closeDetail()
       await options.reload()
     } catch (caught) {
@@ -87,6 +109,10 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
 
   async function saveRelation() {
     if (!editingRelation.value) return
+
+    relationFieldErrors.value = validateRelationEditFields(relationEdit.value)
+    relationEditError.value = Object.values(relationFieldErrors.value)[0] || ''
+    if (relationEditError.value) return
 
     options.busy.value = editingRelation.value.id
     options.error.value = ''
@@ -107,8 +133,12 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
     editingNode,
     editingRelation,
     nodeEdit,
+    nodeEditError,
+    nodeFieldErrors,
     openDetail,
     relationEdit,
+    relationEditError,
+    relationFieldErrors,
     saveNode,
     saveRelation,
   }

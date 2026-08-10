@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Badge } from '@/components/ui/badge'
 
 const props = defineProps<{ value: string; tone?: 'success' | 'warning' | 'danger' | 'info' | 'muted' }>()
 
@@ -24,22 +25,27 @@ const statusLabels: Record<string, string> = {
 }
 
 const displayValue = computed(() => statusLabels[props.value.toLowerCase()] || props.value)
-
-function resolvedTone() {
+const resolvedTone = computed(() => {
   if (props.tone) return props.tone
-  if (['accepted', 'completed', 'admin'].includes(props.value)) return 'success'
-  if (['pending'].includes(props.value)) return 'warning'
-  if (['failed', 'rejected'].includes(props.value)) return 'danger'
-  if (['running', 'edited'].includes(props.value)) return 'info'
+  if (['accepted', 'completed', 'admin', 'parsed'].includes(props.value.toLowerCase())) return 'success'
+  if (['pending', 'parsing'].includes(props.value.toLowerCase())) return 'warning'
+  if (['failed', 'rejected'].includes(props.value.toLowerCase())) return 'danger'
+  if (['running', 'edited'].includes(props.value.toLowerCase())) return 'info'
   return 'muted'
-}
+})
+
+const variant = computed(() => {
+  if (resolvedTone.value === 'danger') return 'destructive'
+  if (resolvedTone.value === 'muted') return 'secondary'
+  return resolvedTone.value
+})
 </script>
 
 <template>
-  <span
-    class="status-badge inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
-    :data-tone="resolvedTone()"
+  <Badge
+    :variant="variant"
+    :data-tone="resolvedTone"
   >
     {{ displayValue }}
-  </span>
+  </Badge>
 </template>

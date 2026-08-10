@@ -4,7 +4,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.security import hash_password
-from app.models.extraction import ExtractionCandidateNode, ExtractionTask
+from app.models.extraction import (
+    ExtractionCandidateNode,
+    ExtractionCandidateRelation,
+    ExtractionTask,
+)
 from app.models.resource import CourseResource
 from app.models.user import User
 
@@ -214,3 +218,186 @@ def test_candidate_enters_formal_graph_only_after_admin_review(
     )
     assert graph_after.status_code == 200
     assert [node["label"] for node in graph_after.json()["nodes"]] == ["Reviewed node"]
+
+
+def test_review_rejects_invalid_edits_and_reports_bulk_failures(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="review-validation-admin",
+    )
+    course_id = create_course(client, admin, "Review validation course")
+
+    with session_factory() as session:
+        resource = CourseResource(
+            course_id=course_id,
+            filename="validation.txt",
+            original_filename="validation.txt",
+            file_type="txt",
+            file_path="test/validation.txt",
+            file_size=32,
+            parse_status="parsed",
+            uploaded_by=admin.user_id,
+        )
+        session.add(resource)
+        session.flush()
+        task = ExtractionTask(
+            course_id=course_id,
+            resource_id=resource.id,
+            mode="local",
+            status="completed",
+            created_by=admin.user_id,
+        )
+        session.add(task)
+        session.flush()
+        node_candidate = ExtractionCandidateNode(
+            task_id=task.id,
+            course_id=course_id,
+            resource_id=resource.id,
+            name="Validated node",
+            type="不支持",
+            confidence=0.98,
+            status="pending",
+        )
+        relation_candidate = ExtractionCandidateRelation(
+            task_id=task.id,
+            course_id=course_id,
+            resource_id=resource.id,
+            source_name="Source",
+            target_name="Target",
+            relation_type="前置关系",
+            confidence=0.98,
+            status="pending",
+        )
+        session.add_all([node_candidate, relation_candidate])
+        session.commit()
+        node_id = node_candidate.id
+        relation_id = relation_candidate.id
+        task_id = task.id
+
+    invalid_node = client.post(
+        f"/api/candidate-nodes/{node_id}/accept-with-edit",
+        headers=admin.headers,
+        json={"name": "", "type": "概念"},
+    )
+    assert invalid_node.status_code == 400
+    assert invalid_node.json()["detail"]["code"] == "INVALID_NODE_NAME"
+
+    invalid_relation = client.post(
+        f"/api/candidate-relations/{relation_id}/accept-with-edit",
+        headers=admin.headers,
+        json={
+            "source_name": "Source",
+            "target_name": "Source",
+            "relation_type": "前置关系",
+        },
+    )
+    assert invalid_relation.status_code == 400
+    assert invalid_relation.json()["detail"]["code"] == "INVALID_RELATION"
+
+    bulk = client.post(
+        f"/api/extraction-tasks/{task_id}/bulk-accept",
+        headers=admin.headers,
+        json={"min_confidence": 0.9, "include_nodes": True, "include_relations": False},
+    )
+    assert bulk.status_code == 200
+    assert bulk.json()["accepted_nodes"] == 0
+    assert bulk.json()["failed_nodes"][0]["candidate_id"] == node_id
+
+
+def test_admin_can_toggle_another_users_active_status(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="status-admin",
+    )
+    student = create_auth_context(
+        client,
+        session_factory,
+        role="user",
+        username="status-student",
+    )
+
+    disabled = client.patch(
+        f"/api/users/{student.user_id}/status",
+        headers=admin.headers,
+        json={"is_active": False},
+    )
+    assert disabled.status_code == 200
+    assert disabled.json()["is_active"] is False
+
+    self_change = client.patch(
+        f"/api/users/{admin.user_id}/status",
+        headers=admin.headers,
+        json={"is_active": False},
+    )
+    assert self_change.status_code == 400
+    assert self_change.json()["detail"]["code"] == "SELF_STATUS_CHANGE_FORBIDDEN"
+
+    enabled = client.patch(
+        f"/api/users/{student.user_id}/status",
+        headers=admin.headers,
+        json={"is_active": True},
+    )
+    assert enabled.status_code == 200
+    assert enabled.json()["is_active"] is True
+
+
+def test_resource_open_returns_external_links_and_local_files(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    tmp_path,
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="resource-open-admin",
+    )
+    course_id = create_course(client, admin, "Resource open course")
+    local_file = tmp_path / "lesson.txt"
+    local_file.write_text("resource content", encoding="utf-8")
+
+    with session_factory() as session:
+        link = CourseResource(
+            course_id=course_id,
+            filename="guide.url",
+            original_filename="网页指南",
+            file_type="link",
+            file_path="https://example.com/guide",
+            file_size=0,
+            parse_status="completed",
+            uploaded_by=admin.user_id,
+        )
+        local = CourseResource(
+            course_id=course_id,
+            filename="lesson.txt",
+            original_filename="lesson.txt",
+            file_type="txt",
+            file_path=str(local_file),
+            file_size=16,
+            parse_status="parsed",
+            uploaded_by=admin.user_id,
+        )
+        session.add_all([link, local])
+        session.commit()
+        session.refresh(link)
+        session.refresh(local)
+        link_id = link.id
+        local_id = local.id
+
+    link_response = client.get(f"/api/resources/{link_id}/open", headers=admin.headers)
+    assert link_response.status_code == 200
+    assert link_response.json() == {"kind": "external", "url": "https://example.com/guide"}
+
+    file_response = client.get(f"/api/resources/{local_id}/open", headers=admin.headers)
+    assert file_response.status_code == 200
+    assert file_response.text == "resource content"

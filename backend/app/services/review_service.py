@@ -59,6 +59,8 @@ def accept_node(
         keywords=cand.keywords or [],
         evidence_text=cand.evidence_text,
     )
+    if not payload.name.strip():
+        raise bad_request("Node name cannot be empty", "INVALID_NODE_NAME")
     if payload.type not in NODE_TYPES:
         raise bad_request("Invalid node type", "INVALID_NODE_TYPE")
     node = db.scalar(
@@ -112,15 +114,19 @@ def accept_relation(
     db: Session, candidate_id: int, user_id: int, edit: CandidateRelationEdit | None = None
 ) -> ExtractionCandidateRelation:
     cand = _get_pending_relation(db, candidate_id)
-    source_name = edit.source_name if edit else cand.source_name
-    target_name = edit.target_name if edit else cand.target_name
-    relation_type = edit.relation_type if edit else cand.relation_type
+    source_name = (edit.source_name if edit else cand.source_name).strip()
+    target_name = (edit.target_name if edit else cand.target_name).strip()
+    relation_type = (edit.relation_type if edit else cand.relation_type).strip()
     evidence_text = edit.evidence_text if edit else cand.evidence_text
     confidence = edit.confidence if edit else cand.confidence
+    if not source_name or not target_name:
+        raise bad_request("source and target cannot be empty", "INVALID_RELATION_NAME")
     if relation_type not in RELATION_TYPES:
         raise bad_request("Invalid relation type", "INVALID_RELATION_TYPE")
     if source_name == target_name:
         raise bad_request("source and target cannot be same", "INVALID_RELATION")
+    if confidence is not None and not 0 <= float(confidence) <= 1:
+        raise bad_request("confidence must be between 0 and 1", "INVALID_CONFIDENCE")
     source, created_source = find_or_create_min_node(
         db, cand.course_id, source_name, user_id, cand.resource_id, cand.id
     )
@@ -184,6 +190,8 @@ def reject_relation(
 
 
 def bulk_accept(db: Session, task_id: int, payload: BulkAcceptRequest, user_id: int) -> dict:
+    if not 0 <= payload.min_confidence <= 1:
+        raise bad_request("confidence must be between 0 and 1", "INVALID_CONFIDENCE")
     accepted_nodes = 0
     accepted_relations = 0
     failed_nodes: list[dict] = []

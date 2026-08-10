@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
+import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppAvatar from '../components/primitives/AppAvatar.vue'
 import AppButton from '../components/primitives/AppButton.vue'
@@ -36,20 +37,18 @@ function logout() {
   <AppLayout>
     <MotionPage>
       <PageContainer class="profile-page-container">
-        <header class="profile-page-hero">
-          <div class="profile-page-heading">
-            <span class="profile-eyebrow"><AppIcon
-              name="users"
-              :size="15"
-            />账户与权限</span>
-            <h1>个人中心</h1>
-            <p>查看当前登录账号、系统权限和会话状态。</p>
-          </div>
-          <StatusBadge
-            :value="statusLabel"
-            :tone="auth.user?.is_active ? 'success' : 'danger'"
-          />
-        </header>
+        <PageHeader
+          eyebrow="账户与权限"
+          title="个人中心"
+          description="查看当前登录账号、系统权限和会话状态。"
+        >
+          <template #actions>
+            <StatusBadge
+              :value="statusLabel"
+              :tone="auth.user?.is_active ? 'success' : 'danger'"
+            />
+          </template>
+        </PageHeader>
 
         <section class="profile-account-panel">
           <header class="profile-account-identity">

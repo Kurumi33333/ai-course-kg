@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Resource } from '../../types'
+import { isExtractableResource } from '../../domain/resourceModel'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import AppButton from '../primitives/AppButton.vue'
 import AppIcon from '../primitives/AppIcon.vue'
 
-defineProps<{ resources: Resource[]; extractingId?: number | null }>()
-defineEmits<{ extract: [resource: Resource] }>()
+const props = defineProps<{ resources: Resource[]; extractingId?: number | null; openingId?: number | null }>()
+defineEmits<{ extract: [resource: Resource]; open: [resource: Resource] }>()
 
 function fileSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -14,10 +15,6 @@ function fileSize(bytes: number) {
 
 function uploadedAt(value: string) {
   return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' }).format(new Date(value))
-}
-
-function canExtract(status: string) {
-  return status === 'parsed'
 }
 
 function resourceIcon(fileType: string) {
@@ -32,6 +29,12 @@ function resourceTone(fileType: string) {
   if (fileType === 'pptx') return 'presentation'
   if (fileType === 'mp4') return 'video'
   return 'document'
+}
+
+function resourceAction(fileType: string) {
+  if (fileType === 'link') return '访问'
+  if (fileType === 'mp4') return '播放'
+  return '预览'
 }
 </script>
 
@@ -60,9 +63,19 @@ function resourceTone(fileType: string) {
       </span>
       <span class="resource-row-meta"><strong>{{ fileSize(resource.file_size) }}</strong><small>{{ uploadedAt(resource.created_at) }} 上传</small></span>
       <AppButton
+        icon="arrowUpRight"
+        variant="ghost"
+        size="sm"
+        :loading="props.openingId === resource.id"
+        :label="`${resourceAction(resource.file_type)}资源 ${resource.original_filename}`"
+        @click="$emit('open', resource)"
+      >
+        {{ resourceAction(resource.file_type) }}
+      </AppButton>
+      <AppButton
         icon="sparkles"
         variant="secondary"
-        :disabled="!canExtract(resource.parse_status)"
+        :disabled="!isExtractableResource(resource)"
         :loading="extractingId === resource.id"
         @click="$emit('extract', resource)"
       >

@@ -3,19 +3,22 @@ import { useAuthStore } from '../stores/auth.store'
 
 export const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior(to) {
-    if (to.hash) return { el: to.hash }
+  scrollBehavior() {
     return { top: 0 }
   },
   routes: [
     { path: '/', redirect: '/dashboard' },
     { path: '/login', component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
     { path: '/register', component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
-    { path: '/dashboard', component: () => import('../pages/CourseListPage.vue') },
+    { path: '/__reference/dashboard-01', component: () => import('../reference/dashboard-01/page.vue'), meta: { reference: true } },
+    { path: '/dashboard', component: () => import('../pages/DashboardPage.vue') },
+    { path: '/component-states', component: () => import('../pages/ComponentStatesPage.vue'), meta: { utility: true } },
     { path: '/courses', component: () => import('../pages/CourseManagementPage.vue') },
+    { path: '/courses/:courseId/resources', component: () => import('../pages/CourseDetailPage.vue') },
+    { path: '/courses/:courseId/extraction', component: () => import('../pages/CourseDetailPage.vue') },
+    { path: '/courses/:courseId/review/:taskId?', component: () => import('../pages/ReviewPage.vue'), meta: { admin: true } },
     { path: '/courses/:courseId', component: () => import('../pages/CourseDetailPage.vue') },
     { path: '/courses/:courseId/graph', component: () => import('../pages/GraphPage.vue') },
-    { path: '/courses/:courseId/review/:taskId', component: () => import('../pages/ReviewPage.vue'), meta: { admin: true } },
     { path: '/search', component: () => import('../pages/SearchPage.vue') },
     { path: '/learning-path/:nodeId?', component: () => import('../pages/LearningPathPage.vue') },
     { path: '/nodes/:nodeId', component: () => import('../pages/NodeDetailPage.vue') },
@@ -27,6 +30,7 @@ export const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  if (to.meta.reference) return true
   if (auth.token && !auth.user) {
     try {
       await auth.loadMe()

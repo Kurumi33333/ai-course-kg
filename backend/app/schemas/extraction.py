@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class ExtractionStartRequest(BaseModel):
@@ -81,6 +81,13 @@ class CandidateNodeEdit(BaseModel):
     evidence_text: str | None = None
     review_note: str | None = None
 
+    @field_validator(
+        "name", "chapter", "description", "evidence_text", "review_note", mode="before"
+    )
+    @classmethod
+    def strip_optional_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
 
 class CandidateRelationEdit(BaseModel):
     source_name: str
@@ -89,6 +96,13 @@ class CandidateRelationEdit(BaseModel):
     confidence: float | None = None
     evidence_text: str | None = None
     review_note: str | None = None
+
+    @field_validator(
+        "source_name", "target_name", "relation_type", "evidence_text", "review_note", mode="before"
+    )
+    @classmethod
+    def strip_text(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 
 class RejectRequest(BaseModel):

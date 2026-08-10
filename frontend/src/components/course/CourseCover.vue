@@ -59,8 +59,8 @@ watch(
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: var(--kg-primary);
-  background: var(--kg-primary-soft);
+  color: var(--muted-foreground);
+  background: var(--muted);
 }
 
 .course-cover img {
