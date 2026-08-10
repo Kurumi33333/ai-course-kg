@@ -14,6 +14,7 @@ import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
+import { Card, CardContent, CardFooter, CardHeader } from '../components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { uiConfig } from '../design/tokens'
 import { useAuthStore } from '../stores/auth.store'
@@ -151,11 +152,11 @@ onMounted(load)
           v-if="loading"
           label="加载系统用户"
         />
-        <section
+        <Card
           v-else
-          class="users-workspace"
+          class="users-workspace gap-0 py-0"
         >
-          <div class="users-command-bar">
+          <CardHeader class="users-command-bar">
             <div>
               <span class="section-eyebrow">账号目录</span>
               <h2>系统用户</h2>
@@ -200,9 +201,9 @@ onMounted(load)
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </CardHeader>
 
-          <div class="users-table-scroll">
+          <CardContent class="users-table-scroll p-0">
             <Table class="users-table">
               <TableHeader>
                 <TableRow>
@@ -297,9 +298,9 @@ onMounted(load)
                 </TableRow>
               </TableBody>
             </Table>
-          </div>
+          </CardContent>
 
-          <footer class="users-pagination">
+          <CardFooter class="users-pagination">
             <span>第 {{ page }} / {{ pageCount }} 页，共 {{ total }} 个账号</span>
             <div>
               <AppButton
@@ -321,8 +322,8 @@ onMounted(load)
                 下一页
               </AppButton>
             </div>
-          </footer>
-        </section>
+          </CardFooter>
+        </Card>
 
         <Sheet
           :open="Boolean(pendingUser)"

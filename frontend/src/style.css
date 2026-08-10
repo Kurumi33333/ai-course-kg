@@ -3861,3 +3861,139 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 [data-dashboard-01-business] .border-b {
   border-color: var(--border);
 }
+
+/* Shared workbench finish: every business page uses the same semantic surface hierarchy. */
+.page-header-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.page-header-leading {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.course-detail-page .page-header-leading .course-detail-cover {
+  flex: 0 0 auto;
+}
+
+.course-management-controls,
+.resource-workspace,
+.extraction-workspace,
+.graph-workspace,
+.review-workspace,
+.review-detail-panel,
+.path-workspace,
+.path-guide-panel,
+.search-results-panel,
+.search-graph-panel,
+.users-workspace,
+.profile-account-panel,
+.node-learning-section {
+  border-color: var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.course-management-controls,
+.review-progress-panel,
+.path-progress-panel,
+.path-meta-strip {
+  border-color: var(--border);
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.resource-workspace-header,
+.review-command-bar,
+.review-status-tabs,
+.review-list-head,
+.path-workspace-header,
+.profile-session-panel,
+.profile-settings-section,
+.resource-summary > span,
+.review-progress-counts > div {
+  border-color: var(--border);
+}
+
+.resource-workspace-header p,
+.review-command-bar small,
+.path-workspace-header small,
+.profile-session-panel p {
+  color: var(--muted-foreground);
+}
+
+.course-workflow-step .app-card-link {
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.course-workflow-step.is-active .app-card-link {
+  border-color: var(--border);
+  background: var(--muted);
+}
+
+.course-workflow-icon,
+.course-workflow-step.is-complete:not(.is-active) .course-workflow-icon {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+.course-library-card > [data-slot="card-header"],
+.course-library-card > [data-slot="card-content"],
+.course-library-card > [data-slot="card-footer"] {
+  padding-inline: 0;
+}
+
+.course-library-heading-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.course-library-heading-copy [data-slot="card-description"] {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-library-heading-copy [data-slot="card-title"] {
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-library-content {
+  min-height: 2.25rem;
+  padding-block: 0;
+}
+
+.course-library-content p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.course-library-bottom {
+  min-width: 0;
+  margin-top: auto;
+  padding-block: 0;
+}
+
+@media (max-width: 767px) {
+  .page-header-main {
+    width: 100%;
+  }
+}

@@ -10,6 +10,7 @@ import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { Card } from '../components/ui/card'
 import { useAuthStore } from '../stores/auth.store'
 
 const auth = useAuthStore()
@@ -50,7 +51,7 @@ function logout() {
           </template>
         </PageHeader>
 
-        <section class="profile-account-panel">
+        <Card class="profile-account-panel gap-0 py-0">
           <header class="profile-account-identity">
             <AppAvatar :name="auth.user?.username || '未登录用户'" />
             <div>
@@ -118,7 +119,7 @@ function logout() {
               退出登录
             </AppButton>
           </footer>
-        </section>
+        </Card>
       </PageContainer>
     </MotionPage>
   </AppLayout>

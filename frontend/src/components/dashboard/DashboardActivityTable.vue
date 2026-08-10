@@ -66,7 +66,7 @@ function taskStatus(status: string) {
       value="recent"
       class="px-4 lg:px-6"
     >
-      <div class="relative w-full overflow-auto rounded-lg border">
+      <div class="relative w-full overflow-auto rounded-lg border border-border/60 bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -122,7 +122,7 @@ function taskStatus(status: string) {
       value="tasks"
       class="px-4 lg:px-6"
     >
-      <div class="relative w-full overflow-auto rounded-lg border">
+      <div class="relative w-full overflow-auto rounded-lg border border-border/60 bg-card">
         <Table>
           <TableHeader>
             <TableRow>

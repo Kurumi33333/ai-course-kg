@@ -73,7 +73,7 @@ const extractionStatus = computed(() => props.pendingTaskCount > 0
         </div>
 
         <div class="grid gap-3">
-          <dl class="grid grid-cols-3 divide-x rounded-lg border px-3 py-2.5">
+          <dl class="grid grid-cols-3 divide-x divide-border/60 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5">
             <div class="grid gap-0.5 px-3 first:pl-0 last:pr-0">
               <dt class="text-xs text-muted-foreground">
                 待审核数量

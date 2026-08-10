@@ -5,6 +5,7 @@ import { courseApi, graphApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
+import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppButton from '../components/primitives/AppButton.vue'
@@ -120,12 +121,6 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer class="node-page-container">
-        <div class="node-breadcrumb">
-          <span>知识图谱</span><AppIcon
-            name="next"
-            :size="13"
-          /><span>知识点详情</span>
-        </div>
         <ErrorState
           v-if="error && !node"
           class="mb-4"
@@ -146,22 +141,24 @@ onMounted(load)
             class="mb-4"
             :message="error"
           />
-          <header class="node-detail-hero">
-            <span class="node-hero-icon"><AppIcon
-              name="relation"
-              :size="37"
-            /></span>
-            <div class="node-hero-copy">
-              <span class="node-eyebrow">{{ course?.name || `课程 #${node.course_id}` }} · {{ node.chapter || '课程知识' }}</span>
-              <div>
-                <h1>{{ node.name }}</h1><StatusBadge
-                  :value="node.type"
-                  tone="info"
-                />
-              </div>
-              <p>按知识说明、前置关系和课程资源完成学习，再进入推荐的下一步。</p>
-            </div>
-          </header>
+          <PageHeader
+            :eyebrow="`${course?.name || `课程 #${node.course_id}`} · ${node.chapter || '课程知识'}`"
+            :title="node.name"
+            description="按知识说明、前置关系和课程资源完成学习，再进入推荐的下一步。"
+          >
+            <template #leading>
+              <span class="node-hero-icon"><AppIcon
+                name="relation"
+                :size="37"
+              /></span>
+            </template>
+            <template #actions>
+              <StatusBadge
+                :value="node.type"
+                tone="info"
+              />
+            </template>
+          </PageHeader>
 
           <section class="node-learning-flow">
             <section class="node-learning-section node-definition-panel">
