@@ -25,7 +25,7 @@ def start_extraction(db: Session, resource_id: int, mode: str, user_id: int) -> 
     resource = db.get(CourseResource, resource_id)
     if not resource:
         raise not_found("Resource not found", "RESOURCE_NOT_FOUND")
-    if resource.parse_status != "parsed":
+    if resource.parse_status not in {"parsed", "completed"}:
         raise bad_request("Resource must be parsed before extraction", "RESOURCE_NOT_PARSED")
     task = ExtractionTask(
         course_id=resource.course_id,

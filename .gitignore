@@ -15,5 +15,15 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 frontend/*.tsbuildinfo
+frontend/output/playwright/
 node_modules/
 dist/
+
+# Local browser and visual QA artifacts
+.playwright-cli/
+frontend/.playwright-cli/
+docs/dev/frontend_demo/*.png
+docs/dev/ui-ux-audit/*/*.png
+
+# Local runtime and audit logs
+*.log

@@ -7,12 +7,14 @@ import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
+import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { openUrlInNewTab } from '../lib/open-url'
 import type { Course, KnowledgeNode, Resource } from '../types'
 
 type NodeDetail = KnowledgeNode & {
@@ -30,6 +32,7 @@ const error = ref('')
 const node = ref<NodeDetail | null>(null)
 const course = ref<Course | null>(null)
 const resources = ref<Resource[]>([])
+const openingResourceId = ref<number | null>(null)
 
 const prerequisiteItems = computed(() => node.value?.prerequisites || [])
 const successorItems = computed(() => [
@@ -65,6 +68,24 @@ function resourceTone(fileType: string) {
   if (fileType === 'pptx') return 'presentation'
   if (fileType === 'mp4') return 'video'
   return 'document'
+}
+
+async function openResource(resource: Resource) {
+  openingResourceId.value = resource.id
+  error.value = ''
+  try {
+    const result = await resourceApi.open(resource)
+    if (result.kind === 'external') {
+      openUrlInNewTab(result.url)
+      return
+    }
+    const objectUrl = URL.createObjectURL(result.blob)
+    openUrlInNewTab(objectUrl)
+  } catch (caught) {
+    error.value = errorText(caught)
+  } finally {
+    openingResourceId.value = null
+  }
 }
 
 async function load() {
@@ -106,7 +127,7 @@ onMounted(load)
           /><span>知识点详情</span>
         </div>
         <ErrorState
-          v-if="error"
+          v-if="error && !node"
           class="mb-4"
           :message="error"
         />
@@ -120,6 +141,11 @@ onMounted(load)
           description="当前节点不存在，或还没有进入正式知识图谱。"
         />
         <template v-else>
+          <ErrorState
+            v-if="error"
+            class="mb-4"
+            :message="error"
+          />
           <header class="node-detail-hero">
             <span class="node-hero-icon"><AppIcon
               name="relation"
@@ -137,7 +163,7 @@ onMounted(load)
             </div>
           </header>
 
-          <main class="node-learning-flow">
+          <section class="node-learning-flow">
             <section class="node-learning-section node-definition-panel">
               <div class="node-learning-index">
                 01
@@ -209,11 +235,15 @@ onMounted(load)
                   v-if="sortedResources.length"
                   class="node-resource-list"
                 >
-                  <AppCardLink
+                  <AppButton
                     v-for="resource in sortedResources"
                     :key="resource.id"
-                    :to="{ path: `/courses/${node.course_id}`, hash: '#resources' }"
+                    class="node-resource-action"
+                    size="block"
+                    variant="secondary-outline"
                     :label="`${resourceAction(resource)}资源 ${resource.original_filename}`"
+                    :loading="openingResourceId === resource.id"
+                    @click="openResource(resource)"
                   >
                     <span class="node-resource-row">
                       <span
@@ -228,7 +258,7 @@ onMounted(load)
                         :size="14"
                       />
                     </span>
-                  </AppCardLink>
+                  </AppButton>
                 </div>
                 <EmptyState
                   v-else
@@ -272,7 +302,7 @@ onMounted(load)
                 </AppActionLink>
               </div>
             </section>
-          </main>
+          </section>
         </template>
       </PageContainer>
     </MotionPage>

@@ -28,4 +28,15 @@ export default typescriptEslint.config(
       'vue/no-v-html': 'error',
     },
   },
+  {
+    files: ['src/components/ui/**/*.vue'],
+    rules: {
+      // Official shadcn-vue primitives intentionally accept optional class and
+      // forwarded attributes; keep the registry source intact.
+      'vue/require-default-prop': 'off',
+      'vue/max-attributes-per-line': 'off',
+      'vue/singleline-html-element-content-newline': 'off',
+      'vue/multiline-html-element-content-newline': 'off',
+    },
+  },
 )

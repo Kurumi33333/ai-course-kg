@@ -2,8 +2,8 @@ from fastapi import APIRouter, Query
 
 from app.core.deps import AdminUser, DbSession
 from app.schemas.common import Page
-from app.schemas.user import UserRead, UserRoleUpdate
-from app.services.user_service import list_users, update_role
+from app.schemas.user import UserRead, UserRoleUpdate, UserStatusUpdate
+from app.services.user_service import list_users, update_role, update_status
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -22,3 +22,8 @@ def users(
 @router.patch("/{user_id}/role", response_model=UserRead)
 def role(user_id: int, payload: UserRoleUpdate, current_user: AdminUser, db: DbSession):
     return update_role(db, user_id, payload.role, current_user.id)
+
+
+@router.patch("/{user_id}/status", response_model=UserRead)
+def status(user_id: int, payload: UserStatusUpdate, current_user: AdminUser, db: DbSession):
+    return update_status(db, user_id, payload.is_active, current_user.id)

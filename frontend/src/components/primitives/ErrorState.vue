@@ -1,13 +1,39 @@
 <script setup lang="ts">
-defineProps<{ message: string }>()
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import AppButton from './AppButton.vue'
+import AppIcon from './AppIcon.vue'
+
+withDefaults(defineProps<{
+  message: string
+  showRetry?: boolean
+  retryLabel?: string
+}>(), {
+  showRetry: false,
+  retryLabel: '重试',
+})
+
+defineEmits<{ retry: [] }>()
 </script>
 
 <template>
-  <div
-    class="error-state rounded-[var(--kg-radius-lg)] border p-4 text-sm"
-    role="alert"
-    aria-live="assertive"
+  <Alert
+    class="error-state"
+    variant="destructive"
   >
-    {{ message }}
-  </div>
+    <AppIcon name="close" />
+    <AlertTitle>操作失败</AlertTitle>
+    <AlertDescription class="flex flex-wrap items-center gap-3">
+      <span class="error-state-message">{{ message }}</span>
+      <AppButton
+        v-if="showRetry || $slots.retry"
+        size="sm"
+        variant="danger-outline"
+        @click="$emit('retry')"
+      >
+        <slot name="retry">
+          {{ retryLabel }}
+        </slot>
+      </AppButton>
+    </AlertDescription>
+  </Alert>
 </template>

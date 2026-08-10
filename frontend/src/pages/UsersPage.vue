@@ -4,13 +4,17 @@ import { userApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
+import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
-import AppSheet from '../components/primitives/AppSheet.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { uiConfig } from '../design/tokens'
 import { useAuthStore } from '../stores/auth.store'
 import type { User } from '../types'
@@ -25,6 +29,7 @@ const total = ref(0)
 const filterQuery = ref('')
 const filterRole = ref('all')
 const pendingUser = ref<User | null>(null)
+const pendingAction = ref<'role' | 'status'>('role')
 const pageSize = uiConfig.defaultPageSize
 
 const filteredUsers = computed(() => {
@@ -42,6 +47,14 @@ const activeCount = computed(() => users.value.filter((user) => user.is_active).
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 const nextRole = computed(() => pendingUser.value?.role === 'admin' ? 'user' : 'admin')
 const nextRoleLabel = computed(() => nextRole.value === 'admin' ? '管理员' : '学习者')
+const nextStatusLabel = computed(() => pendingUser.value?.is_active ? '停用' : '启用')
+const confirmationTitle = computed(() => pendingAction.value === 'role' ? '确认角色变更' : '确认账号状态变更')
+const confirmationDescription = computed(() => {
+  if (!pendingUser.value) return undefined
+  return pendingAction.value === 'role'
+    ? `将 ${pendingUser.value.username} 调整为${nextRoleLabel.value}`
+    : `将 ${pendingUser.value.username} 账号${nextStatusLabel.value}`
+})
 
 async function load() {
   loading.value = true
@@ -59,16 +72,24 @@ async function load() {
 
 function requestRoleChange(user: User) {
   if (user.id === auth.user?.id) return
+  pendingAction.value = 'role'
   pendingUser.value = user
 }
 
-async function confirmRoleChange() {
+function requestStatusChange(user: User) {
+  if (user.id === auth.user?.id) return
+  pendingAction.value = 'status'
+  pendingUser.value = user
+}
+
+async function confirmPendingAction() {
   const user = pendingUser.value
   if (!user || user.id === auth.user?.id) return
   busy.value = user.id
   error.value = ''
   try {
-    await userApi.role(user.id, nextRole.value)
+    if (pendingAction.value === 'role') await userApi.role(user.id, nextRole.value)
+    else await userApi.status(user.id, !user.is_active)
     pendingUser.value = null
     await load()
   } catch (err) {
@@ -99,20 +120,18 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer class="users-page-container">
-        <header class="users-page-hero">
-          <div class="users-page-heading">
-            <span class="users-eyebrow"><AppIcon
-              name="userCheck"
-              :size="15"
-            />系统治理</span>
-            <h1>用户管理</h1>
-            <p>查看系统账号状态，并谨慎分配学习者与管理员权限。</p>
-          </div>
-          <StatusBadge
-            value="仅管理员可访问"
-            tone="info"
-          />
-        </header>
+        <PageHeader
+          eyebrow="系统治理"
+          title="用户管理"
+          description="查看系统账号状态，并谨慎分配学习者与管理员权限。"
+        >
+          <template #actions>
+            <StatusBadge
+              value="仅管理员可访问"
+              tone="info"
+            />
+          </template>
+        </PageHeader>
 
         <section
           class="users-summary-strip"
@@ -141,86 +160,143 @@ onMounted(load)
               <span class="section-eyebrow">账号目录</span>
               <h2>系统用户</h2>
             </div>
-            <label class="users-search-field">
-              <AppIcon
-                name="search"
-                :size="17"
-              />
-              <input
+            <InputGroup class="users-search-field">
+              <InputGroupAddon>
+                <AppIcon
+                  name="search"
+                  :size="17"
+                />
+              </InputGroupAddon>
+              <InputGroupInput
                 v-model="filterQuery"
                 aria-label="搜索用户"
                 placeholder="搜索用户名或邮箱"
-              >
-            </label>
-            <label class="users-role-filter">
-              <span>角色</span>
-              <select
-                v-model="filterRole"
-                aria-label="筛选用户角色"
-              >
-                <option value="all">全部</option>
-                <option value="user">学习者</option>
-                <option value="admin">管理员</option>
-              </select>
-              <AppIcon
-                name="chevronDown"
-                :size="14"
               />
-            </label>
+            </InputGroup>
+            <div class="users-role-filter">
+              <span>角色</span>
+              <Select
+                :model-value="filterRole"
+                @update:model-value="filterRole = String($event)"
+              >
+                <SelectTrigger
+                  aria-label="筛选用户角色"
+                  class="users-role-select"
+                >
+                  <SelectValue placeholder="全部" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">
+                      全部
+                    </SelectItem>
+                    <SelectItem value="user">
+                      学习者
+                    </SelectItem>
+                    <SelectItem value="admin">
+                      管理员
+                    </SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div
-            class="users-list-head"
-            aria-hidden="true"
-          >
-            <span>用户</span><span>加入时间</span><span>状态</span><span>权限</span><span>操作</span>
-          </div>
-          <div class="users-list">
-            <article
-              v-for="user in filteredUsers"
-              :key="user.id"
-              class="users-row"
-            >
-              <span
-                class="users-avatar"
-                aria-hidden="true"
-              >{{ initials(user.username) }}</span>
-              <div class="users-identity">
-                <div>
-                  <strong>{{ user.username }}</strong><StatusBadge
-                    v-if="user.id === auth.user?.id"
-                    value="当前账号"
-                    tone="info"
-                  />
-                </div>
-                <small>{{ user.email }}</small>
-              </div>
-              <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
-              <StatusBadge
-                :value="user.is_active ? '启用' : '停用'"
-                :tone="user.is_active ? 'success' : 'danger'"
-              />
-              <StatusBadge
-                :value="user.role === 'admin' ? '管理员' : '学习者'"
-                :tone="user.role === 'admin' ? 'info' : 'muted'"
-              />
-              <AppButton
-                icon="refresh"
-                size="sm"
-                variant="secondary"
-                :disabled="user.id === auth.user?.id"
-                :loading="busy === user.id"
-                @click="requestRoleChange(user)"
-              >
-                {{ user.id === auth.user?.id ? '当前账号' : '变更角色' }}
-              </AppButton>
-            </article>
-            <p
-              v-if="!filteredUsers.length"
-              class="users-filter-empty"
-            >
-              当前筛选条件下没有用户。
-            </p>
+          <div class="users-table-scroll">
+            <Table class="users-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>
+                    用户
+                  </TableHead>
+                  <TableHead>
+                    加入时间
+                  </TableHead>
+                  <TableHead>
+                    状态
+                  </TableHead>
+                  <TableHead>
+                    权限
+                  </TableHead>
+                  <TableHead class="text-right">
+                    操作
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow
+                  v-for="user in filteredUsers"
+                  :key="user.id"
+                  class="users-row"
+                >
+                  <TableCell>
+                    <div class="users-user-cell">
+                      <span
+                        class="users-avatar"
+                        aria-hidden="true"
+                      >{{ initials(user.username) }}</span>
+                      <div class="users-identity">
+                        <div>
+                          <strong>{{ user.username }}</strong><StatusBadge
+                            v-if="user.id === auth.user?.id"
+                            value="当前账号"
+                            tone="info"
+                          />
+                        </div>
+                        <small>{{ user.email }}</small>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      :value="user.is_active ? '启用' : '停用'"
+                      :tone="user.is_active ? 'success' : 'danger'"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      :value="user.role === 'admin' ? '管理员' : '学习者'"
+                      :tone="user.role === 'admin' ? 'info' : 'muted'"
+                    />
+                  </TableCell>
+                  <TableCell class="text-right">
+                    <div class="users-row-actions">
+                      <AppButton
+                        icon="refresh"
+                        size="sm"
+                        variant="secondary"
+                        :disabled="user.id === auth.user?.id"
+                        :loading="busy === user.id"
+                        @click="requestRoleChange(user)"
+                      >
+                        {{ user.id === auth.user?.id ? '当前账号' : '变更角色' }}
+                      </AppButton>
+                      <AppButton
+                        :icon="user.is_active ? 'close' : 'check'"
+                        size="sm"
+                        :variant="user.is_active ? 'danger-outline' : 'success-outline'"
+                        :disabled="user.id === auth.user?.id"
+                        :loading="busy === user.id"
+                        @click="requestStatusChange(user)"
+                      >
+                        {{ user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用' }}
+                      </AppButton>
+                    </div>
+                  </TableCell>
+                </TableRow>
+                <TableRow v-if="!filteredUsers.length">
+                  <TableCell
+                    colspan="5"
+                    class="users-filter-empty"
+                  >
+                    当前筛选条件下没有用户。
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
 
           <footer class="users-pagination">
@@ -248,41 +324,56 @@ onMounted(load)
           </footer>
         </section>
 
-        <AppSheet
+        <Sheet
           :open="Boolean(pendingUser)"
-          title="确认角色变更"
-          :description="pendingUser ? `将 ${pendingUser.username} 调整为${nextRoleLabel}` : undefined"
-          @close="pendingUser = null"
+          @update:open="pendingUser = $event ? pendingUser : null"
         >
-          <div class="users-role-confirm">
-            <span><AppIcon
-              name="userCheck"
-              :size="24"
-            /></span>
-            <h3>权限将在确认后立即生效</h3>
-            <p>管理员可以管理课程、知识图谱、抽取审核和系统用户。请确认该账号确实需要相应权限。</p>
-            <dl v-if="pendingUser">
-              <div><dt>用户</dt><dd>{{ pendingUser.username }}</dd></div>
-              <div><dt>当前角色</dt><dd>{{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}</dd></div>
-              <div><dt>变更为</dt><dd>{{ nextRoleLabel }}</dd></div>
-            </dl>
-            <div class="users-role-confirm-actions">
-              <AppButton
-                variant="secondary"
-                @click="pendingUser = null"
-              >
-                取消
-              </AppButton>
-              <AppButton
-                icon="check"
-                :loading="busy === pendingUser?.id"
-                @click="confirmRoleChange"
-              >
-                确认变更
-              </AppButton>
+          <SheetContent
+            side="right"
+            class="app-sheet-panel w-full sm:max-w-[var(--kg-sheet-width)]"
+          >
+            <SheetHeader class="app-sheet-header">
+              <SheetTitle>{{ confirmationTitle }}</SheetTitle>
+              <SheetDescription>{{ confirmationDescription }}</SheetDescription>
+            </SheetHeader>
+            <div class="app-sheet-content">
+              <div class="users-role-confirm">
+                <span><AppIcon
+                  :name="pendingAction === 'role' ? 'userCheck' : pendingUser?.is_active ? 'close' : 'check'"
+                  :size="24"
+                /></span>
+                <h3>{{ pendingAction === 'role' ? '权限将在确认后立即生效' : '账号状态将在确认后立即生效' }}</h3>
+                <p>{{ pendingAction === 'role' ? '管理员可以管理课程、知识图谱、抽取审核和系统用户。请确认该账号确实需要相应权限。' : '停用后该账号将无法继续使用当前登录凭证；如需恢复，可在这里重新启用。' }}</p>
+                <dl v-if="pendingUser">
+                  <div><dt>用户</dt><dd>{{ pendingUser.username }}</dd></div>
+                  <template v-if="pendingAction === 'role'">
+                    <div><dt>当前角色</dt><dd>{{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}</dd></div>
+                    <div><dt>变更为</dt><dd>{{ nextRoleLabel }}</dd></div>
+                  </template>
+                  <template v-else>
+                    <div><dt>当前状态</dt><dd>{{ pendingUser.is_active ? '启用' : '停用' }}</dd></div>
+                    <div><dt>变更为</dt><dd>{{ nextStatusLabel }}</dd></div>
+                  </template>
+                </dl>
+                <div class="users-role-confirm-actions">
+                  <AppButton
+                    variant="secondary"
+                    @click="pendingUser = null"
+                  >
+                    取消
+                  </AppButton>
+                  <AppButton
+                    icon="check"
+                    :loading="busy === pendingUser?.id"
+                    @click="confirmPendingAction"
+                  >
+                    确认{{ pendingAction === 'role' ? '变更' : nextStatusLabel }}
+                  </AppButton>
+                </div>
+              </div>
             </div>
-          </div>
-        </AppSheet>
+          </SheetContent>
+        </Sheet>
       </PageContainer>
     </MotionPage>
   </AppLayout>

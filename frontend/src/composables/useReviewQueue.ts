@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { courseApi, resourceApi, reviewApi } from '../api'
+import { useRoute, useRouter } from 'vue-router'
+import { courseApi, extractionApi, resourceApi, reviewApi } from '../api'
 import { errorText } from '../api/client'
 import { uiConfig } from '../design/tokens'
 import {
@@ -8,6 +8,8 @@ import {
   candidateName,
   candidateType,
   confidencePercent,
+  candidateValidationMessage,
+  canReviewCandidate,
   isCandidateNode,
   reviewStatuses,
   type ReviewCandidate,
@@ -15,6 +17,7 @@ import {
   type ReviewStatus,
 } from '../domain/reviewModel'
 import type {
+  BulkAcceptResponse,
   CandidateNode,
   CandidateRelation,
   Course,
@@ -24,8 +27,9 @@ import { useCandidateReviewEditor } from './useCandidateReviewEditor'
 
 export function useReviewQueue() {
   const route = useRoute()
+  const router = useRouter()
   const courseId = Number(route.params.courseId)
-  const taskId = Number(route.params.taskId)
+  const taskId = ref<number | null>(Number(route.params.taskId) > 0 ? Number(route.params.taskId) : null)
   const pageSize = uiConfig.reviewPageSize
 
   const course = ref<Course | null>(null)
@@ -41,6 +45,7 @@ export function useReviewQueue() {
   const busy = ref<number | null>(null)
   const bulkLoading = ref(false)
   const bulkConfirmOpen = ref(false)
+  const bulkResult = ref<BulkAcceptResponse | null>(null)
   const error = ref('')
 
   const rows = computed<ReviewCandidate[]>(() => (
@@ -58,34 +63,58 @@ export function useReviewQueue() {
   const reviewProgress = computed(() => (
     reviewTotal.value ? Math.round((reviewedCount.value / reviewTotal.value) * 100) : 0
   ))
+  let loadVersion = 0
+  let activeController: AbortController | null = null
 
-  async function refreshCounts() {
+  type QueueSnapshot = { taskId: number; kind: ReviewKind; status: ReviewStatus; page: number }
+
+  function matchesSnapshot(version: number, snapshot: QueueSnapshot) {
+    return version === loadVersion
+      && snapshot.taskId === taskId.value
+      && snapshot.kind === kind.value
+      && snapshot.status === status.value
+      && snapshot.page === page.value
+  }
+
+  async function refreshCounts(snapshot: QueueSnapshot, version: number, signal: AbortSignal) {
     const result = await Promise.all(reviewStatuses.map(async (item) => {
-      const data = kind.value === 'nodes'
-        ? await reviewApi.nodes(taskId, { status: item.value, pageSize: 1 })
-        : await reviewApi.relations(taskId, { status: item.value, pageSize: 1 })
+      const data = snapshot.kind === 'nodes'
+        ? await reviewApi.nodes(snapshot.taskId, { status: item.value, pageSize: 1, signal })
+        : await reviewApi.relations(snapshot.taskId, { status: item.value, pageSize: 1, signal })
       return [item.value, data.total] as const
     }))
+    if (!matchesSnapshot(version, snapshot)) return
     counts.value = Object.fromEntries(result) as Record<ReviewStatus, number>
   }
 
   async function load() {
+    if (!taskId.value) {
+      loading.value = false
+      return
+    }
+    const version = ++loadVersion
+    activeController?.abort()
+    const controller = new AbortController()
+    activeController = controller
+    const snapshot: QueueSnapshot = { taskId: taskId.value, kind: kind.value, status: status.value, page: page.value }
     loading.value = true
     error.value = ''
     try {
-      const data = kind.value === 'nodes'
-        ? await reviewApi.nodes(taskId, { status: status.value, page: page.value, pageSize })
-        : await reviewApi.relations(taskId, { status: status.value, page: page.value, pageSize })
+      const data = snapshot.kind === 'nodes'
+        ? await reviewApi.nodes(snapshot.taskId, { status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
+        : await reviewApi.relations(snapshot.taskId, { status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
 
-      if (kind.value === 'nodes') nodes.value = data.items as CandidateNode[]
+      if (!matchesSnapshot(version, snapshot)) return
+
+      if (snapshot.kind === 'nodes') nodes.value = data.items as CandidateNode[]
       else relations.value = data.items as CandidateRelation[]
 
       total.value = data.total
-      await refreshCounts()
+      await refreshCounts(snapshot, version, controller.signal)
     } catch (caught) {
-      error.value = errorText(caught)
+      if (matchesSnapshot(version, snapshot) && !controller.signal.aborted) error.value = errorText(caught)
     } finally {
-      loading.value = false
+      if (matchesSnapshot(version, snapshot)) loading.value = false
     }
   }
 
@@ -102,6 +131,10 @@ export function useReviewQueue() {
 
   async function decide(accepted: boolean, candidate: ReviewCandidate) {
     if (status.value !== 'pending') return
+    if (accepted && !canReviewCandidate(candidate)) {
+      error.value = candidateValidationMessage(candidate)
+      return
+    }
 
     busy.value = candidate.id
     error.value = ''
@@ -122,13 +155,15 @@ export function useReviewQueue() {
   const editor = useCandidateReviewEditor({ busy, error, reload: load })
 
   async function bulkAccept() {
+    if (!taskId.value) return
     bulkLoading.value = true
     error.value = ''
     try {
-      await reviewApi.bulkAccept(taskId, uiConfig.bulkAcceptMinConfidence)
+      bulkResult.value = await reviewApi.bulkAccept(taskId.value, uiConfig.bulkAcceptMinConfidence)
       bulkConfirmOpen.value = false
       await load()
     } catch (caught) {
+      bulkResult.value = null
       error.value = errorText(caught)
     } finally {
       bulkLoading.value = false
@@ -147,22 +182,47 @@ export function useReviewQueue() {
     page.value = Math.min(pageCount.value, Math.max(1, nextPage))
   }
 
+  async function resolveTask() {
+    if (taskId.value) return true
+    try {
+      const response = await extractionApi.list(courseId, { page: 1, pageSize: 1 })
+      const latestTask = response.items[0]
+      if (!latestTask) {
+        error.value = '当前课程暂无可审核任务，请先在资源与抽取中发起抽取。'
+        loading.value = false
+        return false
+      }
+      taskId.value = latestTask.id
+      await router.replace(`/courses/${courseId}/review/${latestTask.id}`)
+      return true
+    } catch (caught) {
+      error.value = errorText(caught)
+      loading.value = false
+      return false
+    }
+  }
+
   watch([status, kind], () => {
     editor.closeDetail()
     if (page.value !== 1) page.value = 1
     else void load()
   })
   watch(page, () => void load())
-  onMounted(() => Promise.all([loadContext(), load()]))
+  onMounted(async () => {
+    if (await resolveTask()) await Promise.all([loadContext(), load()])
+  })
 
   return {
     bulkConfirmOpen,
+    bulkResult,
     bulkLoading,
     bulkAccept,
     busy,
     candidateEvidence,
     candidateName,
     candidateType,
+    candidateValidationMessage,
+    canReviewCandidate,
     closeDetail: editor.closeDetail,
     confidencePercent,
     counts,
@@ -177,10 +237,14 @@ export function useReviewQueue() {
     kindLabel,
     loading,
     nodeEdit: editor.nodeEdit,
+    nodeEditError: editor.nodeEditError,
+    nodeFieldErrors: editor.nodeFieldErrors,
     openDetail: editor.openDetail,
     page,
     pageCount,
     relationEdit: editor.relationEdit,
+    relationEditError: editor.relationEditError,
+    relationFieldErrors: editor.relationFieldErrors,
     resourceMap,
     resources,
     reviewedCount,

@@ -1,8 +1,8 @@
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { graphApi } from '../api'
 import { errorText } from '../api/client'
-import { graphDesign, graphPalette } from '../design/tokens'
+import { graphDesign, graphPalette, uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNode, GraphResponse, SearchResult } from '../types'
 
@@ -15,7 +15,6 @@ type SearchPreviewNode = GraphNode & {
 }
 
 const DEFAULT_TYPE = '全部'
-const searchSuggestions = ['机器学习', '神经网络', '深度学习']
 
 function previewNodeColor(type: string) {
   if (type === '算法') return graphPalette.softBlue
@@ -23,6 +22,15 @@ function previewNodeColor(type: string) {
   if (type === '应用') return graphPalette.neuralSoft
   if (type === '章节') return graphPalette.mutedNode
   return graphPalette.softGreen
+}
+
+function readRecentSearches() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('kg_recent_searches') || '[]')
+    return Array.isArray(stored) ? stored.filter((value): value is string => typeof value === 'string') : []
+  } catch {
+    return []
+  }
 }
 
 export function useKnowledgeSearch() {
@@ -38,6 +46,14 @@ export function useKnowledgeSearch() {
   const activeType = ref(DEFAULT_TYPE)
   const selectedCourseId = ref<number | null>(null)
   const showGraph = ref(false)
+  const recentSearches = ref(readRecentSearches())
+  const lastSearchedQuery = ref('')
+  let requestVersion = 0
+  let activeSearchKey = ''
+  let activeSearchPromise: Promise<void> | null = null
+  let activeSearchController: AbortController | null = null
+  let ensureCoursesController: AbortController | null = null
+  let disposed = false
 
   const currentCourse = computed(() => (
     courseStore.courses.find((course) => course.id === selectedCourseId.value)
@@ -51,9 +67,7 @@ export function useKnowledgeSearch() {
   ))
   const typeTabs = computed(() => {
     const counts = new Map<string, number>()
-    for (const result of results.value) {
-      counts.set(result.type, (counts.get(result.type) || 0) + 1)
-    }
+    for (const result of results.value) counts.set(result.type, (counts.get(result.type) || 0) + 1)
     return [
       { label: DEFAULT_TYPE, count: results.value.length },
       ...Array.from(counts, ([label, count]) => ({ label, count })),
@@ -65,9 +79,7 @@ export function useKnowledgeSearch() {
       : results.value.filter((result) => result.type === activeType.value)
   ))
   const miniGraph = computed<GraphResponse>(() => {
-    const seedIds = new Set(
-      visibleResults.value.map((result) => `node-${result.node_id}`),
-    )
+    const seedIds = new Set(visibleResults.value.map((result) => `node-${result.node_id}`))
     if (!seedIds.size) return { nodes: [], edges: [] }
 
     const selectedIds = new Set(seedIds)
@@ -91,62 +103,125 @@ export function useKnowledgeSearch() {
         x: position[0],
         y: position[1],
         color: central ? graphPalette.central : previewNodeColor(node.type),
-        size: [
-          ...(central
-            ? graphDesign.searchPreviewPrimarySize
-            : graphDesign.searchPreviewRelatedSize),
-        ],
+        size: [...(central ? graphDesign.searchPreviewPrimarySize : graphDesign.searchPreviewRelatedSize)],
         central,
       }
     })
     const finalIds = new Set(nodes.map((node) => node.id))
     const edges = graph.value.edges
-      .filter((edge) => (
-        finalIds.has(edge.source)
-        && finalIds.has(edge.target)
-        && (seedIds.has(edge.source) || seedIds.has(edge.target))
-      ))
+      .filter((edge) => finalIds.has(edge.source) && finalIds.has(edge.target))
       .slice(0, graphDesign.searchPreviewMaxEdges)
     return { nodes, edges }
   })
+  const searchSuggestions = computed(() => recentSearches.value.slice(0, uiConfig.recentSearchLimit))
 
-  async function ensureContext() {
-    if (!courseStore.courses.length) await courseStore.loadCourses()
-    if (!selectedCourseId.value && currentCourse.value) {
-      selectedCourseId.value = currentCourse.value.id
+  async function ensureCourses(signal?: AbortSignal) {
+    if (courseStore.courseTotal === 0 || courseStore.courses.length < courseStore.courseTotal) {
+      await courseStore.loadAllCourses(signal ? { signal } : {})
     }
-    if (currentCourse.value) {
-      graph.value = await graphApi.graph(currentCourse.value.id)
-    }
+    if (disposed || signal?.aborted) return
+    if (!selectedCourseId.value && currentCourse.value) selectedCourseId.value = currentCourse.value.id
+  }
+
+  function invalidateActiveSearch() {
+    requestVersion += 1
+    activeSearchController?.abort()
+    activeSearchController = null
+    activeSearchKey = ''
+    activeSearchPromise = null
+  }
+
+  function isActiveSearch(version: number, controller: AbortController) {
+    return !disposed
+      && version === requestVersion
+      && activeSearchController === controller
+      && !controller.signal.aborted
+  }
+
+  function persistRecentSearch(keyword: string) {
+    recentSearches.value = [keyword, ...recentSearches.value.filter((item) => item !== keyword)]
+      .slice(0, uiConfig.recentSearchLimit)
+    localStorage.setItem('kg_recent_searches', JSON.stringify(recentSearches.value))
+  }
+
+  function clearRecentSearches() {
+    recentSearches.value = []
+    localStorage.removeItem('kg_recent_searches')
   }
 
   async function search() {
+    if (disposed) return
     const keyword = query.value.trim()
+    error.value = ''
+    if (!keyword) {
+      invalidateActiveSearch()
+      results.value = []
+      graph.value = { nodes: [], edges: [] }
+      activeType.value = DEFAULT_TYPE
+      showGraph.value = false
+      searched.value = false
+      loading.value = false
+      return
+    }
+
     searched.value = true
+    const key = `${currentCourse.value?.id ?? 'none'}:${keyword}`
+    if (activeSearchKey === key && activeSearchPromise) {
+      await activeSearchPromise
+      return
+    }
+
+    activeSearchController?.abort()
+    const controller = new AbortController()
+    const version = ++requestVersion
+    activeSearchKey = key
+    activeSearchController = controller
     results.value = []
+    graph.value = { nodes: [], edges: [] }
     activeType.value = DEFAULT_TYPE
     showGraph.value = false
-    error.value = ''
-    if (!keyword) return
-
     loading.value = true
-    try {
-      await ensureContext()
-      if (currentCourse.value) {
-        results.value = await graphApi.search(currentCourse.value.id, keyword)
-        await router.replace({ path: '/search', query: { q: keyword } })
+
+    const request = (async () => {
+      try {
+        await ensureCourses(controller.signal)
+        if (!isActiveSearch(version, controller)) return
+        const course = currentCourse.value
+        activeSearchKey = `${course?.id ?? 'none'}:${keyword}`
+        if (course) {
+          const apiResults = await graphApi.search(course.id, keyword, { signal: controller.signal })
+          if (!isActiveSearch(version, controller)) return
+          results.value = apiResults
+          if (apiResults.length) {
+            graph.value = await graphApi.graph(course.id, { signal: controller.signal })
+            if (!isActiveSearch(version, controller)) return
+          }
+        }
+        if (!isActiveSearch(version, controller)) return
+        showGraph.value = Boolean(results.value.length)
+        persistRecentSearch(keyword)
+        lastSearchedQuery.value = keyword
+        if (!isActiveSearch(version, controller)) return
+        await router.replace({ path: '/search', query: { ...route.query, q: keyword } })
+      } catch (caught) {
+        if (isActiveSearch(version, controller)) error.value = errorText(caught)
+      } finally {
+        if (isActiveSearch(version, controller)) {
+          loading.value = false
+          activeSearchController = null
+          activeSearchKey = ''
+          activeSearchPromise = null
+        }
       }
-    } catch (caught) {
-      error.value = errorText(caught)
-    } finally {
-      loading.value = false
-    }
+    })()
+    activeSearchPromise = request
+    await request
   }
 
   async function changeCourseScope() {
     graph.value = { nodes: [], edges: [] }
-    await ensureContext()
     if (query.value.trim()) await search()
+    else searched.value = false
   }
 
   async function applySuggestion(value: string) {
@@ -163,14 +238,49 @@ export function useKnowledgeSearch() {
   }
 
   onMounted(async () => {
-    await ensureContext()
-    if (query.value.trim()) await search()
+    const controller = new AbortController()
+    ensureCoursesController = controller
+    try {
+      await ensureCourses(controller.signal)
+      if (!disposed && !controller.signal.aborted && query.value.trim()) await search()
+    } catch (caught) {
+      if (!disposed && !controller.signal.aborted) error.value = errorText(caught)
+    } finally {
+      if (ensureCoursesController === controller) ensureCoursesController = null
+    }
+  })
+
+  watch(() => route.query.q, async (value, previous) => {
+    if (disposed) return
+    if (typeof value !== 'string') {
+      query.value = ''
+      invalidateActiveSearch()
+      results.value = []
+      graph.value = { nodes: [], edges: [] }
+      activeType.value = DEFAULT_TYPE
+      error.value = ''
+      loading.value = false
+      searched.value = false
+      lastSearchedQuery.value = ''
+      return
+    }
+    if (value === previous || value === lastSearchedQuery.value) return
+    query.value = value
+    await search()
+  })
+
+  onBeforeUnmount(() => {
+    disposed = true
+    invalidateActiveSearch()
+    ensureCoursesController?.abort()
+    ensureCoursesController = null
   })
 
   return {
     activeType,
     applySuggestion,
     changeCourseScope,
+    clearRecentSearches,
     courseStore,
     currentCourse,
     error,
@@ -180,6 +290,7 @@ export function useKnowledgeSearch() {
     openGraph,
     openNode,
     query,
+    recentSearches,
     results,
     searched,
     search,

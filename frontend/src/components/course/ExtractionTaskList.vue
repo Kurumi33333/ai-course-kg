@@ -5,7 +5,8 @@ import AppButton from '../primitives/AppButton.vue'
 import AppIcon from '../primitives/AppIcon.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 
-defineProps<{ tasks: ExtractionTask[] }>()
+defineProps<{ tasks: ExtractionTask[]; retryingId?: number | null }>()
+const emit = defineEmits<{ retry: [task: ExtractionTask] }>()
 const router = useRouter()
 
 function statusLabel(status: string) {
@@ -77,6 +78,15 @@ function modeLabel(mode: string) {
         @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
       >
         进入 Review
+      </AppButton>
+      <AppButton
+        v-else-if="task.status === 'failed'"
+        icon="refresh"
+        variant="danger-outline"
+        :loading="retryingId === task.id"
+        @click="emit('retry', task)"
+      >
+        重试抽取
       </AppButton>
       <span
         v-else

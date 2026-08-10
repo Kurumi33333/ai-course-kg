@@ -30,6 +30,7 @@ try {
     Invoke-Checked "Pyright" { & $python -m pyright }
     Invoke-Checked "Backend tests" { & $python -m pytest }
     Invoke-Checked "Backend bytecode compile" { & $python -m compileall -q backend\app }
+    Invoke-Checked "Frontend tests" { pnpm --dir $frontend test:run }
     Invoke-Checked "Frontend lint" { pnpm --dir $frontend lint }
     Invoke-Checked "Frontend type-check and build" { pnpm --dir $frontend build }
 }

@@ -1,27 +1,34 @@
 <script setup lang="ts">
-defineProps<{ title: string; description?: string }>()
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import AppIcon from './AppIcon.vue'
+
+withDefaults(defineProps<{
+  title: string
+  description?: string
+  icon?: string
+}>(), {
+  description: '',
+  icon: 'search',
+})
 </script>
 
 <template>
-  <div
-    class="empty-state rounded-[var(--kg-radius-xl)] border border-dashed border-[var(--kg-border)] bg-[var(--kg-empty-surface)] p-8 text-center"
+  <Empty
+    class="empty-state rounded-[var(--kg-radius-xl)] border border-dashed border-border bg-card/70"
     role="status"
     aria-live="polite"
   >
-    <p class="text-base font-semibold">
-      {{ title }}
-    </p>
-    <p
-      v-if="description"
-      class="mt-2 text-sm text-[var(--kg-muted-foreground)]"
-    >
-      {{ description }}
-    </p>
-    <div
-      v-if="$slots.default"
-      class="empty-state-actions"
-    >
+    <EmptyHeader>
+      <EmptyMedia variant="icon">
+        <AppIcon :name="icon" />
+      </EmptyMedia>
+      <EmptyTitle>{{ title }}</EmptyTitle>
+      <EmptyDescription v-if="description">
+        {{ description }}
+      </EmptyDescription>
+    </EmptyHeader>
+    <EmptyContent v-if="$slots.default">
       <slot />
-    </div>
-  </div>
+    </EmptyContent>
+  </Empty>
 </template>

@@ -1,48 +1,82 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { graphApi } from '../api'
+import { RouterLink } from 'vue-router'
+import { extractionApi, graphApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
-import FirstUseGuide from '../components/onboarding/FirstUseGuide.vue'
-import CourseSummaryRow from '../components/course/CourseSummaryRow.vue'
-import AppCardLink from '../components/primitives/AppCardLink.vue'
+import DashboardCourseWorkspace from '../components/app/DashboardCourseWorkspace.vue'
+import PageHeader from '../components/app/PageHeader.vue'
+import SectionCards from '../components/app/SectionCards.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
-import AppMetricStrip from '../components/primitives/AppMetricStrip.vue'
-import AppTextLink from '../components/primitives/AppTextLink.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import { useAuthStore } from '../stores/auth.store'
+import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { Button } from '../components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { useCourseStore } from '../stores/course.store'
-import type { GraphNode } from '../types'
+import { uiConfig } from '../design/tokens'
+import type { ExtractionTask, GraphNode } from '../types'
 
-const auth = useAuthStore()
 const courseStore = useCourseStore()
 const loading = ref(true)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
+const extractionTasks = ref<ExtractionTask[]>([])
 
+const featuredCourse = computed(() => courseStore.featuredCourse)
+const supportingCourses = computed(() => courseStore.coursesByKnowledgeSize.slice(1, 4))
 const totalNodes = computed(() => courseStore.courses.reduce((sum, course) => sum + course.node_count, 0))
 const totalRelations = computed(() => courseStore.courses.reduce((sum, course) => sum + course.relation_count, 0))
 const totalResources = computed(() => courseStore.courses.reduce((sum, course) => sum + course.resource_count, 0))
+const pendingTasks = computed(() => extractionTasks.value.filter((task) => task.status === 'pending' || task.status === 'running'))
 const stats = computed(() => [
-  { icon: 'book', label: '我的课程', value: courseStore.courses.length },
-  { icon: 'check', label: '知识点', value: totalNodes.value },
-  { icon: 'relation', label: '知识关系', value: totalRelations.value },
-  { icon: 'file', label: '学习资源', value: totalResources.value },
+  { icon: 'book', label: '课程数量', value: courseStore.courseTotal },
+  { icon: 'relation', label: '知识点数量', value: totalNodes.value },
+  { icon: 'link', label: '知识关系数量', value: totalRelations.value },
+  { icon: 'file', label: '学习资源数量', value: totalResources.value },
 ])
-const featuredCourses = computed(() => courseStore.coursesByKnowledgeSize.slice(0, 3))
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    await courseStore.loadCourses()
-    const first = courseStore.featuredCourse
-    if (first) featuredNodes.value = (await graphApi.graph(first.id)).nodes.slice(0, 6)
-  } catch (err) { error.value = errorText(err) } finally { loading.value = false }
+    await courseStore.loadAllCourses()
+    const course = courseStore.featuredCourse
+    if (!course) {
+      featuredNodes.value = []
+      extractionTasks.value = []
+      return
+    }
+    const [graph, taskPage] = await Promise.all([
+      graphApi.graph(course.id),
+      extractionApi.list(course.id),
+    ])
+    featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
+    extractionTasks.value = taskPage.items
+      .filter((task) => task.status === 'pending' || task.status === 'running')
+      .slice(0, uiConfig.dashboardTaskLimit)
+  } catch (caught) {
+    error.value = errorText(caught)
+  } finally {
+    loading.value = false
+  }
+}
+
+function taskTone(status: string): 'success' | 'warning' | 'danger' | 'info' {
+  if (status === 'completed') return 'success'
+  if (status === 'failed') return 'danger'
+  if (status === 'running') return 'info'
+  return 'warning'
+}
+
+function taskLabel(status: string) {
+  if (status === 'completed') return '已完成'
+  if (status === 'failed') return '失败'
+  if (status === 'running') return '抽取中'
+  return '排队中'
 }
 
 onMounted(load)
@@ -52,104 +86,195 @@ onMounted(load)
   <AppLayout>
     <MotionPage>
       <PageContainer class="dashboard-page-container">
-        <header class="dashboard-header">
-          <div class="dashboard-heading">
-            <h1>欢迎回来，{{ auth.user?.username || '同学' }}</h1>
-            <p>查看课程建设进度，继续完善课程知识图谱。</p>
-          </div>
-        </header>
+        <PageHeader
+          eyebrow="学习工作台"
+          title="学习工作台"
+          :description="featuredCourse
+            ? `当前有 ${courseStore.courseTotal} 门课程，包含 ${totalNodes} 个知识点和 ${totalResources} 个学习资源。`
+            : '创建第一门课程，开始构建真实的课程知识图谱。'"
+        >
+          <template
+            v-if="featuredCourse"
+            #actions
+          >
+            <Button
+              as-child
+              size="sm"
+            >
+              <RouterLink :to="`/courses/${featuredCourse.id}/${pendingTasks.length ? 'extraction' : 'resources'}`">
+                <AppIcon
+                  :name="pendingTasks.length ? 'extraction' : 'course'"
+                  data-icon="inline-start"
+                />
+                {{ pendingTasks.length ? '查看抽取任务' : '进入主课程' }}
+              </RouterLink>
+            </Button>
+            <Button
+              as-child
+              variant="outline"
+              size="sm"
+            >
+              <RouterLink :to="`/courses/${featuredCourse.id}/resources`">
+                <AppIcon
+                  name="upload"
+                  data-icon="inline-start"
+                />
+                导入资源
+              </RouterLink>
+            </Button>
+          </template>
+        </PageHeader>
 
         <ErrorState
           v-if="error"
           class="dashboard-error"
           :message="error"
+          show-retry
+          @retry="load"
         />
         <DashboardSkeleton v-else-if="loading" />
 
         <div
           v-else
-          class="dashboard-stack"
+          class="dashboard-stack dashboard-optimized-stack"
         >
-          <FirstUseGuide
-            v-if="!courseStore.courses.length"
-            :admin="auth.isAdmin"
-          />
+          <EmptyState
+            v-if="!courseStore.courseTotal"
+            icon="course"
+            title="还没有课程"
+            description="创建课程并上传资源后，这里会显示真实的课程建设数据。"
+          >
+            <Button
+              as-child
+              size="sm"
+            >
+              <RouterLink to="/courses">
+                <AppIcon
+                  name="course"
+                  data-icon="inline-start"
+                />
+                进入课程管理
+              </RouterLink>
+            </Button>
+          </EmptyState>
+
           <template v-else>
-            <AppMetricStrip
+            <SectionCards
               :items="stats"
-              label="学习概览"
+              label="课程知识图谱概览"
             />
 
-            <section class="dashboard-workspace-grid">
-              <section class="dashboard-course-section">
-                <header class="dashboard-section-heading">
-                  <div>
-                    <h2>我的课程</h2>
-                    <p>按知识规模展示重点课程</p>
-                  </div>
-                  <AppTextLink
-                    to="/courses"
-                    label="查看全部课程"
-                  >
-                    查看全部
-                  </AppTextLink>
-                </header>
-                <EmptyState
-                  v-if="!featuredCourses.length"
-                  title="暂无课程"
-                  description="课程创建后会显示在这里。"
-                />
-                <div
-                  v-else
-                  class="dashboard-course-list"
-                >
-                  <CourseSummaryRow
-                    v-for="course in featuredCourses"
-                    :key="course.id"
-                    :course="course"
-                  />
-                </div>
-              </section>
+            <DashboardCourseWorkspace
+              :featured-course="featuredCourse"
+              :supporting-courses="supportingCourses"
+            />
 
-              <aside class="dashboard-knowledge-panel">
-                <header class="dashboard-section-heading">
+            <section class="dashboard-lower-grid">
+              <Card class="dashboard-data-card dashboard-recent-panel">
+                <CardHeader class="dashboard-data-card-header">
                   <div>
-                    <h2>知识预览</h2>
-                    <p>{{ courseStore.featuredCourse?.name || '当前课程' }}</p>
+                    <CardDescription>最近访问 / 知识点预览</CardDescription>
+                    <CardTitle>最近访问</CardTitle>
                   </div>
-                </header>
-                <EmptyState
-                  v-if="!featuredNodes.length"
-                  title="暂无知识点"
-                  description="Review 后的知识点会显示在这里。"
-                />
-                <div
-                  v-else
-                  class="recent-node-list"
-                >
-                  <AppCardLink
-                    v-for="node in featuredNodes"
-                    :key="node.id"
-                    class="recent-node-link"
-                    :to="`/nodes/${node.node_id}`"
-                    :label="`打开知识点${node.label}`"
+                  <Button
+                    as-child
+                    variant="ghost"
+                    size="sm"
                   >
-                    <span class="recent-node-row">
-                      <span class="recent-node-icon"><AppIcon name="graph" /></span>
-                      <span><strong>{{ node.label }}</strong><small>{{ node.chapter || node.type }}</small></span>
-                      <AppIcon name="next" />
-                    </span>
-                  </AppCardLink>
-                </div>
-                <div class="dashboard-panel-footer">
-                  <AppTextLink
-                    to="/search"
-                    label="查看全部知识点"
+                    <RouterLink to="/search">
+                      搜索知识
+                      <AppIcon
+                        name="next"
+                        data-icon="inline-end"
+                      />
+                    </RouterLink>
+                  </Button>
+                </CardHeader>
+                <CardContent class="dashboard-data-card-content">
+                  <EmptyState
+                    v-if="!featuredNodes.length"
+                    icon="relation"
+                    title="暂无正式知识点"
+                    description="完成审核后，正式知识点会显示在这里。"
+                  />
+                  <div
+                    v-else
+                    class="recent-node-list"
                   >
-                    查看全部知识点
-                  </AppTextLink>
-                </div>
-              </aside>
+                    <RouterLink
+                      v-for="node in featuredNodes"
+                      :key="node.id"
+                      class="recent-node-link"
+                      :to="`/nodes/${node.node_id}`"
+                    >
+                      <span class="recent-node-row">
+                        <span class="recent-node-icon"><AppIcon name="graph" /></span>
+                        <span><strong>{{ node.label }}</strong><small>{{ node.chapter || node.type }}</small></span>
+                        <AppIcon name="next" />
+                      </span>
+                    </RouterLink>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card class="dashboard-data-card dashboard-task-panel">
+                <CardHeader class="dashboard-data-card-header">
+                  <div>
+                    <CardDescription>当前工作状态</CardDescription>
+                    <CardTitle>待处理任务</CardTitle>
+                  </div>
+                  <Button
+                    v-if="featuredCourse"
+                    as-child
+                    variant="ghost"
+                    size="sm"
+                  >
+                    <RouterLink :to="`/courses/${featuredCourse.id}/extraction`">
+                      查看全部
+                      <AppIcon
+                        name="next"
+                        data-icon="inline-end"
+                      />
+                    </RouterLink>
+                  </Button>
+                </CardHeader>
+                <CardContent class="dashboard-data-card-content">
+                  <EmptyState
+                    v-if="!pendingTasks.length"
+                    icon="extraction"
+                    title="暂无抽取任务"
+                    description="从课程资源发起抽取后，任务状态会显示在这里。"
+                  />
+                  <div
+                    v-else
+                    class="dashboard-task-list"
+                  >
+                    <RouterLink
+                      v-for="task in pendingTasks"
+                      :key="task.id"
+                      class="dashboard-task-link"
+                      :to="`/courses/${task.course_id}/extraction`"
+                    >
+                      <span class="dashboard-task-row">
+                        <span class="dashboard-task-icon"><AppIcon name="extraction" /></span>
+                        <span><strong>抽取任务 #{{ task.id }}</strong><small>{{ task.candidate_node_count }} 个候选知识点 · {{ task.candidate_relation_count }} 个候选关系</small></span>
+                        <StatusBadge
+                          :value="taskLabel(task.status)"
+                          :tone="taskTone(task.status)"
+                        />
+                      </span>
+                    </RouterLink>
+                  </div>
+                  <dl class="dashboard-fact-list">
+                    <div><dt>课程</dt><dd>{{ courseStore.courseTotal }}</dd></div>
+                    <div><dt>知识点</dt><dd>{{ totalNodes }}</dd></div>
+                    <div><dt>关系</dt><dd>{{ totalRelations }}</dd></div>
+                    <div><dt>待处理任务</dt><dd>{{ pendingTasks.length }}</dd></div>
+                  </dl>
+                  <p class="dashboard-data-note">
+                    以上数字来自当前账号可访问的课程与抽取 API，不包含后端未提供的趋势或完成率推断。
+                  </p>
+                </CardContent>
+              </Card>
             </section>
           </template>
         </div>

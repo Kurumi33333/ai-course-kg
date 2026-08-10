@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import Pressable from '../motion/Pressable.vue'
-import Button from '../ui/button/Button.vue'
+import { computed } from 'vue'
+import { Button, type ButtonVariants } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import AppIcon from './AppIcon.vue'
 
-defineProps<{
+const props = defineProps<{
   type?: 'button' | 'submit'
   disabled?: boolean
   loading?: boolean
@@ -14,35 +15,48 @@ defineProps<{
   expanded?: boolean
   pressed?: boolean
 }>()
+
+const variant = computed<ButtonVariants['variant']>(() => {
+  if (props.variant === 'danger') return 'destructive'
+  if (props.variant === 'secondary-outline' || props.variant === 'primary-outline' || props.variant === 'success-outline' || props.variant === 'danger-outline') return 'outline'
+  if (props.variant === 'ghost') return 'ghost'
+  if (props.variant === 'secondary') return 'secondary'
+  return 'default'
+})
+
+const size = computed<ButtonVariants['size']>(() => {
+  if (props.size === 'sm') return 'sm'
+  if (props.size === 'lg' || props.size === 'wide' || props.size === 'hero' || props.size === 'block') return 'lg'
+  if (props.size === 'icon') return 'icon'
+  return 'default'
+})
 </script>
 
 <template>
-  <Pressable
-    :class="{ 'w-full': size === 'block' }"
+  <Button
+    class="app-button"
+    :class="[
+      props.size === 'block' && 'w-full',
+      (props.size === 'wide' || props.size === 'hero') && 'min-w-[var(--kg-hero-action-min-width)]',
+    ]"
+    :type="type"
     :disabled="disabled || loading"
-    :mode="size === 'icon' ? 'iconButton' : 'button'"
+    :variant="variant"
+    :size="size"
+    :aria-label="label"
+    :aria-expanded="expanded"
+    :aria-pressed="pressed === undefined ? undefined : String(pressed)"
+    :aria-busy="loading ? 'true' : undefined"
   >
-    <Button
-      :type="type"
-      :disabled="disabled || loading"
-      :variant="variant"
-      :size="size"
-      :aria-label="label"
-      :aria-expanded="expanded"
-      :aria-pressed="pressed === undefined ? undefined : String(pressed)"
-      :aria-busy="loading ? 'true' : undefined"
-    >
-      <AppIcon
-        v-if="icon"
-        :name="icon"
-        :size="size === 'sm' ? 16 : 18"
-      />
-      <span
-        v-if="loading"
-        aria-hidden="true"
-        class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-      />
-      <slot />
-    </Button>
-  </Pressable>
+    <AppIcon
+      v-if="icon"
+      :name="icon"
+      data-icon="inline-start"
+    />
+    <Spinner
+      v-if="loading"
+      data-icon="inline-start"
+    />
+    <slot />
+  </Button>
 </template>

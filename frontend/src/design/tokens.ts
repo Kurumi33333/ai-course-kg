@@ -1,5 +1,11 @@
 export const uiConfig = {
   searchDebounceMs: 300,
+  extractionPollMs: 1800,
+  exportReleaseDelayMs: 0,
+  dashboardTaskLimit: 5,
+  dashboardNodeLimit: 6,
+  graphRelatedNodeLimit: 5,
+  recentSearchLimit: 6,
   defaultPageSize: 20,
   reviewPageSize: 10,
   graphMaxNodes: 500,
@@ -10,6 +16,8 @@ export const uiConfig = {
   confidenceStep: 0.01,
   graphNodePageSize: 200,
   graphRelationPageSize: 300,
+  mobileDrawerMaxWidth: 360,
+  sheetMobileMaxHeight: 92,
 } as const
 
 export const statusTone = {
@@ -22,6 +30,11 @@ export const statusTone = {
   rejected: 'danger',
   admin: 'info',
   user: 'muted',
+} as const
+
+export const semanticColors = {
+  violet: '#6941c6',
+  violetSoftSurface: '#f4efff',
 } as const
 
 export const graphPalette = {
@@ -60,10 +73,11 @@ export const graphDesign = {
   presetNodeRadius: 21,
   presetCenterNodeRadius: 25,
   forceNodeSize: 42,
-  circularRadius: 165,
-  forceLinkDistance: 88,
-  forceNodeStrength: -50,
+  circularRadius: 220,
+  forceLinkDistance: 150,
+  forceNodeStrength: -220,
   forceEdgeStrength: 0.5,
+  forceEdgeOpacity: 0.58,
   nodeLabelOffset: 9,
   viewportPadding: 48,
   clusterViewportOffsetY: -45,
@@ -81,4 +95,26 @@ export const graphDesign = {
     [450, 455],
     [720, 420],
   ],
+} as const
+
+export const componentStateTokens = {
+  fieldErrorGap: 6,
+  componentStateGridGap: 16,
+  componentStatePanelPadding: 18,
+  componentStateEmptyIconSize: 34,
+} as const
+
+export const optimizedLayoutTokens = {
+  pageGap: 14,
+  dashboardHeroHeight: 82,
+  dashboardCourseHeight: 236,
+  dashboardLowerHeight: 280,
+  graphDetailWidth: 328,
+  graphCanvasMinHeight: 560,
+  reviewDetailWidth: 360,
+  reviewRowMinHeight: 64,
+  courseDetailResourceMinHeight: 540,
+  courseDetailTaskMinHeight: 540,
+  componentStateGridGap: 14,
+  drawerTransitionMs: 240,
 } as const
