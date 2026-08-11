@@ -32,6 +32,17 @@ const lastUpdatedLabel = computed(() => {
     minute: '2-digit',
   }).format(date)
 })
+
+const actionHeading = computed(() => props.nextAction.label === '上传第一份资源'
+  ? '上传课程资源'
+  : props.nextAction.label)
+const actionDescription = computed(() => props.nextAction.label === '上传第一份资源'
+  ? '从 PDF / DOCX / TXT 开始，构建可追溯的知识图谱。'
+  : props.nextAction.description)
+const actionButtonLabel = computed(() => props.nextAction.label === '上传第一份资源'
+  ? '上传资源'
+  : props.nextAction.label)
+const showResourceFormats = computed(() => props.nextAction.label === '上传第一份资源')
 </script>
 
 <template>
@@ -39,58 +50,83 @@ const lastUpdatedLabel = computed(() => {
     class="dashboard-course-focus"
     aria-labelledby="dashboard-course-overview-title"
   >
-    <header class="dashboard-course-heading">
-      <div class="dashboard-course-focus-copy">
-        <h2
-          id="dashboard-course-overview-title"
-          class="dashboard-course-focus-title"
+    <div class="dashboard-course-primary">
+      <header class="dashboard-course-heading">
+        <div class="dashboard-course-focus-copy">
+          <span class="dashboard-course-focus-kicker">当前课程</span>
+          <h2
+            id="dashboard-course-overview-title"
+            class="dashboard-course-focus-title"
+          >
+            {{ props.course.name }}
+          </h2>
+          <span class="dashboard-course-focus-code">
+            {{ props.course.code || '课程空间' }}
+          </span>
+          <p class="dashboard-course-focus-description">
+            {{ props.course.description || '从课程资料开始，逐步构建可靠、可追溯的知识图谱。' }}
+          </p>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          class="dashboard-course-export"
+          :disabled="props.exportDisabled"
+          aria-label="导出报告"
+          @click="emit('exportReport')"
         >
-          {{ props.course.name }}
-        </h2>
-        <p class="dashboard-course-focus-description">
-          {{ props.course.description || '从课程资料开始，逐步构建可靠、可追溯的知识图谱。' }}
-        </p>
-        <span class="dashboard-course-focus-code">
-          {{ props.course.code || '课程空间' }}
-        </span>
-      </div>
+          <AppIcon name="download" />
+        </Button>
+      </header>
 
-      <Button
-        variant="outline"
-        :disabled="props.exportDisabled"
-        @click="emit('exportReport')"
-      >
-        <AppIcon
-          name="download"
-          data-icon="inline-start"
-        />
-        导出报告
-      </Button>
-    </header>
+      <dl class="dashboard-course-metrics">
+        <div>
+          <AppIcon name="resource" />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.resource_count }}</dd>
+            <dt>资源</dt>
+          </div>
+        </div>
+        <div>
+          <AppIcon name="relation" />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.node_count }}</dd>
+            <dt>知识点</dt>
+          </div>
+        </div>
+        <div>
+          <AppIcon name="link" />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.relation_count }}</dd>
+            <dt>关系</dt>
+          </div>
+        </div>
+        <div>
+          <AppIcon name="clock" />
+          <div class="dashboard-course-metric-copy">
+            <dt>最近更新</dt>
+            <dd>{{ lastUpdatedLabel }}</dd>
+          </div>
+        </div>
+      </dl>
+    </div>
 
-    <div
+    <aside
       class="dashboard-course-action"
       :data-tone="props.nextAction.tone"
     >
       <div class="dashboard-course-action-copy">
-        <h3>{{ props.nextAction.label }}</h3>
-        <p>{{ props.nextAction.description }}</p>
+        <span class="dashboard-course-action-kicker">下一步</span>
+        <h3>{{ actionHeading }}</h3>
+        <p>{{ actionDescription }}</p>
+        <span
+          v-if="showResourceFormats"
+          class="dashboard-course-action-formats"
+        >
+          PDF · DOCX · TXT
+        </span>
       </div>
-
-      <dl class="dashboard-course-focus-meta">
-        <div>
-          <dt>待审核</dt>
-          <dd>{{ props.pendingCandidateCount }}</dd>
-        </div>
-        <div>
-          <dt>最近更新</dt>
-          <dd>{{ lastUpdatedLabel }}</dd>
-        </div>
-        <div>
-          <dt>抽取状态</dt>
-          <dd>{{ props.recentExtractionStatus }}</dd>
-        </div>
-      </dl>
 
       <Button
         v-if="props.nextAction.kind === 'task'"
@@ -101,7 +137,7 @@ const lastUpdatedLabel = computed(() => {
           name="extraction"
           data-icon="inline-start"
         />
-        {{ props.nextAction.label }}
+        {{ actionButtonLabel }}
       </Button>
       <Button
         v-else
@@ -109,13 +145,20 @@ const lastUpdatedLabel = computed(() => {
         class="dashboard-course-focus-action"
       >
         <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
-          {{ props.nextAction.label }}
+          {{ actionButtonLabel }}
           <AppIcon
             name="arrowUpRight"
             data-icon="inline-end"
           />
         </RouterLink>
       </Button>
-    </div>
+      <img
+        v-if="showResourceFormats"
+        class="dashboard-course-action-illustration"
+        src="/images/dashboard/upload-resources.png"
+        alt=""
+        aria-hidden="true"
+      >
+    </aside>
   </section>
 </template>

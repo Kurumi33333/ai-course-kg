@@ -2819,6 +2819,933 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
+/* Dashboard image-to-code parity: the reference is a quiet desktop workbench,
+   so the shell, surfaces, and primary regions share one measured grid. */
+.app-shell[data-dashboard-01-business] {
+  --background: #fbfcff;
+  --foreground: #14213d;
+  --card: #ffffff;
+  --card-foreground: #14213d;
+  --popover: #ffffff;
+  --popover-foreground: #14213d;
+  --primary: #1468ff;
+  --primary-foreground: #ffffff;
+  --muted: #f1f5fb;
+  --muted-foreground: #60708a;
+  --accent: #edf4ff;
+  --accent-foreground: #1468ff;
+  --border: #dbe6f4;
+  --input: #d4e0f1;
+  --ring: #82a9e8;
+  --sidebar-background: #ffffff;
+  --sidebar-foreground: #34445e;
+  --sidebar-primary: #1468ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf4ff;
+  --sidebar-accent-foreground: #1468ff;
+  --sidebar-border: #dbe6f4;
+  --sidebar-ring: #82a9e8;
+  --dashboard-reference-sidebar-width: 18.25rem;
+  --dashboard-reference-sidebar-icon-width: 4rem;
+  --dashboard-reference-page-inset: 3.5rem;
+  --dashboard-reference-page-inset-start: 3.625rem;
+  --dashboard-reference-page-inset-end: 2.3125rem;
+  --dashboard-reference-content-max-width: 74rem;
+  --dashboard-reference-card-radius: 0.9375rem;
+  --dashboard-reference-card-border: color-mix(in srgb, var(--primary) 11%, var(--border));
+  --dashboard-reference-card-shadow: 0 1px 2px rgb(43 83 132 / 0.025), 0 12px 28px rgb(43 83 132 / 0.045);
+  --dashboard-reference-divider: color-mix(in srgb, var(--primary) 12%, var(--border));
+  --dashboard-reference-blue-soft: color-mix(in srgb, var(--primary) 7%, white);
+  --dashboard-reference-action-background: #f7f9fd;
+  --dashboard-reference-sidebar-padding: 1.375rem;
+  --dashboard-reference-sidebar-nav-height: 3.125rem;
+  --dashboard-reference-sidebar-nav-gap: 0.5rem;
+  --dashboard-reference-sidebar-title-size: 1rem;
+  --dashboard-reference-sidebar-caption-size: 0.875rem;
+  --dashboard-reference-course-min-height: 5.5rem;
+  --dashboard-reference-course-padding: 1rem;
+  --dashboard-reference-focus-min-height: 20.5rem;
+  --dashboard-reference-focus-padding: 2.125rem;
+  --dashboard-reference-focus-grid: minmax(0, 1.2fr) minmax(0, 1fr);
+  --dashboard-reference-action-padding: 2rem 2.25rem;
+  --dashboard-reference-workflow-min-height: 12.75rem;
+  --dashboard-reference-activity-min-height: 22rem;
+  --dashboard-reference-step-size: 2rem;
+  --dashboard-reference-step-connector-height: 0.125rem;
+  --dashboard-reference-empty-illustration-width: 7rem;
+  --dashboard-reference-action-illustration-right: 0.5rem;
+  --dashboard-reference-empty-illustration-shift-x: -0.25rem;
+  --dashboard-reference-empty-illustration-shift-y: -1rem;
+  --dashboard-reference-empty-copy-shift-y: 0.25rem;
+  --dashboard-reference-empty-action-shift-y: 1.5rem;
+  --dashboard-reference-metrics-shift-y: -0.625rem;
+  --app-sidebar-width: var(--dashboard-reference-sidebar-width);
+  --app-sidebar-width-icon: var(--dashboard-reference-sidebar-icon-width);
+  --app-sidebar-width-mobile: min(22rem, 88vw);
+  --dashboard-workbench-max-width: var(--dashboard-reference-content-max-width);
+  --dashboard-workbench-gap: 1.125rem;
+  --dashboard-course-focus-grid-columns: var(--dashboard-reference-focus-grid);
+  --dashboard-course-focus-padding: var(--dashboard-reference-focus-padding);
+  --dashboard-course-action-panel-padding: var(--dashboard-reference-action-padding);
+  --dashboard-workflow-padding: 1.625rem;
+  --dashboard-activity-padding: 1.625rem;
+  --page-chrome-inset: 1.5rem;
+  --page-chrome-control-size: 3rem;
+  --page-chrome-control-gap: 1rem;
+  --page-chrome-search-width: 18rem;
+  --page-chrome-search-padding: 0.875rem;
+  --page-chrome-title-size: 0.8125rem;
+}
+
+.app-shell[data-dashboard-01-business],
+.app-shell[data-dashboard-01-business] .app-main,
+.app-shell[data-dashboard-01-business] .app-shell-content {
+  background: var(--background);
+}
+
+.app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-variant="sidebar"] {
+  width: var(--app-sidebar-width);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-sidebar [data-sidebar="sidebar"] {
+  border-right: 1px solid var(--dashboard-reference-divider);
+  background: var(--sidebar-background);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-sidebar [data-slot="sidebar-header"] {
+  gap: 0;
+  padding: 2rem var(--dashboard-reference-sidebar-padding) 0;
+}
+
+.dashboard-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-left: 0.4375rem;
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dashboard-sidebar-brand-mark {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.dashboard-sidebar-brand-mark svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.dashboard-sidebar-course {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.875rem;
+}
+
+.dashboard-sidebar-course-label {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.dashboard-reference-sidebar [data-slot="sidebar-menu"] {
+  gap: 0.5rem;
+}
+
+.dashboard-sidebar-course-switcher {
+  min-height: var(--dashboard-reference-course-min-height);
+  height: var(--dashboard-reference-course-min-height);
+  padding: var(--dashboard-reference-course-padding);
+  border: 1px solid var(--dashboard-reference-card-border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.dashboard-sidebar-course-switcher:hover,
+.dashboard-sidebar-course-switcher[data-state="open"] {
+  background: var(--dashboard-reference-blue-soft);
+}
+
+.dashboard-sidebar-course-switcher span:first-child {
+  font-size: 1rem;
+}
+
+.dashboard-sidebar-course-switcher span:nth-child(2) {
+  margin-top: 0.35rem;
+  font-size: var(--dashboard-reference-sidebar-caption-size);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content {
+  gap: 0;
+  padding: 1.5rem var(--dashboard-reference-sidebar-padding) 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content [data-slot="sidebar-group"] {
+  padding: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content [data-sidebar="menu-button"] {
+  min-height: var(--dashboard-reference-sidebar-nav-height);
+  height: var(--dashboard-reference-sidebar-nav-height);
+  gap: 1rem;
+  padding: 0 1rem;
+  border-radius: 0.625rem;
+  color: var(--sidebar-foreground);
+  font-size: var(--dashboard-reference-sidebar-title-size);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content [data-sidebar="menu-button"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 1.8;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content [data-sidebar="menu-button"]:hover {
+  background: var(--sidebar-accent);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-content [data-sidebar="menu-button"][data-active="true"] {
+  color: var(--sidebar-accent-foreground);
+  background: var(--sidebar-accent);
+  font-weight: 600;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-footer {
+  padding: 1rem var(--dashboard-reference-sidebar-padding) 1.5rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-user {
+  min-height: 3.75rem;
+  height: 3.75rem;
+  gap: 0.75rem;
+  padding: 0;
+  border-radius: 0.75rem;
+  font-size: var(--dashboard-reference-sidebar-title-size);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-user:hover,
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-user[data-state="open"] {
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-user [data-slot="avatar"] {
+  width: 2.875rem;
+  height: 2.875rem;
+  flex: 0 0 2.875rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-user [data-slot="avatar-fallback"] {
+  font-size: 1rem;
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome.site-header {
+  padding-inline: var(--page-chrome-inset);
+}
+
+@media (min-width: 768px) {
+  .app-shell[data-dashboard-01-business] .page-chrome-leading {
+    visibility: hidden;
+  }
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-actions {
+  gap: var(--page-chrome-control-gap);
+}
+
+@media (min-width: 768px) {
+  .app-shell[data-dashboard-01-business] .page-chrome-actions {
+    transform: none;
+  }
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-search,
+.app-shell[data-dashboard-01-business] .page-chrome-search-form {
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--background) var(--page-chrome-control-surface-strength), transparent);
+  box-shadow: var(--page-chrome-control-shadow);
+  font-size: 0.875rem;
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-search:hover,
+.app-shell[data-dashboard-01-business] .page-chrome-search-form:hover {
+  background: color-mix(in srgb, var(--background) 60%, transparent);
+  box-shadow: var(--page-chrome-control-hover-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-action {
+  width: var(--page-chrome-control-size);
+  min-width: var(--page-chrome-control-size);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--background) var(--page-chrome-control-surface-strength), transparent);
+  box-shadow: var(--page-chrome-control-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-action:hover {
+  background: var(--dashboard-reference-blue-soft);
+  box-shadow: var(--page-chrome-control-hover-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-action [data-slot="avatar"] {
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 999px;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page {
+  width: min(calc(100% - var(--dashboard-reference-page-inset-start) - var(--dashboard-reference-page-inset-end)), var(--dashboard-reference-content-max-width));
+  max-width: none;
+  margin-inline: 0;
+  margin-left: var(--dashboard-reference-page-inset-start);
+  padding: 0 0 3rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-system {
+  margin-bottom: 0.5625rem;
+  display: block;
+  padding: 2.75rem 0 0.75rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-main,
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-copy {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-title {
+  margin: 0;
+  font-size: clamp(2.125rem, 2.65vw, 2.375rem) !important;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus {
+  min-height: var(--dashboard-reference-focus-min-height);
+  grid-template-columns: var(--dashboard-reference-focus-grid);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--dashboard-reference-card-border);
+  border-radius: var(--dashboard-reference-card-radius);
+  background: var(--card);
+  box-shadow: var(--dashboard-reference-card-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-primary {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: var(--dashboard-reference-focus-padding);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-copy {
+  min-width: 0;
+  display: grid;
+  align-self: start;
+  align-content: start;
+  gap: 0.625rem;
+  max-width: 42rem;
+}
+
+.dashboard-course-focus-kicker,
+.dashboard-course-action-kicker {
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-title {
+  max-width: 42rem;
+  margin: 0.875rem 0 0;
+  font-size: clamp(1.75rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-code {
+  width: fit-content;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-description {
+  max-width: 42rem;
+  margin: 0.125rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-export {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  opacity: 0.72;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  transform: translateY(var(--dashboard-reference-metrics-shift-y));
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics > div {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  border-right: 1px solid var(--dashboard-reference-divider);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics > div:first-child {
+  padding-left: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics > div:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 1.5rem;
+  color: var(--primary);
+  stroke-width: 1.8;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metric-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics dt,
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics dd {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics dd {
+  order: -1;
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-metrics dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-action {
+  position: relative;
+  min-width: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--dashboard-reference-divider);
+  border-radius: 0;
+  padding: var(--dashboard-reference-action-padding);
+  background: var(--dashboard-reference-action-background);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-action-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.625rem;
+  max-width: 18rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-action-copy h3 {
+  margin: 1rem 0 0;
+  color: var(--foreground);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-action-copy p {
+  max-width: 18rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.dashboard-course-action-formats {
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-action {
+  position: relative;
+  z-index: 1;
+  width: 10rem;
+  min-height: 2.875rem;
+  margin-top: 2rem;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.625rem;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus-action:hover {
+  background: var(--primary);
+  opacity: 0.9;
+}
+
+.dashboard-course-action-illustration {
+  position: absolute;
+  right: var(--dashboard-reference-action-illustration-right);
+  bottom: 1.25rem;
+  z-index: 0;
+  width: 17rem;
+  max-width: 55%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: normal;
+  opacity: 0.94;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow {
+  min-height: var(--dashboard-reference-workflow-min-height);
+  gap: 0.75rem;
+  padding: var(--dashboard-workflow-padding);
+  border: 1px solid var(--dashboard-reference-card-border);
+  border-radius: var(--dashboard-reference-card-radius);
+  background: var(--card);
+  box-shadow: var(--dashboard-reference-card-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-header,
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-header h2,
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-header p {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-list {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+  transform: translateY(0.25rem);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.375rem;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+
+.dashboard-workflow-track {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
+
+.dashboard-workflow-index {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: var(--dashboard-reference-step-size);
+  height: var(--dashboard-reference-step-size);
+  flex: 0 0 var(--dashboard-reference-step-size);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.dashboard-workflow-step[data-active="true"] .dashboard-workflow-index {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.dashboard-workflow-connector {
+  position: absolute;
+  left: 50%;
+  right: -50%;
+  width: auto;
+  height: var(--dashboard-reference-step-connector-height);
+  margin: 0;
+  background: var(--dashboard-reference-divider);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.dashboard-workflow-connector[data-complete="true"] {
+  background: var(--primary);
+}
+
+.dashboard-workflow-copy {
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.dashboard-workflow-copy strong,
+.dashboard-workflow-copy small {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-copy strong {
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-copy small {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.dashboard-workflow-copy strong {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.dashboard-workflow-copy small {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-section {
+  min-height: var(--dashboard-reference-activity-min-height);
+  gap: 0.375rem;
+  padding: var(--dashboard-activity-padding);
+  border: 1px solid var(--dashboard-reference-card-border);
+  border-radius: var(--dashboard-reference-card-radius);
+  background: var(--card);
+  box-shadow: var(--dashboard-reference-card-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header {
+  align-items: center;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header [data-slot="button"] {
+  min-height: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header [data-slot="button"] {
+  color: var(--muted-foreground);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs {
+  min-width: 0;
+  padding: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-list"] {
+  width: fit-content;
+  min-height: 2.375rem;
+  padding: 0.125rem;
+  border: 1px solid var(--dashboard-reference-divider);
+  border-radius: 0.625rem;
+  background: var(--card);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"] {
+  min-height: 2.125rem;
+  padding-inline: 1.125rem;
+  border-radius: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"][data-state="active"] {
+  color: var(--primary);
+  background: var(--dashboard-reference-blue-soft);
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-content"] {
+  margin-top: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-scroll {
+  min-height: 12rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty {
+  min-height: 8rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard-activity-empty-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  width: min(100%, 40rem);
+  margin-inline: auto;
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty-content {
+    gap: 1.5rem;
+    transform: translateX(-3rem);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty-illustration {
+    transform: translate(var(--dashboard-reference-empty-illustration-shift-x), var(--dashboard-reference-empty-illustration-shift-y));
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty-copy {
+    transform: translateY(var(--dashboard-reference-empty-copy-shift-y));
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty-copy [data-slot="empty-header"] {
+    max-width: 30rem;
+    gap: 0.5rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty-copy [data-slot="button"] {
+    transform: translateY(var(--dashboard-reference-empty-action-shift-y));
+  }
+}
+
+.dashboard-activity-empty-illustration {
+  width: var(--dashboard-reference-empty-illustration-width);
+  height: auto;
+  flex: 0 0 var(--dashboard-reference-empty-illustration-width);
+  mix-blend-mode: normal;
+  opacity: 0.9;
+}
+
+.dashboard-activity-empty-copy {
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.dashboard-activity-empty-copy [data-slot="empty-header"] {
+  align-items: flex-start;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.dashboard-activity-empty-copy [data-slot="empty-title"] {
+  max-width: 30rem;
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.dashboard-activity-empty-copy [data-slot="empty-description"] {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .app-shell[data-dashboard-01-business] {
+    --dashboard-reference-page-inset: 2rem;
+    --dashboard-reference-page-inset-start: 2rem;
+    --dashboard-reference-page-inset-end: 2rem;
+    --dashboard-reference-focus-grid: 1fr;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-focus {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-action {
+    min-height: 17rem;
+    border-top: 1px solid var(--dashboard-reference-divider);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell[data-dashboard-01-business] {
+    --dashboard-reference-page-inset: 1rem;
+    --dashboard-reference-page-inset-start: 1rem;
+    --dashboard-reference-page-inset-end: 1rem;
+    --dashboard-reference-focus-padding: 1.25rem;
+    --dashboard-reference-action-padding: 1.25rem;
+    --dashboard-workflow-padding: 1.25rem;
+    --dashboard-activity-padding: 1.25rem;
+    --page-chrome-inset: 0.75rem;
+    --page-chrome-control-gap: 0.25rem;
+    --page-chrome-search-width: var(--page-chrome-control-size);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page {
+    width: calc(100% - var(--dashboard-reference-page-inset) * 2);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-system {
+    padding-top: 2rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-title {
+    font-size: 2rem !important;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-course-primary {
+    padding: var(--dashboard-reference-focus-padding);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-course-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-course-metrics > div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-course-metrics > div:nth-child(3) {
+    padding-left: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-course-action-illustration {
+    width: 10rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-header,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-header p {
+    text-align: left;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workflow-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.5rem;
+  }
+
+  .dashboard-workflow-connector {
+    display: none;
+  }
+
+  .dashboard-activity-empty-content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .dashboard-activity-empty-illustration {
+    width: 7rem;
+    flex-basis: 7rem;
+  }
+}
+
 /* Unified product workspace: one hierarchy and one density system across routed pages. */
 :root {
   --workspace-content-max: 1180px;
@@ -6790,44 +7717,68 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   --page-chrome-control-blur: 0.75rem;
   --page-chrome-control-saturation: 1.15;
   --page-chrome-control-transition-duration: 150ms;
+  --page-chrome-ui-opacity: 1;
   --page-chrome-scrolled-ui-opacity: 0.72;
-  --page-chrome-control-surface-strength: 86%;
-  --page-chrome-control-scrolled-surface-strength: 68%;
+  --page-chrome-control-surface-strength: 52%;
+  --page-chrome-control-base-surface-strength: 52%;
+  --page-chrome-control-scrolled-surface-strength: 36%;
+  --page-chrome-title-action-gap: 1.25rem;
+  --page-chrome-title-action-gap-mobile: 0.5rem;
+  --page-chrome-control-shadow: 0 10px 26px rgb(43 83 132 / 14%), 0 2px 8px rgb(43 83 132 / 8%);
+  --page-chrome-control-scrolled-shadow: 0 8px 22px rgb(43 83 132 / 16%), 0 2px 6px rgb(43 83 132 / 8%);
+  --page-chrome-control-hover-shadow: 0 12px 28px rgb(43 83 132 / 18%), 0 3px 8px rgb(43 83 132 / 10%);
   --page-chrome-control-hover-strength: 86%;
   --page-chrome-search-width: 11rem;
+  --page-chrome-search-compact-width: 10.5rem;
   --page-chrome-search-padding: 0.75rem;
+  --page-chrome-search-icon-size: 1.125rem;
+  --page-chrome-search-focus-ring: 0 0 0 2px color-mix(in srgb, var(--ring) 28%, transparent);
   --page-chrome-title-size: 0.8125rem;
   --page-chrome-title-max-width: min(24rem, 34vw);
   --page-chrome-title-mobile-max-width: 28vw;
   --page-chrome-title-tracking: 0.01em;
+  --page-chrome-search-expanded-width-mobile: min(13rem, calc(100vw - 6rem));
   --page-chrome-transition-duration: 180ms;
   --page-chrome-easing: cubic-bezier(0.16, 1, 0.3, 1);
   --page-large-title-size: clamp(2rem, 2.4vw, 2.5rem);
   --page-large-title-leading: 1.08;
   --page-large-title-weight: 750;
   --page-large-title-tracking: -0.03em;
+  --page-edge-scroll-range: 24px;
   --page-edge-blur-height: 4.5rem;
-  --page-edge-blur-radius: 18px;
-  --page-edge-blur-saturation: 1.08;
-  --page-edge-surface-strength: 92%;
-  --page-edge-surface-mid-strength: 72%;
-  --page-edge-surface-mid-stop: 58%;
+  --page-edge-blur-radius: 32px;
+  --page-edge-blur-saturation: 1;
+  --page-edge-glass-surface-strength: 2%;
+  --page-edge-blur-opacity: 0.02;
+  --page-edge-blur-opacity-min: 0.02;
+  --page-edge-blur-opacity-max: 1;
   --page-edge-fallback-strength: 84%;
   --page-edge-reduced-solid-stop: 65%;
+}
+
+/* The registered control surface lets Chrome interpolate its scroll-linked translucency. */
+@property --page-chrome-control-surface-strength {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 52%;
+}
+
+.page-chrome.site-header {
+  container-name: page-chrome;
+  container-type: inline-size;
 }
 
 .page-chrome.site-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  isolation: isolate;
   width: 100%;
   height: var(--page-chrome-height);
   min-height: var(--page-chrome-height);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 0;
+  column-gap: var(--page-chrome-title-action-gap);
   overflow: visible;
   border: 0;
   padding: 0 var(--page-chrome-inset);
@@ -6843,7 +7794,9 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   z-index: 2;
   display: flex;
   align-items: center;
-  transition: opacity var(--page-chrome-control-transition-duration, var(--page-chrome-transition-duration)) var(--page-chrome-easing);
+  min-width: 0;
+  opacity: var(--page-chrome-ui-opacity, 1);
+  transition: none;
 }
 
 .page-chrome-leading {
@@ -6853,15 +7806,20 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 .page-chrome-actions {
   grid-column: 3;
   gap: var(--page-chrome-control-gap);
+  justify-self: end;
+  justify-content: flex-end;
+  width: max-content;
+  max-width: 100%;
 }
 
 .page-chrome-trigger,
 .page-chrome-action,
-.page-chrome-search {
+.page-chrome-search,
+.page-chrome-search-form {
   min-width: var(--page-chrome-control-size);
   height: var(--page-chrome-control-size);
   background: color-mix(in srgb, var(--background) var(--page-chrome-control-surface-strength), transparent);
-  box-shadow: var(--kg-shadow-card);
+  box-shadow: var(--page-chrome-control-shadow);
   backdrop-filter: blur(var(--page-chrome-control-blur)) saturate(var(--page-chrome-control-saturation));
   -webkit-backdrop-filter: blur(var(--page-chrome-control-blur)) saturate(var(--page-chrome-control-saturation));
   transition:
@@ -6873,22 +7831,96 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 .page-chrome-action:hover,
 .page-chrome-search:hover {
   background: color-mix(in srgb, var(--accent) var(--page-chrome-control-hover-strength), var(--background));
+  box-shadow: var(--page-chrome-control-hover-shadow);
 }
 
 .page-chrome-search {
   width: var(--page-chrome-search-width);
+  max-width: 100%;
   justify-content: flex-start;
   padding-inline: var(--page-chrome-search-padding);
   color: var(--muted-foreground);
+  font-size: var(--page-chrome-title-size);
+}
+
+.page-chrome-search > svg {
+  width: var(--page-chrome-search-icon-size);
+  height: var(--page-chrome-search-icon-size);
+}
+
+.page-chrome-search-form {
+  width: var(--page-chrome-search-width);
+  max-width: 100%;
+  min-width: 0;
+  height: var(--page-chrome-control-size);
+  display: flex;
+  align-items: center;
+  gap: var(--page-chrome-control-gap);
+  padding-inline: var(--page-chrome-search-padding);
+  border-radius: var(--radius-md);
+}
+
+.page-chrome-search-form:hover {
+  background: color-mix(in srgb, var(--accent) var(--page-chrome-control-hover-strength), var(--background));
+}
+
+.page-chrome-search-form:focus-within {
+  box-shadow: var(--page-chrome-search-focus-ring), var(--kg-shadow-card);
+}
+
+.page-chrome-search-icon {
+  flex: 0 0 auto;
+  width: var(--page-chrome-search-icon-size);
+  height: var(--page-chrome-search-icon-size);
+  color: var(--muted-foreground);
+}
+
+.page-chrome-search-input {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--foreground);
+  font-size: var(--page-chrome-title-size);
+  line-height: 1;
+}
+
+.page-chrome-search-input:focus-visible {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.page-chrome-search-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.page-chrome-search-clear {
+  flex: 0 0 auto;
+  width: var(--page-chrome-control-size);
+  min-width: var(--page-chrome-control-size);
+  height: var(--page-chrome-control-size);
+  padding: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  box-shadow: none;
 }
 
 .page-chrome-title-wrap {
-  position: absolute;
+  grid-column: 2;
   z-index: 2;
-  left: 50%;
+  position: relative;
+  left: auto;
+  justify-self: center;
+  min-width: 0;
   width: max-content;
   max-width: var(--page-chrome-title-max-width);
-  transform: translateX(-50%);
+  transform: none;
   pointer-events: none;
 }
 
@@ -6908,61 +7940,127 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 }
 
 .top-edge-blur {
-  position: absolute;
-  z-index: 0;
+  position: sticky;
+  z-index: 29;
   top: 0;
-  right: 0;
-  left: 0;
-  height: var(--page-edge-blur-height);
-  overflow: hidden;
-  opacity: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  opacity: var(--page-edge-blur-opacity-min, var(--page-edge-blur-opacity, 1));
   pointer-events: none;
-  transition: opacity var(--page-chrome-transition-duration) var(--page-chrome-easing);
-  transition-delay: 0ms;
+  transition: none;
 }
 
 .top-edge-blur[data-active='true'] {
-  opacity: 1;
-  transition-delay: var(--page-edge-blur-transition-delay, 0ms);
-}
-
-.top-edge-blur::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--background) var(--page-edge-surface-strength), transparent),
-    color-mix(in srgb, var(--background) var(--page-edge-surface-mid-strength), transparent) var(--page-edge-surface-mid-stop),
-    transparent
-  );
+  opacity: var(--page-edge-blur-opacity-max, 1);
 }
 
 .top-edge-blur-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
+  overflow: hidden;
+  background: color-mix(in srgb, var(--background) var(--page-edge-glass-surface-strength), transparent);
   backdrop-filter: blur(var(--page-edge-blur-radius)) saturate(var(--page-edge-blur-saturation));
   -webkit-backdrop-filter: blur(var(--page-edge-blur-radius)) saturate(var(--page-edge-blur-saturation));
-  mask-image: var(--page-edge-blur-mask);
   -webkit-mask-image: var(--page-edge-blur-mask);
+  mask-image: var(--page-edge-blur-mask);
 }
 
-.page-chrome[data-scrolled='true'] .page-chrome-leading,
-.page-chrome[data-scrolled='true'] .page-chrome-actions {
-  opacity: var(--page-chrome-scrolled-ui-opacity, 0.72);
+@keyframes page-chrome-ui-scroll-progress {
+  from { opacity: var(--page-chrome-ui-opacity-base, 1); }
+  to { opacity: var(--page-chrome-scrolled-ui-opacity, 0.72); }
 }
 
-.page-chrome[data-scrolled='true'] .page-chrome-trigger,
-.page-chrome[data-scrolled='true'] .page-chrome-action,
-.page-chrome[data-scrolled='true'] .page-chrome-search {
-  background: color-mix(in srgb, var(--background) var(--page-chrome-control-scrolled-surface-strength), transparent);
-  box-shadow: none;
+@keyframes page-chrome-control-scroll-progress {
+  from {
+    --page-chrome-control-surface-strength: var(--page-chrome-control-base-surface-strength, 52%);
+    box-shadow: var(--page-chrome-control-shadow);
+  }
+  to {
+    --page-chrome-control-surface-strength: var(--page-chrome-control-scrolled-surface-strength, 36%);
+    box-shadow: var(--page-chrome-control-scrolled-shadow);
+  }
 }
 
-.page-chrome[data-scrolled='true'] .page-chrome-leading:focus-within,
-.page-chrome[data-scrolled='true'] .page-chrome-actions:focus-within,
-.page-chrome[data-scrolled='true'] .page-chrome-actions:hover {
-  opacity: 1;
+/* Chrome 151 supports this path; the animation range is intentionally capped at 24px. */
+@supports (animation-timeline: scroll()) {
+  .page-chrome-leading,
+  .page-chrome-actions,
+  .page-chrome-trigger,
+  .page-chrome-action,
+  .page-chrome-search,
+  .page-chrome-search-form {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 var(--page-edge-scroll-range, 24px);
+  }
+
+  .page-chrome-leading,
+  .page-chrome-actions {
+    animation-name: page-chrome-ui-scroll-progress;
+  }
+
+  .page-chrome-trigger,
+  .page-chrome-action,
+  .page-chrome-search,
+  .page-chrome-search-form {
+    animation-name: page-chrome-control-scroll-progress;
+  }
+
+  .page-chrome-leading:focus-within,
+  .page-chrome-actions:focus-within,
+  .page-chrome-actions:hover {
+    animation-name: none;
+    opacity: 1;
+  }
+
+  .page-chrome-leading:focus-within .page-chrome-trigger,
+  .page-chrome-actions:focus-within .page-chrome-action,
+  .page-chrome-actions:focus-within .page-chrome-search-form,
+  .page-chrome-actions:hover .page-chrome-action,
+  .page-chrome-actions:hover .page-chrome-search,
+  .page-chrome-actions:hover .page-chrome-search-form,
+  .page-chrome-trigger:hover,
+  .page-chrome-action:hover,
+  .page-chrome-search:hover,
+  .page-chrome-search-form:focus-within {
+    animation-name: none;
+  }
+}
+
+/* Browsers without scroll timelines switch on the same frame as data-scrolled. */
+@supports not (animation-timeline: scroll()) {
+  .page-chrome[data-scrolled='true'] .page-chrome-leading,
+  .page-chrome[data-scrolled='true'] .page-chrome-actions {
+    opacity: var(--page-chrome-scrolled-ui-opacity, 0.72);
+  }
+
+  .page-chrome[data-scrolled='true'] .page-chrome-trigger,
+  .page-chrome[data-scrolled='true'] .page-chrome-action,
+  .page-chrome[data-scrolled='true'] .page-chrome-search,
+  .page-chrome[data-scrolled='true'] .page-chrome-search-form {
+    background: color-mix(in srgb, var(--background) var(--page-chrome-control-scrolled-surface-strength), transparent);
+    box-shadow: var(--page-chrome-control-scrolled-shadow);
+    transition: none;
+  }
+
+  .page-chrome[data-scrolled='true'] .page-chrome-search-form:focus-within {
+    box-shadow: var(--page-chrome-search-focus-ring), var(--kg-shadow-card);
+  }
+
+  .top-edge-blur[data-active='true'] {
+    opacity: var(--page-edge-blur-opacity-max, 1);
+  }
+
+  .page-chrome[data-scrolled='true'] .page-chrome-leading:focus-within,
+  .page-chrome[data-scrolled='true'] .page-chrome-actions:focus-within,
+  .page-chrome[data-scrolled='true'] .page-chrome-actions:hover {
+    opacity: 1;
+  }
 }
 
 .page-header-system {
@@ -6979,17 +8077,16 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .top-edge-blur-layer {
-    display: none;
-  }
-
-  .top-edge-blur::after {
     background: linear-gradient(to bottom, var(--background), color-mix(in srgb, var(--background) var(--page-edge-fallback-strength), transparent), transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
 @media (max-width: 767px) {
   .page-chrome.site-header {
     padding-inline: var(--page-chrome-inset-mobile);
+    column-gap: var(--page-chrome-title-action-gap-mobile);
   }
 
   .page-chrome-actions {
@@ -7002,8 +8099,41 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
     padding-inline: 0;
   }
 
+  .page-chrome-search-form {
+    position: absolute;
+    right: calc((var(--page-chrome-control-size) * 2) + var(--page-chrome-control-gap-mobile));
+    width: var(--page-chrome-search-expanded-width-mobile);
+    padding-inline: var(--page-chrome-search-padding);
+    z-index: 3;
+  }
+
   .page-chrome-title-wrap {
     max-width: var(--page-chrome-title-mobile-max-width);
+  }
+}
+
+/* 960px is the single page-chrome inline-size breakpoint: the sidebar has
+   already reduced the usable header width before this compact layout begins. */
+@media (min-width: 768px) {
+  @container page-chrome (max-width: 960px) {
+    .app-shell[data-dashboard-01-business] .page-chrome-actions {
+      max-width: 100%;
+    }
+
+    .app-shell[data-dashboard-01-business] .page-chrome-search {
+      width: var(--page-chrome-control-size);
+      justify-content: center;
+      padding-inline: 0;
+    }
+
+    .app-shell[data-dashboard-01-business] .page-chrome-search > span,
+    .app-shell[data-dashboard-01-business] .page-chrome-search > kbd {
+      display: none;
+    }
+
+    .app-shell[data-dashboard-01-business] .page-chrome-search-form {
+      width: min(var(--page-chrome-search-compact-width), 100%);
+    }
   }
 }
 
@@ -7013,28 +8143,50 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   .page-chrome-trigger,
   .page-chrome-action,
   .page-chrome-search,
+  .page-chrome-search-form,
   .top-edge-blur {
+    animation: none;
     transition: none;
   }
+
+  .page-chrome[data-scrolled='true'] .page-chrome-leading,
+  .page-chrome[data-scrolled='true'] .page-chrome-actions {
+    opacity: var(--page-chrome-scrolled-ui-opacity, 0.72);
+  }
+
+  .page-chrome[data-scrolled='true'] .page-chrome-trigger,
+  .page-chrome[data-scrolled='true'] .page-chrome-action,
+  .page-chrome[data-scrolled='true'] .page-chrome-search,
+  .page-chrome[data-scrolled='true'] .page-chrome-search-form {
+    background: color-mix(in srgb, var(--background) var(--page-chrome-control-scrolled-surface-strength), transparent);
+    box-shadow: var(--page-chrome-control-scrolled-shadow);
+  }
+
+  .top-edge-blur[data-active='true'] {
+    opacity: var(--page-edge-blur-opacity-max, 1);
+  }
+
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .page-chrome-trigger,
   .page-chrome-action,
-  .page-chrome-search {
+  .page-chrome-search,
+  .page-chrome-search-form {
     background: var(--background);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
   .top-edge-blur-layer {
-    display: none;
+    background: linear-gradient(to bottom, var(--background), color-mix(in srgb, var(--background) var(--page-edge-reduced-solid-stop), transparent), transparent);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
-  .top-edge-blur::after {
-    background: linear-gradient(to bottom, var(--background), color-mix(in srgb, var(--background) var(--page-edge-reduced-solid-stop), transparent), transparent);
+  .top-edge-blur {
+    opacity: 1;
+    animation: none;
   }
 }
 
@@ -7046,8 +8198,31 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
     background: var(--background);
   }
 
-  .top-edge-blur::after {
+  .top-edge-blur-layer {
     border-bottom: 1px solid var(--kg-border-strong);
     background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .top-edge-blur {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* The reference shell keeps the feature split only when the workbench has
+   enough room for the metric row; the compact desktop breakpoint stacks it. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page.dashboard-reference-page .dashboard-course-focus {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page.dashboard-reference-page .dashboard-course-action {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 17rem;
+    border-top: 1px solid var(--dashboard-reference-divider);
+    border-left: 0;
   }
 }

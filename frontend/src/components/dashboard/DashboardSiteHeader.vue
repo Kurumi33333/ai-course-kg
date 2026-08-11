@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { IconBell, IconSearch } from '@tabler/icons-vue'
+import { IconBell, IconSearch, IconX } from '@tabler/icons-vue'
 import { motion } from 'motion-v'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,14 +18,11 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useReducedMotion } from '../../composables/useReducedMotion'
 import { pageChromeDesign } from '../../design/tokens'
-import GlobalCommandSearch from '../layout/GlobalCommandSearch.vue'
-import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 
 const props = defineProps<{
   pageTitle: string
   titleCollapsed: boolean
   isScrolled: boolean
-  courseId?: number
   displayName: string
   accountLine: string
   initials: string
@@ -37,7 +35,8 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-const commandOpen = ref(false)
+const searchOpen = ref(false)
+const searchQuery = ref('')
 const reducedMotion = useReducedMotion()
 const titleTransition = computed(() => ({
   type: 'tween' as const,
@@ -52,12 +51,36 @@ const titleAnimation = computed(() => ({
 function onKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
-    commandOpen.value = true
+    openSearch()
+  }
+  if (event.key === 'Escape' && searchOpen.value) {
+    closeSearch()
   }
 }
 
-function navigate(path: string) {
-  void router.push(path)
+function focusSearchInput() {
+  void nextTick(() => document.querySelector<HTMLInputElement>('[data-top-search-input]')?.focus())
+}
+
+function openSearch() {
+  if (props.hideTopSearch) {
+    void router.push({ path: '/search', query: { focus: '1' } })
+    return
+  }
+  searchOpen.value = true
+  focusSearchInput()
+}
+
+function closeSearch() {
+  searchOpen.value = false
+  searchQuery.value = ''
+}
+
+function submitSearch() {
+  const keyword = searchQuery.value.trim()
+  if (!keyword) return
+  closeSearch()
+  void router.push({ path: '/search', query: { q: keyword, focus: '1' } })
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
@@ -70,8 +93,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     data-page-chrome
     :data-scrolled="props.isScrolled"
     :data-title-collapsed="props.titleCollapsed"
+    :data-search-open="searchOpen"
   >
-    <TopEdgeBlur :active="props.isScrolled" />
     <div class="page-chrome-leading">
       <SidebarTrigger
         class="page-chrome-trigger"
@@ -91,17 +114,47 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </div>
     <div class="page-chrome-actions">
       <Button
-        v-if="!props.hideTopSearch"
+        v-if="!props.hideTopSearch && !searchOpen"
         variant="ghost"
         size="sm"
         class="page-chrome-search"
-        aria-label="打开全局搜索"
-        @click="commandOpen = true"
+        aria-label="打开搜索输入框"
+        @click="openSearch"
       >
         <IconSearch data-icon="inline-start" />
-        <span class="hidden sm:inline">搜索...</span>
+        <span class="hidden sm:inline">搜索知识点、关系、资源...</span>
         <kbd class="ml-auto hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-normal sm:inline">Ctrl K</kbd>
       </Button>
+      <form
+        v-else-if="!props.hideTopSearch"
+        class="page-chrome-search-form"
+        role="search"
+        @submit.prevent="submitSearch"
+      >
+        <IconSearch
+          class="page-chrome-search-icon"
+          aria-hidden="true"
+        />
+        <Input
+          v-model="searchQuery"
+          data-top-search-input
+          class="page-chrome-search-input"
+          type="search"
+          autocomplete="off"
+          aria-label="输入搜索内容"
+          placeholder="搜索知识点、关系、资源..."
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          class="page-chrome-search-clear"
+          aria-label="关闭搜索输入框"
+          @click="closeSearch"
+        >
+          <IconX />
+        </Button>
+      </form>
       <Button
         variant="ghost"
         size="icon"
@@ -118,8 +171,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             class="page-chrome-action"
             aria-label="打开个人中心菜单"
           >
-            <Avatar class="size-8 rounded-lg grayscale">
-              <AvatarFallback class="rounded-lg">
+            <Avatar class="size-10 rounded-full grayscale">
+              <AvatarFallback class="rounded-full">
                 {{ props.initials }}
               </AvatarFallback>
             </Avatar>
@@ -158,10 +211,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </DropdownMenu>
     </div>
   </header>
-  <GlobalCommandSearch
-    :open="commandOpen"
-    :course-id="props.courseId"
-    @update:open="commandOpen = $event"
-    @navigate="navigate"
-  />
 </template>

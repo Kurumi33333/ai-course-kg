@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import AppLayout from '../AppLayout.vue'
 import PageHeader from '../../app/PageHeader.vue'
 import { courseApi } from '../../../api'
+import { pageChromeDesign } from '../../../design/tokens'
 
 const course = {
   id: 1,
@@ -52,6 +53,13 @@ describe('AppLayout', () => {
     expect(wrapper.find('[data-slot="sidebar-wrapper"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="sidebar"]').exists()).toBe(true)
     expect(wrapper.find('[data-page-chrome]').exists()).toBe(true)
+    const blur = wrapper.get('.top-edge-blur')
+    const chrome = wrapper.get('[data-page-chrome]')
+    expect(blur.element.parentElement).toBe(chrome.element.parentElement)
+    expect(blur.element.nextElementSibling).toBe(chrome.element)
+    const chromeStyle = wrapper.get('[data-slot="sidebar-wrapper"]').attributes('style') ?? ''
+    expect(chromeStyle).toContain(`--page-edge-scroll-range: ${pageChromeDesign.edgeBlurScrollRangePx}px`)
+    expect(chromeStyle).toContain('--page-chrome-ui-opacity: 1')
     expect(wrapper.findAll('[aria-label="打开或收起导航"]')).toHaveLength(1)
     expect(wrapper.findAll('[aria-label="通知"]')).toHaveLength(1)
     expect(wrapper.findAll('[aria-label="打开个人中心菜单"]')).toHaveLength(1)
@@ -78,7 +86,7 @@ describe('AppLayout', () => {
     wrapper.unmount()
   })
 
-  it('opens one global command dialog from Ctrl/Meta+K without changing route', async () => {
+  it('opens the inline search input from Ctrl/Meta+K without changing route', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
     await router.push('/dashboard')
@@ -92,15 +100,16 @@ describe('AppLayout', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/dashboard')
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(wrapper.find('[data-top-search-input]').exists()).toBe(true)
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    expect(wrapper.find('[data-top-search-input]').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('opens the same global command dialog from the top search trigger', async () => {
+  it('opens inline search and submits the query to the search page', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
     await router.push('/dashboard')
@@ -111,17 +120,16 @@ describe('AppLayout', () => {
     })
     await flushPromises()
 
-    await wrapper.get('[aria-label="打开全局搜索"]').trigger('click')
+    await wrapper.get('[aria-label="打开搜索输入框"]').trigger('click')
     await flushPromises()
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
-    expect(document.body.textContent).toContain('全局搜索')
+    expect(wrapper.find('[data-top-search-input]').exists()).toBe(true)
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
-    const searchItem = [...document.body.querySelectorAll<HTMLElement>('[data-slot="command-item"]')]
-      .find((item) => item.textContent?.includes('智能搜索'))
-    expect(searchItem).toBeTruthy()
-    searchItem?.click()
+    await wrapper.get('[data-top-search-input]').setValue('神经网络')
+    await wrapper.get('.page-chrome-search-form').trigger('submit')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/search')
+    expect(router.currentRoute.value.query.q).toBe('神经网络')
     wrapper.unmount()
   })
 })

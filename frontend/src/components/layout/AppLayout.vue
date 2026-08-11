@@ -6,6 +6,7 @@ import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
 import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
+import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import { pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
@@ -35,6 +36,8 @@ const pageTitle = computed(() => {
 const displayName = computed(() => auth.user?.username || '当前用户')
 const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
 const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
+// Keep one shared scroll source for title collapse and immediate glass visibility.
+// Control opacity remains progressively driven by the CSS scroll timeline.
 const { y: scrollY } = useWindowScroll()
 const isScrolled = computed(() => scrollY.value > 0)
 const compactTitle = ref(pageTitle.value)
@@ -42,20 +45,29 @@ const titleCollapsed = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 const chromeStyle = {
   '--page-chrome-height': `${pageChromeDesign.heightPx}px`,
+  '--page-chrome-title-action-gap': `${pageChromeDesign.titleActionGapPx}px`,
+  '--page-chrome-title-action-gap-mobile': `${pageChromeDesign.titleActionGapMobilePx}px`,
   '--page-chrome-transition-duration': `${pageChromeDesign.titleTransitionMs}ms`,
   '--page-chrome-control-transition-duration': `${pageChromeDesign.controlTransitionMs}ms`,
   '--page-chrome-scrolled-ui-opacity': pageChromeDesign.controlScrolledOpacity,
+  '--page-chrome-ui-opacity': 1,
+  '--page-chrome-ui-opacity-base': 1,
+  '--page-chrome-control-shadow': pageChromeDesign.controlShadow,
+  '--page-chrome-control-scrolled-shadow': pageChromeDesign.controlScrolledShadow,
+  '--page-chrome-control-hover-shadow': pageChromeDesign.controlHoverShadow,
   '--page-chrome-control-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
+  '--page-chrome-control-base-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
   '--page-chrome-control-scrolled-surface-strength': `${pageChromeDesign.controlScrolledSurfaceStrength}%`,
+  '--page-edge-scroll-range': `${pageChromeDesign.edgeBlurScrollRangePx}px`,
   '--page-edge-blur-height': `${pageChromeDesign.edgeBlurHeightPx}px`,
   '--page-edge-blur-radius': `${pageChromeDesign.edgeBlurRadiusPx}px`,
   '--page-edge-blur-saturation': pageChromeDesign.edgeBlurSaturation,
-  '--page-edge-blur-transition-delay': `${pageChromeDesign.edgeBlurTransitionDelayMs}ms`,
-  '--page-edge-surface-strength': `${pageChromeDesign.edgeBlurSurfaceStrength}%`,
-  '--page-edge-surface-mid-strength': `${pageChromeDesign.edgeBlurSurfaceMidStrength}%`,
-  '--page-edge-surface-mid-stop': `${pageChromeDesign.edgeBlurSurfaceMidStop}%`,
+  '--page-edge-glass-surface-strength': `${pageChromeDesign.edgeGlassSurfaceStrength}%`,
+  '--page-edge-blur-opacity': pageChromeDesign.edgeBlurOpacityMin,
+  '--page-edge-blur-opacity-min': pageChromeDesign.edgeBlurOpacityMin,
+  '--page-edge-blur-opacity-max': pageChromeDesign.edgeBlurOpacityMax,
   '--page-edge-fallback-strength': `${pageChromeDesign.edgeBlurFallbackStrength}%`,
-  '--page-edge-blur-mask': `linear-gradient(to bottom, #000 0%, #000 ${pageChromeDesign.edgeBlurMaskSolidEndPct}%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskSoftOpacity}) ${pageChromeDesign.edgeBlurMaskSoftEndPct}%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskFadeOpacity}) ${pageChromeDesign.edgeBlurMaskFadeEndPct}%, transparent 100%)`,
+  '--page-edge-blur-mask': `linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskSoftOpacity}) ${pageChromeDesign.edgeBlurMaskSoftEndPct}%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskFadeOpacity}) ${pageChromeDesign.edgeBlurMaskFadeEndPct}%, transparent 100%)`,
   '--page-edge-reduced-solid-stop': `${pageChromeDesign.edgeBlurReducedSolidStop}%`,
 } as CSSProperties
 
@@ -124,12 +136,12 @@ onMounted(async () => {
       @logout="logout"
     />
     <SidebarInset class="app-main app-main-flat">
+      <TopEdgeBlur :active="isScrolled" />
       <DashboardSiteHeader
         :page-title="compactTitle"
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"
-        :course-id="currentCourse?.id"
         :display-name="displayName"
         :account-line="accountLine"
         :initials="initials"

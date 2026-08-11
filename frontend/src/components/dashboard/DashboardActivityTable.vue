@@ -17,16 +17,25 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const activeTab = ref<'nodes' | 'tasks'>('nodes')
+const activeTab = ref<'nodes' | 'tasks' | 'activity'>('nodes')
 
-const allLink = computed(() => activeTab.value === 'nodes'
-  ? `/courses/${props.courseId}/graph`
-  : `/courses/${props.courseId}/extraction`)
+const allLink = computed(() => {
+  if (activeTab.value === 'nodes') return `/courses/${props.courseId}/graph`
+  if (activeTab.value === 'tasks') return `/courses/${props.courseId}/extraction`
+  return `/courses/${props.courseId}/resources`
+})
 
 const nodeEmptyState = computed(() => resolveDashboardNodeEmptyState(props.courseNodeCount))
 const nodeEmptyTitle = computed(() => nodeEmptyState.value.title)
 const nodeEmptyDescription = computed(() => nodeEmptyState.value.description)
 const nodeEmptyAction = computed(() => nodeEmptyState.value.action)
+const isFreshCourse = computed(() => props.courseNodeCount === 0 && props.nodes.length === 0 && props.tasks.length === 0)
+const displayedNodeEmptyTitle = computed(() => isFreshCourse.value
+  ? '上传第一份课程资料后，这里会显示知识建设动态与任务进度'
+  : nodeEmptyTitle.value)
+const displayedNodeEmptyDescription = computed(() => isFreshCourse.value
+  ? '支持 PDF、DOCX、TXT'
+  : nodeEmptyDescription.value)
 const nodeEmptyLink = computed(() => props.courseNodeCount > 0
   ? `/courses/${props.courseId}/graph`
   : `/courses/${props.courseId}/resources`)
@@ -87,13 +96,20 @@ function taskAction(task: ExtractionTask) {
         class="min-w-0"
       >
         <TabsList>
-          <TabsTrigger value="nodes">
+          <TabsTrigger
+            value="nodes"
+            :aria-label="`知识点概览 ${props.nodes.length}`"
+          >
             知识点概览
-            <span class="ml-1 rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{{ props.nodes.length }}</span>
           </TabsTrigger>
-          <TabsTrigger value="tasks">
+          <TabsTrigger
+            value="tasks"
+            :aria-label="`待处理任务 ${props.tasks.length}`"
+          >
             待处理任务
-            <span class="ml-1 rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{{ props.tasks.length }}</span>
+          </TabsTrigger>
+          <TabsTrigger value="activity">
+            最近活动
           </TabsTrigger>
         </TabsList>
 
@@ -147,22 +163,30 @@ function taskAction(task: ExtractionTask) {
               v-else
               class="dashboard-activity-empty"
             >
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <AppIcon name="graph" />
-                </EmptyMedia>
-                <EmptyTitle>{{ nodeEmptyTitle }}</EmptyTitle>
-                <EmptyDescription>{{ nodeEmptyDescription }}</EmptyDescription>
-              </EmptyHeader>
-              <Button
-                as-child
-                variant="secondary"
-                size="sm"
-              >
-                <RouterLink :to="nodeEmptyLink">
-                  {{ nodeEmptyAction }}
-                </RouterLink>
-              </Button>
+              <div class="dashboard-activity-empty-content">
+                <img
+                  v-if="isFreshCourse"
+                  class="dashboard-activity-empty-illustration"
+                  src="/images/dashboard/activity-empty.png"
+                  alt=""
+                  aria-hidden="true"
+                >
+                <div class="dashboard-activity-empty-copy">
+                  <EmptyHeader>
+                    <EmptyTitle>{{ displayedNodeEmptyTitle }}</EmptyTitle>
+                    <EmptyDescription>{{ displayedNodeEmptyDescription }}</EmptyDescription>
+                  </EmptyHeader>
+                  <Button
+                    as-child
+                    variant="secondary"
+                    size="sm"
+                  >
+                    <RouterLink :to="nodeEmptyLink">
+                      {{ nodeEmptyAction }}
+                    </RouterLink>
+                  </Button>
+                </div>
+              </div>
             </Empty>
           </div>
         </TabsContent>
@@ -235,6 +259,20 @@ function taskAction(task: ExtractionTask) {
                   查看课程资源
                 </RouterLink>
               </Button>
+            </Empty>
+          </div>
+        </TabsContent>
+
+        <TabsContent
+          value="activity"
+          class="mt-3 min-w-0"
+        >
+          <div class="dashboard-activity-scroll">
+            <Empty class="dashboard-activity-empty">
+              <EmptyHeader>
+                <EmptyTitle>暂无最近活动</EmptyTitle>
+                <EmptyDescription>上传资源或完成审核后，最近活动会显示在这里。</EmptyDescription>
+              </EmptyHeader>
             </Empty>
           </div>
         </TabsContent>

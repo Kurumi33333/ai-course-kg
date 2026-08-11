@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../primitives/AppIcon.vue'
 import type { DashboardMetricItem } from '../../types'
 
 const props = defineProps<{
@@ -15,6 +14,32 @@ const metricByLabel = computed(() => new Map(props.items.map((item) => [item.lab
 function metricValue(label: string) {
   return metricByLabel.value.get(label)?.value ?? 0
 }
+
+const steps = computed(() => [
+  {
+    label: '上传资料',
+    detail: `${metricValue('资源')} 份资源`,
+  },
+  {
+    label: 'AI 抽取',
+    detail: props.extractionStatus === '暂无记录' ? '等待资源' : props.extractionStatus || '等待资源',
+  },
+  {
+    label: '人工审核',
+    detail: `${metricValue('待审核')} 项待处理`,
+  },
+  {
+    label: '正式图谱',
+    detail: `${metricValue('知识点')} / ${metricValue('关系')} 节点 / 关系`,
+  },
+])
+
+const activeStep = computed(() => {
+  if (Number(metricValue('资源')) === 0) return 1
+  if (Number(metricValue('待审核')) > 0) return 3
+  if (props.extractionStatus && props.extractionStatus !== '暂无记录' && props.extractionStatus !== '已完成') return 2
+  return metricValue('知识点') || metricValue('关系') ? 4 : 2
+})
 </script>
 
 <template>
@@ -27,48 +52,23 @@ function metricValue(label: string) {
       <p>AI 仅生成候选；人工审核通过后，知识才进入正式图谱。</p>
     </header>
     <ol class="dashboard-workflow-list">
-      <li class="dashboard-workflow-step">
-        <span class="dashboard-workflow-index">1</span>
-        <span class="dashboard-workflow-icon">
-          <AppIcon name="resource" />
-        </span>
-        <div class="dashboard-workflow-copy">
-          <span>课程资料</span>
-          <strong class="tabular-nums">{{ metricValue('资源') }}</strong>
-          <small>可用于解析与抽取</small>
+      <li
+        v-for="(step, index) in steps"
+        :key="step.label"
+        class="dashboard-workflow-step"
+        :data-active="index + 1 === activeStep"
+      >
+        <div class="dashboard-workflow-track">
+          <span class="dashboard-workflow-index">{{ index + 1 }}</span>
+          <span
+            v-if="index < steps.length - 1"
+            class="dashboard-workflow-connector"
+            :data-complete="index + 1 <= activeStep"
+          />
         </div>
-      </li>
-      <li class="dashboard-workflow-step">
-        <span class="dashboard-workflow-index">2</span>
-        <span class="dashboard-workflow-icon">
-          <AppIcon name="extraction" />
-        </span>
         <div class="dashboard-workflow-copy">
-          <span>候选抽取</span>
-          <strong>{{ props.extractionStatus || '暂无记录' }}</strong>
-          <small>AI 结果不直接入库</small>
-        </div>
-      </li>
-      <li class="dashboard-workflow-step">
-        <span class="dashboard-workflow-index">3</span>
-        <span class="dashboard-workflow-icon">
-          <AppIcon name="userCheck" />
-        </span>
-        <div class="dashboard-workflow-copy">
-          <span>人工审核</span>
-          <strong class="tabular-nums">{{ metricValue('待审核') }}</strong>
-          <small>候选知识点与关系</small>
-        </div>
-      </li>
-      <li class="dashboard-workflow-step">
-        <span class="dashboard-workflow-index">4</span>
-        <span class="dashboard-workflow-icon">
-          <AppIcon name="graph" />
-        </span>
-        <div class="dashboard-workflow-copy">
-          <span>正式图谱</span>
-          <strong class="tabular-nums">{{ metricValue('知识点') }} / {{ metricValue('关系') }}</strong>
-          <small>知识点 / 关系</small>
+          <strong>{{ step.label }}</strong>
+          <small>{{ step.detail }}</small>
         </div>
       </li>
     </ol>
