@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import AppIcon from '../primitives/AppIcon.vue'
 
 export type SectionCardItem = {
@@ -20,23 +19,23 @@ defineProps<{
     class="section-cards"
     :aria-label="label"
   >
-    <Card
+    <div
       v-for="item in items"
       :key="item.label"
       class="section-card"
       :data-tone="item.tone || 'primary'"
     >
-      <CardHeader class="section-card-header">
-        <CardDescription>{{ item.label }}</CardDescription>
+      <div class="section-card-header">
+        <span>{{ item.label }}</span>
         <span class="section-card-icon">
           <AppIcon :name="item.icon" />
         </span>
-      </CardHeader>
-      <CardContent class="section-card-content">
-        <CardTitle class="section-card-value">
+      </div>
+      <div class="section-card-content">
+        <strong class="section-card-value">
           {{ item.value }}
-        </CardTitle>
-      </CardContent>
-    </Card>
+        </strong>
+      </div>
+    </div>
   </section>
 </template>

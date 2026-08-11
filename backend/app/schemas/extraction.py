@@ -18,6 +18,8 @@ class ExtractionTaskRead(BaseModel):
     error_message: str | None
     candidate_node_count: int = 0
     candidate_relation_count: int = 0
+    pending_candidate_node_count: int = 0
+    pending_candidate_relation_count: int = 0
     created_at: datetime
     updated_at: datetime
 

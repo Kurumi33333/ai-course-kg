@@ -4,6 +4,7 @@ from app.core.deps import AdminUser, CurrentUser, DbSession
 from app.schemas.common import Page
 from app.schemas.extraction import ExtractionStartRequest, ExtractionTaskRead
 from app.services.extraction_service import (
+    count_pending_task_candidates,
     count_task_candidates,
     get_task,
     list_tasks,
@@ -16,9 +17,12 @@ router = APIRouter(tags=["extraction"])
 
 def _task_read(db: DbSession, task) -> ExtractionTaskRead:
     nodes, relations = count_task_candidates(db, task.id)
+    pending_nodes, pending_relations = count_pending_task_candidates(db, task.id)
     data = ExtractionTaskRead.model_validate(task)
     data.candidate_node_count = nodes
     data.candidate_relation_count = relations
+    data.pending_candidate_node_count = pending_nodes
+    data.pending_candidate_relation_count = pending_relations
     return data
 
 

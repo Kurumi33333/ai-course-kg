@@ -157,3 +157,19 @@ def count_task_candidates(db: Session, task_id: int) -> tuple[int, int]:
         ExtractionCandidateRelation.task_id == task_id,
     )
     return nodes, relations
+
+
+def count_pending_task_candidates(db: Session, task_id: int) -> tuple[int, int]:
+    nodes = count_rows(
+        db,
+        ExtractionCandidateNode,
+        ExtractionCandidateNode.task_id == task_id,
+        ExtractionCandidateNode.status == "pending",
+    )
+    relations = count_rows(
+        db,
+        ExtractionCandidateRelation,
+        ExtractionCandidateRelation.task_id == task_id,
+        ExtractionCandidateRelation.status == "pending",
+    )
+    return nodes, relations

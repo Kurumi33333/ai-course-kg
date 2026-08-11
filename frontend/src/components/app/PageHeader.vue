@@ -1,5 +1,10 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
+import { inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useElementBounding } from '@vueuse/core'
+import { pageChromeDesign } from '../../design/tokens'
+import { isPageTitleCollapsed, pageChromeKey } from '../layout/pageChrome'
+
+const props = withDefaults(defineProps<{
   eyebrow?: string
   title: string
   description?: string
@@ -7,6 +12,29 @@ withDefaults(defineProps<{
   eyebrow: undefined,
   description: undefined,
 })
+
+const chrome = inject(pageChromeKey, null)
+const owner = Symbol('page-title')
+const titleElement = useTemplateRef<HTMLElement>('titleElement')
+const { bottom, height, update } = useElementBounding(titleElement)
+const scrollY = chrome?.scrollY ?? ref(0)
+
+function syncCollapsed() {
+  update()
+  chrome?.updateCollapsed(owner, isPageTitleCollapsed(bottom.value, height.value, pageChromeDesign.heightPx))
+}
+
+onMounted(() => {
+  chrome?.registerTitle(owner, props.title)
+  syncCollapsed()
+})
+onBeforeUnmount(() => chrome?.unregisterTitle(owner))
+
+watch(() => props.title, (title) => chrome?.updateTitle(owner, title))
+watch(scrollY, syncCollapsed, { flush: 'post' })
+watch([bottom, height], ([titleBottom, titleHeight]) => {
+  chrome?.updateCollapsed(owner, isPageTitleCollapsed(titleBottom, titleHeight, pageChromeDesign.heightPx))
+}, { flush: 'post' })
 </script>
 
 <template>
@@ -19,13 +47,11 @@ withDefaults(defineProps<{
         <slot name="leading" />
       </div>
       <div class="page-header-copy">
-        <p
-          v-if="eyebrow"
-          class="page-header-eyebrow"
+        <h1
+          ref="titleElement"
+          class="page-header-title"
+          data-page-large-title
         >
-          {{ eyebrow }}
-        </p>
-        <h1 class="page-header-title">
           {{ title }}
         </h1>
         <p

@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { courseApi } from '../api'
 import type { PageRequestOptions } from '../api'
 import type { Course, Page } from '../types'
 
 export const useCourseStore = defineStore('course', () => {
+  const currentCourseStorageKey = 'kg.currentCourseId'
   const courses = ref<Course[]>([])
   const courseTotal = ref(0)
   const currentCourse = ref<Course | null>(null)
@@ -17,7 +18,21 @@ export const useCourseStore = defineStore('course', () => {
       || b.relation_count - a.relation_count
       || a.id - b.id,
   ))
-  const featuredCourse = computed(() => coursesByKnowledgeSize.value[0] || null)
+  const featuredCourse = computed(() => currentCourse.value || courses.value[0] || null)
+
+  function storedCourseId() {
+    if (typeof window === 'undefined') return null
+    const value = Number(window.localStorage.getItem(currentCourseStorageKey))
+    return Number.isInteger(value) && value > 0 ? value : null
+  }
+
+  function persistCurrentCourse(course: Course | null) {
+    if (typeof window === 'undefined') return
+    if (course) window.localStorage.setItem(currentCourseStorageKey, String(course.id))
+    else window.localStorage.removeItem(currentCourseStorageKey)
+  }
+
+  watch(currentCourse, persistCurrentCourse)
 
   async function loadAllCourses(options: PageRequestOptions = {}): Promise<Page<Course> | null> {
     const version = ++allCoursesRequestVersion
@@ -43,6 +58,10 @@ export const useCourseStore = defineStore('course', () => {
     }
     courses.value = result.items
     courseTotal.value = firstPage.total
+    const activeCourseId = currentCourse.value?.id ?? storedCourseId()
+    currentCourse.value = result.items.find((course) => course.id === activeCourseId)
+      || result.items[0]
+      || null
     return result
   }
 
