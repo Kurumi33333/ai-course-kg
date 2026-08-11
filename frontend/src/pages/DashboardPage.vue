@@ -1,71 +1,117 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { IconFileDescription } from '@tabler/icons-vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Skeleton } from '@/components/ui/skeleton'
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import AppLayout from '../components/layout/AppLayout.vue'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardSiteHeader from '../components/dashboard/DashboardSiteHeader.vue'
+import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
+import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue'
+import PageHeader from '../components/app/PageHeader.vue'
+import MotionPage from '../components/motion/MotionPage.vue'
 import { extractionApi, graphApi } from '../api'
 import { errorText } from '../api/client'
+import { exportDashboardReport } from '../lib/dashboardReport'
+import { resolveDashboardNextAction } from '../lib/dashboardState'
+import { uiConfig } from '../design/tokens'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import { uiConfig } from '../design/tokens'
-import type { ExtractionTask, GraphNode } from '../types'
+import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode } from '../types'
 
-const router = useRouter()
 const auth = useAuthStore()
 const courseStore = useCourseStore()
+const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
 const extractionTasks = ref<ExtractionTask[]>([])
+const taskDialogOpen = ref(false)
 
-const featuredCourse = computed(() => courseStore.featuredCourse)
-const pendingTasks = computed(() => extractionTasks.value.filter((task) => task.status === 'pending' || task.status === 'running'))
-const totalNodes = computed(() => courseStore.courses.reduce((sum, course) => sum + course.node_count, 0))
-const totalRelations = computed(() => courseStore.courses.reduce((sum, course) => sum + course.relation_count, 0))
-const totalResources = computed(() => courseStore.courses.reduce((sum, course) => sum + course.resource_count, 0))
+const currentCourse = computed(() => courseStore.currentCourse)
+const actionableTasks = computed(() => extractionTasks.value
+  .filter((task) => (
+    task.status === 'pending'
+    || task.status === 'running'
+    || Boolean(task.pending_candidate_node_count || task.pending_candidate_relation_count)
+  ))
+  .slice(0, uiConfig.dashboardTaskLimit))
+const pendingCandidateCount = computed(() => extractionTasks.value.reduce(
+  (sum, task) => sum + (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0),
+  0,
+))
+const latestTask = computed(() => extractionTasks.value[0])
 
-const sectionCards = computed(() => [
+const recentExtractionStatus = computed(() => {
+  const task = latestTask.value
+  if (!task) return '暂无记录'
+  if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
+  if (task.status === 'running') return '抽取中'
+  if (task.status === 'pending') return '排队中'
+  if (task.status === 'failed') return '失败'
+  return '已完成'
+})
+
+const nextAction = computed<DashboardNextAction>(() => {
+  const course = currentCourse.value
+  if (!course) {
+    return {
+      kind: 'link',
+      label: '进入课程管理',
+      description: '创建课程后开始建设知识图谱。',
+      href: '/courses',
+      tone: 'primary',
+    }
+  }
+
+  return resolveDashboardNextAction({
+    course,
+    tasks: extractionTasks.value,
+    pendingCandidateCount: pendingCandidateCount.value,
+    isAdmin: auth.isAdmin,
+  })
+})
+
+const sectionCards = computed<DashboardMetricItem[]>(() => [
   {
-    label: '课程数量',
-    value: courseStore.courseTotal,
-    detail: '当前可访问',
+    icon: 'resource',
+    label: '资源',
+    value: currentCourse.value?.resource_count || 0,
+    note: '当前课程',
+    tone: 'primary',
   },
   {
-    label: '知识点数量',
-    value: totalNodes.value,
-    detail: '已确认',
+    icon: 'relation',
+    label: '知识点',
+    value: currentCourse.value?.node_count || 0,
+    note: '已确认',
+    tone: 'success',
   },
   {
-    label: '知识关系',
-    value: totalRelations.value,
-    detail: '已建立',
+    icon: 'link',
+    label: '关系',
+    value: currentCourse.value?.relation_count || 0,
+    note: '已建立',
+    tone: 'info',
   },
   {
-    label: '学习资源',
-    value: totalResources.value,
-    detail: '可用于抽取',
+    icon: 'userCheck',
+    label: '待审核',
+    value: pendingCandidateCount.value,
+    note: pendingCandidateCount.value > 0 ? '需要处理' : '暂无候选',
+    tone: pendingCandidateCount.value > 0 ? 'warning' : 'success',
   },
 ])
-
-const accountName = computed(() => auth.user?.username || '当前用户')
-const accountLine = computed(() => auth.user?.email || '课程知识图谱系统')
-const initials = computed(() => accountName.value.slice(0, 1).toUpperCase())
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
     await courseStore.loadAllCourses()
-    const course = courseStore.featuredCourse
+    const course = courseStore.currentCourse
     if (!course) {
       featuredNodes.value = []
       extractionTasks.value = []
@@ -74,12 +120,10 @@ async function load() {
 
     const [graph, taskPage] = await Promise.all([
       graphApi.graph(course.id),
-      extractionApi.list(course.id),
+      extractionApi.list(course.id, { pageSize: uiConfig.dashboardExtractionPageSize }),
     ])
     featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
     extractionTasks.value = taskPage.items
-      .filter((task) => task.status === 'pending' || task.status === 'running')
-      .slice(0, uiConfig.dashboardTaskLimit)
   } catch (caught) {
     error.value = errorText(caught)
   } finally {
@@ -87,113 +131,113 @@ async function load() {
   }
 }
 
-function logout() {
-  auth.logout()
-  void router.push('/login')
+function exportReport() {
+  const course = currentCourse.value
+  if (!course) return
+
+  exportDashboardReport({
+    course,
+    totals: {
+      nodes: course.node_count,
+      relations: course.relation_count,
+      resources: course.resource_count,
+    },
+    nodes: featuredNodes.value,
+    tasks: extractionTasks.value,
+  })
+}
+
+function handleTaskStarted(task: ExtractionTask) {
+  extractionTasks.value = [task, ...extractionTasks.value.filter((item) => item.id !== task.id)]
+  const course = currentCourse.value
+  if (course) void router.push(`/courses/${course.id}/extraction`)
 }
 
 onMounted(load)
 </script>
 
 <template>
-  <SidebarProvider
-    data-dashboard-01-business
-    :style="{
-      '--sidebar-width': 'calc(var(--spacing) * 72)',
-      '--header-height': 'calc(var(--spacing) * 12)',
-    }"
-  >
-    <DashboardSidebar
-      :current-course="featuredCourse"
-      :courses="courseStore.courses"
-      :user="auth.user"
-      :admin="auth.isAdmin"
-      @logout="logout"
-    />
-    <SidebarInset>
-      <DashboardSiteHeader
-        :course-id="featuredCourse?.id"
-        :display-name="accountName"
-        :account-line="accountLine"
-        :initials="initials"
-        :admin="auth.isAdmin"
-        @logout="logout"
-      />
-      <div class="flex flex-1 flex-col">
-        <div class="@container/main flex flex-1 flex-col gap-2">
-          <div class="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-            <Alert
-              v-if="error"
-              variant="destructive"
-              class="mx-4 lg:mx-6"
-            >
-              <AlertTitle>加载 Dashboard 失败</AlertTitle>
-              <AlertDescription class="flex items-center justify-between gap-4">
-                <span>{{ error }}</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  @click="load"
-                >
-                  重试
-                </Button>
-              </AlertDescription>
-            </Alert>
+  <AppLayout>
+    <main class="dashboard-reference-page">
+      <PageHeader title="工作台" />
+      <Alert
+        v-if="error"
+        class="mb-6"
+        variant="destructive"
+      >
+        <AlertTitle>加载 Dashboard 失败</AlertTitle>
+        <AlertDescription class="flex items-center justify-between gap-4">
+          <span>{{ error }}</span>
+          <Button
+            variant="secondary"
+            size="sm"
+            @click="load"
+          >
+            重试
+          </Button>
+        </AlertDescription>
+      </Alert>
 
-            <template v-if="loading">
-              <div class="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
-                <Skeleton
-                  v-for="index in 4"
-                  :key="index"
-                  class="h-32 rounded-xl"
-                />
-              </div>
-              <div class="px-4 lg:px-6">
-                <Skeleton class="h-[424px] w-full rounded-xl" />
-              </div>
-            </template>
+      <DashboardSkeleton v-if="loading" />
 
-            <template v-else-if="featuredCourse">
-              <DashboardSectionCards :items="sectionCards" />
-              <div class="px-4 lg:px-6">
-                <DashboardCourseOverview
-                  :course="featuredCourse"
-                  :resource-count="featuredCourse.resource_count"
-                  :node-count="featuredCourse.node_count"
-                  :relation-count="featuredCourse.relation_count"
-                  :pending-task-count="pendingTasks.length"
-                />
-              </div>
-              <DashboardActivityTable
-                :nodes="featuredNodes"
-                :tasks="pendingTasks"
-                :course-id="featuredCourse.id"
-              />
-            </template>
-
-            <Empty
-              v-else
-              class="mx-4 min-h-64 lg:mx-6"
-            >
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <IconFileDescription />
-                </EmptyMedia>
-                <EmptyTitle>还没有课程</EmptyTitle>
-                <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
-              </EmptyHeader>
-              <Button
-                as-child
-                size="sm"
-              >
-                <RouterLink to="/courses">
-                  进入课程管理
-                </RouterLink>
-              </Button>
-            </Empty>
-          </div>
+      <MotionPage
+        v-else
+        class="dashboard-entry"
+      >
+        <div
+          v-if="currentCourse"
+          class="dashboard-workbench-grid"
+        >
+          <DashboardCourseOverview
+            class="dashboard-workbench-focus"
+            :course="currentCourse"
+            :pending-candidate-count="pendingCandidateCount"
+            :recent-extraction-status="recentExtractionStatus"
+            :next-action="nextAction"
+            :export-disabled="loading"
+            @open-task="taskDialogOpen = true"
+            @export-report="exportReport"
+          />
+          <DashboardSectionCards
+            class="dashboard-workbench-metrics"
+            :items="sectionCards"
+            :extraction-status="recentExtractionStatus"
+          />
+          <DashboardActivityTable
+            class="dashboard-workbench-activity"
+            :nodes="featuredNodes"
+            :tasks="actionableTasks"
+            :course-id="currentCourse.id"
+            :course-node-count="currentCourse.node_count"
+          />
         </div>
-      </div>
-    </SidebarInset>
-  </SidebarProvider>
+
+        <Empty
+          v-else
+          class="min-h-64 border-0 bg-transparent"
+        >
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <IconFileDescription />
+            </EmptyMedia>
+            <EmptyTitle>还没有课程</EmptyTitle>
+            <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
+          </EmptyHeader>
+          <Button
+            size="sm"
+            @click="router.push('/courses')"
+          >
+            进入课程管理
+          </Button>
+        </Empty>
+      </MotionPage>
+
+      <DashboardTaskDialog
+        v-if="currentCourse"
+        v-model:open="taskDialogOpen"
+        :course-id="currentCourse.id"
+        @started="handleTaskStarted"
+      />
+    </main>
+  </AppLayout>
 </template>

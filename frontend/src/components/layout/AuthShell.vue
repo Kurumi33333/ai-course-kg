@@ -23,20 +23,18 @@ defineProps<{
           <strong>课程知识图谱系统</strong>
         </div>
         <div class="auth-story-copy">
-          <span class="auth-story-eyebrow">KNOWLEDGE WORKSPACE</span>
-          <h1>让课程知识<br>成为可探索的地图</h1>
-          <p>从课程资源、知识关系到学习路径，在同一个工作台持续推进。</p>
+          <h1>课程知识，清晰推进</h1>
+          <p>课程资料经过候选抽取与人工审核后进入正式图谱，学习者始终只看到经过确认的知识。</p>
         </div>
         <ul class="auth-feature-list">
-          <li><span><AppIcon name="relation" /></span><div><strong>结构化知识</strong><small>把分散知识点组织成清晰关系</small></div></li>
-          <li><span><AppIcon name="resource" /></span><div><strong>回到课程上下文</strong><small>关联讲义、视频与学习证据</small></div></li>
-          <li><span><AppIcon name="path" /></span><div><strong>持续学习</strong><small>沿学习路径继续上次进度</small></div></li>
+          <li><span><AppIcon name="course" /></span><div><strong>课程隔离</strong><small>每门课程独立管理资源和知识</small></div></li>
+          <li><span><AppIcon name="check" /></span><div><strong>人工审核</strong><small>候选内容确认后才进入正式图谱</small></div></li>
+          <li><span><AppIcon name="path" /></span><div><strong>正式路径</strong><small>按确认过的关系生成学习顺序</small></div></li>
         </ul>
       </aside>
 
       <section class="auth-card">
         <header class="auth-card-header">
-          <span>{{ eyebrow }}</span>
           <h2>{{ title }}</h2>
           <p>{{ description }}</p>
         </header>

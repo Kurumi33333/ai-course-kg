@@ -1,8 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia } from 'pinia'
+import { h } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AppLayout from '../AppLayout.vue'
+import PageHeader from '../../app/PageHeader.vue'
 import { courseApi } from '../../../api'
 
 const course = {
@@ -49,9 +51,30 @@ describe('AppLayout', () => {
 
     expect(wrapper.find('[data-slot="sidebar-wrapper"]').exists()).toBe(true)
     expect(wrapper.find('[data-slot="sidebar"]').exists()).toBe(true)
+    expect(wrapper.find('[data-page-chrome]').exists()).toBe(true)
+    expect(wrapper.findAll('[aria-label="打开或收起导航"]')).toHaveLength(1)
+    expect(wrapper.findAll('[aria-label="通知"]')).toHaveLength(1)
+    expect(wrapper.findAll('[aria-label="打开个人中心菜单"]')).toHaveLength(1)
     expect(wrapper.find('.side-quick-search').exists()).toBe(false)
     expect(wrapper.find('a[href="/courses/1/resources"]').exists()).toBe(true)
     expect(wrapper.find('a[href="/courses/1/review"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('uses the registered large title as the compact center title', async () => {
+    vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+    const router = createTestRouter()
+    await router.push('/dashboard')
+    await router.isReady()
+    const wrapper = mount(AppLayout, {
+      global: { plugins: [createPinia(), router] },
+      slots: { default: () => h(PageHeader, { title: '动态课程标题' }) },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('.page-chrome-title').text()).toBe('动态课程标题')
+    expect(wrapper.get('.page-chrome-title').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.findAll('h1')).toHaveLength(1)
     wrapper.unmount()
   })
 
@@ -88,7 +111,7 @@ describe('AppLayout', () => {
     })
     await flushPromises()
 
-    await wrapper.get('.top-search').trigger('click')
+    await wrapper.get('[aria-label="打开全局搜索"]').trigger('click')
     await flushPromises()
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
     expect(document.body.textContent).toContain('全局搜索')

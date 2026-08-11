@@ -265,7 +265,7 @@ onMounted(load)
                     </RouterLink>
                   </div>
                   <dl class="dashboard-fact-list">
-                    <div><dt>课程</dt><dd>{{ courseStore.courseTotal }}</dd></div>
+                    <div><dt>课程{{ ' ' }}</dt><dd>{{ courseStore.courseTotal }}</dd></div>
                     <div><dt>知识点</dt><dd>{{ totalNodes }}</dd></div>
                     <div><dt>关系</dt><dd>{{ totalRelations }}</dd></div>
                     <div><dt>待处理任务</dt><dd>{{ pendingTasks.length }}</dd></div>

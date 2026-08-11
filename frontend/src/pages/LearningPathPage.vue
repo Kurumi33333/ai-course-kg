@@ -15,7 +15,6 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
-import { Progress } from '../components/ui/progress'
 import { uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNode, LearningPathResponse } from '../types'
@@ -232,21 +231,9 @@ onBeforeUnmount(() => {
             class="path-progress-panel"
             aria-label="学习进度"
           >
-            <div
-              class="path-progress-ring"
-              aria-hidden="true"
-            >
-              <AppIcon name="path" />
-            </div>
             <div class="path-progress-copy">
-              <span class="section-eyebrow">学习进度</span>
-              <strong>已规划 {{ pathNodes.length }} 步</strong>
-              <small>完成度未由当前 API 提供，以下仅展示正式图谱推荐顺序。</small>
-              <Progress
-                :model-value="0"
-                class="path-progress-bar"
-                aria-label="当前完成度未由 API 提供"
-              />
+              <strong>学习顺序已生成，共 {{ pathNodes.length }} 步</strong>
+              <small>路径仅依据正式图谱中的前置关系生成，不虚构完成度。</small>
             </div>
           </section>
           <section
@@ -263,7 +250,6 @@ onBeforeUnmount(() => {
             <section class="path-workspace">
               <div class="path-workspace-header">
                 <div>
-                  <span class="section-eyebrow">按顺序完成</span>
                   <h2>学习路线</h2>
                 </div>
                 <small>点击任一步查看知识与资料</small>
@@ -308,7 +294,6 @@ onBeforeUnmount(() => {
                   :size="22"
                 /></span>
                 <div>
-                  <span class="section-eyebrow">先修知识</span>
                   <h2>开始前先掌握</h2>
                 </div>
                 <ul
@@ -350,7 +335,6 @@ onBeforeUnmount(() => {
                   :size="22"
                 /></span>
                 <div>
-                  <span class="section-eyebrow">最终目标</span>
                   <h2>{{ targetNode?.label }}</h2>
                   <p>{{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}</p>
                 </div>

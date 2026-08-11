@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import Pressable from '../motion/Pressable.vue'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{
@@ -33,30 +34,36 @@ const size = computed<ButtonVariants['size']>(() => {
 </script>
 
 <template>
-  <Button
-    class="app-button"
-    :class="[
-      props.size === 'block' && 'w-full',
-      (props.size === 'wide' || props.size === 'hero') && 'min-w-[var(--kg-hero-action-min-width)]',
-    ]"
-    :type="type"
+  <Pressable
+    :class="props.size === 'block' && 'w-full'"
     :disabled="disabled || loading"
-    :variant="variant"
-    :size="size"
-    :aria-label="label"
-    :aria-expanded="expanded"
-    :aria-pressed="pressed === undefined ? undefined : String(pressed)"
-    :aria-busy="loading ? 'true' : undefined"
+    :mode="props.size === 'icon' ? 'iconButton' : 'button'"
   >
-    <AppIcon
-      v-if="icon"
-      :name="icon"
-      data-icon="inline-start"
-    />
-    <Spinner
-      v-if="loading"
-      data-icon="inline-start"
-    />
-    <slot />
-  </Button>
+    <Button
+      class="app-button"
+      :class="[
+        props.size === 'block' && 'w-full',
+        (props.size === 'wide' || props.size === 'hero') && 'min-w-[var(--kg-hero-action-min-width)]',
+      ]"
+      :type="type"
+      :disabled="disabled || loading"
+      :variant="variant"
+      :size="size"
+      :aria-label="label"
+      :aria-expanded="expanded"
+      :aria-pressed="pressed === undefined ? undefined : String(pressed)"
+      :aria-busy="loading ? 'true' : undefined"
+    >
+      <AppIcon
+        v-if="icon"
+        :name="icon"
+        data-icon="inline-start"
+      />
+      <Spinner
+        v-if="loading"
+        data-icon="inline-start"
+      />
+      <slot />
+    </Button>
+  </Pressable>
 </template>

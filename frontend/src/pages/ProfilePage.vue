@@ -10,7 +10,6 @@ import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
-import { Card } from '../components/ui/card'
 import { useAuthStore } from '../stores/auth.store'
 
 const auth = useAuthStore()
@@ -51,7 +50,7 @@ function logout() {
           </template>
         </PageHeader>
 
-        <Card class="profile-account-panel gap-0 py-0">
+        <section class="profile-account-panel">
           <header class="profile-account-identity">
             <AppAvatar :name="auth.user?.username || '未登录用户'" />
             <div>
@@ -65,7 +64,7 @@ function logout() {
           <div class="profile-account-sections">
             <section class="profile-settings-section">
               <div class="profile-panel-header">
-                <div><span class="section-eyebrow">个人资料</span><h2>账号信息</h2></div>
+                <div><h2>账号信息</h2></div>
                 <AppIcon
                   name="userCheck"
                   :size="21"
@@ -87,7 +86,6 @@ function logout() {
                 />
               </div>
               <div>
-                <span class="section-eyebrow">权限管理</span>
                 <h2>{{ roleLabel }}访问范围</h2>
                 <p>{{ permissionDescription }}</p>
               </div>
@@ -107,7 +105,6 @@ function logout() {
 
           <footer class="profile-session-panel">
             <div>
-              <span class="section-eyebrow">安全</span>
               <h2>退出当前设备</h2>
               <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
             </div>
@@ -119,7 +116,7 @@ function logout() {
               退出登录
             </AppButton>
           </footer>
-        </Card>
+        </section>
       </PageContainer>
     </MotionPage>
   </AppLayout>

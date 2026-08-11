@@ -162,12 +162,8 @@ onMounted(load)
 
           <section class="node-learning-flow">
             <section class="node-learning-section node-definition-panel">
-              <div class="node-learning-index">
-                01
-              </div>
               <div class="node-learning-content">
-                <span class="section-eyebrow">知识说明</span>
-                <h2>{{ node.name }}</h2>
+                <h2>知识说明</h2>
                 <p class="node-description">
                   {{ node.description || '当前知识点还没有补充说明。' }}
                 </p>
@@ -186,12 +182,9 @@ onMounted(load)
             </section>
 
             <section class="node-learning-section">
-              <div class="node-learning-index">
-                02
-              </div>
               <div class="node-learning-content">
                 <div class="node-panel-heading">
-                  <div><span class="section-eyebrow">学习准备</span><h2>前置关系</h2></div>
+                  <div><h2>前置关系</h2></div>
                   <span>{{ prerequisiteItems.length }} 个知识点</span>
                 </div>
                 <div
@@ -220,12 +213,9 @@ onMounted(load)
             </section>
 
             <section class="node-learning-section">
-              <div class="node-learning-index">
-                03
-              </div>
               <div class="node-learning-content">
                 <div class="node-panel-heading">
-                  <div><span class="section-eyebrow">配套材料</span><h2>学习资源</h2></div>
+                  <div><h2>学习资源</h2></div>
                   <span>{{ sortedResources.length }} 项</span>
                 </div>
                 <div
@@ -266,11 +256,7 @@ onMounted(load)
             </section>
 
             <section class="node-learning-section node-next-section">
-              <div class="node-learning-index">
-                04
-              </div>
               <div class="node-learning-content">
-                <span class="section-eyebrow">继续学习</span>
                 <h2>下一步</h2>
                 <p>{{ successorItems.length ? '选择后续知识继续探索，或生成包含前置关系的完整学习路径。' : '当前没有后续知识，可以生成学习路径巩固前置内容。' }}</p>
                 <div

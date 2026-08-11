@@ -24,6 +24,7 @@ dist/
 frontend/.playwright-cli/
 docs/dev/frontend_demo/*.png
 docs/dev/ui-ux-audit/*/*.png
+output/playwright
 
 # Local runtime and audit logs
 *.log
