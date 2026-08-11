@@ -95,69 +95,76 @@ function selectCourse(courseId: number) {
 
 <template>
   <Sidebar
-    variant="inset"
+    variant="sidebar"
     collapsible="offcanvas"
+    class="dashboard-reference-sidebar"
     aria-label="主导航"
   >
-    <SidebarHeader>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <SidebarMenuButton
-                size="lg"
-                class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              >
-                <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                  <IconInnerShadowTop class="size-4" />
-                </div>
-                <div class="grid flex-1 text-left text-sm leading-tight">
-                  <span class="truncate font-medium">课程知识图谱系统</span>
-                  <span class="truncate text-xs">{{ props.currentCourse?.name || '当前课程空间' }}</span>
-                </div>
-                <IconChevronDown class="ml-auto size-4" />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-              align="start"
-              :side="isMobile ? 'bottom' : 'right'"
-              :side-offset="4"
-            >
-              <DropdownMenuLabel class="text-xs text-muted-foreground">
-                当前课程
-              </DropdownMenuLabel>
-              <DropdownMenuItem
-                v-for="course in props.courses"
-                :key="course.id"
-                class="gap-2 p-2"
-                @select="selectCourse(course.id)"
-              >
-                <div class="flex size-6 items-center justify-center rounded-sm border">
-                  <IconFolder class="size-3.5 shrink-0" />
-                </div>
-                <span class="truncate">{{ course.name }}</span>
-                <span class="ml-auto text-xs text-muted-foreground">{{ course.code || '课程' }}</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                as-child
-                class="gap-2 p-2"
-              >
-                <RouterLink to="/courses">
-                  <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                    <IconListDetails class="size-4" />
+    <SidebarHeader class="dashboard-sidebar-header">
+      <div class="dashboard-sidebar-brand">
+        <div class="dashboard-sidebar-brand-mark">
+          <IconInnerShadowTop />
+        </div>
+        <span>课程知识图谱系统</span>
+      </div>
+      <div class="dashboard-sidebar-course">
+        <span class="dashboard-sidebar-course-label">当前课程</span>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <DropdownMenu>
+              <DropdownMenuTrigger as-child>
+                <SidebarMenuButton
+                  size="lg"
+                  class="dashboard-sidebar-course-switcher data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                >
+                  <div class="grid min-w-0 flex-1 text-left leading-tight">
+                    <span class="truncate font-semibold">{{ props.currentCourse?.name || '当前课程空间' }}</span>
+                    <span class="truncate text-sm text-muted-foreground">{{ props.currentCourse?.code || '选择课程' }}</span>
                   </div>
-                  <span class="font-medium text-muted-foreground">管理课程</span>
-                </RouterLink>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </SidebarMenuItem>
-      </SidebarMenu>
+                  <IconChevronDown class="ml-auto size-4 shrink-0" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                align="start"
+                :side="isMobile ? 'bottom' : 'right'"
+                :side-offset="4"
+              >
+                <DropdownMenuLabel class="text-xs text-muted-foreground">
+                  当前课程
+                </DropdownMenuLabel>
+                <DropdownMenuItem
+                  v-for="course in props.courses"
+                  :key="course.id"
+                  class="gap-2 p-2"
+                  @select="selectCourse(course.id)"
+                >
+                  <div class="flex size-6 items-center justify-center rounded-sm border">
+                    <IconFolder class="size-3.5 shrink-0" />
+                  </div>
+                  <span class="truncate">{{ course.name }}</span>
+                  <span class="ml-auto text-xs text-muted-foreground">{{ course.code || '课程' }}</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  as-child
+                  class="gap-2 p-2"
+                >
+                  <RouterLink to="/courses">
+                    <div class="flex size-6 items-center justify-center rounded-md border bg-transparent">
+                      <IconListDetails class="size-4" />
+                    </div>
+                    <span class="font-medium text-muted-foreground">管理课程</span>
+                  </RouterLink>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </div>
     </SidebarHeader>
 
-    <SidebarContent>
+    <SidebarContent class="dashboard-sidebar-content">
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenu>
@@ -203,17 +210,17 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter>
+    <SidebarFooter class="dashboard-sidebar-footer">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="lg"
-                class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                class="dashboard-sidebar-user data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
-                <Avatar class="size-8 rounded-lg grayscale">
-                  <AvatarFallback class="rounded-lg">
+                <Avatar class="size-10 rounded-full grayscale">
+                  <AvatarFallback class="rounded-full">
                     {{ initials }}
                   </AvatarFallback>
                 </Avatar>

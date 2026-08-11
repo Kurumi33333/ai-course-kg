@@ -13,4 +13,12 @@ describe('TopEdgeBlur', () => {
     expect(wrapper.attributes('data-active')).toBe('false')
     wrapper.unmount()
   })
+
+  it('keeps the same blur layer mounted when scrolling activates it', () => {
+    const wrapper = mount(TopEdgeBlur, { props: { active: true } })
+
+    expect(wrapper.attributes('data-active')).toBe('true')
+    expect(wrapper.findAll('.top-edge-blur-layer')).toHaveLength(1)
+    wrapper.unmount()
+  })
 })

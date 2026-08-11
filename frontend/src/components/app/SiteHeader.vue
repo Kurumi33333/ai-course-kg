@@ -15,14 +15,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import GlobalCommandSearch from '../layout/GlobalCommandSearch.vue'
 import AppIcon from '../primitives/AppIcon.vue'
 
 const props = defineProps<{
   pageTitle: string
   contextLabel?: string
   hideTopSearch?: boolean
-  courseId?: number
   displayName: string
   accountLine: string
   initials: string
@@ -34,14 +32,9 @@ const emit = defineEmits<{
 
 const router = useRouter()
 const searchShortcut = ref('Ctrl K')
-const commandOpen = ref(false)
 
 function openSearch() {
-  commandOpen.value = true
-}
-
-function navigateFromCommand(path: string) {
-  void router.push(path)
+  void router.push({ path: '/search', query: { focus: '1' } })
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -150,10 +143,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </DropdownMenu>
     </div>
   </header>
-  <GlobalCommandSearch
-    :open="commandOpen"
-    :course-id="props.courseId"
-    @update:open="commandOpen = $event"
-    @navigate="navigateFromCommand"
-  />
 </template>

@@ -159,7 +159,10 @@ onMounted(load)
 <template>
   <AppLayout>
     <main class="dashboard-reference-page">
-      <PageHeader title="工作台" />
+      <PageHeader
+        title="工作台"
+        description="掌握课程建设进度与待处理事项"
+      />
       <Alert
         v-if="error"
         class="mb-6"
