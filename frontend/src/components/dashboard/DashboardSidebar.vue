@@ -30,6 +30,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -97,25 +98,26 @@ function selectCourse(courseId: number) {
   <Sidebar
     variant="sidebar"
     collapsible="offcanvas"
-    class="dashboard-reference-sidebar"
     aria-label="主导航"
   >
-    <SidebarHeader class="dashboard-sidebar-header">
-      <div class="dashboard-sidebar-brand">
-        <div class="dashboard-sidebar-brand-mark">
-          <IconInnerShadowTop />
+    <SidebarHeader>
+      <div class="flex items-center gap-2 px-2">
+        <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+          <IconInnerShadowTop class="size-4" />
         </div>
-        <span>课程知识图谱系统</span>
+        <span class="truncate text-sm font-semibold">课程知识图谱系统</span>
       </div>
-      <div class="dashboard-sidebar-course">
-        <span class="dashboard-sidebar-course-label">当前课程</span>
+      <div class="space-y-1">
+        <SidebarGroupLabel class="px-2">
+          当前课程
+        </SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger as-child>
                 <SidebarMenuButton
                   size="lg"
-                  class="dashboard-sidebar-course-switcher data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
                   <div class="grid min-w-0 flex-1 text-left leading-tight">
                     <span class="truncate font-semibold">{{ props.currentCourse?.name || '当前课程空间' }}</span>
@@ -164,12 +166,36 @@ function selectCourse(courseId: number) {
       </div>
     </SidebarHeader>
 
-    <SidebarContent class="dashboard-sidebar-content">
+    <SidebarContent>
       <SidebarGroup>
+        <SidebarGroupLabel>工作区</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem
-              v-for="item in navItems"
+              v-for="item in navItems.slice(0, 2)"
+              :key="item.title"
+            >
+              <SidebarMenuButton
+                as-child
+                :is-active="isActive(item.to)"
+                :tooltip="item.title"
+              >
+                <RouterLink :to="item.to">
+                  <component :is="item.icon" />
+                  <span>{{ item.title }}</span>
+                </RouterLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup>
+        <SidebarGroupLabel>课程建设</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem
+              v-for="item in navItems.slice(2)"
               :key="item.title"
             >
               <SidebarMenuButton
@@ -188,6 +214,7 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
 
       <SidebarGroup class="mt-auto">
+        <SidebarGroupLabel>系统工具</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem
@@ -210,14 +237,14 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="dashboard-sidebar-footer">
+    <SidebarFooter>
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="lg"
-                class="dashboard-sidebar-user data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
                 <Avatar class="size-10 rounded-full grayscale">
                   <AvatarFallback class="rounded-full">
