@@ -8,6 +8,7 @@ import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
+import InlineMetrics from '../components/app/InlineMetrics.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
@@ -17,7 +18,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Card, CardContent, CardFooter, CardHeader } from '../components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { uiConfig } from '../design/tokens'
-import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import type { User } from '../types'
 
@@ -135,16 +135,6 @@ onMounted(load)
           </template>
         </PageHeader>
 
-        <section
-          v-smooth-corner
-          class="users-summary-strip"
-          aria-label="用户概览"
-        >
-          <div><AppIcon name="users" /><span><strong>{{ total }}</strong><small>系统用户</small></span></div>
-          <div><AppIcon name="userCheck" /><span><strong>{{ adminCount }}</strong><small>本页管理员</small></span></div>
-          <div><AppIcon name="check" /><span><strong>{{ activeCount }}</strong><small>本页启用账号</small></span></div>
-        </section>
-
         <ErrorState
           v-if="error"
           class="mb-4"
@@ -160,9 +150,17 @@ onMounted(load)
         >
           <CardHeader class="users-command-bar">
             <div>
-              <span class="section-eyebrow">账号目录</span>
               <h2>系统用户</h2>
+              <p>筛选账号并调整其角色或使用状态。</p>
             </div>
+            <InlineMetrics
+              :items="[
+                { icon: 'users', label: '全部账号', value: total },
+                { icon: 'userCheck', label: '本页管理员', value: adminCount },
+                { icon: 'check', label: '本页启用', value: activeCount },
+              ]"
+              label="用户概览"
+            />
             <InputGroup class="users-search-field">
               <InputGroupAddon>
                 <AppIcon

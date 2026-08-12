@@ -44,13 +44,13 @@ const error = ref('')
 const detailError = ref('')
 const query = ref('')
 const filterOpen = ref(false)
-const layoutMode = ref<'circular' | 'force'>('force')
+const layoutMode = ref<'circular' | 'force'>('circular')
 const showEdgeLabels = ref(false)
 const selectedTypes = ref<string[]>([])
 const selectedNode = ref<GraphNode | null>(null)
 const selectedNodeDetail = ref<NodeDetail | null>(null)
 const detailLoading = ref(false)
-const legendOpen = ref(true)
+const legendOpen = ref(false)
 const miniMapOpen = ref(false)
 const courseId = computed(() => Number(route.params.courseId))
 const currentCourse = computed(() => courseStore.currentCourse)
@@ -367,6 +367,9 @@ onBeforeUnmount(() => {
           </div>
           <div class="graph-workspace-body">
             <div class="graph-canvas-shell">
+              <p class="graph-mobile-pan-hint">
+                横向滑动画布查看完整图谱
+              </p>
               <EmptyState
                 v-if="!displayGraph.nodes.length"
                 icon="relation"
@@ -496,7 +499,6 @@ onBeforeUnmount(() => {
             >
               <header class="graph-node-detail-header">
                 <div>
-                  <span class="section-eyebrow">节点详情</span>
                   <h2>{{ selectedNodeDetail?.name || selectedNode?.label || '选择图谱节点' }}</h2>
                 </div>
                 <AppIcon
@@ -542,7 +544,7 @@ onBeforeUnmount(() => {
                   v-if="selectedRelated.length"
                   class="graph-node-related-list"
                 >
-                  <span class="section-eyebrow">关联节点</span>
+                  <strong class="graph-related-heading">关联节点</strong>
                   <AppActionLink
                     v-for="related in selectedRelated.slice(0, uiConfig.graphRelatedNodeLimit)"
                     :key="related.id"

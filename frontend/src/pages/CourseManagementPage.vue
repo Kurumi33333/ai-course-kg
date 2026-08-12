@@ -13,7 +13,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import CourseCard from '../components/course/CourseCard.vue'
-import SectionCards from '../components/app/SectionCards.vue'
+import InlineMetrics from '../components/app/InlineMetrics.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/field'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
@@ -190,121 +190,124 @@ onBeforeUnmount(() => {
           class="course-management-stack"
           :class="{ 'is-dense': denseGrid }"
         >
-          <SectionCards
-            :items="stats"
-            label="课程概览"
-          />
-
-          <div
-            v-smooth-corner
-            class="course-management-controls"
-          >
-            <Field class="course-search-field">
-              <FieldLabel for="course-management-search">
-                搜索课程
-              </FieldLabel>
-              <Input
-                id="course-management-search"
-                v-model="search"
-                type="search"
-                placeholder="课程名称或代码"
-              />
-            </Field>
-            <div class="course-sort-control">
-              <span>排序</span>
-              <Select
-                :model-value="sort"
-                @update:model-value="changeSort"
-              >
-                <SelectTrigger
-                  aria-label="课程排序"
-                  class="course-sort-select"
-                >
-                  <SelectValue placeholder="知识点最多" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="knowledge">
-                      知识点最多
-                    </SelectItem>
-                    <SelectItem value="newest">
-                      最近添加
-                    </SelectItem>
-                    <SelectItem value="name">
-                      名称
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <AppButton
-              icon="list"
-              variant="secondary"
-              :pressed="denseGrid"
-              @click="denseGrid = !denseGrid"
-            >
-              {{ denseGrid ? '紧凑网格' : '标准网格' }}
-            </AppButton>
-          </div>
-
-          <EmptyState
-            v-if="!displayCourses.length"
-            icon="course"
-            title="暂无课程"
-            description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
-          />
-          <EmptyState
-            v-else-if="!visibleCourses.length"
-            icon="search"
-            title="没有匹配课程"
-            description="调整搜索关键词后重试。"
-          />
           <section
-            v-else
             v-smooth-corner
-            class="course-library-section"
+            class="course-catalog-canvas"
           >
-            <div class="course-section-heading">
-              <div><span class="panel-kicker">课程库</span><h2>课程列表</h2></div>
-              <span>{{ visibleCourses.length }} 门课程 · 第 {{ page }} / {{ pageCount }} 页</span>
-            </div>
-            <div class="course-library-grid">
+            <header class="course-catalog-header">
+              <div class="course-catalog-heading">
+                <div>
+                  <h2>全部课程</h2>
+                  <p>按课程进入独立资源、审核与正式图谱空间。</p>
+                </div>
+                <InlineMetrics
+                  :items="stats"
+                  label="课程概览"
+                />
+              </div>
+              <div class="course-management-controls">
+                <Field class="course-search-field">
+                  <FieldLabel for="course-management-search">
+                    搜索课程
+                  </FieldLabel>
+                  <Input
+                    id="course-management-search"
+                    v-model="search"
+                    type="search"
+                    placeholder="课程名称或代码"
+                  />
+                </Field>
+                <div class="course-sort-control">
+                  <span>排序</span>
+                  <Select
+                    :model-value="sort"
+                    @update:model-value="changeSort"
+                  >
+                    <SelectTrigger
+                      aria-label="课程排序"
+                      class="course-sort-select"
+                    >
+                      <SelectValue placeholder="知识点最多" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="knowledge">
+                          知识点最多
+                        </SelectItem>
+                        <SelectItem value="newest">
+                          最近添加
+                        </SelectItem>
+                        <SelectItem value="name">
+                          名称
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <AppButton
+                  icon="list"
+                  variant="secondary"
+                  :pressed="denseGrid"
+                  @click="denseGrid = !denseGrid"
+                >
+                  {{ denseGrid ? '紧凑网格' : '标准网格' }}
+                </AppButton>
+              </div>
+            </header>
+
+            <EmptyState
+              v-if="!displayCourses.length"
+              icon="course"
+              title="暂无课程"
+              description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
+            />
+            <EmptyState
+              v-else-if="!visibleCourses.length"
+              icon="search"
+              title="没有匹配课程"
+              description="调整搜索关键词后重试。"
+            />
+            <div
+              v-else
+              class="course-library-grid"
+            >
               <CourseCard
                 v-for="course in visibleCourses"
                 :key="course.id"
                 :course="course"
+                :featured="course.id === courseStore.currentCourse?.id"
               />
             </div>
+            <nav
+              v-if="pageCount > 1"
+              class="course-management-pagination"
+              aria-label="课程分页"
+            >
+              <span>第 {{ page }} / {{ pageCount }} 页，共 {{ pageTotal }} 门课程</span>
+              <div>
+                <AppButton
+                  size="sm"
+                  variant="secondary"
+                  icon="back"
+                  label="课程上一页"
+                  :disabled="loading || page <= 1"
+                  @click="changePage(page - 1)"
+                >
+                  上一页
+                </AppButton>
+                <AppButton
+                  size="sm"
+                  variant="secondary"
+                  icon="next"
+                  label="课程下一页"
+                  :disabled="loading || page >= pageCount"
+                  @click="changePage(page + 1)"
+                >
+                  下一页
+                </AppButton>
+              </div>
+            </nav>
           </section>
-          <nav
-            v-if="pageCount > 1"
-            class="course-management-pagination"
-            aria-label="课程分页"
-          >
-            <span>第 {{ page }} / {{ pageCount }} 页，共 {{ pageTotal }} 门课程</span>
-            <div>
-              <AppButton
-                size="sm"
-                variant="secondary"
-                icon="back"
-                label="课程上一页"
-                :disabled="loading || page <= 1"
-                @click="changePage(page - 1)"
-              >
-                上一页
-              </AppButton>
-              <AppButton
-                size="sm"
-                variant="secondary"
-                icon="next"
-                label="课程下一页"
-                :disabled="loading || page >= pageCount"
-                @click="changePage(page + 1)"
-              >
-                下一页
-              </AppButton>
-            </div>
-          </nav>
         </div>
       </PageContainer>
     </MotionPage>

@@ -1,0 +1,760 @@
+/* Workspace task canvases -------------------------------------------------
+   Shared geometry lives here; route pages vary their task topology. */
+:root {
+  --task-content-max: 1240px;
+  --task-page-inline: 32px;
+  --task-page-block-start: 34px;
+  --task-page-block-end: 64px;
+  --task-page-gap: 24px;
+  --task-group-gap: 16px;
+  --task-tight-gap: 10px;
+  --task-canvas-radius: 24px;
+  --task-panel-radius: 20px;
+  --task-control-radius: 14px;
+  --task-canvas-padding: 24px;
+  --task-rail-width: 350px;
+  --task-compact-rail-width: 310px;
+  --task-line: color-mix(in srgb, var(--border) 64%, transparent);
+  --task-surface: color-mix(in srgb, var(--card) 97%, var(--primary) 3%);
+  --task-surface-subtle: color-mix(in srgb, var(--muted) 58%, var(--card));
+  --task-surface-blue: color-mix(in srgb, var(--primary) 7%, var(--card));
+  --task-shadow: 0 22px 52px rgb(41 77 122 / 9%), 0 4px 14px rgb(41 77 122 / 5%);
+  --task-shadow-hover: 0 26px 60px rgb(41 77 122 / 13%), 0 7px 18px rgb(41 77 122 / 7%);
+  --task-title-size: clamp(2rem, 3vw, 2.625rem);
+  --task-section-title-size: 1.125rem;
+  --task-body-size: 0.875rem;
+  --task-caption-size: 0.75rem;
+  --task-copy-measure: 68ch;
+  --task-row-min-height: 72px;
+  --task-canvas-min-height: 560px;
+  --task-search-start-min-height: 360px;
+  --task-motion-duration: 180ms;
+}
+
+.app-shell[data-dashboard-01-business] .page-container {
+  width: min(100%, var(--task-content-max));
+  gap: var(--task-page-gap);
+  padding: var(--task-page-block-start) var(--task-page-inline) var(--task-page-block-end);
+}
+
+.app-shell[data-dashboard-01-business] .page-header-system {
+  min-height: 92px;
+  align-items: flex-end;
+  gap: var(--task-page-gap);
+  padding: 0;
+  border: 0;
+}
+
+.app-shell[data-dashboard-01-business] .page-header-main {
+  align-items: center;
+  gap: var(--task-group-gap);
+}
+
+.app-shell[data-dashboard-01-business] .page-header-copy {
+  gap: 7px;
+}
+
+.app-shell[data-dashboard-01-business] .page-header-title {
+  font-size: var(--task-title-size) !important;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+}
+
+.app-shell[data-dashboard-01-business] .page-header-description {
+  max-width: var(--task-copy-measure);
+  color: color-mix(in srgb, var(--muted-foreground) 92%, var(--foreground));
+  font-size: var(--task-body-size);
+  line-height: 1.65;
+}
+
+.app-shell[data-dashboard-01-business] .page-header-actions {
+  align-self: flex-end;
+  padding-bottom: 3px;
+}
+
+.inline-metrics {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+}
+
+.inline-metric {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 18px;
+  color: var(--muted-foreground);
+}
+
+.inline-metric:first-child { padding-left: 0; }
+.inline-metric:last-child { padding-right: 0; }
+.inline-metric + .inline-metric { border-left: 1px solid var(--task-line); }
+.inline-metric > svg { flex: 0 0 auto; color: var(--primary); }
+.inline-metric > div { min-width: 0; display: grid; gap: 1px; }
+.inline-metric strong,
+.inline-metric > div > span { margin: 0; white-space: nowrap; }
+.inline-metric strong { color: var(--foreground); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; }
+.inline-metric > div > span { font-size: 0.6875rem; line-height: 1.3; }
+
+/* Course catalog */
+.app-shell[data-dashboard-01-business] .course-management-stack { gap: var(--task-page-gap); }
+
+.app-shell[data-dashboard-01-business] .course-catalog-canvas {
+  display: grid;
+  gap: var(--task-page-gap);
+}
+
+.app-shell[data-dashboard-01-business] .course-catalog-header {
+  display: grid;
+  gap: var(--task-group-gap);
+  padding: var(--task-canvas-padding);
+  border-radius: var(--task-canvas-radius);
+  background: var(--task-surface);
+  box-shadow: var(--task-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .course-catalog-heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--task-page-gap);
+}
+
+.app-shell[data-dashboard-01-business] .course-catalog-heading h2,
+.app-shell[data-dashboard-01-business] .resource-workspace-header h2,
+.app-shell[data-dashboard-01-business] .review-command-bar h2,
+.app-shell[data-dashboard-01-business] .review-detail-header h2,
+.app-shell[data-dashboard-01-business] .path-workspace-header h2,
+.app-shell[data-dashboard-01-business] .users-command-bar h2,
+.app-shell[data-dashboard-01-business] .search-panel-header h2,
+.app-shell[data-dashboard-01-business] .node-learning-content h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--task-section-title-size);
+  font-weight: 720;
+  letter-spacing: -0.018em;
+}
+
+.app-shell[data-dashboard-01-business] .course-catalog-heading p,
+.app-shell[data-dashboard-01-business] .users-command-bar p,
+.app-shell[data-dashboard-01-business] .search-panel-header p {
+  margin: 5px 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--task-caption-size);
+}
+
+.app-shell[data-dashboard-01-business] .course-management-controls {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto auto;
+  align-items: end;
+  gap: var(--task-tight-gap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .course-search-field { gap: 6px; }
+.app-shell[data-dashboard-01-business] .course-search-field label,
+.app-shell[data-dashboard-01-business] .course-sort-control > span {
+  color: var(--muted-foreground);
+  font-size: var(--task-caption-size);
+  font-weight: 600;
+}
+
+.app-shell[data-dashboard-01-business] .course-library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--task-group-gap);
+}
+
+.app-shell[data-dashboard-01-business] .course-library-link { min-width: 0; }
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured { grid-column: span 2; }
+
+.app-shell[data-dashboard-01-business] .course-library-card {
+  min-height: 248px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 78px auto 1fr auto;
+  gap: 0;
+  border: 0 !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+  transition: transform var(--task-motion-duration) cubic-bezier(.16, 1, .3, 1), box-shadow var(--task-motion-duration) cubic-bezier(.16, 1, .3, 1);
+}
+
+.app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-card {
+  transform: translateY(-3px);
+  box-shadow: var(--task-shadow-hover) !important;
+}
+
+.app-shell[data-dashboard-01-business] .course-library-cover {
+  display: block;
+  width: 100% !important;
+  height: 78px !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+}
+
+.app-shell[data-dashboard-01-business] .course-library-heading { padding: 18px 20px 0 !important; }
+.app-shell[data-dashboard-01-business] .course-library-content { padding: 10px 20px 16px !important; }
+.app-shell[data-dashboard-01-business] .course-library-bottom { padding: 14px 20px 18px !important; border-top: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .course-library-heading-copy [data-slot="card-title"] { font-size: 1.0625rem; }
+.app-shell[data-dashboard-01-business] .course-library-content p { min-height: 2.9em; line-height: 1.45; }
+.app-shell[data-dashboard-01-business] .course-library-content > small { display: block; margin-top: 8px; color: var(--primary); font-weight: 650; }
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-card {
+  grid-template-columns: minmax(0, 1.25fr) minmax(180px, .75fr);
+  grid-template-rows: auto 1fr auto;
+  background: var(--task-surface-blue);
+}
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-cover {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 248px;
+  opacity: .86;
+}
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-heading,
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-content,
+.app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-bottom { grid-column: 1; }
+.app-shell[data-dashboard-01-business] .course-management-pagination { margin-top: -4px; }
+
+/* Course workspaces */
+.app-shell[data-dashboard-01-business] .course-detail-cover {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 18px !important;
+}
+
+.app-shell[data-dashboard-01-business] .course-context-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--task-page-gap);
+  padding: 10px 18px;
+  border-radius: var(--task-canvas-radius);
+  background: var(--task-surface);
+  box-shadow: var(--task-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .course-workflow-nav {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .course-workflow-step,
+.app-shell[data-dashboard-01-business] .course-workflow-step + .course-workflow-step {
+  min-width: 0;
+  min-height: 0;
+  display: block;
+  border: 0;
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .course-workflow-step > .app-card-link {
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--task-control-radius);
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .course-workflow-step:hover > .app-card-link { background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .course-workflow-step.is-active > .app-card-link { color: var(--primary); background: var(--task-surface-blue); }
+.app-shell[data-dashboard-01-business] .course-workflow-index { display: none; }
+.app-shell[data-dashboard-01-business] .course-workflow-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--muted-foreground);
+  background: var(--task-surface-subtle);
+}
+.app-shell[data-dashboard-01-business] .course-workflow-step.is-active .course-workflow-icon { color: white; background: var(--primary); }
+.app-shell[data-dashboard-01-business] .course-workflow-copy { min-width: 0; }
+.app-shell[data-dashboard-01-business] .course-workflow-copy strong,
+.app-shell[data-dashboard-01-business] .course-workflow-copy small { overflow: hidden; display: block; text-overflow: ellipsis; white-space: nowrap; }
+
+.app-shell[data-dashboard-01-business] .course-detail-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(var(--task-compact-rail-width), .72fr);
+  align-items: start;
+  gap: var(--task-page-gap);
+}
+
+.app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .course-detail-workspace-grid {
+  grid-template-columns: minmax(var(--task-compact-rail-width), .72fr) minmax(0, 1.4fr);
+}
+
+.app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .resource-workspace { order: 2; }
+.app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .extraction-workspace { order: 1; }
+
+.app-shell[data-dashboard-01-business] .resource-workspace,
+.app-shell[data-dashboard-01-business] .extraction-workspace {
+  min-width: 0;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+
+.app-shell[data-dashboard-01-business] .resource-workspace-header {
+  min-height: 116px;
+  align-items: flex-start;
+  gap: var(--task-group-gap);
+  padding: var(--task-canvas-padding);
+  border-bottom: 1px solid var(--task-line);
+}
+
+.app-shell[data-dashboard-01-business] .resource-workspace-header p {
+  max-width: 62ch;
+  margin-top: 6px;
+  font-size: var(--task-caption-size);
+  line-height: 1.55;
+}
+
+.app-shell[data-dashboard-01-business] .resource-summary { flex: 0 0 auto; }
+.app-shell[data-dashboard-01-business] .resource-list,
+.app-shell[data-dashboard-01-business] .extraction-task-list { padding: 0 var(--task-canvas-padding); }
+.app-shell[data-dashboard-01-business] .resource-row,
+.app-shell[data-dashboard-01-business] .extraction-task-row { min-height: var(--task-row-min-height); border-bottom-color: var(--task-line); }
+
+/* Graph canvas */
+.app-shell[data-dashboard-01-business] .graph-page-container { max-width: 1380px; }
+.app-shell[data-dashboard-01-business] .graph-page-summary { border: 0; background: transparent; }
+.app-shell[data-dashboard-01-business] .graph-workspace {
+  min-height: var(--task-canvas-min-height);
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .graph-command-bar {
+  min-height: 72px;
+  gap: var(--task-tight-gap);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--task-line);
+  background: color-mix(in srgb, var(--card) 92%, var(--muted));
+}
+.app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); }
+.app-shell[data-dashboard-01-business] .graph-canvas-shell { min-height: var(--task-canvas-min-height); background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .graph-mobile-pan-hint { display: none; }
+.app-shell[data-dashboard-01-business] .graph-node-detail-panel { border: 0 !important; border-left: 1px solid var(--task-line) !important; border-radius: 0 !important; box-shadow: none !important; }
+.app-shell[data-dashboard-01-business] .graph-node-detail-header { min-height: 82px; padding: 18px 20px; }
+.app-shell[data-dashboard-01-business] .graph-related-heading { display: block; margin-bottom: 8px; font-size: var(--task-caption-size); }
+
+/* Review master-detail */
+.app-shell[data-dashboard-01-business] .review-progress-panel {
+  min-height: 76px;
+  grid-template-columns: minmax(190px, .8fr) minmax(240px, 1.5fr) auto;
+  gap: var(--task-page-gap);
+  padding: 14px 18px;
+  border: 0 !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--task-surface-blue);
+  box-shadow: none !important;
+}
+.app-shell[data-dashboard-01-business] .review-progress-copy { gap: 2px; }
+.app-shell[data-dashboard-01-business] .review-progress-copy > strong { font-size: 1rem; }
+.app-shell[data-dashboard-01-business] .review-progress-counts > div { border-left-color: color-mix(in srgb, var(--primary) 14%, transparent); }
+.app-shell[data-dashboard-01-business] .review-workspace-grid { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); gap: var(--task-page-gap); }
+.app-shell[data-dashboard-01-business] .review-workspace,
+.app-shell[data-dashboard-01-business] .review-detail-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .review-command-bar,
+.app-shell[data-dashboard-01-business] .review-detail-header { min-height: 92px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .review-status-tabs { padding: 12px 20px; border-bottom: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .review-table [data-slot="table-head"] { background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .review-table [data-slot="table-row"] { border-bottom-color: var(--task-line); }
+
+/* Search */
+.app-shell[data-dashboard-01-business] .search-page-container { max-width: 1120px; }
+.app-shell[data-dashboard-01-business] .search-command {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .search-course-context { border-right: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .search-command-input { min-height: 52px; border: 0; border-radius: var(--task-control-radius); background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .search-start-state {
+  min-height: var(--task-search-start-min-height);
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: transparent;
+  box-shadow: none !important;
+}
+.app-shell[data-dashboard-01-business] .search-start-actions { display: flex; justify-content: center; gap: var(--task-tight-gap); margin-top: 10px; }
+.app-shell[data-dashboard-01-business] .search-start-icon { width: 56px; height: 56px; border-radius: 18px; color: var(--primary); background: var(--task-surface-blue); }
+.app-shell[data-dashboard-01-business] .search-list-first { grid-template-columns: minmax(0, 1.25fr) minmax(var(--task-compact-rail-width), .75fr); gap: var(--task-page-gap); }
+.app-shell[data-dashboard-01-business] .search-results-panel,
+.app-shell[data-dashboard-01-business] .search-graph-panel {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .search-panel-header { min-height: 84px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .search-result-row { border-bottom-color: var(--task-line); }
+
+/* Learning path */
+.app-shell[data-dashboard-01-business] .path-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--task-page-gap);
+  padding: 18px 20px;
+  border: 0 !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--task-surface-blue);
+}
+.app-shell[data-dashboard-01-business] .path-workspace-grid { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); gap: var(--task-page-gap); }
+.app-shell[data-dashboard-01-business] .path-workspace {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .path-workspace-header { min-height: 76px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .path-step-list { padding: 10px 20px 22px; }
+.app-shell[data-dashboard-01-business] .path-step-list > li { padding-block: 10px; }
+.app-shell[data-dashboard-01-business] .path-step-content { background: transparent; }
+.app-shell[data-dashboard-01-business] .path-support { gap: var(--task-group-gap); }
+.app-shell[data-dashboard-01-business] .path-guide-panel {
+  border: 0 !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .path-guide-panel + .path-guide-panel { border-top: 0; }
+
+/* Node reading workspace */
+.app-shell[data-dashboard-01-business] .node-learning-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(var(--task-compact-rail-width), .65fr);
+  align-items: start;
+  gap: var(--task-page-gap);
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none !important;
+}
+.app-shell[data-dashboard-01-business] .node-primary-column,
+.app-shell[data-dashboard-01-business] .node-context-column {
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  border-radius: var(--task-canvas-radius);
+  background: var(--card);
+  box-shadow: var(--task-shadow);
+}
+.app-shell[data-dashboard-01-business] .node-learning-section {
+  padding: var(--task-canvas-padding);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.app-shell[data-dashboard-01-business] .node-learning-section + .node-learning-section { border-top: 1px solid var(--task-line) !important; }
+.app-shell[data-dashboard-01-business] .node-description { max-width: 70ch; font-size: 0.9375rem; line-height: 1.75; }
+.app-shell[data-dashboard-01-business] .node-resource-action { border-color: transparent !important; background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .node-relation-chip { border: 0; background: var(--task-surface-subtle); }
+
+/* Profile */
+.app-shell[data-dashboard-01-business] .profile-page-container { max-width: 1040px; }
+.app-shell[data-dashboard-01-business] .profile-account-panel {
+  min-height: 500px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: var(--task-compact-rail-width) minmax(0, 1fr);
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .profile-account-identity {
+  min-width: 0;
+  align-content: start;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px 12px;
+  padding: 30px 24px;
+  border: 0;
+  background: var(--task-surface-blue);
+}
+.app-shell[data-dashboard-01-business] .profile-account-identity > [data-slot="avatar"] { grid-row: 1 / span 2; }
+.app-shell[data-dashboard-01-business] .profile-account-status,
+.app-shell[data-dashboard-01-business] .profile-account-summary { grid-column: 1 / -1; }
+.app-shell[data-dashboard-01-business] .profile-account-summary { margin: 8px 0 0; color: var(--muted-foreground); font-size: var(--task-body-size); line-height: 1.65; }
+.app-shell[data-dashboard-01-business] .profile-settings-stack { min-width: 0; display: grid; align-content: start; }
+.app-shell[data-dashboard-01-business] .profile-settings-section,
+.app-shell[data-dashboard-01-business] .profile-session-panel { padding: 24px 28px; border: 0; background: transparent; }
+.app-shell[data-dashboard-01-business] .profile-settings-section + .profile-settings-section,
+.app-shell[data-dashboard-01-business] .profile-session-panel { border-top: 1px solid var(--task-line); }
+.app-shell[data-dashboard-01-business] .profile-permission-panel { grid-template-columns: auto minmax(0, 1fr); }
+.app-shell[data-dashboard-01-business] .profile-admin-link { grid-column: 2; }
+
+/* Users */
+.app-shell[data-dashboard-01-business] .users-page-container { max-width: 1180px; }
+.app-shell[data-dashboard-01-business] .users-workspace {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+.app-shell[data-dashboard-01-business] .users-command-bar {
+  min-height: 124px;
+  display: grid;
+  grid-template-columns: minmax(160px, .8fr) auto minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: var(--task-group-gap);
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--task-line);
+}
+.app-shell[data-dashboard-01-business] .users-table [data-slot="table-head"] { background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .users-table [data-slot="table-row"].users-row { border-bottom-color: var(--task-line); }
+.app-shell[data-dashboard-01-business] .users-pagination { border-top: 1px solid var(--task-line); }
+
+/* Authentication */
+.auth-shell {
+  --auth-stage-max: 1080px;
+  --auth-form-width: 430px;
+  min-height: 100dvh;
+  padding: 32px;
+  background: color-mix(in srgb, var(--background) 90%, var(--primary) 10%);
+}
+.auth-stage {
+  width: min(100%, var(--auth-stage-max));
+  min-height: 640px;
+  overflow: visible;
+  grid-template-columns: minmax(0, 1fr) var(--auth-form-width);
+  gap: 48px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.auth-story { justify-content: space-between; padding: 34px 20px; border: 0; background: transparent; }
+.auth-story-copy { max-width: 560px; }
+.auth-story-copy h1 { max-width: none; font-size: clamp(2.8rem, 5vw, 4.75rem); line-height: .98; letter-spacing: -.04em; }
+.auth-story-copy h1 > span { display: block; white-space: nowrap; }
+.auth-story-copy p { max-width: 48ch; font-size: 0.9375rem; line-height: 1.75; }
+.auth-feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.auth-feature-list li { align-items: flex-start; padding: 0; border: 0; background: transparent; }
+.auth-card {
+  align-self: center;
+  padding: 34px;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--card);
+  box-shadow: var(--task-shadow) !important;
+}
+
+@media (max-width: 1180px) {
+  :root { --task-page-inline: 24px; --task-rail-width: 320px; }
+  .app-shell[data-dashboard-01-business] .course-context-deck { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .course-context-deck > .inline-metrics { padding: 0 10px 8px; }
+  .app-shell[data-dashboard-01-business] .users-command-bar { grid-template-columns: 1fr auto; }
+  .app-shell[data-dashboard-01-business] .users-command-bar > .inline-metrics { justify-self: end; }
+  .app-shell[data-dashboard-01-business] .users-search-field { grid-column: 1; }
+}
+
+@media (max-width: 960px) {
+  :root { --task-page-inline: 20px; --task-page-block-start: 28px; --task-page-gap: 20px; }
+  .app-shell[data-dashboard-01-business] .course-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured { grid-column: 1 / -1; }
+  .app-shell[data-dashboard-01-business] .course-detail-workspace-grid,
+  .app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .course-detail-workspace-grid,
+  .app-shell[data-dashboard-01-business] .review-workspace-grid,
+  .app-shell[data-dashboard-01-business] .path-workspace-grid,
+  .app-shell[data-dashboard-01-business] .node-learning-flow { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .resource-workspace,
+  .app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .extraction-workspace { order: initial; }
+  .app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .graph-node-detail-panel { min-height: 280px; border-left: 0 !important; border-top: 1px solid var(--task-line) !important; }
+  .app-shell[data-dashboard-01-business] .search-list-first { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .profile-account-panel { grid-template-columns: 260px minmax(0, 1fr); }
+  .auth-stage { grid-template-columns: 1fr; gap: 24px; }
+  .auth-story { min-height: auto; gap: 32px; padding: 12px; }
+  .auth-story-copy h1 { max-width: none; font-size: 3rem; }
+  .auth-card { width: min(100%, var(--auth-form-width)); justify-self: center; }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --task-page-inline: 14px;
+    --task-page-block-start: 20px;
+    --task-page-block-end: 40px;
+    --task-page-gap: 18px;
+    --task-canvas-padding: 18px;
+    --task-canvas-radius: 22px;
+    --task-panel-radius: 18px;
+    --task-title-size: 2rem;
+  }
+  .app-shell[data-dashboard-01-business] .page-header-system { min-height: auto; align-items: flex-start; gap: 14px; }
+  .app-shell[data-dashboard-01-business] .page-header-actions { align-self: stretch; }
+  .app-shell[data-dashboard-01-business] .course-catalog-heading,
+  .app-shell[data-dashboard-01-business] .path-overview { align-items: stretch; flex-direction: column; }
+  .app-shell[data-dashboard-01-business] .inline-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .inline-metric,
+  .app-shell[data-dashboard-01-business] .inline-metric:first-child,
+  .app-shell[data-dashboard-01-business] .inline-metric:last-child {
+    padding: 9px 8px;
+    border-left: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-catalog-heading .inline-metric:nth-child(odd),
+  .app-shell[data-dashboard-01-business] .path-overview .inline-metric:nth-child(odd) {
+    padding-left: 0;
+  }
+  .app-shell[data-dashboard-01-business] .course-management-controls { grid-template-columns: 1fr; align-items: stretch; }
+  .app-shell[data-dashboard-01-business] .course-library-grid { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured { grid-column: auto; }
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-card { grid-template-columns: 1fr; grid-template-rows: 78px auto 1fr auto; }
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-cover { grid-column: 1; grid-row: 1; min-height: 78px; }
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-heading,
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-content,
+  .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-bottom { grid-column: 1; }
+  .app-shell[data-dashboard-01-business] .course-context-deck { padding: 8px; }
+
+  .app-shell[data-dashboard-01-business] .course-workflow-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-workflow-step > .app-card-link {
+    min-height: 76px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-workflow-copy,
+  .app-shell[data-dashboard-01-business] .course-workflow-copy strong {
+    display: block;
+    width: 100%;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-workflow-copy small,
+  .app-shell[data-dashboard-01-business] .course-workflow-step > .app-card-link > svg:last-child {
+    display: none;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-context-deck > .inline-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px 8px 4px;
+  }
+  .app-shell[data-dashboard-01-business] .resource-workspace-header { min-height: auto; flex-direction: column; }
+  .app-shell[data-dashboard-01-business] .resource-summary { width: 100%; }
+  .app-shell[data-dashboard-01-business] .resource-row,
+  .app-shell[data-dashboard-01-business] .extraction-task-row { align-items: flex-start; }
+  .app-shell[data-dashboard-01-business] .review-progress-panel { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .review-command-bar { align-items: stretch; flex-direction: column; }
+  .app-shell[data-dashboard-01-business] .review-kind-tabs { align-self: flex-start; }
+  .app-shell[data-dashboard-01-business] .review-table-scroll { overflow: visible; }
+  .app-shell[data-dashboard-01-business] .review-table,
+  .app-shell[data-dashboard-01-business] .review-table tbody { min-width: 0; width: 100%; display: block; }
+  .app-shell[data-dashboard-01-business] .review-table-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .app-shell[data-dashboard-01-business] .review-table tbody { display: grid; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "candidate type"
+      "confidence source"
+      "actions actions";
+    gap: 10px 12px;
+    padding: 16px 18px;
+  }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"] { display: block; padding: 0; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(1) { grid-area: candidate; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(2) { grid-area: type; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(3) { grid-area: confidence; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(4) { grid-area: source; align-self: center; text-align: right; }
+  .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(5) { grid-area: actions; }
+  .app-shell[data-dashboard-01-business] .review-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .app-shell[data-dashboard-01-business] .graph-canvas-shell { overflow-x: auto; }
+  .app-shell[data-dashboard-01-business] .graph-main-canvas { min-width: 680px; }
+  .app-shell[data-dashboard-01-business] .graph-mobile-pan-hint {
+    position: sticky;
+    z-index: 2;
+    left: 12px;
+    width: max-content;
+    display: block;
+    margin: 10px 0 -30px 12px;
+    border-radius: 999px;
+    padding: 6px 10px;
+    color: var(--muted-foreground);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    font-size: var(--task-caption-size);
+  }
+  .app-shell[data-dashboard-01-business] .search-command { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .search-course-context { border-right: 0; border-bottom: 1px solid var(--task-line); }
+  .app-shell[data-dashboard-01-business] .profile-account-panel { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .profile-account-identity { padding: 24px 20px; }
+  .app-shell[data-dashboard-01-business] .profile-settings-section,
+  .app-shell[data-dashboard-01-business] .profile-session-panel { padding: 22px 20px; }
+  .app-shell[data-dashboard-01-business] .profile-session-panel { align-items: stretch; flex-direction: column; }
+  .app-shell[data-dashboard-01-business] .users-command-bar { grid-template-columns: 1fr; align-items: stretch; }
+  .app-shell[data-dashboard-01-business] .users-command-bar > .inline-metrics { justify-self: stretch; }
+  .app-shell[data-dashboard-01-business] .users-search-field { grid-column: auto; }
+  .auth-shell { padding: 18px; }
+  .auth-stage { min-height: auto; }
+  .auth-story { display: none; }
+  .auth-card { padding: 26px 22px; border-radius: 24px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell[data-dashboard-01-business] .course-library-card { transition: none; }
+  .app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-card { transform: none; }
+}

@@ -24,7 +24,7 @@ defineProps<{
           <strong>课程知识图谱系统</strong>
         </div>
         <div class="auth-story-copy">
-          <h1>课程知识，清晰推进</h1>
+          <h1><span>课程知识，</span><span>清晰推进</span></h1>
           <p>课程资料经过候选抽取与人工审核后进入正式图谱，学习者始终只看到经过确认的知识。</p>
         </div>
         <ul class="auth-feature-list">

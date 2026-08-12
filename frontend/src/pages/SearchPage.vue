@@ -210,6 +210,18 @@ async function handleCourseScope(value: unknown) {
             v-if="!recentSearches.length"
             class="search-start-hint"
           >最近搜索会保存在当前浏览器中。</span>
+          <div
+            v-if="selectedCourseId"
+            class="search-start-actions"
+          >
+            <AppActionLink
+              :to="`/courses/${selectedCourseId}/graph`"
+              label="浏览当前课程知识图谱"
+              icon="graph"
+            >
+              浏览完整图谱
+            </AppActionLink>
+          </div>
         </section>
 
         <template v-else-if="searched">
@@ -235,7 +247,7 @@ async function handleCourseScope(value: unknown) {
               class="search-results-panel"
             >
               <div class="search-panel-header">
-                <div><span class="section-eyebrow">检索结果</span><h2>{{ query.trim() }}</h2></div>
+                <div><h2>{{ query.trim() }}</h2><p>当前课程的正式知识结果</p></div>
                 <div class="search-panel-actions">
                   <small>{{ visibleResults.length }} 个知识点</small>
                 </div>
@@ -274,7 +286,7 @@ async function handleCourseScope(value: unknown) {
               class="search-graph-panel"
             >
               <div class="search-panel-header">
-                <div><span class="section-eyebrow">关系上下文</span><h2>图谱预览</h2></div>
+                <div><h2>图谱预览</h2><p>查看结果之间的关联</p></div>
                 <small>{{ miniGraph.nodes.length }} 个相关节点</small>
               </div>
               <KnowledgeGraph

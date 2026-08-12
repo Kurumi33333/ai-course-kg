@@ -5,12 +5,18 @@ import AppIcon from '../primitives/AppIcon.vue'
 import CourseCover from './CourseCover.vue'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card'
 
-defineProps<{ course: Course }>()
+withDefaults(defineProps<{
+  course: Course
+  featured?: boolean
+}>(), {
+  featured: false,
+})
 </script>
 
 <template>
   <AppCardLink
     class="course-library-link"
+    :class="{ 'is-featured': featured }"
     :to="`/courses/${course.id}`"
     :label="`打开课程${course.name}`"
   >
@@ -21,13 +27,14 @@ defineProps<{ course: Course }>()
       />
       <CardHeader class="course-library-heading">
         <span class="course-library-heading-copy">
-          <CardDescription>{{ course.code || '课程空间' }}</CardDescription>
+          <CardDescription>{{ featured ? '当前课程' : course.code || '课程空间' }}</CardDescription>
           <CardTitle>{{ course.name }}</CardTitle>
         </span>
         <span class="course-library-icon"><AppIcon name="book" /></span>
       </CardHeader>
       <CardContent class="course-library-content">
         <p>{{ course.description || '暂无课程描述' }}</p>
+        <small v-if="featured">{{ course.code || '课程空间' }}</small>
       </CardContent>
       <CardFooter class="course-library-bottom">
         <span class="course-library-stats">
