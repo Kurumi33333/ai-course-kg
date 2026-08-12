@@ -47,6 +47,7 @@ const activeStep = computed(() => {
   <section
     v-smooth-corner
     class="dashboard-workflow"
+    data-glass-surface="workflow"
     :aria-label="ariaLabel"
   >
     <header class="dashboard-workflow-header">

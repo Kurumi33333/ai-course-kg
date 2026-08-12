@@ -237,6 +237,7 @@ function handleStatusTab(value: unknown) {
                       v-for="candidate in rows"
                       :key="candidate.id"
                       class="review-row"
+                      :data-status="status"
                     >
                       <TableCell class="review-candidate">
                         <strong>{{ candidateName(candidate) }}</strong>

@@ -159,7 +159,10 @@ onMounted(load)
 
 <template>
   <AppLayout>
-    <main class="dashboard-reference-page">
+    <main
+      class="dashboard-reference-page"
+      data-apple-workbench
+    >
       <PageHeader
         title="工作台"
         description="掌握课程建设进度与待处理事项"

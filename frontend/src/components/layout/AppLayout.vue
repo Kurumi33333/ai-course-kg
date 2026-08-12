@@ -58,6 +58,8 @@ const chromeStyle = {
   '--page-chrome-control-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
   '--page-chrome-control-base-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
   '--page-chrome-control-scrolled-surface-strength': `${pageChromeDesign.controlScrolledSurfaceStrength}%`,
+  '--page-chrome-control-backdrop-blur': `${pageChromeDesign.controlBackdropBlurPx}px`,
+  '--page-chrome-control-saturation': pageChromeDesign.controlSaturation,
   '--page-edge-scroll-range': `${pageChromeDesign.edgeBlurScrollRangePx}px`,
   '--page-edge-blur-height': `${pageChromeDesign.edgeBlurHeightPx}px`,
   '--page-edge-blur-radius': `${pageChromeDesign.edgeBlurRadiusPx}px`,
@@ -126,6 +128,7 @@ onMounted(async () => {
   <SidebarProvider
     class="app-shell"
     data-dashboard-01-business
+    data-apple-glass-world
     :style="chromeStyle"
   >
     <DashboardSidebar
