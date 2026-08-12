@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "vue"
 import type { AlertVariants } from "."
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 import { alertVariants } from "."
 
 const props = defineProps<{
@@ -12,6 +13,7 @@ const props = defineProps<{
 
 <template>
   <div
+    v-smooth-corner
     data-slot="alert"
     :class="cn(alertVariants({ variant }), props.class)"
     role="alert"

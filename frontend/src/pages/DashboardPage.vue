@@ -18,6 +18,7 @@ import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { resolveDashboardNextAction } from '../lib/dashboardState'
 import { uiConfig } from '../design/tokens'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode } from '../types'
@@ -191,27 +192,34 @@ onMounted(load)
           v-if="currentCourse"
           class="dashboard-workbench-grid"
         >
-          <DashboardCourseOverview
-            class="dashboard-workbench-focus"
-            :course="currentCourse"
-            :pending-candidate-count="pendingCandidateCount"
-            :recent-extraction-status="recentExtractionStatus"
-            :next-action="nextAction"
-            :export-disabled="loading"
-            @open-task="taskDialogOpen = true"
-            @export-report="exportReport"
-          />
-          <DashboardSectionCards
-            class="dashboard-workbench-metrics"
-            :items="sectionCards"
-            :extraction-status="recentExtractionStatus"
-          />
+          <div
+            v-smooth-corner
+            class="dashboard-command-center"
+          >
+            <DashboardCourseOverview
+              class="dashboard-workbench-focus"
+              :course="currentCourse"
+              :pending-candidate-count="pendingCandidateCount"
+              :recent-extraction-status="recentExtractionStatus"
+              :next-action="nextAction"
+              :export-disabled="loading"
+              @open-task="taskDialogOpen = true"
+              @export-report="exportReport"
+            />
+            <DashboardSectionCards
+              class="dashboard-workbench-metrics"
+              :items="sectionCards"
+              :extraction-status="recentExtractionStatus"
+            />
+          </div>
           <DashboardActivityTable
             class="dashboard-workbench-activity"
             :nodes="featuredNodes"
             :tasks="actionableTasks"
             :course-id="currentCourse.id"
             :course-node-count="currentCourse.node_count"
+            :course-resource-count="currentCourse.resource_count"
+            :can-review="auth.isAdmin"
           />
         </div>
 

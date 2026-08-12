@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../primitives/AppIcon.vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 
 defineProps<{
   eyebrow: string
@@ -33,7 +34,10 @@ defineProps<{
         </ul>
       </aside>
 
-      <section class="auth-card">
+      <section
+        v-smooth-corner
+        class="auth-card"
+      >
         <header class="auth-card-header">
           <h2>{{ title }}</h2>
           <p>{{ description }}</p>

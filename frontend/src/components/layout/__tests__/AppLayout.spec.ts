@@ -7,6 +7,7 @@ import AppLayout from '../AppLayout.vue'
 import PageHeader from '../../app/PageHeader.vue'
 import { courseApi } from '../../../api'
 import { pageChromeDesign } from '../../../design/tokens'
+import { useAuthStore } from '../../../stores/auth.store'
 
 const course = {
   id: 1,
@@ -44,8 +45,17 @@ describe('AppLayout', () => {
     const router = createTestRouter()
     await router.push('/dashboard')
     await router.isReady()
+    const pinia = createPinia()
+    useAuthStore(pinia).user = {
+      id: 1,
+      username: 'theo',
+      email: 'theo@example.com',
+      role: 'admin',
+      is_active: true,
+      created_at: '2026-01-01T00:00:00Z',
+    }
     const wrapper = mount(AppLayout, {
-      global: { plugins: [createPinia(), router] },
+      global: { plugins: [pinia, router] },
       slots: { default: '<main>页面内容</main>' },
     })
     await flushPromises()
@@ -66,6 +76,31 @@ describe('AppLayout', () => {
     expect(wrapper.find('.side-quick-search').exists()).toBe(false)
     expect(wrapper.find('a[href="/courses/1/resources"]').exists()).toBe(true)
     expect(wrapper.find('a[href="/courses/1/review"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('hides admin-only sidebar routes for non-admin users', async () => {
+    vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [course], total: 1, page: 1, page_size: 20 })
+    const router = createTestRouter()
+    await router.push('/dashboard')
+    await router.isReady()
+    const pinia = createPinia()
+    useAuthStore(pinia).user = {
+      id: 2,
+      username: 'student',
+      email: 'student@example.com',
+      role: 'user',
+      is_active: true,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    const wrapper = mount(AppLayout, {
+      global: { plugins: [pinia, router] },
+      slots: { default: '<main>页面内容</main>' },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('a[href="/courses/1/review"]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/users"]').exists()).toBe(false)
     wrapper.unmount()
   })
 

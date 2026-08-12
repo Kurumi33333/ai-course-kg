@@ -35,8 +35,11 @@ typography:
     fontWeight: 600
     lineHeight: 1.4
 rounded:
-  control: "10px"
-  panel: "14px"
+  icon: "14px"
+  control: "20px"
+  prominent-control: "24px"
+  panel: "28px"
+  floating: "32px"
 spacing:
   control: "10px"
   group: "16px"
@@ -46,7 +49,7 @@ components:
   button-primary:
     backgroundColor: "{colors.success}"
     textColor: "{colors.surface}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.prominent-control}"
     height: "40px"
   workspace-panel:
     backgroundColor: "{colors.surface}"
@@ -118,13 +121,14 @@ components:
 
 ## Shapes
 
-输入和按钮使用 10px 圆角，独立工作区使用 14px 圆角。统计带、流程带和页头分隔保持直线，不把每个数据点做成胶囊或卡片。
+形状采用 Apple 式连续圆角比例：小图标底板保持 14px，以保留清晰的 squircle；常规输入和按钮使用 20px，大型搜索与主要操作使用 24px 或随高度形成胶囊；独立工作区使用 28px，浮层使用 32px。统计带、流程带和页头分隔仍保持直线，不把每个数据点做成胶囊或卡片。
 
 ## Components
 
 ### Buttons
 
 - 主要按钮使用柔和工作蓝，文字直接描述动作；确认绿只表达已确认或成功状态。
+- 独立文字按钮优先使用接近胶囊的连续圆角；方形图标按钮使用圆形或同高度的大圆角，不使用小圆角矩形。
 - 次要按钮使用中性表面或描边；危险动作只在真实破坏性操作中使用红色。
 - 所有业务按钮通过共享 Button/AppButton 体系生成，保留加载、禁用和键盘焦点状态。
 
@@ -139,7 +143,7 @@ components:
 
 ### Inputs / Fields
 
-- 白色输入面、浅边框、10px 圆角；焦点使用系统蓝色焦点环。
+- 白色输入面、浅边框、20px 连续圆角；顶部搜索等宽控件按高度形成胶囊；焦点使用系统蓝色焦点环。
 - 错误信息紧邻字段或操作区，说明问题和恢复动作。
 
 ### Navigation

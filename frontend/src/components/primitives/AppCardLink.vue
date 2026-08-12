@@ -2,6 +2,7 @@
 import { motion } from 'motion-v'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { useReducedMotion } from '../../composables/useReducedMotion'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import { motionTokens } from '../../design/motion'
 
 defineProps<{
@@ -20,6 +21,7 @@ const reducedMotion = useReducedMotion()
     :transition="motionTokens.spring.gentle"
   >
     <RouterLink
+      v-smooth-corner
       class="app-card-link"
       :to="to"
       :aria-label="label"

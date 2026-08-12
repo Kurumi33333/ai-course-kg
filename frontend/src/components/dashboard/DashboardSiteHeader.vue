@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useReducedMotion } from '../../composables/useReducedMotion'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import { pageChromeDesign } from '../../design/tokens'
 
 const props = defineProps<{
@@ -127,6 +128,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </Button>
       <form
         v-else-if="!props.hideTopSearch"
+        v-smooth-corner
         class="page-chrome-search-form"
         role="search"
         @submit.prevent="submitSearch"

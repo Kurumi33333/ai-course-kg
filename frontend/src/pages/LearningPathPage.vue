@@ -15,6 +15,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNode, LearningPathResponse } from '../types'
@@ -228,6 +229,7 @@ onBeforeUnmount(() => {
         </EmptyState>
         <template v-else>
           <section
+            v-smooth-corner
             class="path-progress-panel"
             aria-label="学习进度"
           >
@@ -237,6 +239,7 @@ onBeforeUnmount(() => {
             </div>
           </section>
           <section
+            v-smooth-corner
             class="path-meta-strip"
             aria-label="路径概览"
           >
@@ -247,7 +250,10 @@ onBeforeUnmount(() => {
           </section>
 
           <div class="path-workspace-grid">
-            <section class="path-workspace">
+            <section
+              v-smooth-corner
+              class="path-workspace"
+            >
               <div class="path-workspace-header">
                 <div>
                   <h2>学习路线</h2>
@@ -288,7 +294,10 @@ onBeforeUnmount(() => {
             </section>
 
             <aside class="path-support">
-              <section class="path-guide-panel path-prerequisites-panel">
+              <section
+                v-smooth-corner
+                class="path-guide-panel path-prerequisites-panel"
+              >
                 <span class="path-guide-icon"><AppIcon
                   name="relation"
                   :size="22"
@@ -329,7 +338,10 @@ onBeforeUnmount(() => {
                   查看先修知识
                 </AppActionLink>
               </section>
-              <section class="path-guide-panel">
+              <section
+                v-smooth-corner
+                class="path-guide-panel"
+              >
                 <span class="path-guide-icon"><AppIcon
                   name="target"
                   :size="22"

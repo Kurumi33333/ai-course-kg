@@ -16,6 +16,7 @@ import AppFilePicker from '../components/primitives/AppFilePicker.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import SectionCards from '../components/app/SectionCards.vue'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
@@ -449,6 +450,7 @@ onUnmounted(() => {
         <template v-else>
           <div class="course-detail-workspace-grid">
             <section
+              v-smooth-corner
               class="resource-workspace"
             >
               <header class="resource-workspace-header">
@@ -525,6 +527,7 @@ onUnmounted(() => {
             </section>
 
             <section
+              v-smooth-corner
               class="extraction-workspace"
             >
               <header class="resource-workspace-header">

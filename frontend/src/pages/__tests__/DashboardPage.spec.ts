@@ -79,7 +79,7 @@ describe('DashboardPage', () => {
           MotionPage: { template: '<div><slot /></div>' },
           DashboardCourseOverview: { props: ['course', 'nextAction'], template: '<div data-testid="course-hero">{{ course.name }} / {{ nextAction.label }}</div>' },
           DashboardSectionCards: { props: ['items'], template: '<div data-testid="insights">{{ items.map((item) => `${item.label}:${item.value}`).join("|") }}</div>' },
-          DashboardActivityTable: { props: ['nodes', 'tasks', 'courseNodeCount'], template: '<div data-testid="activity">{{ nodes.length }} nodes / {{ tasks.length }} tasks / {{ courseNodeCount }} knowledge points</div>' },
+          DashboardActivityTable: { props: ['nodes', 'tasks', 'courseNodeCount', 'courseResourceCount', 'canReview'], template: '<div data-testid="activity">{{ nodes.length }} nodes / {{ tasks.length }} tasks / {{ courseNodeCount }} knowledge points / {{ courseResourceCount }} resources / review {{ canReview }}</div>' },
           DashboardTaskDialog: { template: '<div data-testid="task-dialog" />' },
         },
       },
@@ -102,7 +102,7 @@ describe('DashboardPage', () => {
     expect(wrapper.get('[data-testid="insights"]').text()).toContain('关系:26')
     expect(wrapper.get('[data-testid="insights"]').text()).toContain('待审核:3')
     expect(wrapper.get('[data-testid="insights"]').text()).not.toContain('103')
-    expect(wrapper.get('[data-testid="activity"]').text()).toBe('1 nodes / 1 tasks / 18 knowledge points')
+    expect(wrapper.get('[data-testid="activity"]').text()).toBe('1 nodes / 1 tasks / 18 knowledge points / 4 resources / review false')
     expect(wrapper.text()).not.toContain('来自课程列表 API')
     wrapper.unmount()
   })

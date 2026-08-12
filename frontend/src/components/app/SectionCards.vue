@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../primitives/AppIcon.vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 
 export type SectionCardItem = {
   icon: string
@@ -22,6 +23,7 @@ defineProps<{
     <div
       v-for="item in items"
       :key="item.label"
+      v-smooth-corner
       class="section-card"
       :data-tone="item.tone || 'primary'"
     >

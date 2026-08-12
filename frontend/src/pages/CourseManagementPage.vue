@@ -20,6 +20,7 @@ import { Input } from '../components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Textarea } from '../components/ui/textarea'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { Course } from '../types'
@@ -194,7 +195,10 @@ onBeforeUnmount(() => {
             label="课程概览"
           />
 
-          <div class="course-management-controls">
+          <div
+            v-smooth-corner
+            class="course-management-controls"
+          >
             <Field class="course-search-field">
               <FieldLabel for="course-management-search">
                 搜索课程
@@ -257,6 +261,7 @@ onBeforeUnmount(() => {
           />
           <section
             v-else
+            v-smooth-corner
             class="course-library-section"
           >
             <div class="course-section-heading">

@@ -15,6 +15,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { openUrlInNewTab } from '../lib/open-url'
 import type { Course, KnowledgeNode, Resource } from '../types'
 
@@ -160,7 +161,10 @@ onMounted(load)
             </template>
           </PageHeader>
 
-          <section class="node-learning-flow">
+          <section
+            v-smooth-corner
+            class="node-learning-flow"
+          >
             <section class="node-learning-section node-definition-panel">
               <div class="node-learning-content">
                 <h2>知识说明</h2>

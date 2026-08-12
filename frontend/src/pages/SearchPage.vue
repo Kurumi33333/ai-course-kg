@@ -2,6 +2,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import KnowledgeGraph from '../components/graph/KnowledgeGraph.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
@@ -72,6 +73,7 @@ async function handleCourseScope(value: unknown) {
         />
 
         <form
+          v-smooth-corner
           class="search-command search-command-optimized"
           role="search"
           @submit.prevent="search"
@@ -195,6 +197,7 @@ async function handleCourseScope(value: unknown) {
         />
         <section
           v-else-if="!searched"
+          v-smooth-corner
           class="search-start-state"
         >
           <span class="search-start-icon"><AppIcon
@@ -227,7 +230,10 @@ async function handleCourseScope(value: unknown) {
           </Tabs>
 
           <div class="search-list-first">
-            <section class="search-results-panel">
+            <section
+              v-smooth-corner
+              class="search-results-panel"
+            >
               <div class="search-panel-header">
                 <div><span class="section-eyebrow">检索结果</span><h2>{{ query.trim() }}</h2></div>
                 <div class="search-panel-actions">
@@ -264,6 +270,7 @@ async function handleCourseScope(value: unknown) {
             </section>
 
             <aside
+              v-smooth-corner
               class="search-graph-panel"
             >
               <div class="search-panel-header">

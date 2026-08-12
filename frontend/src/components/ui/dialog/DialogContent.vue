@@ -10,6 +10,7 @@ import {
   useForwardPropsEmits,
 } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 import DialogOverlay from "./DialogOverlay.vue"
 
 defineOptions({
@@ -30,6 +31,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <DialogPortal>
     <DialogOverlay />
     <DialogContent
+      v-smooth-corner
       data-slot="dialog-content"
       v-bind="{ ...$attrs, ...forwarded }"
       :class="
