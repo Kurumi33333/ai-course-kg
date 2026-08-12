@@ -7,13 +7,19 @@ import { motionTokens } from '../../design/motion'
 const reducedMotion = useReducedMotion()
 const transition = computed(() => reducedMotion.value
   ? { duration: motionTokens.duration.fast, ease: motionTokens.easing.standard }
-  : { duration: motionTokens.duration.normal, ease: motionTokens.easing.standard })
+  : motionTokens.spring.float)
+const initial = computed(() => reducedMotion.value
+  ? motionTokens.page.enter.reducedFrom
+  : motionTokens.page.enter.from)
+const animate = computed(() => reducedMotion.value
+  ? motionTokens.page.enter.reducedTo
+  : motionTokens.page.enter.to)
 </script>
 
 <template>
   <motion.div
-    :initial="{ opacity: 0 }"
-    :animate="{ opacity: 1 }"
+    :initial="initial"
+    :animate="animate"
     :transition="transition"
   >
     <slot />

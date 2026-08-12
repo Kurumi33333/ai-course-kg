@@ -5,6 +5,7 @@ defineProps<{ active: boolean }>()
 <template>
   <div
     class="top-edge-blur"
+    data-material="progressive-glass"
     :data-active="active"
     aria-hidden="true"
   >

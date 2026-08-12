@@ -11,6 +11,10 @@ defineProps<{
 
 <template>
   <main class="auth-shell">
+    <div
+      class="auth-ambient-light"
+      aria-hidden="true"
+    />
     <section class="auth-stage">
       <aside
         class="auth-story"

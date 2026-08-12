@@ -96,16 +96,17 @@ function selectCourse(courseId: number) {
 
 <template>
   <Sidebar
+    class="dashboard-sidebar apple-vibrancy-sidebar"
     variant="sidebar"
     collapsible="offcanvas"
     aria-label="主导航"
   >
-    <SidebarHeader>
+    <SidebarHeader class="app-sidebar-glass-header">
       <div class="flex items-center gap-2 px-2">
-        <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+        <div class="sidebar-brand-mark flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
           <IconInnerShadowTop class="size-4" />
         </div>
-        <span class="truncate text-sm font-semibold">课程知识图谱系统</span>
+        <span class="sidebar-brand-title truncate text-sm font-semibold">课程知识图谱系统</span>
       </div>
       <div class="space-y-1">
         <SidebarGroupLabel class="px-2">
@@ -117,7 +118,7 @@ function selectCourse(courseId: number) {
               <DropdownMenuTrigger as-child>
                 <SidebarMenuButton
                   size="lg"
-                  class="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  class="sidebar-course-switcher data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
                   <div class="grid min-w-0 flex-1 text-left leading-tight">
                     <span class="truncate font-semibold">{{ props.currentCourse?.name || '当前课程空间' }}</span>
@@ -237,7 +238,7 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter>
+    <SidebarFooter class="sidebar-account-panel">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>

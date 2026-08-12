@@ -130,8 +130,8 @@ async function renderGraph() {
             labelTextBaseline: 'middle',
             labelZIndex: 2,
             shadowColor: graphPalette.nodeShadow,
-            shadowBlur: isPreset && (!isSoft || visualNode.central) ? 18 : 0,
-            shadowOffsetY: isPreset && (!isSoft || visualNode.central) ? 8 : 0,
+            shadowBlur: highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`) ? 24 : 12,
+            shadowOffsetY: 3,
           },
         }
       }),

@@ -50,6 +50,7 @@ const showResourceFormats = computed(() => props.nextAction.label === '上传第
   <section
     v-smooth-corner
     class="dashboard-course-focus"
+    data-glass-surface="hero"
     aria-labelledby="dashboard-course-overview-title"
   >
     <div class="dashboard-course-primary">
@@ -117,6 +118,7 @@ const showResourceFormats = computed(() => props.nextAction.label === '上传第
 
     <aside
       class="dashboard-course-action"
+      data-glass-surface="action"
       :data-tone="props.nextAction.tone"
     >
       <div class="dashboard-course-action-copy">

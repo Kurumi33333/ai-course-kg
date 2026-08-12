@@ -90,7 +90,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <header
-    class="site-header page-chrome"
+    class="site-header page-chrome apple-page-chrome"
     data-page-chrome
     :data-scrolled="props.isScrolled"
     :data-title-collapsed="props.titleCollapsed"
@@ -173,7 +173,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             class="page-chrome-action"
             aria-label="打开个人中心菜单"
           >
-            <Avatar class="size-10 rounded-full grayscale">
+            <Avatar class="page-chrome-avatar size-10 rounded-full grayscale">
               <AvatarFallback class="rounded-full">
                 {{ props.initials }}
               </AvatarFallback>

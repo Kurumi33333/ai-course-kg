@@ -28,6 +28,14 @@ type NodeDetail = KnowledgeNode & {
   contained_by?: KnowledgeNode[]
 }
 
+const NODE_TONES: Record<string, string> = {
+  '概念': 'concept',
+  '算法': 'algorithm',
+  '模型': 'model',
+  '应用': 'application',
+  '章节': 'chapter',
+}
+
 const route = useRoute()
 const loading = ref(true)
 const error = ref('')
@@ -43,6 +51,7 @@ const successorItems = computed(() => [
   ...(node.value?.contains || []),
 ].filter((item, index, values) => values.findIndex((candidate) => candidate.id === item.id) === index))
 const sortedResources = computed(() => [...resources.value].sort((a, b) => b.created_at.localeCompare(a.created_at)))
+const nodeTone = computed(() => NODE_TONES[node.value?.type || ''] || 'default')
 
 function formatSize(bytes: number) {
   if (!bytes) return '—'
@@ -121,7 +130,10 @@ onMounted(load)
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer class="node-page-container">
+      <PageContainer
+        class="node-page-container"
+        :data-node-tone="nodeTone"
+      >
         <ErrorState
           v-if="error && !node"
           class="mb-4"

@@ -1,70 +1,173 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-11T05:45:00Z",
-  "title": "Design System: 课程知识图谱系统",
+  "generatedAt": "2026-08-13T00:00:00+08:00",
+  "title": "Design System: 课程知识图谱系统 Apple Glass",
   "extensions": {
+    "visualWorld": "APPLE-GLASS-2026",
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "工作蓝", "canonical": "#2f6fe4", "tonalRamp": ["#172d5d", "#1e438d", "#245dcc", "#2f6fe4", "#6e9bf0", "#a9c5f7", "#d8e6fb", "#eef5ff"] },
-      "success": { "role": "secondary", "displayName": "确认绿", "canonical": "#18a874", "tonalRamp": ["#0c4935", "#10684a", "#147d5b", "#18a874", "#53c49d", "#8bdabd", "#c1edda", "#eaf9f3"] },
-      "background": { "role": "neutral", "displayName": "冷灰底", "canonical": "#f3f6fb", "tonalRamp": ["#17202e", "#344154", "#64748b", "#94a3b8", "#cbd5e1", "#dfe6ef", "#edf2f7", "#f7f9fc"] }
+      "primary": {
+        "role": "primary",
+        "displayName": "Apple Blue",
+        "canonical": "#007aff",
+        "tonalRamp": ["#003d80", "#0059b8", "#007aff", "#5ac8fa", "#dceeff"]
+      },
+      "indigo": {
+        "role": "accent",
+        "displayName": "Apple Indigo",
+        "canonical": "#5856d6",
+        "tonalRamp": ["#2d2b76", "#4441aa", "#5856d6", "#a8a7ee", "#ececff"]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Ambient Blue",
+        "canonical": "#edf4ff",
+        "tonalRamp": ["#10203b", "#5a6f85", "#c9d8eb", "#edf4ff", "#fbfcff"]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Confirmed Green",
+        "canonical": "#18a874",
+        "tonalRamp": ["#0c4935", "#147d5b", "#18a874", "#8bdabd", "#eaf9f3"]
+      }
     },
     "typographyMeta": {
-      "headline": { "displayName": "页面标题", "purpose": "每个页面唯一的一级标题。" },
-      "body": { "displayName": "工作正文", "purpose": "说明、证据与帮助文字。" }
+      "largeTitle": {
+        "displayName": "Large Title",
+        "purpose": "页面唯一语义 h1；滚动后由顶部紧凑标题提供视觉连续性。"
+      },
+      "compactTitle": {
+        "displayName": "Compact Chrome Title",
+        "purpose": "Large Title 越过顶部后显示的 aria-hidden 视觉副本。"
+      },
+      "body": {
+        "displayName": "Chinese Workbench Body",
+        "purpose": "课程说明、证据和帮助文字。"
+      }
     },
+    "glass": [
+      {
+        "name": "soft",
+        "value": "rgba(255,255,255,.48-.58) / blur(28px) saturate(180%)",
+        "purpose": "常驻工作区和卡片。"
+      },
+      {
+        "name": "strong",
+        "value": "rgba(255,255,255,.68-.74) / blur(44px)",
+        "purpose": "浮层、认证卡和高层级控制。"
+      }
+    ],
     "shadows": [
-      { "name": "floating", "value": "0 24px 60px rgba(31, 55, 88, 0.16)", "purpose": "仅用于浮层，不用于常驻工作区。" }
+      {
+        "name": "ambient",
+        "value": "0 30px 80px rgba(44,71,118,.14)",
+        "purpose": "大范围环境层级。"
+      },
+      {
+        "name": "drop",
+        "value": "0 12px 32px rgba(50,84,140,.12)",
+        "purpose": "悬浮投影。"
+      },
+      {
+        "name": "contact",
+        "value": "0 2px 8px rgba(34,63,112,.10)",
+        "purpose": "贴合表面的接触阴影。"
+      }
     ],
     "motion": [
-      { "name": "control", "value": "140ms ease", "purpose": "按钮、输入和导航状态切换。" }
+      {
+        "name": "chrome-title",
+        "value": "180ms cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Large Title 和紧凑标题切换。"
+      },
+      {
+        "name": "spring",
+        "value": "motion-v bounce / elastic / float",
+        "purpose": "分段滑块、hover 和按压反馈。"
+      }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "767px" },
-      { "name": "compact-desktop", "value": "1023px" }
+      {
+        "name": "mobile",
+        "value": "767px"
+      },
+      {
+        "name": "sidebar-drawer",
+        "value": "1023px"
+      }
+    ],
+    "fallbacks": [
+      "prefers-reduced-motion 停止环境、位移和弹簧动画。",
+      "prefers-reduced-transparency 使用不透明语义背景并禁用 backdrop-filter。",
+      "不支持 backdrop-filter 时 Top Edge Blur 使用语义背景渐隐。"
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Primary Glass Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "页面唯一主要动作。",
-      "html": "<button class=\"ds-button-primary\">确认操作</button>",
-      "css": ".ds-button-primary { min-height: 40px; border: 0; border-radius: 10px; padding: 0 16px; background: #18a874; color: #fff; font: 700 13px Inter, sans-serif; }"
+      "description": "Apple Blue 到 Indigo 的主操作；通过共享 shadcn-vue Button/AppButton 生成。",
+      "html": "<button class=\"app-button\">确认操作</button>",
+      "css": ".app-button { border-radius: 999px; background: linear-gradient(135deg,#007aff,#5856d6); color:#fff; box-shadow: var(--kg-shadow-glass); }"
     },
     {
-      "name": "Text Input",
-      "kind": "input",
-      "description": "搜索与表单输入。",
-      "html": "<input class=\"ds-input\" placeholder=\"输入内容\">",
-      "css": ".ds-input { min-height: 46px; border: 1px solid #dfe6ef; border-radius: 10px; padding: 0 14px; background: #fff; color: #111827; font: 400 13px Inter, sans-serif; } .ds-input:focus { border-color: #2f6fe4; outline: 3px solid rgba(47,111,228,.12); }"
-    },
-    {
-      "name": "Workspace Panel",
+      "name": "Glass Workspace",
       "kind": "card",
-      "refersTo": "workspace-panel",
-      "description": "表格、资源库、审核队列和详情的单层容器。",
-      "html": "<section class=\"ds-workspace\"><h2>工作区</h2><p>真实业务内容</p></section>",
-      "css": ".ds-workspace { border: 1px solid #dfe6ef; border-radius: 14px; padding: 20px; background: #fff; color: #111827; }"
+      "description": "任务区域的单层玻璃容器；内部分区只能使用透明背景和分隔线。",
+      "html": "<section class=\"kg-glass\"><h2>工作区</h2></section>",
+      "css": ".kg-glass { background: rgba(255,255,255,.58); backdrop-filter: blur(28px) saturate(180%); border-radius: 32px; box-shadow: var(--kg-shadow-glass); }"
     },
     {
-      "name": "Data Strip",
-      "kind": "custom",
-      "description": "替代统计卡片墙的横向数据带。",
-      "html": "<dl class=\"ds-data-strip\"><div><dt>课程资源</dt><dd>18</dd></div><div><dt>正式知识点</dt><dd>42</dd></div></dl>",
-      "css": ".ds-data-strip { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; border-block: 1px solid #dfe6ef; } .ds-data-strip div { display: flex; align-items: center; justify-content: space-between; padding: 16px; } .ds-data-strip div + div { border-left: 1px solid #dfe6ef; }"
+      "name": "Page Chrome",
+      "kind": "navigation",
+      "description": "左侧侧栏开关、中央紧凑标题、右侧搜索通知头像；打开搜索不改变页面宽度。",
+      "html": "<header class=\"page-chrome\"></header>",
+      "css": ".page-chrome { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "tabs",
+      "description": "shadcn-vue Tabs 上的 motion-v spring 滑块。",
+      "html": "<div data-slot=\"tabs-list\"></div>",
+      "css": "[data-slot=tabs-list] { border-radius: 999px; background: rgba(228,238,252,.72); }"
     }
   ],
   "narrative": {
-    "northStar": "课程操作台",
-    "overview": "高频、可信、中文优先的课程工作台。课程身份、下一步操作、业务流程和真实内容优先于装饰。",
-    "keyCharacteristics": ["紧凑页头", "横向数据带", "单层工作区", "课程隔离", "人工审核后入正式图谱"],
-    "rules": [
-      { "section": "Colors", "name": "Rare Accent", "body": "强调色只标记动作、状态和关系。" },
-      { "section": "Layout", "name": "Work Before Summary", "body": "统计不能比当前任务和真实内容更抢眼。" },
-      { "section": "Elevation & Depth", "name": "Flat Workspace", "body": "常驻工作区保持平面。" }
+    "northStar": "macOS Sequoia + visionOS 课程工作台",
+    "overview": "Light-first 中文课程工作台，以真实毛玻璃、连续圆角、蓝紫环境光和多层阴影建立层级，同时保持任务优先的信息结构。",
+    "keyCharacteristics": [
+      "纯 backdrop blur 玻璃材质",
+      "Apple Blue 与 Indigo 点缀",
+      "Large Title 到紧凑标题",
+      "1024px 侧栏抽屉断点",
+      "单层工作区",
+      "reduced motion/transparency 回退"
     ],
-    "dos": ["先展示当前课程、当前任务和下一步动作。", "使用真实状态、空态、错误态和权限状态。"],
-    "donts": ["不要使用卡片汤、重复标题和 KPI 卡片墙。", "不要把 AI 候选表现为正式知识。"]
+    "rules": [
+      {
+        "section": "Product",
+        "name": "Human Review Gate",
+        "body": "AI 只生成候选，人工审核后才进入正式图谱。"
+      },
+      {
+        "section": "Glass",
+        "name": "Material Not Overlay",
+        "body": "玻璃必须模糊后方内容，不能使用颜色遮罩冒充。"
+      },
+      {
+        "section": "Composition",
+        "name": "Single Surface",
+        "body": "外层工作区承载材质，内部结构使用留白和分隔线。"
+      }
+    ],
+    "dos": [
+      "使用共享 token 和 shadcn-vue primitives。",
+      "在 390/768/1024/1440px 验证真实业务路由。",
+      "保持中文界面、课程隔离和人工审核门禁。"
+    ],
+    "donts": [
+      "不要使用黑色硬边框、Card 套 Card 或平均权重 KPI 墙。",
+      "不要让搜索、Sheet 或 Dialog 导致页面横向偏移。",
+      "不要宣称尚未实现的暗色模式。"
+    ]
   }
 }
