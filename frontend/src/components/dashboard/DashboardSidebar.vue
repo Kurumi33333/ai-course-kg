@@ -64,7 +64,7 @@ const navItems = computed(() => [
   { title: '课程管理', to: '/courses', icon: IconListDetails },
   { title: '知识图谱', to: currentCourseRoute('/graph'), icon: IconChartBar },
   { title: '资源与抽取', to: currentCourseRoute('/resources'), icon: IconFolder },
-  { title: '审核中心', to: currentCourseRoute('/review'), icon: IconShieldCheck },
+  ...(props.admin ? [{ title: '审核中心', to: currentCourseRoute('/review'), icon: IconShieldCheck }] : []),
   { title: '学习路径', to: '/learning-path', icon: IconFileDescription },
 ])
 

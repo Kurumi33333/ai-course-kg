@@ -14,7 +14,7 @@ withDefaults(defineProps<{
 
 <template>
   <Empty
-    class="empty-state rounded-[var(--kg-radius-xl)] border border-dashed border-border bg-card/70"
+    class="empty-state"
     role="status"
     aria-live="polite"
   >

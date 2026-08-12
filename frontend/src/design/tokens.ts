@@ -150,3 +150,10 @@ export const pageChromeDesign = {
   edgeBlurMaskFadeOpacity: 0,
   edgeBlurReducedSolidStop: 65,
 } as const
+
+export const smoothCornerDesign = {
+  nativeShape: 'squircle',
+  cornerSmoothing: 0.8,
+  preserveSmoothing: true,
+  pillTolerancePx: 1,
+} as const

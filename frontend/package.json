@@ -26,6 +26,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dnd-kit-vue": "^0.0.2",
+    "figma-squircle": "^1.1.0",
     "motion-v": "^2.3.0",
     "pinia": "^3.0.4",
     "reka-ui": "^2.10.1",

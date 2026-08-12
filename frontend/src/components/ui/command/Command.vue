@@ -6,6 +6,7 @@ import { ListboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
 import { reactive, ref, watch } from "vue"
 import { cn } from "@/lib/utils"
 import { provideCommandContext } from "."
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = withDefaults(defineProps<ListboxRootProps & { class?: HTMLAttributes["class"] }>(), {
   modelValue: "",
@@ -79,6 +80,7 @@ provideCommandContext({
 
 <template>
   <ListboxRoot
+    v-smooth-corner
     data-slot="command"
     v-bind="forwarded"
     :class="cn('bg-popover text-popover-foreground flex h-full w-full flex-col overflow-hidden rounded-md', props.class)"

@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { TabsList } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = defineProps<TabsListProps & { class?: HTMLAttributes["class"] }>()
 
@@ -12,6 +13,7 @@ const delegatedProps = reactiveOmit(props, "class")
 
 <template>
   <TabsList
+    v-smooth-corner
     data-slot="tabs-list"
     v-bind="delegatedProps"
     :class="cn(

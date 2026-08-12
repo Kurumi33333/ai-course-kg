@@ -36,15 +36,70 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xs: var(--kg-apple-radius-compact);
+  --radius-sm: var(--kg-apple-radius-small);
+  --radius-md: var(--kg-apple-radius-control);
+  --radius-lg: var(--kg-apple-radius-large-control);
+  --radius-xl: var(--kg-apple-radius-surface);
+  --radius-2xl: var(--kg-apple-radius-floating);
+  --radius-3xl: var(--kg-apple-radius-large);
 }
 
 @layer base {
   * {
     border-color: var(--border);
+  }
+}
+
+/* Apple-style continuous corners for shared rectangular primitives. Pills and circles keep round geometry. */
+@supports (corner-shape: squircle) {
+  :where(
+    [data-slot="button"],
+    [data-slot="card"],
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="input-group"],
+    [data-slot="select-trigger"],
+    [data-slot="select-content"],
+    [data-slot="select-item"],
+    [data-slot="combobox-trigger"],
+    [data-slot="combobox-list"],
+    [data-slot="combobox-item"],
+    [data-slot="command"],
+    [data-slot="command-item"],
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="tooltip-content"],
+    [data-slot="alert"],
+    [data-slot="empty"],
+    [data-slot="toggle"],
+    [data-slot="toggle-group-item"],
+    [data-slot="checkbox"],
+    [data-slot="sidebar-input"],
+    [data-slot="sidebar-menu-button"],
+    [data-slot="sidebar-menu-sub-button"],
+    [data-slot="sidebar-menu-action"]
+  ) {
+    corner-shape: squircle;
+  }
+
+  :where(
+    [data-squircle-mode="excluded"],
+    [data-slot="avatar"],
+    [data-slot="badge"],
+    [data-slot="progress"],
+    [data-slot="progress-indicator"],
+    [data-slot="tabs-indicator"],
+    [data-slot="scroll-area-thumb"]
+  ) {
+    corner-shape: round;
   }
 }
 
@@ -84,7 +139,16 @@
   --chart-3: #d97706;
   --chart-4: #7c3aed;
   --chart-5: #dc2626;
-  --radius: 0.75rem;
+  --kg-apple-radius-compact: 0.75rem;
+  --kg-apple-radius-small: 0.875rem;
+  --kg-apple-radius-control: 1.25rem;
+  --kg-apple-radius-large-control: 1.5rem;
+  --kg-apple-radius-surface: 1.75rem;
+  --kg-apple-radius-floating: 2rem;
+  --kg-apple-radius-large: 2.25rem;
+  --kg-apple-radius-pill: 999px;
+  --kg-icon-tile-radius: var(--kg-apple-radius-small);
+  --radius: var(--kg-apple-radius-large-control);
   --sidebar-width: 15rem;
   --sidebar-width-icon: 56px;
   --kg-sidebar-width-icon: 56px;
@@ -132,11 +196,11 @@
   --kg-error-foreground: #c9363d;
   --kg-field-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.12);
   --kg-control-transition: 140ms ease;
-  --kg-radius-sm: 8px;
-  --kg-radius-md: 12px;
-  --kg-radius-lg: 16px;
-  --kg-radius-xl: 20px;
-  --kg-radius-2xl: 24px;
+  --kg-radius-sm: var(--kg-apple-radius-small);
+  --kg-radius-md: var(--kg-apple-radius-control);
+  --kg-radius-lg: var(--kg-apple-radius-large-control);
+  --kg-radius-xl: var(--kg-apple-radius-surface);
+  --kg-radius-2xl: var(--kg-apple-radius-floating);
   --kg-shadow-soft: 0 14px 34px rgba(31, 55, 88, 0.065);
   --kg-shadow-floating: 0 24px 60px rgba(31, 55, 88, 0.16);
   --kg-shadow-card: 0 2px 10px rgba(31, 55, 88, 0.045);
@@ -2849,7 +2913,7 @@ a { color: inherit; text-decoration: none; }
   --dashboard-reference-page-inset-start: 3.625rem;
   --dashboard-reference-page-inset-end: 2.3125rem;
   --dashboard-reference-content-max-width: 74rem;
-  --dashboard-reference-card-radius: 0.9375rem;
+  --dashboard-reference-card-radius: var(--kg-apple-radius-surface);
   --dashboard-reference-card-border: color-mix(in srgb, var(--primary) 11%, var(--border));
   --dashboard-reference-card-shadow: 0 1px 2px rgb(43 83 132 / 0.025), 0 12px 28px rgb(43 83 132 / 0.045);
   --dashboard-reference-divider: color-mix(in srgb, var(--primary) 12%, var(--border));
@@ -2872,6 +2936,15 @@ a { color: inherit; text-decoration: none; }
   --dashboard-reference-empty-copy-shift-y: 0.25rem;
   --dashboard-reference-empty-action-shift-y: 1.5rem;
   --dashboard-reference-metrics-shift-y: -0.625rem;
+  --dashboard-activity-tab-list-height: 2.5rem;
+  --dashboard-activity-tab-list-padding: 0.25rem;
+  --dashboard-activity-tab-list-gap: 0.125rem;
+  --dashboard-activity-tab-list-radius: 999px;
+  --dashboard-activity-tab-height: 2rem;
+  --dashboard-activity-tab-padding-inline: 1rem;
+  --dashboard-activity-tab-radius: 999px;
+  --dashboard-activity-tab-indicator-surface: color-mix(in srgb, var(--primary) 10%, white);
+  --dashboard-activity-tab-indicator-shadow: 0 2px 8px rgb(43 83 132 / 0.12);
   --app-sidebar-width: 15rem;
   --app-sidebar-width-icon: 3rem;
   --app-sidebar-width-mobile: min(22rem, 88vw);
@@ -2919,7 +2992,7 @@ a { color: inherit; text-decoration: none; }
 .app-shell[data-dashboard-01-business] .page-chrome-search,
 .app-shell[data-dashboard-01-business] .page-chrome-search-form {
   border: 1px solid transparent;
-  border-radius: 0.75rem;
+  border-radius: var(--kg-apple-radius-large-control);
   background: color-mix(in srgb, var(--background) var(--page-chrome-control-surface-strength), transparent);
   box-shadow: var(--page-chrome-control-shadow);
   font-size: 0.875rem;
@@ -3041,7 +3114,7 @@ a { color: inherit; text-decoration: none; }
   width: fit-content;
   padding: 0.375rem 0.625rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--kg-apple-radius-small);
   color: var(--muted-foreground);
   background: var(--muted);
   font-size: 0.875rem;
@@ -3184,7 +3257,7 @@ a { color: inherit; text-decoration: none; }
   margin-top: 2rem;
   justify-content: center;
   border: 0;
-  border-radius: 0.625rem;
+  border-radius: var(--kg-apple-radius-large-control);
   color: var(--primary-foreground);
   background: var(--primary);
   box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 20%, transparent);
@@ -3388,26 +3461,52 @@ a { color: inherit; text-decoration: none; }
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-list"] {
+  position: relative;
   width: fit-content;
-  min-height: 2.375rem;
-  padding: 0.125rem;
-  border: 1px solid var(--dashboard-reference-divider);
-  border-radius: 0.625rem;
-  background: var(--card);
+  min-height: var(--dashboard-activity-tab-list-height);
+  gap: var(--dashboard-activity-tab-list-gap);
+  padding: var(--dashboard-activity-tab-list-padding);
+  border: 0;
+  border-radius: var(--dashboard-activity-tab-list-radius);
+  background: var(--muted);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 54%, transparent);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-indicator"] {
+  position: absolute;
+  inset: var(--dashboard-activity-tab-list-padding) auto auto var(--reka-tabs-indicator-position);
+  z-index: 0;
+  width: var(--reka-tabs-indicator-size);
+  height: var(--reka-tabs-indicator-thickness);
+  border-radius: var(--dashboard-activity-tab-radius);
+  background: var(--dashboard-activity-tab-indicator-surface);
+  box-shadow: var(--dashboard-activity-tab-indicator-shadow);
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"] {
-  min-height: 2.125rem;
-  padding-inline: 1.125rem;
-  border-radius: 0.5rem;
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  min-height: var(--dashboard-activity-tab-height);
+  flex: 0 0 auto;
+  padding-inline: var(--dashboard-activity-tab-padding-inline);
+  border: 0;
+  border-radius: var(--dashboard-activity-tab-radius);
+  background: transparent;
   color: var(--muted-foreground);
   font-size: 0.875rem;
+  transition: color var(--page-chrome-control-transition-duration) ease;
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"][data-state="active"] {
   color: var(--primary);
-  background: var(--dashboard-reference-blue-soft);
+  background: transparent;
   box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs .dashboard-activity-tab-label {
+  position: relative;
+  z-index: 1;
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-content"] {
@@ -3607,8 +3706,8 @@ a { color: inherit; text-decoration: none; }
   --workspace-body-size: 13px;
   --workspace-caption-size: 11px;
   --workspace-copy-max: 68ch;
-  --workspace-panel-radius: 14px;
-  --workspace-control-radius: 10px;
+  --workspace-panel-radius: var(--kg-apple-radius-surface);
+  --workspace-control-radius: var(--kg-apple-radius-control);
   --workspace-border-width: 1px;
   --workspace-table-min-width: 720px;
   --workspace-detail-width: 340px;
@@ -4183,6 +4282,393 @@ body,
   }
 }
 
+/* Dashboard command center: one primary work surface, one activity surface. */
+:root {
+  --dashboard-command-radius: var(--kg-apple-radius-surface);
+  --dashboard-command-shadow: 0 18px 46px rgb(47 84 126 / 0.12), 0 3px 10px rgb(47 84 126 / 0.05);
+  --dashboard-command-grid: minmax(0, 1.36fr) minmax(20rem, 0.64fr);
+  --dashboard-command-primary-padding: 1.75rem 2rem 1.5rem;
+  --dashboard-command-action-padding: 1.75rem;
+  --dashboard-command-flow-padding: 1.25rem 2rem 1.375rem;
+  --dashboard-command-flow-grid: 13rem minmax(0, 1fr);
+  --dashboard-command-top-min-height: 14.5rem;
+  --dashboard-command-tablet-action-min-height: 12.5rem;
+  --dashboard-course-title-size: clamp(1.75rem, 2.25vw, 2.125rem);
+  --dashboard-course-title-line-gap: 0.75rem;
+  --dashboard-course-copy-gap: 0.625rem;
+  --dashboard-course-description-measure: 42rem;
+  --dashboard-course-metrics-gap: 0.625rem;
+  --dashboard-course-metric-icon-size: 2.375rem;
+  --dashboard-course-metric-icon-radius: var(--kg-apple-radius-small);
+  --dashboard-course-action-copy-measure: 18rem;
+  --dashboard-course-action-illustration-width: 10.5rem;
+  --dashboard-course-action-button-width: 9.5rem;
+  --dashboard-course-action-button-margin: 1.25rem;
+  --dashboard-section-gap: 1.25rem;
+  --dashboard-workflow-heading-gap: 0.375rem;
+  --dashboard-workflow-step-gap: 0.625rem;
+  --dashboard-workflow-copy-gap: 0.25rem;
+  --dashboard-activity-min-height-compact: 18rem;
+  --dashboard-activity-scroll-min-height-compact: 10.5rem;
+  --dashboard-activity-tab-count-size: 1.375rem;
+  --dashboard-activity-tab-count-gap: 0.375rem;
+  --dashboard-page-header-padding-top: 2rem;
+  --dashboard-page-header-padding-bottom: 0.875rem;
+  --dashboard-page-header-margin-bottom: 0.5rem;
+  --dashboard-mobile-section-padding: 1.25rem;
+  --dashboard-mobile-command-top-min-height: 0rem;
+  --dashboard-mobile-action-min-height: 11.5rem;
+  --dashboard-mobile-illustration-width: 8.5rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-system {
+  margin-bottom: var(--dashboard-page-header-margin-bottom);
+  padding: var(--dashboard-page-header-padding-top) 0 var(--dashboard-page-header-padding-bottom);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-workbench-grid {
+  gap: var(--dashboard-section-gap);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--dashboard-command-radius);
+  background: var(--card);
+  box-shadow: var(--dashboard-command-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus {
+  min-height: var(--dashboard-command-top-min-height);
+  grid-template-columns: var(--dashboard-command-grid);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-primary {
+  min-height: var(--dashboard-command-top-min-height);
+  padding: var(--dashboard-command-primary-padding);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-heading {
+  align-items: flex-start;
+  padding: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus-copy {
+  gap: var(--dashboard-course-copy-gap);
+  max-width: var(--dashboard-course-description-measure);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-course-title-line {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dashboard-course-title-line-gap);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus-title {
+  max-width: min(100%, var(--dashboard-course-description-measure));
+  margin: 0;
+  font-size: var(--dashboard-course-title-size);
+  letter-spacing: -0.035em;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus-code {
+  padding: 0.3125rem 0.625rem;
+  border-radius: var(--kg-apple-radius-small);
+  background: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus-description {
+  max-width: var(--dashboard-course-description-measure);
+  margin: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics {
+  gap: var(--dashboard-course-metrics-gap);
+  margin-top: 1.25rem;
+  transform: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics > div {
+  align-items: center;
+  gap: var(--dashboard-course-metrics-gap);
+  padding-inline: 0.625rem;
+  border: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics > div:first-child {
+  padding-left: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics > div:last-child {
+  padding-right: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics > div > svg {
+  width: var(--dashboard-course-metric-icon-size);
+  height: var(--dashboard-course-metric-icon-size);
+  flex: 0 0 var(--dashboard-course-metric-icon-size);
+  padding: 0.625rem;
+  border-radius: var(--dashboard-course-metric-icon-radius);
+  background: var(--dashboard-primary-soft);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics dd {
+  font-size: 1rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics dt {
+  font-size: 0.8125rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action {
+  min-height: var(--dashboard-command-top-min-height);
+  padding: var(--dashboard-command-action-padding);
+  border: 0;
+  border-left: var(--dashboard-border-width) solid var(--dashboard-divider);
+  background: var(--dashboard-primary-soft);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action-copy {
+  gap: var(--dashboard-course-copy-gap);
+  max-width: var(--dashboard-course-action-copy-measure);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action-copy h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.dashboard-course-action-prefix {
+  margin-right: 0.375rem;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action-formats {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus-action {
+  width: var(--dashboard-course-action-button-width);
+  margin-top: var(--dashboard-course-action-button-margin);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action-illustration {
+  right: 1rem;
+  bottom: 1rem;
+  width: var(--dashboard-course-action-illustration-width);
+  max-width: 48%;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--dashboard-command-flow-grid);
+  align-items: center;
+  gap: 1.5rem;
+  padding: var(--dashboard-command-flow-padding);
+  border: 0;
+  border-top: var(--dashboard-border-width) solid var(--dashboard-divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-header {
+  display: grid;
+  align-items: start;
+  justify-content: stretch;
+  gap: var(--dashboard-workflow-heading-gap);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-header p {
+  max-width: 13rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-list {
+  transform: none;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-step {
+  gap: var(--dashboard-workflow-step-gap);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-copy {
+  gap: var(--dashboard-workflow-copy-gap);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-copy strong {
+  font-size: 0.875rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-copy small {
+  font-size: 0.75rem;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-section {
+  min-height: var(--dashboard-activity-min-height-compact);
+  padding: var(--dashboard-activity-padding);
+  border: 0;
+  border-radius: var(--dashboard-command-radius);
+  background: var(--card);
+  box-shadow: var(--dashboard-command-shadow);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-scroll {
+  min-height: var(--dashboard-activity-scroll-min-height-compact);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"] {
+  gap: var(--dashboard-activity-tab-count-gap);
+}
+
+.dashboard-activity-tab-count {
+  min-width: var(--dashboard-activity-tab-count-size);
+  height: var(--dashboard-activity-tab-count-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--kg-apple-radius-pill);
+  color: currentColor;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-empty {
+  background: transparent;
+}
+
+@media (max-width: 1100px) {
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action {
+    min-height: var(--dashboard-command-tablet-action-min-height);
+    border-top: var(--dashboard-border-width) solid var(--dashboard-divider);
+    border-left: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-header p {
+    max-width: 40rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .page-header-system {
+    padding-top: 1.5rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-focus,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-primary {
+    min-height: var(--dashboard-mobile-command-top-min-height);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-primary,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-section {
+    padding: var(--dashboard-mobile-section-padding);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-heading {
+    flex-direction: row;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-heading > [data-slot="button"] {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics {
+    row-gap: 1rem;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-metrics > div {
+    padding-inline: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action {
+    min-height: var(--dashboard-mobile-action-min-height);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-course-action-illustration {
+    width: var(--dashboard-mobile-illustration-width);
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-step:nth-child(n + 3) {
+    border-top: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-copy strong,
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-command-center .dashboard-workflow-copy small {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-header {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-list"] {
+    width: 100%;
+  }
+
+  .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"] {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  }
+
+  .dashboard-activity-tab-count {
+    display: none;
+  }
+}
+
+/* Small icon tiles keep the compact continuous-corner proportion even as controls become softer. */
+:where(
+  .first-use-icon,
+  .recent-node-icon,
+  .course-library-icon,
+  .resource-file-icon,
+  .dashboard-task-icon,
+  .section-card-icon,
+  .dashboard-supporting-course-icon,
+  .dashboard-metric-icon,
+  .node-resource-icon
+) {
+  border-radius: var(--kg-icon-tile-radius);
+}
+
 /* dashboard-01 visual baseline: neutral surfaces, compact rhythm, restrained emphasis. */
 :root {
   --background: #f8f9fb;
@@ -4215,7 +4701,7 @@ body,
   --sidebar-accent-foreground: #003d9b;
   --sidebar-border: #e1e2e4;
   --sidebar-ring: #0052cc;
-  --radius: 0.5rem;
+  --radius: var(--kg-apple-radius-large-control);
   --sidebar-width: 15rem;
   --sidebar-width-icon: 3rem;
   --sidebar-width-mobile: min(15rem, 88vw);
@@ -4258,8 +4744,8 @@ body,
   --dashboard-page-padding-tablet: 1.5rem;
   --dashboard-page-padding-mobile: 1rem;
   --dashboard-page-gap: 1rem;
-  --dashboard-card-radius: 1rem;
-  --dashboard-control-radius: 0.75rem;
+  --dashboard-card-radius: var(--kg-apple-radius-surface);
+  --dashboard-control-radius: var(--kg-apple-radius-large-control);
   --dashboard-feature-min-height: 16.25rem;
   --dashboard-feature-padding: 1.75rem;
   --dashboard-tile-min-height: 5rem;
@@ -4371,11 +4857,11 @@ body,
   --kg-shadow-soft: 0 1px 2px rgb(25 28 30 / 0.04);
   --kg-shadow-card: 0 1px 2px rgb(25 28 30 / 0.04);
   --kg-shadow-floating: 0 8px 24px rgb(25 28 30 / 0.10);
-  --kg-radius-sm: 0.25rem;
-  --kg-radius-md: 0.375rem;
-  --kg-radius-lg: 0.5rem;
-  --kg-radius-xl: 0.625rem;
-  --kg-radius-2xl: 0.75rem;
+  --kg-radius-sm: var(--kg-apple-radius-small);
+  --kg-radius-md: var(--kg-apple-radius-control);
+  --kg-radius-lg: var(--kg-apple-radius-large-control);
+  --kg-radius-xl: var(--kg-apple-radius-surface);
+  --kg-radius-2xl: var(--kg-apple-radius-floating);
 }
 
 body {
@@ -4643,7 +5129,7 @@ body {
   --sidebar-accent-foreground: #18181b;
   --sidebar-border: #e4e4e7;
   --sidebar-ring: #a1a1aa;
-  --radius: 0.5rem;
+  --radius: var(--kg-apple-radius-large-control);
   --sidebar-width: 15rem;
   --sidebar-width-icon: 3rem;
   --sidebar-width-mobile: min(15rem, 88vw);
@@ -4672,7 +5158,7 @@ body {
 
 [data-slot="card"] {
   border-color: var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-xl);
   box-shadow: none;
 }
 
@@ -5247,12 +5733,14 @@ a.bg-primary,
   --chart-3: oklch(59.6% 0.145 163.225);
   --chart-4: oklch(50.8% 0.118 165.612);
   --chart-5: oklch(43.2% 0.095 166.913);
-  --radius: 0.625rem;
+  --radius: var(--kg-apple-radius-large-control);
 }
 
 html:has([data-reference-dashboard-01]),
 html:has([data-dashboard-01-business]) {
-  scrollbar-width: auto;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kg-scrollbar-thumb) var(--kg-scrollbar-track);
 }
 
 @media (min-width: 768px) {
@@ -5264,7 +5752,42 @@ html:has([data-dashboard-01-business]) {
 html:has([data-reference-dashboard-01])::-webkit-scrollbar,
 html:has([data-dashboard-01-business])::-webkit-scrollbar {
   display: initial;
-  width: 1rem;
+  width: var(--kg-scrollbar-width);
+  height: var(--kg-scrollbar-width);
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-track,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-track,
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-track-piece,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-track-piece {
+  background: var(--kg-scrollbar-track);
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-thumb {
+  min-height: var(--kg-scrollbar-thumb-min-size);
+  border: var(--kg-scrollbar-thumb-inset) solid transparent;
+  border-radius: var(--kg-scrollbar-radius);
+  background: var(--kg-scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb:hover,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-thumb:hover {
+  background: var(--kg-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-button,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-corner,
+html:has([data-dashboard-01-business])::-webkit-scrollbar-corner {
+  background: var(--kg-scrollbar-track);
 }
 
 @media (max-width: 767px) {
@@ -5324,7 +5847,7 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 .profile-account-panel,
 .node-learning-section {
   border-color: var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-xl);
   background: var(--card);
   box-shadow: none;
 }
@@ -7600,6 +8123,13 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   --page-edge-blur-opacity-max: 1;
   --page-edge-fallback-strength: 84%;
   --page-edge-reduced-solid-stop: 65%;
+  --kg-scrollbar-width: 0.75rem;
+  --kg-scrollbar-thumb-inset: 0.1875rem;
+  --kg-scrollbar-thumb-min-size: 2.5rem;
+  --kg-scrollbar-radius: var(--kg-apple-radius-pill);
+  --kg-scrollbar-track: transparent;
+  --kg-scrollbar-thumb: color-mix(in srgb, var(--primary) 30%, transparent);
+  --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--primary) 46%, transparent);
 }
 
 /* The registered control surface lets Chrome interpolate its scroll-linked translucency. */
@@ -7703,7 +8233,7 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   align-items: center;
   gap: var(--page-chrome-control-gap);
   padding-inline: var(--page-chrome-search-padding);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .page-chrome-search-form:hover {
@@ -7711,7 +8241,7 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 }
 
 .page-chrome-search-form:focus-within {
-  box-shadow: var(--page-chrome-search-focus-ring), var(--kg-shadow-card);
+  box-shadow: var(--page-chrome-search-focus-ring), var(--page-chrome-control-shadow);
 }
 
 .page-chrome-search-icon {
@@ -7895,7 +8425,7 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
   }
 
   .page-chrome[data-scrolled='true'] .page-chrome-search-form:focus-within {
-    box-shadow: var(--page-chrome-search-focus-ring), var(--kg-shadow-card);
+    box-shadow: var(--page-chrome-search-focus-ring), var(--page-chrome-control-scrolled-shadow);
   }
 
   .top-edge-blur[data-active='true'] {

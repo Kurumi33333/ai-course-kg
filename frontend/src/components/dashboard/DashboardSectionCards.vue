@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { DashboardMetricItem } from '../../types'
 
 const props = defineProps<{
@@ -44,11 +45,12 @@ const activeStep = computed(() => {
 
 <template>
   <section
+    v-smooth-corner
     class="dashboard-workflow"
     :aria-label="ariaLabel"
   >
     <header class="dashboard-workflow-header">
-      <h2>课程建设链路</h2>
+      <h2>建设进度</h2>
       <p>AI 仅生成候选；人工审核通过后，知识才进入正式图谱。</p>
     </header>
     <ol class="dashboard-workflow-list">
@@ -57,13 +59,14 @@ const activeStep = computed(() => {
         :key="step.label"
         class="dashboard-workflow-step"
         :data-active="index + 1 === activeStep"
+        :aria-current="index + 1 === activeStep ? 'step' : undefined"
       >
         <div class="dashboard-workflow-track">
           <span class="dashboard-workflow-index">{{ index + 1 }}</span>
           <span
             v-if="index < steps.length - 1"
             class="dashboard-workflow-connector"
-            :data-complete="index + 1 <= activeStep"
+            :data-complete="index + 1 < activeStep"
           />
         </div>
         <div class="dashboard-workflow-copy">

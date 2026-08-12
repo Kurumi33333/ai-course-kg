@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAttrs } from 'vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import Pressable from '../motion/Pressable.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -13,6 +14,7 @@ const attrs = useAttrs()
     :mode="mode || 'button'"
   >
     <button
+      v-smooth-corner
       v-bind="attrs"
       type="button"
       :aria-label="label"

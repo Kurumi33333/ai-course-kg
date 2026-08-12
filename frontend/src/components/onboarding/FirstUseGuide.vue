@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppActionLink from '../primitives/AppActionLink.vue'
 import AppIcon from '../primitives/AppIcon.vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 
 defineProps<{ admin?: boolean }>()
 
@@ -12,7 +13,10 @@ const steps = [
 </script>
 
 <template>
-  <section class="first-use-guide">
+  <section
+    v-smooth-corner
+    class="first-use-guide"
+  >
     <header>
       <div>
         <h2>{{ admin ? '从创建第一门课程开始' : '从选择一门课程开始' }}</h2>

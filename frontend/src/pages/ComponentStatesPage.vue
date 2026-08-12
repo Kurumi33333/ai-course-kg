@@ -11,6 +11,7 @@ import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Checkbox } from '../components/ui/checkbox'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
+import { vSmoothCorner } from '../directives/smoothCorner'
 
 const activeTab = ref('tab-1')
 const inputValue = ref('')
@@ -55,7 +56,10 @@ const buttonStates = [
       </header>
 
       <div class="component-states-grid">
-        <section class="component-state-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
           <h2>1. 按钮 Buttons</h2>
           <div class="component-state-button-matrix">
             <span class="component-state-matrix-label">状态</span>
@@ -84,7 +88,10 @@ const buttonStates = [
           <small class="component-state-note">默认、悬停、按下、焦点、加载、禁用、错误和选中状态共用同一套 AppButton 语义。</small>
         </section>
 
-        <section class="component-state-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
           <h2>2. 标签页 Tabs</h2>
           <div class="component-state-tab-matrix">
             <span class="component-state-matrix-label">默认</span>
@@ -200,7 +207,10 @@ const buttonStates = [
           <small class="component-state-note">当前状态：{{ activeTab }}；Tab 可切换，Enter / Space 激活。</small>
         </section>
 
-        <section class="component-state-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
           <h2>3. 状态标签 Badges</h2>
           <div class="component-state-badges">
             <StatusBadge
@@ -226,7 +236,10 @@ const buttonStates = [
           </div>
         </section>
 
-        <section class="component-state-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
           <h2>4. 输入框 Inputs</h2>
           <div class="component-state-form-grid">
             <AppFormField
@@ -257,7 +270,10 @@ const buttonStates = [
           </div>
         </section>
 
-        <section class="component-state-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
           <h2>5. 提示信息 Alerts</h2>
           <div class="component-state-alerts">
             <div class="component-alert success">
@@ -282,7 +298,10 @@ const buttonStates = [
           </div>
         </section>
 
-        <section class="component-state-panel component-state-empty-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel component-state-empty-panel"
+        >
           <h2>6. 空状态 Empty States</h2>
           <div class="component-state-empty-grid">
             <EmptyState
@@ -315,7 +334,10 @@ const buttonStates = [
           </div>
         </section>
 
-        <section class="component-state-panel component-state-sheet-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel component-state-sheet-panel"
+        >
           <h2>7. 弹窗 / 抽屉 Sheet / Dialog</h2>
           <div class="component-state-dialog-preview">
             <AppFormField
@@ -339,7 +361,10 @@ const buttonStates = [
           </div>
         </section>
 
-        <section class="component-state-panel component-state-list-panel">
+        <section
+          v-smooth-corner
+          class="component-state-panel component-state-list-panel"
+        >
           <h2>8. 列表状态 List States</h2>
           <div class="component-state-list">
             <label

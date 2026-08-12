@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import AppIcon from '../primitives/AppIcon.vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { Course, DashboardNextAction } from '../../types'
 
 const props = defineProps<{
@@ -47,22 +48,24 @@ const showResourceFormats = computed(() => props.nextAction.label === '上传第
 
 <template>
   <section
+    v-smooth-corner
     class="dashboard-course-focus"
     aria-labelledby="dashboard-course-overview-title"
   >
     <div class="dashboard-course-primary">
       <header class="dashboard-course-heading">
         <div class="dashboard-course-focus-copy">
-          <span class="dashboard-course-focus-kicker">当前课程</span>
-          <h2
-            id="dashboard-course-overview-title"
-            class="dashboard-course-focus-title"
-          >
-            {{ props.course.name }}
-          </h2>
-          <span class="dashboard-course-focus-code">
-            {{ props.course.code || '课程空间' }}
-          </span>
+          <div class="dashboard-course-title-line">
+            <h2
+              id="dashboard-course-overview-title"
+              class="dashboard-course-focus-title"
+            >
+              {{ props.course.name }}
+            </h2>
+            <span class="dashboard-course-focus-code">
+              {{ props.course.code || '课程空间' }}
+            </span>
+          </div>
           <p class="dashboard-course-focus-description">
             {{ props.course.description || '从课程资料开始，逐步构建可靠、可追溯的知识图谱。' }}
           </p>
@@ -117,8 +120,10 @@ const showResourceFormats = computed(() => props.nextAction.label === '上传第
       :data-tone="props.nextAction.tone"
     >
       <div class="dashboard-course-action-copy">
-        <span class="dashboard-course-action-kicker">下一步</span>
-        <h3>{{ actionHeading }}</h3>
+        <h3>
+          <span class="dashboard-course-action-prefix">下一步</span>
+          {{ actionHeading }}
+        </h3>
         <p>{{ actionDescription }}</p>
         <span
           v-if="showResourceFormats"

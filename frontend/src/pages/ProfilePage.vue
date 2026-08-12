@@ -10,6 +10,7 @@ import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 
 const auth = useAuthStore()
@@ -50,7 +51,10 @@ function logout() {
           </template>
         </PageHeader>
 
-        <section class="profile-account-panel">
+        <section
+          v-smooth-corner
+          class="profile-account-panel"
+        >
           <header class="profile-account-identity">
             <AppAvatar :name="auth.user?.username || '未登录用户'" />
             <div>

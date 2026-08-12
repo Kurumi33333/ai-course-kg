@@ -2,7 +2,14 @@
 import type { DropdownMenuRootEmits, DropdownMenuRootProps } from "reka-ui"
 import { DropdownMenuRoot, useForwardPropsEmits } from "reka-ui"
 
-const props = defineProps<DropdownMenuRootProps>()
+// Workspace menus must not lock page scroll: Reka's modal menu removes the
+// scrollbar and compensates with body padding, which shifts the whole shell.
+const props = withDefaults(
+  defineProps<DropdownMenuRootProps>(),
+  {
+    modal: false,
+  },
+)
 const emits = defineEmits<DropdownMenuRootEmits>()
 
 const forwarded = useForwardPropsEmits(props, emits)

@@ -3,6 +3,7 @@ import type { PrimitiveProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import type { ButtonVariants } from '.'
 import { Primitive } from 'reka-ui'
+import { vSmoothCorner } from '@/directives/smoothCorner'
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '.'
 
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 <template>
   <Primitive
+    v-smooth-corner
     data-slot="button"
     :data-variant="variant"
     :data-size="size"

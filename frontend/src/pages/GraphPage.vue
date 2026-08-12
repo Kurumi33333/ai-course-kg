@@ -14,6 +14,7 @@ import AppIconButton from '../components/primitives/AppIconButton.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { Button } from '../components/ui/button'
 import { Checkbox } from '../components/ui/checkbox'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
@@ -246,6 +247,7 @@ onBeforeUnmount(() => {
         <section
           v-else
           ref="graphShell"
+          v-smooth-corner
           class="graph-workspace"
         >
           <div class="graph-command-bar">
@@ -488,6 +490,7 @@ onBeforeUnmount(() => {
               </template>
             </div>
             <aside
+              v-smooth-corner
               class="graph-node-detail-panel"
               aria-label="节点详情"
             >

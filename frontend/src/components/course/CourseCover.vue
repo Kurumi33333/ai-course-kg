@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Course } from '../../types'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 import AppIcon from '../primitives/AppIcon.vue'
 
 const props = defineProps<{ course: Course }>()
@@ -38,6 +39,7 @@ watch(
 
 <template>
   <span
+    v-smooth-corner
     class="course-cover"
     aria-hidden="true"
   >

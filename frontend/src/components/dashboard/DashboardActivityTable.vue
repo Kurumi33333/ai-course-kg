@@ -1,44 +1,72 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { motion } from 'motion-v'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import AppIcon from '../primitives/AppIcon.vue'
+import { useReducedMotion } from '../../composables/useReducedMotion'
+import { motionTokens } from '../../design/motion'
 import { resolveDashboardActivityTab, resolveDashboardNodeEmptyState } from '../../lib/dashboardState'
 import type { ExtractionTask, GraphNode } from '../../types'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 
 const props = defineProps<{
   nodes: GraphNode[]
   tasks: ExtractionTask[]
   courseId: number
   courseNodeCount: number
+  courseResourceCount: number
+  canReview: boolean
 }>()
 
 const router = useRouter()
-const activeTab = ref<'nodes' | 'tasks' | 'activity'>('nodes')
+const activeTab = ref<'nodes' | 'tasks'>('nodes')
+const reducedMotion = useReducedMotion()
+const tabIndicatorTransition = computed(() => reducedMotion.value
+  ? { duration: motionTokens.duration.fast, ease: motionTokens.easing.standard }
+  : motionTokens.spring.pill)
 
 const allLink = computed(() => {
-  if (activeTab.value === 'nodes') return `/courses/${props.courseId}/graph`
-  if (activeTab.value === 'tasks') return `/courses/${props.courseId}/extraction`
-  return `/courses/${props.courseId}/resources`
+  if (activeTab.value === 'tasks' || props.courseNodeCount === 0) return `/courses/${props.courseId}/extraction`
+  return `/courses/${props.courseId}/graph`
+})
+const allLabel = computed(() => {
+  if (activeTab.value === 'tasks' || props.courseNodeCount === 0) return '查看抽取任务'
+  return '打开知识图谱'
 })
 
 const nodeEmptyState = computed(() => resolveDashboardNodeEmptyState(props.courseNodeCount))
 const nodeEmptyTitle = computed(() => nodeEmptyState.value.title)
 const nodeEmptyDescription = computed(() => nodeEmptyState.value.description)
 const nodeEmptyAction = computed(() => nodeEmptyState.value.action)
-const isFreshCourse = computed(() => props.courseNodeCount === 0 && props.nodes.length === 0 && props.tasks.length === 0)
+const isFreshCourse = computed(() => (
+  props.courseResourceCount === 0
+  && props.courseNodeCount === 0
+  && props.nodes.length === 0
+  && props.tasks.length === 0
+))
+const hasResourcesWithoutKnowledge = computed(() => props.courseResourceCount > 0 && props.courseNodeCount === 0)
 const displayedNodeEmptyTitle = computed(() => isFreshCourse.value
-  ? '上传第一份课程资料后，这里会显示知识建设动态与任务进度'
+  ? '课程动态从第一份资料开始'
+  : hasResourcesWithoutKnowledge.value
+    ? '等待第一个正式知识点'
   : nodeEmptyTitle.value)
 const displayedNodeEmptyDescription = computed(() => isFreshCourse.value
-  ? '支持 PDF、DOCX、TXT'
+  ? '上传 PDF、DOCX 或 TXT 后，这里会显示知识点、任务与审核进度。'
+  : hasResourcesWithoutKnowledge.value
+    ? '从现有资源发起抽取，并完成候选审核后，知识点会显示在这里。'
   : nodeEmptyDescription.value)
+const displayedNodeEmptyAction = computed(() => hasResourcesWithoutKnowledge.value
+  ? '查看抽取任务'
+  : nodeEmptyAction.value)
 const nodeEmptyLink = computed(() => props.courseNodeCount > 0
   ? `/courses/${props.courseId}/graph`
-  : `/courses/${props.courseId}/resources`)
+  : props.courseResourceCount > 0
+    ? `/courses/${props.courseId}/extraction`
+    : `/courses/${props.courseId}/resources`)
 
 watch(
   () => [props.tasks.length, props.nodes.length],
@@ -61,7 +89,11 @@ function taskStatus(task: ExtractionTask) {
 }
 
 function taskAction(task: ExtractionTask) {
-  if (task.status === 'completed' && (task.pending_candidate_node_count || task.pending_candidate_relation_count)) {
+  if (
+    props.canReview
+    && task.status === 'completed'
+    && (task.pending_candidate_node_count || task.pending_candidate_relation_count)
+  ) {
     return `/courses/${task.course_id}/review/${task.id}`
   }
   return `/courses/${task.course_id}/extraction`
@@ -70,6 +102,7 @@ function taskAction(task: ExtractionTask) {
 
 <template>
   <section
+    v-smooth-corner
     class="dashboard-activity-section"
     aria-labelledby="dashboard-activity-title"
   >
@@ -78,11 +111,12 @@ function taskAction(task: ExtractionTask) {
         课程动态
       </h2>
       <Button
+        v-if="!isFreshCourse"
         variant="ghost"
         size="sm"
         @click="go(allLink)"
       >
-        查看全部
+        {{ allLabel }}
         <AppIcon
           name="arrowUpRight"
           data-icon="inline-end"
@@ -95,22 +129,38 @@ function taskAction(task: ExtractionTask) {
         v-model="activeTab"
         class="min-w-0"
       >
-        <TabsList>
+        <TabsList class="dashboard-activity-tabs-list">
           <TabsTrigger
             value="nodes"
-            :aria-label="`知识点概览 ${props.nodes.length}`"
+            class="dashboard-activity-tab"
+            :aria-label="`知识点概览 ${props.courseNodeCount}`"
           >
-            知识点概览
+            <span class="dashboard-activity-tab-label">知识点概览</span>
+            <span
+              class="dashboard-activity-tab-count"
+              aria-hidden="true"
+            >{{ props.courseNodeCount }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="tasks"
+            class="dashboard-activity-tab"
             :aria-label="`待处理任务 ${props.tasks.length}`"
           >
-            待处理任务
+            <span class="dashboard-activity-tab-label">待处理任务</span>
+            <span
+              class="dashboard-activity-tab-count"
+              aria-hidden="true"
+            >{{ props.tasks.length }}</span>
           </TabsTrigger>
-          <TabsTrigger value="activity">
-            最近活动
-          </TabsTrigger>
+          <TabsIndicator as-child>
+            <motion.span
+              class="dashboard-activity-tab-indicator"
+              aria-hidden="true"
+              :initial="false"
+              layout
+              :transition="tabIndicatorTransition"
+            />
+          </TabsIndicator>
         </TabsList>
 
         <TabsContent
@@ -177,12 +227,13 @@ function taskAction(task: ExtractionTask) {
                     <EmptyDescription>{{ displayedNodeEmptyDescription }}</EmptyDescription>
                   </EmptyHeader>
                   <Button
+                    v-if="!isFreshCourse"
                     as-child
                     variant="secondary"
                     size="sm"
                   >
                     <RouterLink :to="nodeEmptyLink">
-                      {{ nodeEmptyAction }}
+                      {{ displayedNodeEmptyAction }}
                     </RouterLink>
                   </Button>
                 </div>
@@ -229,7 +280,7 @@ function taskAction(task: ExtractionTask) {
                       aria-label="查看抽取任务"
                       @click="go(taskAction(task))"
                     >
-                      {{ taskStatus(task) === '待审核' ? '进入 Review' : '查看任务' }}
+                      {{ props.canReview && taskStatus(task) === '待审核' ? '进入 Review' : '查看抽取任务' }}
                       <AppIcon
                         name="arrowUpRight"
                         data-icon="inline-end"
@@ -251,6 +302,7 @@ function taskAction(task: ExtractionTask) {
                 <EmptyDescription>从课程资源发起抽取后，任务状态会显示在这里。</EmptyDescription>
               </EmptyHeader>
               <Button
+                v-if="!isFreshCourse"
                 as-child
                 variant="secondary"
                 size="sm"
@@ -259,20 +311,6 @@ function taskAction(task: ExtractionTask) {
                   查看课程资源
                 </RouterLink>
               </Button>
-            </Empty>
-          </div>
-        </TabsContent>
-
-        <TabsContent
-          value="activity"
-          class="mt-3 min-w-0"
-        >
-          <div class="dashboard-activity-scroll">
-            <Empty class="dashboard-activity-empty">
-              <EmptyHeader>
-                <EmptyTitle>暂无最近活动</EmptyTitle>
-                <EmptyDescription>上传资源或完成审核后，最近活动会显示在这里。</EmptyDescription>
-              </EmptyHeader>
             </Empty>
           </div>
         </TabsContent>

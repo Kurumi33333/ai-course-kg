@@ -8,6 +8,7 @@ import {
   useForwardPropsEmits,
 } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 defineOptions({
   inheritAttrs: false,
@@ -30,6 +31,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 <template>
   <PopoverPortal>
     <PopoverContent
+      v-smooth-corner
       data-slot="popover-content"
       v-bind="{ ...$attrs, ...forwarded }"
       :class="

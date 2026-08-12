@@ -17,6 +17,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Card, CardContent, CardFooter, CardHeader } from '../components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { uiConfig } from '../design/tokens'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import type { User } from '../types'
 
@@ -135,6 +136,7 @@ onMounted(load)
         </PageHeader>
 
         <section
+          v-smooth-corner
           class="users-summary-strip"
           aria-label="用户概览"
         >

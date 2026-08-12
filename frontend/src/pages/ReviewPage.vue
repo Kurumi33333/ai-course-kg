@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Progress } from '../components/ui/progress'
 import { useReviewQueue } from '../composables/useReviewQueue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import {
   candidateNodeTypes as nodeTypes,
   candidateRelationTypes as relationTypes,
@@ -103,6 +104,7 @@ function handleStatusTab(value: unknown) {
         </PageHeader>
 
         <section
+          v-smooth-corner
           class="review-progress-panel"
           aria-label="当前审核进度"
         >
@@ -145,7 +147,10 @@ function handleStatusTab(value: unknown) {
           </span>
         </div>
         <div class="review-workspace-grid">
-          <section class="review-workspace">
+          <section
+            v-smooth-corner
+            class="review-workspace"
+          >
             <div class="review-command-bar">
               <div>
                 <span class="section-eyebrow">当前队列</span>
@@ -323,6 +328,7 @@ function handleStatusTab(value: unknown) {
           </section>
 
           <aside
+            v-smooth-corner
             class="review-detail-panel"
             aria-label="候选详情"
           >
