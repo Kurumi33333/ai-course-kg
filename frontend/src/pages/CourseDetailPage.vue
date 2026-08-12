@@ -17,7 +17,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
-import SectionCards from '../components/app/SectionCards.vue'
+import InlineMetrics from '../components/app/InlineMetrics.vue'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import { openUrlInNewTab } from '../lib/open-url'
@@ -389,7 +389,10 @@ onUnmounted(() => {
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer class="course-detail-page">
+      <PageContainer
+        class="course-detail-page"
+        :data-section="activeSection"
+      >
         <PageHeader
           :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
           :title="courseStore.currentCourse?.name || '课程详情'"
@@ -415,25 +418,28 @@ onUnmounted(() => {
           </template>
         </PageHeader>
 
-        <CourseWorkflowNav
-          :course-id="courseId"
-          :active="activeSection"
-          :resource-count="resourceTotal"
-          :node-count="courseStore.currentCourse?.node_count || 0"
-        />
-
-        <SectionCards
+        <section
           v-if="courseStore.currentCourse"
-          class="course-detail-stats"
-          :items="[
-            { icon: 'resource', label: '资源', value: courseStore.currentCourse.resource_count, tone: 'primary' },
-            { icon: 'relation', label: '知识点', value: courseStore.currentCourse.node_count, tone: 'success' },
-            { icon: 'link', label: '关系', value: courseStore.currentCourse.relation_count, tone: 'violet' },
-            { icon: 'check', label: '本页可抽取资源', value: resourceSummary.ready, tone: 'warning' },
-            { icon: 'extraction', label: '本页抽取任务', value: taskSummary.total, tone: 'primary' },
-          ]"
-          label="课程统计"
-        />
+          v-smooth-corner
+          class="course-context-deck"
+        >
+          <CourseWorkflowNav
+            :course-id="courseId"
+            :active="activeSection"
+            :resource-count="resourceTotal"
+            :node-count="courseStore.currentCourse.node_count"
+          />
+          <InlineMetrics
+            :items="[
+              { icon: 'resource', label: '资源', value: courseStore.currentCourse.resource_count },
+              { icon: 'relation', label: '知识点', value: courseStore.currentCourse.node_count },
+              { icon: 'link', label: '关系', value: courseStore.currentCourse.relation_count },
+              { icon: 'check', label: '可抽取', value: resourceSummary.ready },
+              { icon: 'extraction', label: '抽取任务', value: taskSummary.total },
+            ]"
+            label="课程统计"
+          />
+        </section>
 
         <ErrorState
           v-if="loadError"
@@ -455,7 +461,6 @@ onUnmounted(() => {
             >
               <header class="resource-workspace-header">
                 <div>
-                  <span class="panel-kicker">资源库</span>
                   <h2>课程资料</h2>
                   <p>可上传并解析 TXT、DOCX、PDF；网页、PPTX、视频作为参考资源打开，不参与当前智能抽取。</p>
                 </div>
@@ -531,7 +536,7 @@ onUnmounted(() => {
               class="extraction-workspace"
             >
               <header class="resource-workspace-header">
-                <div><span class="panel-kicker">任务中心</span><h2>抽取任务</h2><p>查看处理状态，并进入 Review 确认知识点和关系。</p></div>
+                <div><h2>抽取任务</h2><p>查看处理状态，并进入 Review 确认知识点和关系。</p></div>
                 <div
                   class="resource-summary"
                   aria-label="任务概览"

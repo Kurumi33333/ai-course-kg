@@ -109,7 +109,6 @@ function handleStatusTab(value: unknown) {
           aria-label="当前审核进度"
         >
           <div class="review-progress-copy">
-            <span class="section-eyebrow">{{ kindLabel }}</span>
             <strong>{{ counts.pending }} 条待处理</strong>
             <small>已完成 {{ reviewedCount }} / {{ reviewTotal }} 条</small>
           </div>
@@ -153,7 +152,6 @@ function handleStatusTab(value: unknown) {
           >
             <div class="review-command-bar">
               <div>
-                <span class="section-eyebrow">当前队列</span>
                 <h2>{{ status === 'pending' ? '逐条确认候选内容' : `${statuses.find((item) => item.value === status)?.label}记录` }}</h2>
                 <small v-if="status === 'pending'">建议先处理高置信内容，详情中可核对原文证据。</small>
               </div>
@@ -215,7 +213,7 @@ function handleStatusTab(value: unknown) {
             <template v-else>
               <div class="review-table-scroll">
                 <Table class="review-table">
-                  <TableHeader>
+                  <TableHeader class="review-table-header">
                     <TableRow>
                       <TableHead>
                         候选内容
@@ -334,7 +332,6 @@ function handleStatusTab(value: unknown) {
           >
             <header class="review-detail-header">
               <div>
-                <span class="section-eyebrow">候选详情</span>
                 <h2>{{ editingNode ? '编辑候选知识点' : editingRelation ? '编辑候选关系' : '选择一条记录' }}</h2>
                 <p>核对证据并修正字段，保存后才会写入正式知识图谱。</p>
               </div>

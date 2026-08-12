@@ -11,6 +11,7 @@ import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
+import InlineMetrics from '../components/app/InlineMetrics.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -230,23 +231,21 @@ onBeforeUnmount(() => {
         <template v-else>
           <section
             v-smooth-corner
-            class="path-progress-panel"
-            aria-label="学习进度"
+            class="path-overview"
           >
             <div class="path-progress-copy">
               <strong>学习顺序已生成，共 {{ pathNodes.length }} 步</strong>
               <small>路径仅依据正式图谱中的前置关系生成，不虚构完成度。</small>
             </div>
-          </section>
-          <section
-            v-smooth-corner
-            class="path-meta-strip"
-            aria-label="路径概览"
-          >
-            <div><AppIcon name="path" /><span><strong>{{ pathNodes.length }} 步</strong><small>推荐顺序</small></span></div>
-            <div><AppIcon name="relation" /><span><strong>{{ prerequisiteCount }} 个</strong><small>前置知识点</small></span></div>
-            <div><AppIcon name="book" /><span><strong>{{ chapterCount }} 章</strong><small>涉及范围</small></span></div>
-            <div><AppIcon name="target" /><span><strong>{{ targetNode?.type }}</strong><small>目标类型</small></span></div>
+            <InlineMetrics
+              :items="[
+                { icon: 'path', label: '推荐顺序', value: `${pathNodes.length} 步` },
+                { icon: 'relation', label: '前置知识点', value: `${prerequisiteCount} 个` },
+                { icon: 'book', label: '涉及范围', value: `${chapterCount} 章` },
+                { icon: 'target', label: '目标类型', value: targetNode?.type || '—' },
+              ]"
+              label="路径概览"
+            />
           </section>
 
           <div class="path-workspace-grid">

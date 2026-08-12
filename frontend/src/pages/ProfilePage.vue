@@ -55,7 +55,7 @@ function logout() {
           v-smooth-corner
           class="profile-account-panel"
         >
-          <header class="profile-account-identity">
+          <aside class="profile-account-identity">
             <AppAvatar :name="auth.user?.username || '未登录用户'" />
             <div>
               <span class="profile-role-label">{{ roleLabel }}</span>
@@ -63,9 +63,12 @@ function logout() {
               <p>{{ auth.user?.email || '未绑定邮箱' }}</p>
             </div>
             <span class="profile-account-status"><i />{{ statusLabel }}</span>
-          </header>
+            <p class="profile-account-summary">
+              {{ permissionDescription }}
+            </p>
+          </aside>
 
-          <div class="profile-account-sections">
+          <div class="profile-settings-stack">
             <section class="profile-settings-section">
               <div class="profile-panel-header">
                 <div><h2>账号信息</h2></div>
@@ -105,21 +108,21 @@ function logout() {
                 /></span>
               </AppCardLink>
             </section>
-          </div>
 
-          <footer class="profile-session-panel">
-            <div>
-              <h2>退出当前设备</h2>
-              <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
-            </div>
-            <AppButton
-              icon="logout"
-              variant="danger-outline"
-              @click="logout"
-            >
-              退出登录
-            </AppButton>
-          </footer>
+            <footer class="profile-session-panel">
+              <div>
+                <h2>退出当前设备</h2>
+                <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
+              </div>
+              <AppButton
+                icon="logout"
+                variant="danger-outline"
+                @click="logout"
+              >
+                退出登录
+              </AppButton>
+            </footer>
+          </div>
         </section>
       </PageContainer>
     </MotionPage>
