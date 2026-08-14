@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { courseApi, extractionApi, resourceApi, reviewApi } from '../api'
+import { courseApi, resourceApi, reviewApi } from '../api'
 import { errorText } from '../api/client'
 import { uiConfig } from '../design/tokens'
 import {
@@ -21,22 +21,30 @@ import type {
   CandidateNode,
   CandidateRelation,
   Course,
+  ExtractionTask,
   Resource,
 } from '../types'
 import { useCandidateReviewEditor } from './useCandidateReviewEditor'
+
+function routeTaskId(value: unknown) {
+  const id = Number(value)
+  return Number.isInteger(id) && id > 0 ? id : null
+}
 
 export function useReviewQueue() {
   const route = useRoute()
   const router = useRouter()
   const courseId = Number(route.params.courseId)
-  const taskId = ref<number | null>(Number(route.params.taskId) > 0 ? Number(route.params.taskId) : null)
+  const taskId = ref<number | null>(routeTaskId(route.params.taskId))
   const pageSize = uiConfig.reviewPageSize
 
   const course = ref<Course | null>(null)
   const resources = ref<Resource[]>([])
+  const tasks = ref<ExtractionTask[]>([])
   const nodes = ref<CandidateNode[]>([])
   const relations = ref<CandidateRelation[]>([])
   const counts = ref<Record<ReviewStatus, number>>({ pending: 0, accepted: 0, rejected: 0 })
+  const overallCounts = ref<Record<ReviewStatus, number>>({ pending: 0, accepted: 0, rejected: 0 })
   const status = ref<ReviewStatus>('pending')
   const kind = ref<ReviewKind>('nodes')
   const page = ref(1)
@@ -56,17 +64,18 @@ export function useReviewQueue() {
     resources.value.map((resource) => [resource.id, resource.original_filename]),
   ))
   const kindLabel = computed(() => kind.value === 'nodes' ? '知识点候选' : '关系候选')
+  const isAggregate = computed(() => taskId.value === null)
   const reviewTotal = computed(() => (
-    reviewStatuses.reduce((sum, item) => sum + counts.value[item.value], 0)
+    reviewStatuses.reduce((sum, item) => sum + overallCounts.value[item.value], 0)
   ))
-  const reviewedCount = computed(() => counts.value.accepted + counts.value.rejected)
+  const reviewedCount = computed(() => overallCounts.value.accepted + overallCounts.value.rejected)
   const reviewProgress = computed(() => (
     reviewTotal.value ? Math.round((reviewedCount.value / reviewTotal.value) * 100) : 0
   ))
   let loadVersion = 0
   let activeController: AbortController | null = null
 
-  type QueueSnapshot = { taskId: number; kind: ReviewKind; status: ReviewStatus; page: number }
+  type QueueSnapshot = { taskId: number | null; kind: ReviewKind; status: ReviewStatus; page: number }
 
   function matchesSnapshot(version: number, snapshot: QueueSnapshot) {
     return version === loadVersion
@@ -78,20 +87,24 @@ export function useReviewQueue() {
 
   async function refreshCounts(snapshot: QueueSnapshot, version: number, signal: AbortSignal) {
     const result = await Promise.all(reviewStatuses.map(async (item) => {
-      const data = snapshot.kind === 'nodes'
-        ? await reviewApi.nodes(snapshot.taskId, { status: item.value, pageSize: 1, signal })
-        : await reviewApi.relations(snapshot.taskId, { status: item.value, pageSize: 1, signal })
-      return [item.value, data.total] as const
+      const [nodeData, relationData] = await Promise.all([
+        reviewApi.courseNodes(courseId, { taskId: snapshot.taskId, status: item.value, pageSize: 1, signal }),
+        reviewApi.courseRelations(courseId, { taskId: snapshot.taskId, status: item.value, pageSize: 1, signal }),
+      ])
+      return [item.value, nodeData.total, relationData.total] as const
     }))
     if (!matchesSnapshot(version, snapshot)) return
-    counts.value = Object.fromEntries(result) as Record<ReviewStatus, number>
+    counts.value = Object.fromEntries(result.map(([statusValue, nodeTotal, relationTotal]) => [
+      statusValue,
+      snapshot.kind === 'nodes' ? nodeTotal : relationTotal,
+    ])) as Record<ReviewStatus, number>
+    overallCounts.value = Object.fromEntries(result.map(([statusValue, nodeTotal, relationTotal]) => [
+      statusValue,
+      nodeTotal + relationTotal,
+    ])) as Record<ReviewStatus, number>
   }
 
   async function load() {
-    if (!taskId.value) {
-      loading.value = false
-      return
-    }
     const version = ++loadVersion
     activeController?.abort()
     const controller = new AbortController()
@@ -101,8 +114,8 @@ export function useReviewQueue() {
     error.value = ''
     try {
       const data = snapshot.kind === 'nodes'
-        ? await reviewApi.nodes(snapshot.taskId, { status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
-        : await reviewApi.relations(snapshot.taskId, { status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
+        ? await reviewApi.courseNodes(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
+        : await reviewApi.courseRelations(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
 
       if (!matchesSnapshot(version, snapshot)) return
 
@@ -120,10 +133,17 @@ export function useReviewQueue() {
 
   async function loadContext() {
     try {
-      [course.value, resources.value] = await Promise.all([
+      const [courseData, resourceData, summary] = await Promise.all([
         courseApi.detail(courseId),
         resourceApi.list(courseId).then((data) => data.items),
+        reviewApi.summary(courseId),
       ])
+      course.value = courseData
+      resources.value = resourceData
+      tasks.value = summary.tasks
+      if (taskId.value && !tasks.value.some((task) => task.id === taskId.value)) {
+        error.value = '该审核任务不属于当前课程。'
+      }
     } catch (caught) {
       error.value = errorText(caught)
     }
@@ -155,7 +175,10 @@ export function useReviewQueue() {
   const editor = useCandidateReviewEditor({ busy, error, reload: load })
 
   async function bulkAccept() {
-    if (!taskId.value) return
+    if (!taskId.value) {
+      error.value = '请先选择具体审核任务，再批量通过高置信候选。'
+      return
+    }
     bulkLoading.value = true
     error.value = ''
     try {
@@ -178,28 +201,16 @@ export function useReviewQueue() {
     if (status.value !== nextStatus) status.value = nextStatus
   }
 
-  function setPage(nextPage: number) {
-    page.value = Math.min(pageCount.value, Math.max(1, nextPage))
+  function selectTask(value: unknown) {
+    const nextTaskId = value === 'all' ? null : routeTaskId(value)
+    if (nextTaskId === taskId.value) return
+    void router.push(nextTaskId
+      ? `/courses/${courseId}/review/${nextTaskId}`
+      : `/courses/${courseId}/review`)
   }
 
-  async function resolveTask() {
-    if (taskId.value) return true
-    try {
-      const response = await extractionApi.list(courseId, { page: 1, pageSize: 1 })
-      const latestTask = response.items[0]
-      if (!latestTask) {
-        error.value = '当前课程暂无可审核任务，请先在资源与抽取中发起抽取。'
-        loading.value = false
-        return false
-      }
-      taskId.value = latestTask.id
-      await router.replace(`/courses/${courseId}/review/${latestTask.id}`)
-      return true
-    } catch (caught) {
-      error.value = errorText(caught)
-      loading.value = false
-      return false
-    }
+  function setPage(nextPage: number) {
+    page.value = Math.min(pageCount.value, Math.max(1, nextPage))
   }
 
   watch([status, kind], () => {
@@ -208,8 +219,17 @@ export function useReviewQueue() {
     else void load()
   })
   watch(page, () => void load())
+  watch(() => route.params.taskId, (value) => {
+    const nextTaskId = routeTaskId(value)
+    if (nextTaskId === taskId.value) return
+    taskId.value = nextTaskId
+    editor.closeDetail()
+    page.value = 1
+    void load()
+  })
   onMounted(async () => {
-    if (await resolveTask()) await Promise.all([loadContext(), load()])
+    await loadContext()
+    await load()
   })
 
   return {
@@ -233,6 +253,7 @@ export function useReviewQueue() {
     editingNode: editor.editingNode,
     editingRelation: editor.editingRelation,
     error,
+    isAggregate,
     kind,
     kindLabel,
     loading,
@@ -240,6 +261,7 @@ export function useReviewQueue() {
     nodeEditError: editor.nodeEditError,
     nodeFieldErrors: editor.nodeFieldErrors,
     openDetail: editor.openDetail,
+    overallCounts,
     page,
     pageCount,
     relationEdit: editor.relationEdit,
@@ -255,9 +277,11 @@ export function useReviewQueue() {
     saveRelation: editor.saveRelation,
     selectKind,
     selectStatus,
+    selectTask,
     setPage,
     status,
     taskId,
+    tasks,
     total,
   }
 }

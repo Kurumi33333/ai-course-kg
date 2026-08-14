@@ -13,6 +13,9 @@ vi.mock('../../api', () => ({
     list: vi.fn(),
   },
   reviewApi: {
+    summary: vi.fn(),
+    courseNodes: vi.fn(),
+    courseRelations: vi.fn(),
     nodes: vi.fn(),
     relations: vi.fn(),
     acceptNode: vi.fn(),
@@ -64,6 +67,31 @@ describe('ReviewPage', () => {
       page: 1,
       page_size: 20,
     })
+    vi.mocked(reviewApi.summary).mockResolvedValue({
+      course_id: 1,
+      counts: { pending: 1, accepted: 0, rejected: 0 },
+      node_counts: { pending: 1, accepted: 0, rejected: 0 },
+      relation_counts: { pending: 0, accepted: 0, rejected: 0 },
+      tasks: [{
+        id: 2,
+        course_id: 1,
+        resource_id: 3,
+        mode: 'hybrid',
+        status: 'completed',
+        error_message: null,
+        candidate_node_count: 1,
+        candidate_relation_count: 0,
+        pending_candidate_node_count: 1,
+        pending_candidate_relation_count: 0,
+      }],
+    })
+    vi.mocked(reviewApi.courseNodes).mockImplementation(async (_courseId, options = {}) => ({
+      items: options.status === 'pending' ? [candidate] : [],
+      total: options.status === 'pending' ? 1 : 0,
+      page: 1,
+      page_size: 20,
+    }))
+    vi.mocked(reviewApi.courseRelations).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     vi.mocked(reviewApi.nodes).mockImplementation(async (_taskId, options = {}) => ({
       items: options.status === 'pending' ? [candidate] : [],
       total: options.status === 'pending' ? 1 : 0,

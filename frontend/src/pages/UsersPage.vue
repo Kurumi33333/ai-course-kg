@@ -6,6 +6,7 @@ import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
+import UserList from '../components/users/UserList.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import InlineMetrics from '../components/app/InlineMetrics.vue'
@@ -298,6 +299,13 @@ onMounted(load)
                 </TableRow>
               </TableBody>
             </Table>
+            <UserList
+              :users="filteredUsers"
+              :current-user-id="auth.user?.id"
+              :busy="busy"
+              @role="requestRoleChange"
+              @status="requestStatusChange"
+            />
           </CardContent>
 
           <CardFooter class="users-pagination">

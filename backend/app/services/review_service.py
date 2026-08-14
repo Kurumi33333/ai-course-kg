@@ -5,10 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.ai.normalizer import keywords_text
 from app.core.errors import bad_request, conflict, not_found
-from app.models.extraction import ExtractionCandidateNode, ExtractionCandidateRelation
+from app.models.extraction import (
+    ExtractionCandidateNode,
+    ExtractionCandidateRelation,
+    ExtractionTask,
+)
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.schemas.common import NODE_TYPES, RELATION_TYPES
 from app.schemas.extraction import BulkAcceptRequest, CandidateNodeEdit, CandidateRelationEdit
+from app.services.course_service import get_course
 from app.services.knowledge_service import find_or_create_min_node
 from app.services.query import count_rows
 
@@ -45,6 +50,118 @@ def list_candidate_relations(
         .limit(page_size)
     ).all()
     return list(items), total
+
+
+def _status_criteria(model, status: str | None):
+    if not status:
+        return []
+    if status == "accepted":
+        return [model.status.in_(["accepted", "edited"])]
+    return [model.status == status]
+
+
+def ensure_task_in_course(db: Session, course_id: int, task_id: int) -> ExtractionTask:
+    task = db.scalar(
+        select(ExtractionTask).where(
+            ExtractionTask.id == task_id,
+            ExtractionTask.course_id == course_id,
+        )
+    )
+    if not task:
+        # Do not expose whether a task exists in another course.
+        raise not_found("Extraction task not found", "TASK_NOT_FOUND")
+    return task
+
+
+def list_course_candidate_nodes(
+    db: Session,
+    course_id: int,
+    status: str | None,
+    task_id: int | None,
+    page: int,
+    page_size: int,
+) -> tuple[list[ExtractionCandidateNode], int]:
+    get_course(db, course_id)
+    criteria = [ExtractionCandidateNode.course_id == course_id]
+    if task_id is not None:
+        ensure_task_in_course(db, course_id, task_id)
+        criteria.append(ExtractionCandidateNode.task_id == task_id)
+    criteria.extend(_status_criteria(ExtractionCandidateNode, status))
+    total = count_rows(db, ExtractionCandidateNode, *criteria)
+    items = db.scalars(
+        select(ExtractionCandidateNode)
+        .where(*criteria)
+        .order_by(ExtractionCandidateNode.confidence.desc(), ExtractionCandidateNode.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return list(items), total
+
+
+def list_course_candidate_relations(
+    db: Session,
+    course_id: int,
+    status: str | None,
+    task_id: int | None,
+    page: int,
+    page_size: int,
+) -> tuple[list[ExtractionCandidateRelation], int]:
+    get_course(db, course_id)
+    criteria = [ExtractionCandidateRelation.course_id == course_id]
+    if task_id is not None:
+        ensure_task_in_course(db, course_id, task_id)
+        criteria.append(ExtractionCandidateRelation.task_id == task_id)
+    criteria.extend(_status_criteria(ExtractionCandidateRelation, status))
+    total = count_rows(db, ExtractionCandidateRelation, *criteria)
+    items = db.scalars(
+        select(ExtractionCandidateRelation)
+        .where(*criteria)
+        .order_by(ExtractionCandidateRelation.confidence.desc(), ExtractionCandidateRelation.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return list(items), total
+
+
+def _candidate_status_counts(db: Session, model, course_id: int) -> dict[str, int]:
+    return {
+        "pending": count_rows(
+            db,
+            model,
+            model.course_id == course_id,
+            model.status == "pending",
+        ),
+        "accepted": count_rows(
+            db,
+            model,
+            model.course_id == course_id,
+            model.status.in_(["accepted", "edited"]),
+        ),
+        "rejected": count_rows(
+            db,
+            model,
+            model.course_id == course_id,
+            model.status == "rejected",
+        ),
+    }
+
+
+def get_review_summary(
+    db: Session, course_id: int
+) -> tuple[dict[str, int], dict[str, int], dict[str, int], list[ExtractionTask]]:
+    get_course(db, course_id)
+    node_counts = _candidate_status_counts(db, ExtractionCandidateNode, course_id)
+    relation_counts = _candidate_status_counts(db, ExtractionCandidateRelation, course_id)
+    counts = {
+        status: node_counts[status] + relation_counts[status]
+        for status in ("pending", "accepted", "rejected")
+    }
+    tasks = db.scalars(
+        select(ExtractionTask)
+        .where(ExtractionTask.course_id == course_id)
+        .order_by(ExtractionTask.id.desc())
+    ).all()
+    return counts, node_counts, relation_counts, list(tasks)
 
 
 def accept_node(

@@ -53,7 +53,9 @@ const detailLoading = ref(false)
 const legendOpen = ref(false)
 const miniMapOpen = ref(false)
 const courseId = computed(() => Number(route.params.courseId))
-const currentCourse = computed(() => courseStore.currentCourse)
+const currentCourse = computed(() => (
+  courseStore.currentCourse?.id === courseId.value ? courseStore.currentCourse : null
+))
 const graphSummary = computed(() => ({
   nodes: graph.value.nodes.length,
   relations: graph.value.edges.length,
@@ -120,6 +122,15 @@ function abortNodeDetail() {
   detailLoading.value = false
 }
 
+function restorePagePosition(position: { left: number; top: number }) {
+  nextTick(() => {
+    requestAnimationFrame(() => {
+      if (window.scrollX === position.left && window.scrollY === position.top) return
+      window.scrollTo({ left: position.left, top: position.top, behavior: 'auto' })
+    })
+  })
+}
+
 async function load() {
   const requestedCourseId = courseId.value
   const version = ++courseLoadVersion
@@ -129,6 +140,8 @@ async function load() {
   abortNodeDetail()
   loading.value = true
   error.value = ''
+  courseStore.currentCourse = null
+  graph.value = { nodes: [], edges: [] }
   selectedNode.value = null
   selectedNodeDetail.value = null
   try {
@@ -178,6 +191,7 @@ async function fullscreen() {
 async function openNode(nodeId: number) {
   const node = graph.value.nodes.find((item) => item.node_id === nodeId)
   if (!node) return
+  const pagePosition = { left: window.scrollX, top: window.scrollY }
   const requestedCourseId = courseId.value
   const courseVersion = courseLoadVersion
   const version = ++nodeDetailVersion
@@ -199,6 +213,7 @@ async function openNode(nodeId: number) {
       nodeDetailController = null
       if (isCurrentNodeDetail(version, requestedCourseId, courseVersion)) detailLoading.value = false
     }
+    restorePagePosition(pagePosition)
   }
 }
 
@@ -239,13 +254,23 @@ onBeforeUnmount(() => {
           :message="error"
           show-retry
           @retry="load"
-        />
+        >
+          <template #actions>
+            <AppActionLink
+              to="/courses"
+              label="返回课程管理"
+              icon="back"
+            >
+              返回课程管理
+            </AppActionLink>
+          </template>
+        </ErrorState>
         <LoadingState
           v-if="loading"
           label="加载图谱"
         />
         <section
-          v-else
+          v-else-if="!error"
           ref="graphShell"
           v-smooth-corner
           class="graph-workspace"
@@ -495,6 +520,7 @@ onBeforeUnmount(() => {
             <aside
               v-smooth-corner
               class="graph-node-detail-panel"
+              :data-empty="!selectedNode && !selectedNodeDetail && !detailLoading && !detailError ? 'true' : undefined"
               aria-label="节点详情"
             >
               <header class="graph-node-detail-header">

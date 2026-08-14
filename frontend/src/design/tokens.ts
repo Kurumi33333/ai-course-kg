@@ -80,6 +80,13 @@ export const graphDesign = {
   forceNodeStrength: -220,
   forceEdgeStrength: 0.5,
   forceEdgeOpacity: 0.58,
+  layoutReferenceWidth: 720,
+  compactViewportWidth: 480,
+  compactViewportPadding: 24,
+  compactCircularRadius: 120,
+  compactForceLinkDistance: 104,
+  compactForceNodeStrength: -140,
+  minCircularRadius: 84,
   nodeLabelOffset: 9,
   viewportPadding: 48,
   clusterViewportOffsetY: -45,
@@ -119,6 +126,28 @@ export const optimizedLayoutTokens = {
   courseDetailTaskMinHeight: 540,
   componentStateGridGap: 14,
   drawerTransitionMs: 240,
+} as const
+
+export const responsiveAcceptanceTokens = {
+  mobileBreakpointPx: 768,
+  tabletBreakpointPx: 1024,
+  reviewMobileListGap: 10,
+  reviewMobileItemPadding: 14,
+  reviewMobileTouchHeight: 40,
+  reviewTaskFilterWidth: 250,
+  reviewDetailEmptyMinHeight: 180,
+  usersMobileItemPadding: 14,
+  resourceWorkspaceMinWidth: 360,
+  extractionWorkspaceMinWidth: 320,
+  graphAccessibleListMaxHeight: 144,
+  graphAccessibleListMaxHeightMobile: 168,
+  graphScrollMarginTop: 128,
+  mobileContentPadding: 12,
+  actionGap: 8,
+  copyGap: 4,
+  mobileConfidenceBarHeight: 6,
+  mobileEvidenceTopMargin: 6,
+  mobileDetailEmptyPadding: 24,
 } as const
 
 export const pageChromeDesign = {

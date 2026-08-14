@@ -10,9 +10,13 @@ export const router = createRouter({
     { path: '/', redirect: '/dashboard' },
     { path: '/login', component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
     { path: '/register', component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
-    { path: '/__reference/dashboard-01', component: () => import('../reference/dashboard-01/page.vue'), meta: { reference: true } },
+    ...(import.meta.env.DEV ? [
+      { path: '/__reference/dashboard-01', component: () => import('../reference/dashboard-01/page.vue'), meta: { reference: true } },
+    ] : []),
     { path: '/dashboard', component: () => import('../pages/DashboardPage.vue') },
-    { path: '/component-states', component: () => import('../pages/ComponentStatesPage.vue'), meta: { utility: true } },
+    ...(import.meta.env.DEV ? [
+      { path: '/component-states', component: () => import('../pages/ComponentStatesPage.vue'), meta: { utility: true } },
+    ] : []),
     { path: '/courses', component: () => import('../pages/CourseManagementPage.vue') },
     { path: '/courses/:courseId/resources', component: () => import('../pages/CourseDetailPage.vue') },
     { path: '/courses/:courseId/extraction', component: () => import('../pages/CourseDetailPage.vue') },

@@ -26,6 +26,20 @@ class ExtractionTaskRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ReviewCounts(BaseModel):
+    pending: int = 0
+    accepted: int = 0
+    rejected: int = 0
+
+
+class ReviewSummary(BaseModel):
+    course_id: int
+    counts: ReviewCounts
+    node_counts: ReviewCounts
+    relation_counts: ReviewCounts
+    tasks: list[ExtractionTaskRead]
+
+
 class CandidateNodeRead(BaseModel):
     id: int
     task_id: int

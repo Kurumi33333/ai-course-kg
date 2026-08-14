@@ -30,6 +30,8 @@ const accessibleNodeRefs = new Map<number, HTMLElement>()
 const accessibleNodeIndex = ref(0)
 let graph: Graph | null = null
 let renderVersion = 0
+let resizeObserver: ResizeObserver | null = null
+let resizeFrame: number | null = null
 
 type VisualGraphNode = GraphNode & {
   x?: number
@@ -78,7 +80,11 @@ function moveAccessibleNode(event: KeyboardEvent, index: number) {
   accessibleNodeIndex.value = Math.max(0, nextIndex)
   const nextNode = props.nodes[accessibleNodeIndex.value]
   if (nextNode) {
-    nextTick(() => accessibleNodeRefs.get(nextNode.node_id)?.focus())
+    nextTick(() => {
+      const element = accessibleNodeRefs.get(nextNode.node_id)
+      element?.focus({ preventScroll: true })
+      element?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
   }
 }
 
@@ -97,10 +103,25 @@ async function renderGraph() {
   const selectedGraphNodeId = props.selectedNodeId ? `node-${props.selectedNodeId}` : null
   const isPreset = props.layoutMode === 'preset'
   const isSoft = props.appearance === 'soft' || props.appearance === 'cluster'
+  const viewportWidth = container.value.clientWidth || graphDesign.layoutReferenceWidth
+  const viewportScale = Math.min(1, Math.max(0.62, viewportWidth / graphDesign.layoutReferenceWidth))
+  const viewportPadding = viewportWidth < graphDesign.compactViewportWidth
+    ? graphDesign.compactViewportPadding
+    : Math.round(graphDesign.viewportPadding * viewportScale)
+  const circularRadius = Math.max(
+    graphDesign.minCircularRadius,
+    Math.round(graphDesign.circularRadius * viewportScale),
+  )
+  const forceLinkDistance = Math.round(
+    Math.max(graphDesign.compactForceLinkDistance, graphDesign.forceLinkDistance * viewportScale),
+  )
+  const forceNodeStrength = Math.round(
+    Math.max(graphDesign.compactForceNodeStrength, graphDesign.forceNodeStrength * viewportScale),
+  )
   const localGraph = new Graph({
     container: container.value,
     autoFit: 'view',
-    padding: graphDesign.viewportPadding,
+    padding: viewportPadding,
     data: {
       nodes: props.nodes.map((node) => {
         const visualNode = node as VisualGraphNode
@@ -171,14 +192,14 @@ async function renderGraph() {
           type: 'circular',
           preventOverlap: true,
           nodeSize: graphDesign.forceNodeSize,
-          radius: graphDesign.circularRadius,
+          radius: circularRadius,
         }
         : {
           type: 'force',
           preventOverlap: true,
           nodeSize: graphDesign.forceNodeSize,
-          linkDistance: graphDesign.forceLinkDistance,
-          nodeStrength: graphDesign.forceNodeStrength,
+          linkDistance: forceLinkDistance,
+          nodeStrength: forceNodeStrength,
           edgeStrength: graphDesign.forceEdgeStrength,
         },
     }),
@@ -251,8 +272,27 @@ watch(() => props.selectedNodeId, (nodeId) => {
   const index = props.nodes.findIndex((node) => node.node_id === nodeId)
   if (index >= 0) accessibleNodeIndex.value = index
 })
-onMounted(renderGraph)
-onBeforeUnmount(() => { renderVersion += 1; graph?.destroy() })
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined' && container.value) {
+    resizeObserver = new ResizeObserver(() => {
+      if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = null
+        void renderGraph()
+      })
+    })
+    resizeObserver.observe(container.value)
+  }
+  void renderGraph()
+})
+onBeforeUnmount(() => {
+  renderVersion += 1
+  if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
+  resizeFrame = null
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  graph?.destroy()
+})
 defineExpose({ zoomIn, zoomOut, fitView })
 </script>
 

@@ -178,10 +178,10 @@ describe('LearningPathPage', () => {
       target_node_id: 2,
       path: [
         { id: 'node-1', node_id: 1, label: '先修一', type: '概念', chapter: '第一章' },
-        { id: 'node-2', node_id: 2, label: '目标节点', type: '模型', chapter: '第二章' },
         { id: 'node-3', node_id: 3, label: '先修二', type: '概念', chapter: '第三章' },
         { id: 'node-4', node_id: 4, label: '先修三', type: '概念', chapter: '第四章' },
         { id: 'node-5', node_id: 5, label: '先修四', type: '概念', chapter: '第五章' },
+        { id: 'node-2', node_id: 2, label: '目标节点', type: '模型', chapter: '第二章' },
       ],
     }
     vi.mocked(graphApi.path).mockResolvedValue(targetPath)

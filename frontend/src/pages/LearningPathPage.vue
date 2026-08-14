@@ -37,15 +37,15 @@ let loadController: AbortController | null = null
 
 const pathNodes = computed(() => pathResult.value?.path ?? [])
 const targetNode = computed(() => (
-  pathNodes.value.find((node) => node.node_id === pathResult.value?.target_node_id)
-  ?? pathNodes.value.at(-1)
-  ?? null
+  pathNodes.value.at(-1)?.node_id === pathResult.value?.target_node_id
+    ? pathNodes.value.at(-1)
+    : null
 ))
 const prerequisiteCount = computed(() => Math.max(pathNodes.value.length - 1, 0))
 const chapterCount = computed(() => new Set(pathNodes.value.map((node) => node.chapter).filter(Boolean)).size)
 const prerequisiteNodes = computed(() => {
-  const targetNodeId = pathResult.value?.target_node_id
-  return pathNodes.value.filter((node) => node.node_id !== targetNodeId).slice(0, 3)
+  if (!targetNode.value) return []
+  return pathNodes.value.slice(0, -1).slice(0, 3)
 })
 const pathSummary = computed(() => {
   const first = pathNodes.value[0]?.label
@@ -114,6 +114,10 @@ async function load() {
     if (!nodeId) return
     const nextPath = await graphApi.path(nodeId, { signal: controller.signal })
     if (!isCurrentLoad(generation, controller)) return
+    const pathTarget = nextPath.path.at(-1)
+    if (nextPath.path.length > 0 && pathTarget?.node_id !== nextPath.target_node_id) {
+      throw new Error('学习路径顺序异常，请重试。')
+    }
     pathResult.value = nextPath
     if (!courseId.value && pathResult.value.path[0]) {
       const detail = await graphApi.node(pathResult.value.path[0].node_id, { signal: controller.signal })

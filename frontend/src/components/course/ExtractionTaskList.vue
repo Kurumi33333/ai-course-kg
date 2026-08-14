@@ -51,6 +51,7 @@ function modeLabel(mode: string) {
       :key="task.id"
       class="extraction-task-row"
       :data-status="task.status"
+      :title="statusDescription(task)"
     >
       <span class="extraction-task-status"><AppIcon
         :name="statusIcon(task.status)"

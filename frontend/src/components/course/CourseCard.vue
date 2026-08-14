@@ -38,9 +38,9 @@ withDefaults(defineProps<{
       </CardContent>
       <CardFooter class="course-library-bottom">
         <span class="course-library-stats">
-          <span><strong>{{ course.resource_count }}</strong><small>资源</small></span>
-          <span><strong>{{ course.node_count }}</strong><small>节点</small></span>
-          <span><strong>{{ course.relation_count }}</strong><small>关系</small></span>
+          <span><strong>{{ course.resource_count }}</strong><small>{{ course.resource_count ? '资源' : '暂无资源' }}</small></span>
+          <span><strong>{{ course.node_count }}</strong><small>{{ course.node_count ? '正式知识' : '暂无正式知识' }}</small></span>
+          <span><strong>{{ course.relation_count }}</strong><small>{{ course.relation_count ? '关系' : '暂无关系' }}</small></span>
         </span>
         <span class="course-library-footer">进入课程 <AppIcon
           name="next"

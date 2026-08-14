@@ -124,7 +124,7 @@ defineProps<{
             </span>
             <span class="dashboard-supporting-course-copy">
               <strong>{{ course.name }}</strong>
-              <small>{{ course.node_count }} 个知识点 · {{ course.resource_count }} 个资源</small>
+              <small>{{ course.node_count ? `${course.node_count} 个正式知识` : '暂无正式知识' }} · {{ course.resource_count ? `${course.resource_count} 个资源` : '暂无资源' }}</small>
             </span>
             <AppIcon
               name="next"

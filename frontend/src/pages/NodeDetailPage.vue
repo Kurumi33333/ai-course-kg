@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { courseApi, graphApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
@@ -37,6 +37,7 @@ const NODE_TONES: Record<string, string> = {
 }
 
 const route = useRoute()
+const router = useRouter()
 const loading = ref(true)
 const error = ref('')
 const node = ref<NodeDetail | null>(null)
@@ -138,7 +139,19 @@ onMounted(load)
           v-if="error && !node"
           class="mb-4"
           :message="error"
-        />
+          show-retry
+          @retry="load"
+        >
+          <template #actions>
+            <AppButton
+              size="sm"
+              variant="secondary"
+              @click="router.push('/courses')"
+            >
+              返回课程管理
+            </AppButton>
+          </template>
+        </ErrorState>
         <LoadingState
           v-else-if="loading"
           label="加载知识点"
@@ -170,6 +183,13 @@ onMounted(load)
                 :value="node.type"
                 tone="info"
               />
+              <AppActionLink
+                :to="`/learning-path/${node.id}`"
+                label="生成学习路径"
+                icon="path"
+              >
+                生成学习路径
+              </AppActionLink>
             </template>
           </PageHeader>
 
@@ -294,14 +314,6 @@ onMounted(load)
                       /></span>
                     </AppCardLink>
                   </div>
-                  <AppActionLink
-                    class="node-path-action"
-                    :to="`/learning-path/${node.id}`"
-                    label="生成学习路径"
-                    icon="path"
-                  >
-                    生成学习路径
-                  </AppActionLink>
                 </div>
               </section>
             </aside>

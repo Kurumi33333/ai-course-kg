@@ -109,6 +109,135 @@ def test_graph_endpoint_keeps_courses_isolated(
     assert [node["label"] for node in response.json()["nodes"]] == ["Node A"]
 
 
+def test_review_summary_and_candidates_keep_course_scope(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="review-summary-admin",
+    )
+    student = create_auth_context(
+        client,
+        session_factory,
+        role="user",
+        username="review-summary-student",
+    )
+    first_course = create_course(client, admin, "Review scope A")
+    second_course = create_course(client, admin, "Review scope B")
+
+    with session_factory() as session:
+        resources = [
+            CourseResource(
+                course_id=first_course,
+                filename="a.txt",
+                original_filename="A source.txt",
+                file_type="txt",
+                file_path="test/a.txt",
+                file_size=1,
+                parse_status="parsed",
+                uploaded_by=admin.user_id,
+            ),
+            CourseResource(
+                course_id=second_course,
+                filename="b.txt",
+                original_filename="B source.txt",
+                file_type="txt",
+                file_path="test/b.txt",
+                file_size=1,
+                parse_status="parsed",
+                uploaded_by=admin.user_id,
+            ),
+        ]
+        session.add_all(resources)
+        session.flush()
+        first_task = ExtractionTask(
+            course_id=first_course,
+            resource_id=resources[0].id,
+            mode="local",
+            status="completed",
+            created_by=admin.user_id,
+        )
+        second_task = ExtractionTask(
+            course_id=second_course,
+            resource_id=resources[1].id,
+            mode="local",
+            status="completed",
+            created_by=admin.user_id,
+        )
+        session.add_all([first_task, second_task])
+        session.flush()
+        session.add_all(
+            [
+                ExtractionCandidateNode(
+                    task_id=first_task.id,
+                    course_id=first_course,
+                    resource_id=resources[0].id,
+                    name="A node",
+                    type="概念",
+                    confidence=0.9,
+                    status="pending",
+                ),
+                ExtractionCandidateRelation(
+                    task_id=first_task.id,
+                    course_id=first_course,
+                    resource_id=resources[0].id,
+                    source_name="A source",
+                    target_name="A target",
+                    relation_type="前置关系",
+                    confidence=0.8,
+                    status="pending",
+                ),
+                ExtractionCandidateNode(
+                    task_id=second_task.id,
+                    course_id=second_course,
+                    resource_id=resources[1].id,
+                    name="B node",
+                    type="概念",
+                    confidence=0.95,
+                    status="pending",
+                ),
+            ]
+        )
+        session.commit()
+        first_task_id = first_task.id
+        second_task_id = second_task.id
+
+    summary = client.get(
+        f"/api/courses/{first_course}/review-summary",
+        headers=admin.headers,
+    )
+    assert summary.status_code == 200
+    assert summary.json()["counts"] == {"pending": 2, "accepted": 0, "rejected": 0}
+    assert summary.json()["node_counts"]["pending"] == 1
+    assert summary.json()["relation_counts"]["pending"] == 1
+    assert [task["id"] for task in summary.json()["tasks"]] == [first_task_id]
+    assert summary.json()["tasks"][0]["pending_candidate_node_count"] == 1
+
+    candidates = client.get(
+        f"/api/courses/{first_course}/review-candidates/nodes",
+        headers=admin.headers,
+    )
+    assert candidates.status_code == 200
+    assert [item["name"] for item in candidates.json()["items"]] == ["A node"]
+
+    cross_course_task = client.get(
+        f"/api/courses/{first_course}/review-candidates/nodes?task_id={second_task_id}",
+        headers=admin.headers,
+    )
+    assert cross_course_task.status_code == 404
+    assert cross_course_task.json()["detail"]["code"] == "TASK_NOT_FOUND"
+
+    student_summary = client.get(
+        f"/api/courses/{first_course}/review-summary",
+        headers=student.headers,
+    )
+    assert student_summary.status_code == 403
+    assert student_summary.json()["detail"]["code"] == "ADMIN_REQUIRED"
+
+
 def test_course_list_returns_aggregated_graph_counts(
     client: TestClient,
     session_factory: sessionmaker[Session],

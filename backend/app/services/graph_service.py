@@ -74,6 +74,10 @@ def get_learning_path(db: Session, node_id: int, max_depth: int) -> LearningPath
                 KnowledgeRelation.course_id == target.course_id,
                 KnowledgeRelation.target_node_id == current_id,
                 KnowledgeRelation.relation_type == "前置关系",
+            ).order_by(
+                KnowledgeRelation.source_node_id,
+                KnowledgeRelation.target_node_id,
+                KnowledgeRelation.id,
             )
         ).all()
         for rel in prereq_relations:

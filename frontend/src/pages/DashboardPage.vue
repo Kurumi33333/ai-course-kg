@@ -13,7 +13,7 @@ import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
 import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import { extractionApi, graphApi } from '../api'
+import { extractionApi, graphApi, reviewApi } from '../api'
 import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { resolveDashboardNextAction } from '../lib/dashboardState'
@@ -21,7 +21,7 @@ import { uiConfig } from '../design/tokens'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode } from '../types'
+import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, ReviewSummary } from '../types'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
@@ -30,6 +30,7 @@ const loading = ref(true)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
 const extractionTasks = ref<ExtractionTask[]>([])
+const reviewSummary = ref<ReviewSummary | null>(null)
 const taskDialogOpen = ref(false)
 
 const currentCourse = computed(() => courseStore.currentCourse)
@@ -43,6 +44,9 @@ const actionableTasks = computed(() => extractionTasks.value
 const pendingCandidateCount = computed(() => extractionTasks.value.reduce(
   (sum, task) => sum + (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0),
   0,
+))
+const dashboardPendingCandidateCount = computed(() => (
+  auth.isAdmin && reviewSummary.value ? reviewSummary.value.counts.pending : pendingCandidateCount.value
 ))
 const latestTask = computed(() => extractionTasks.value[0])
 
@@ -71,7 +75,7 @@ const nextAction = computed<DashboardNextAction>(() => {
   return resolveDashboardNextAction({
     course,
     tasks: extractionTasks.value,
-    pendingCandidateCount: pendingCandidateCount.value,
+    pendingCandidateCount: dashboardPendingCandidateCount.value,
     isAdmin: auth.isAdmin,
   })
 })
@@ -101,30 +105,34 @@ const sectionCards = computed<DashboardMetricItem[]>(() => [
   {
     icon: 'userCheck',
     label: '待审核',
-    value: pendingCandidateCount.value,
-    note: pendingCandidateCount.value > 0 ? '需要处理' : '暂无候选',
-    tone: pendingCandidateCount.value > 0 ? 'warning' : 'success',
+    value: dashboardPendingCandidateCount.value,
+    note: dashboardPendingCandidateCount.value > 0 ? '需要处理' : '暂无候选',
+    tone: dashboardPendingCandidateCount.value > 0 ? 'warning' : 'success',
   },
 ])
 
 async function load() {
   loading.value = true
   error.value = ''
+  reviewSummary.value = null
   try {
     await courseStore.loadAllCourses()
     const course = courseStore.currentCourse
     if (!course) {
       featuredNodes.value = []
       extractionTasks.value = []
+      reviewSummary.value = null
       return
     }
 
-    const [graph, taskPage] = await Promise.all([
+    const [graph, taskPage, summary] = await Promise.all([
       graphApi.graph(course.id),
       extractionApi.list(course.id, { pageSize: uiConfig.dashboardExtractionPageSize }),
+      auth.isAdmin ? reviewApi.summary(course.id) : Promise.resolve(null),
     ])
     featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
     extractionTasks.value = taskPage.items
+    reviewSummary.value = summary
   } catch (caught) {
     error.value = errorText(caught)
   } finally {
@@ -202,7 +210,7 @@ onMounted(load)
             <DashboardCourseOverview
               class="dashboard-workbench-focus"
               :course="currentCourse"
-              :pending-candidate-count="pendingCandidateCount"
+              :pending-candidate-count="dashboardPendingCandidateCount"
               :recent-extraction-status="recentExtractionStatus"
               :next-action="nextAction"
               :export-disabled="loading"

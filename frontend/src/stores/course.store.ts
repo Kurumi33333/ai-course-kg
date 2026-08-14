@@ -59,9 +59,14 @@ export const useCourseStore = defineStore('course', () => {
     courses.value = result.items
     courseTotal.value = firstPage.total
     const activeCourseId = currentCourse.value?.id ?? storedCourseId()
-    currentCourse.value = result.items.find((course) => course.id === activeCourseId)
-      || result.items[0]
-      || null
+    const selectedCourse = result.items.find((course) => course.id === activeCourseId)
+    const populatedCourses = result.items
+      .filter((course) => course.resource_count > 0 || course.node_count > 0 || course.relation_count > 0)
+      .sort((a, b) => (
+        (b.updated_at || '').localeCompare(a.updated_at || '')
+        || b.id - a.id
+      ))
+    currentCourse.value = selectedCourse || populatedCourses[0] || result.items[0] || null
     return result
   }
 
@@ -74,6 +79,7 @@ export const useCourseStore = defineStore('course', () => {
 
   async function loadCourse(id: number, options: PageRequestOptions = {}): Promise<Course | null> {
     const version = ++courseRequestVersion
+    currentCourse.value = null
     const course = await courseApi.detail(id, options)
     if (version !== courseRequestVersion || options.signal?.aborted) return null
     currentCourse.value = course
