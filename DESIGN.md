@@ -94,6 +94,7 @@ breakpoints:
 - Secondary / Outline 使用 Paper 表面和 Sand 边框。
 - 输入框使用 White 表面、8px 圆角和统一 focus ring。
 - 危险色只用于真实破坏性操作。
+- 表格密集操作优先使用明确的图标按钮；可见区域不显示重复文字，但必须保留 `aria-label`，并使用统一 32px 控件尺寸。
 
 ### Cards and Workspaces
 

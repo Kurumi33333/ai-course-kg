@@ -77,6 +77,13 @@
       "css": ".app-button { border-radius: 10px; background: var(--swiss-blue); color: var(--swiss-white); box-shadow: none; }"
     },
     {
+      "name": "Table Icon Action",
+      "kind": "button",
+      "description": "表格密集操作使用明确图标表达意图；视觉上隐藏重复文字，必须保留 aria-label。",
+      "html": "<button class=\"app-button\" aria-label=\"停用\"><svg aria-hidden=\"true\"></svg></button>",
+      "css": ".table-icon-action { width: var(--kg-users-action-size); height: var(--kg-users-action-size); border-radius: var(--swiss-radius-md); }"
+    },
+    {
       "name": "Paper Workspace",
       "kind": "card",
       "description": "单层纸张表面，内部结构使用留白和分隔线。",

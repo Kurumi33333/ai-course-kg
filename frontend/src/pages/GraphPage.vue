@@ -11,6 +11,7 @@ import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import AppIconButton from '../components/primitives/AppIconButton.vue'
+import AppSelectControl from '../components/primitives/AppSelectControl.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -19,7 +20,6 @@ import { Button } from '../components/ui/button'
 import { Checkbox } from '../components/ui/checkbox'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { graphPalette, uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNode, GraphResponse, KnowledgeNode } from '../types'
@@ -60,6 +60,14 @@ const graphSummary = computed(() => ({
   nodes: graph.value.nodes.length,
   relations: graph.value.edges.length,
 }))
+const courseOptions = computed(() => courseStore.courses.map((course) => ({
+  value: String(course.id),
+  label: course.name,
+})))
+const layoutOptions = [
+  { value: 'circular', label: '环形布局' },
+  { value: 'force', label: '力导向布局' },
+] as const
 const filterLabel = computed(() => selectedTypes.value.length ? `筛选 ${selectedTypes.value.length}` : '筛选')
 const graphLegend = [
   { label: '概念', color: graphPalette.concept },
@@ -280,28 +288,13 @@ onBeforeUnmount(() => {
               <AppIcon name="book" />
               <span>
                 <small>当前课程</small>
-                <Select
+                <AppSelectControl
                   :model-value="String(courseId)"
                   @update:model-value="changeCourse"
-                >
-                  <SelectTrigger
-                    aria-label="当前课程"
-                    class="graph-course-select-trigger"
-                  >
-                    <SelectValue :placeholder="currentCourse?.name || '选择课程'" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem
-                        v-for="course in courseStore.courses"
-                        :key="course.id"
-                        :value="String(course.id)"
-                      >
-                        {{ course.name }}
-                      </SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                  aria-label="当前课程"
+                  :options="courseOptions"
+                  :placeholder="currentCourse?.name || '选择课程'"
+                />
               </span>
             </div>
             <InputGroup class="graph-search">
@@ -321,28 +314,13 @@ onBeforeUnmount(() => {
               </InputGroupAddon>
             </InputGroup>
             <div class="graph-layout-select">
-              <span>布局</span>
-              <Select
+              <AppSelectControl
                 :model-value="layoutMode"
                 @update:model-value="changeLayout"
-              >
-                <SelectTrigger
-                  aria-label="图谱布局"
-                  class="graph-layout-select-trigger"
-                >
-                  <SelectValue placeholder="力导向布局" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="circular">
-                      环形布局
-                    </SelectItem>
-                    <SelectItem value="force">
-                      力导向布局
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                aria-label="图谱布局"
+                :options="layoutOptions"
+                placeholder="力导向布局"
+              />
             </div>
             <Popover v-model:open="filterOpen">
               <PopoverTrigger as-child>

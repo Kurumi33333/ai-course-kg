@@ -12,15 +12,14 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
+import AppSelectControl from '../components/primitives/AppSelectControl.vue'
 import CourseCard from '../components/course/CourseCard.vue'
 import InlineMetrics from '../components/app/InlineMetrics.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/field'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Textarea } from '../components/ui/textarea'
-import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { Course } from '../types'
@@ -38,6 +37,11 @@ const description = ref('')
 const nameError = ref('')
 const search = ref('')
 const sort = ref<'knowledge' | 'name' | 'newest'>('knowledge')
+const sortOptions = [
+  { value: 'knowledge', label: '知识点最多' },
+  { value: 'newest', label: '最近添加' },
+  { value: 'name', label: '名称' },
+] as const
 const denseGrid = ref(false)
 const page = ref(1)
 const pageSize = ref(0)
@@ -190,11 +194,8 @@ onBeforeUnmount(() => {
           class="course-management-stack"
           :class="{ 'is-dense': denseGrid }"
         >
-          <section
-            v-smooth-corner
-            class="course-catalog-canvas"
-          >
-            <header class="course-catalog-header">
+          <section class="course-management-content">
+            <header class="course-management-header">
               <div class="course-catalog-heading">
                 <div>
                   <h2>全部课程</h2>
@@ -219,30 +220,13 @@ onBeforeUnmount(() => {
                 </Field>
                 <div class="course-sort-control">
                   <span>排序</span>
-                  <Select
+                  <AppSelectControl
                     :model-value="sort"
                     @update:model-value="changeSort"
-                  >
-                    <SelectTrigger
-                      aria-label="课程排序"
-                      class="course-sort-select"
-                    >
-                      <SelectValue placeholder="知识点最多" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="knowledge">
-                          知识点最多
-                        </SelectItem>
-                        <SelectItem value="newest">
-                          最近添加
-                        </SelectItem>
-                        <SelectItem value="name">
-                          名称
-                        </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
+                    aria-label="课程排序"
+                    :options="sortOptions"
+                    placeholder="知识点最多"
+                  />
                 </div>
                 <AppButton
                   icon="list"

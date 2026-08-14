@@ -214,13 +214,6 @@ function taskAction(task: ExtractionTask) {
               class="dashboard-activity-empty"
             >
               <div class="dashboard-activity-empty-content">
-                <img
-                  v-if="isFreshCourse"
-                  class="dashboard-activity-empty-illustration"
-                  src="/images/dashboard/activity-empty.png"
-                  alt=""
-                  aria-hidden="true"
-                >
                 <div class="dashboard-activity-empty-copy">
                   <EmptyHeader>
                     <EmptyTitle>{{ displayedNodeEmptyTitle }}</EmptyTitle>

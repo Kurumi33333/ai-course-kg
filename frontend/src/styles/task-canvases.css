@@ -947,14 +947,36 @@
 
 /* Learning path */
 .app-shell[data-dashboard-01-business] .path-overview {
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--task-page-gap);
   padding: 18px 20px;
   border: 0 !important;
   border-radius: var(--task-panel-radius) !important;
   background: var(--task-surface-blue);
+}
+.app-shell[data-dashboard-01-business] .path-overview > .path-progress-copy,
+.app-shell[data-dashboard-01-business] .path-overview > .inline-metrics {
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
+}
+.app-shell[data-dashboard-01-business] .path-overview > .inline-metrics {
+  flex-wrap: wrap;
+}
+.app-shell[data-dashboard-01-business] .path-overview .inline-metric {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.app-shell[data-dashboard-01-business] .path-overview .inline-metric > div {
+  min-width: 0;
+}
+.app-shell[data-dashboard-01-business] .path-overview .inline-metric > div > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .app-shell[data-dashboard-01-business] .path-workspace-grid { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); gap: var(--task-page-gap); }
 .app-shell[data-dashboard-01-business] .path-workspace {
