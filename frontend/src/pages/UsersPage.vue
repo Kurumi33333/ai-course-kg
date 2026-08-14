@@ -13,8 +13,8 @@ import InlineMetrics from '../components/app/InlineMetrics.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import AppSelectControl from '../components/primitives/AppSelectControl.vue'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Card, CardContent, CardFooter, CardHeader } from '../components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
@@ -34,6 +34,11 @@ const filterRole = ref('all')
 const pendingUser = ref<User | null>(null)
 const pendingAction = ref<'role' | 'status'>('role')
 const pageSize = uiConfig.defaultPageSize
+const userRoleOptions = [
+  { value: 'all', label: '全部' },
+  { value: 'user', label: '学习者' },
+  { value: 'admin', label: '管理员' },
+] as const
 
 const filteredUsers = computed(() => {
   const keyword = filterQuery.value.trim().toLowerCase()
@@ -175,33 +180,12 @@ onMounted(load)
                 placeholder="搜索用户名或邮箱"
               />
             </InputGroup>
-            <div class="users-role-filter">
-              <span>角色</span>
-              <Select
-                :model-value="filterRole"
-                @update:model-value="filterRole = String($event)"
-              >
-                <SelectTrigger
-                  aria-label="筛选用户角色"
-                  class="users-role-select"
-                >
-                  <SelectValue placeholder="全部" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="all">
-                      全部
-                    </SelectItem>
-                    <SelectItem value="user">
-                      学习者
-                    </SelectItem>
-                    <SelectItem value="admin">
-                      管理员
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
+            <AppSelectControl
+              v-model="filterRole"
+              aria-label="筛选用户角色"
+              :options="userRoleOptions"
+              placeholder="全部"
+            />
           </CardHeader>
 
           <CardContent class="users-table-scroll p-0">
@@ -267,25 +251,25 @@ onMounted(load)
                   <TableCell class="text-right">
                     <div class="users-row-actions">
                       <AppButton
-                        icon="refresh"
+                        class="users-role-action"
+                        icon="userCheck"
+                        :label="user.id === auth.user?.id ? '当前账号' : '变更角色'"
                         size="sm"
                         variant="secondary"
                         :disabled="user.id === auth.user?.id"
                         :loading="busy === user.id"
                         @click="requestRoleChange(user)"
-                      >
-                        {{ user.id === auth.user?.id ? '当前账号' : '变更角色' }}
-                      </AppButton>
+                      />
                       <AppButton
+                        :class="['users-status-action', user.is_active ? 'is-active' : 'is-inactive']"
                         :icon="user.is_active ? 'close' : 'check'"
+                        :label="user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用'"
                         size="sm"
                         :variant="user.is_active ? 'danger-outline' : 'success-outline'"
                         :disabled="user.id === auth.user?.id"
                         :loading="busy === user.id"
                         @click="requestStatusChange(user)"
-                      >
-                        {{ user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用' }}
-                      </AppButton>
+                      />
                     </div>
                   </TableCell>
                 </TableRow>
