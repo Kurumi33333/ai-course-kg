@@ -41,6 +41,8 @@ const pageTitle = computed(() => {
   if (route.path === '/users') return '用户管理'
   return '知识工作台'
 })
+const pageDescription = computed(() => route.path === '/dashboard' ? '掌握课程建设进度与待处理事项' : '')
+const isDashboardRoute = computed(() => route.path === '/dashboard')
 const displayName = computed(() => auth.user?.username || '当前用户')
 const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
 const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
@@ -136,6 +138,7 @@ onMounted(async () => {
     class="app-shell"
     data-dashboard-01-business
     data-apple-glass-world
+    :data-dashboard-route="isDashboardRoute"
     :style="chromeStyle"
   >
     <DashboardSidebar
@@ -149,6 +152,8 @@ onMounted(async () => {
       <TopEdgeBlur :active="isScrolled" />
       <DashboardSiteHeader
         :page-title="compactTitle"
+        :page-description="pageDescription"
+        :show-header-title="isDashboardRoute"
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"

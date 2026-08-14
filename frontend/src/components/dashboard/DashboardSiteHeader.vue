@@ -17,11 +17,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useReducedMotion } from '../../composables/useReducedMotion'
-import { vSmoothCorner } from '../../directives/smoothCorner'
 import { pageChromeDesign } from '../../design/tokens'
 
 const props = defineProps<{
   pageTitle: string
+  pageDescription?: string
+  showHeaderTitle?: boolean
   titleCollapsed: boolean
   isScrolled: boolean
   displayName: string
@@ -101,8 +102,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         class="page-chrome-trigger"
         aria-label="打开或收起导航"
       />
+      <span
+        v-if="props.showHeaderTitle"
+        class="page-chrome-title page-chrome-title-inline"
+        aria-hidden="true"
+      >
+        {{ props.pageTitle }}
+      </span>
+      <span
+        v-if="props.showHeaderTitle && props.pageDescription"
+        class="page-chrome-context"
+      >
+        {{ props.pageDescription }}
+      </span>
     </div>
-    <div class="page-chrome-title-wrap">
+    <div
+      v-if="!props.showHeaderTitle"
+      class="page-chrome-title-wrap"
+    >
       <motion.span
         class="page-chrome-title"
         aria-hidden="true"
@@ -118,17 +135,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         v-if="!props.hideTopSearch && !searchOpen"
         variant="ghost"
         size="sm"
-        class="page-chrome-search"
+        class="page-chrome-search overflow-hidden min-w-0"
         aria-label="打开搜索输入框"
         @click="openSearch"
       >
-        <IconSearch data-icon="inline-start" />
-        <span class="hidden sm:inline">搜索知识点、关系、资源...</span>
-        <kbd class="ml-auto hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-normal sm:inline">Ctrl K</kbd>
+        <IconSearch
+          class="shrink-0"
+          data-icon="inline-start"
+        />
+        <span class="hidden sm:inline truncate min-w-0 flex-1 text-left">搜索知识点、关系、资源...</span>
+        <kbd class="ml-auto hidden shrink-0 rounded border bg-muted px-1.5 py-0.5 text-[10px] font-normal sm:inline-flex items-center">Ctrl K</kbd>
       </Button>
       <form
         v-else-if="!props.hideTopSearch"
-        v-smooth-corner
         class="page-chrome-search-form"
         role="search"
         @submit.prevent="submitSearch"
