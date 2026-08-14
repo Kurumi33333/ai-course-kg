@@ -7885,6 +7885,21 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar-corner {
   background: transparent;
 }
 
+@media (max-width: 767px) {
+  .course-management-controls {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .course-management-controls > *,
+  .course-sort-control,
+  .course-sort-control .course-sort-select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 .course-workflow-nav {
   gap: 0;
   border-block: var(--workspace-border-width) solid var(--border);
@@ -8268,7 +8283,8 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar-corner {
   body:has(
     [data-slot="dialog-content"][data-state="open"],
     [data-slot="sheet-content"][data-state="open"],
-    [data-slot="sidebar"][data-mobile="true"][data-state="open"]
+    [data-slot="sidebar"][data-mobile="true"][data-state="open"],
+    [data-slot="select-content"][data-state="open"]
   ) {
     margin-right: 0 !important;
     padding-right: 0 !important;
