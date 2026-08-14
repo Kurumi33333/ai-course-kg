@@ -89,7 +89,15 @@ describe('DashboardPage', () => {
   }
 
   it('renders current course totals, next action, and activity data', async () => {
-    const otherCourse = { ...course, id: 2, name: '另一门课程', resource_count: 99, node_count: 103, relation_count: 207 }
+    const otherCourse = {
+      ...course,
+      id: 2,
+      name: '另一门课程',
+      resource_count: 99,
+      node_count: 103,
+      relation_count: 207,
+      updated_at: '2026-08-09T08:00:00Z',
+    }
     vi.mocked(courseApi.list).mockResolvedValue({ items: [course, otherCourse], total: 2, page: 1, page_size: 100 })
     const { wrapper } = await mountPage()
 

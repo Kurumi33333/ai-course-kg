@@ -22,18 +22,21 @@ defineEmits<{ retry: [] }>()
   >
     <AppIcon name="close" />
     <AlertTitle>操作失败</AlertTitle>
-    <AlertDescription class="flex flex-wrap items-center gap-3">
+    <AlertDescription class="error-state-description flex flex-wrap items-center gap-3">
       <span class="error-state-message">{{ message }}</span>
-      <AppButton
-        v-if="showRetry || $slots.retry"
-        size="sm"
-        variant="danger-outline"
-        @click="$emit('retry')"
-      >
-        <slot name="retry">
-          {{ retryLabel }}
-        </slot>
-      </AppButton>
+      <span class="error-state-actions">
+        <AppButton
+          v-if="showRetry || $slots.retry"
+          size="sm"
+          variant="danger-outline"
+          @click="$emit('retry')"
+        >
+          <slot name="retry">
+            {{ retryLabel }}
+          </slot>
+        </AppButton>
+        <slot name="actions" />
+      </span>
     </AlertDescription>
   </Alert>
 </template>

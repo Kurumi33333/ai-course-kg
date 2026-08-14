@@ -47,7 +47,7 @@ const buttonStates = [
             :size="15"
           /> 设计系统</span>
           <h1>组件与交互状态</h1>
-          <p>用于课程知识图谱系统的统一组件与反馈规范。</p>
+          <p>开发 / 设计 QA 页面：用于课程知识图谱系统的统一组件与反馈规范。</p>
         </div>
         <span class="component-states-hint"><AppIcon
           name="help"
@@ -405,6 +405,9 @@ const buttonStates = [
           <SheetDescription>填写必要字段后保存。按 Esc 或点击遮罩关闭。</SheetDescription>
         </SheetHeader>
         <div class="app-sheet-content">
+          <p class="component-state-sheet-guide">
+            这是共享 Sheet 的窄屏编辑示例。标题、关闭按钮和保存动作始终保持在可见操作路径内。
+          </p>
           <div class="component-state-dialog-form">
             <AppFormField
               id="component-dialog-name"

@@ -44,6 +44,11 @@ const actionButtonLabel = computed(() => props.nextAction.label === '上传第�
   ? '上传资源'
   : props.nextAction.label)
 const showResourceFormats = computed(() => props.nextAction.label === '上传第一份资源')
+const isEmptyCourse = computed(() => (
+  props.course.resource_count === 0
+  && props.course.node_count === 0
+  && props.course.relation_count === 0
+))
 </script>
 
 <template>
@@ -69,6 +74,12 @@ const showResourceFormats = computed(() => props.nextAction.label === '上传第
           </div>
           <p class="dashboard-course-focus-description">
             {{ props.course.description || '从课程资料开始，逐步构建可靠、可追溯的知识图谱。' }}
+          </p>
+          <p
+            v-if="isEmptyCourse"
+            class="dashboard-course-empty-note"
+          >
+            当前课程为空，先上传资源，再开始抽取。
           </p>
         </div>
 

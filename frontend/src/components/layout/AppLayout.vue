@@ -18,7 +18,15 @@ const courseStore = useCourseStore()
 const route = useRoute()
 const router = useRouter()
 
-const currentCourse = computed(() => courseStore.currentCourse || courseStore.featuredCourse)
+const routeCourseId = computed(() => Number(route.params.courseId))
+const currentCourse = computed(() => {
+  if (routeCourseId.value > 0) {
+    return courseStore.currentCourse?.id === routeCourseId.value
+      ? courseStore.currentCourse
+      : courseStore.courses.find((course) => course.id === routeCourseId.value) || null
+  }
+  return courseStore.currentCourse || courseStore.featuredCourse
+})
 const pageTitle = computed(() => {
   if (route.path === '/dashboard') return '工作台'
   if (route.path === '/courses') return '课程管理'
@@ -113,10 +121,9 @@ onMounted(async () => {
       // Page-level states own API error presentation.
     }
   }
-  const routeCourseId = Number(route.params.courseId)
-  if (routeCourseId > 0 && courseStore.currentCourse?.id !== routeCourseId) {
+  if (routeCourseId.value > 0 && courseStore.currentCourse?.id !== routeCourseId.value) {
     try {
-      await courseStore.loadCourse(routeCourseId)
+      await courseStore.loadCourse(routeCourseId.value)
     } catch {
       // Page-level states own API error presentation.
     }

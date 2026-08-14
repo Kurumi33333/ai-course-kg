@@ -298,6 +298,12 @@ const data = [
   >
     <AppSidebar variant="inset" />
     <SidebarInset>
+      <div
+        class="reference-page-notice"
+        role="note"
+      >
+        内部参考页面 · 不属于正式中文产品流程
+      </div>
       <SiteHeader />
       <div class="flex flex-1 flex-col">
         <div class="@container/main flex flex-1 flex-col gap-2">

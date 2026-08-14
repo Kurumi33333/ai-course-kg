@@ -44,6 +44,7 @@ function resourceAction(fileType: string) {
       v-for="resource in resources"
       :key="resource.id"
       class="resource-row"
+      :title="resource.original_filename"
     >
       <span
         class="resource-file-icon"

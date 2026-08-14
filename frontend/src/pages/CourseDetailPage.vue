@@ -23,13 +23,14 @@ import { useCourseStore } from '../stores/course.store'
 import { openUrlInNewTab } from '../lib/open-url'
 import { uiConfig } from '../design/tokens'
 import { isExtractableResource, resourceUploadAccept } from '../domain/resourceModel'
-import type { ExtractionTask, Resource } from '../types'
+import type { Course, ExtractionTask, Resource } from '../types'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const courseId = computed(() => Number(route.params.courseId))
+const pageCourse = ref<Course | null>(null)
 const activeSection = computed(() => (
   route.path.endsWith('/extraction') ? 'extraction' : 'resources'
 ))
@@ -208,12 +209,14 @@ async function load() {
   taskPageErrorPage.value = null
   resources.value = []
   tasks.value = []
+  pageCourse.value = null
   loading.value = true
   loadError.value = ''
   operationError.value = ''
   try {
     const course = await courseApi.detail(requestedCourseId)
     if (!isCurrentGeneration(generation, requestedCourseId)) return
+    pageCourse.value = course
     courseStore.currentCourse = course
     await Promise.all([
       loadResourcePage(1, requestedCourseId, generation),
@@ -395,19 +398,19 @@ onUnmounted(() => {
       >
         <PageHeader
           :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
-          :title="courseStore.currentCourse?.name || '课程详情'"
+          :title="pageCourse?.name || '课程详情'"
           :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
         >
           <template #leading>
             <CourseCover
-              v-if="courseStore.currentCourse"
+              v-if="pageCourse"
               class="course-detail-cover"
-              :course="courseStore.currentCourse"
+              :course="pageCourse"
             />
           </template>
           <template #actions>
             <AppFilePicker
-              v-if="auth.isAdmin"
+              v-if="auth.isAdmin && pageCourse"
               :accept="resourceUploadAccept"
               label="上传资源"
               :selected-file-name="selectedFile?.name"
@@ -419,7 +422,7 @@ onUnmounted(() => {
         </PageHeader>
 
         <section
-          v-if="courseStore.currentCourse"
+          v-if="pageCourse"
           v-smooth-corner
           class="course-context-deck"
         >
@@ -427,13 +430,13 @@ onUnmounted(() => {
             :course-id="courseId"
             :active="activeSection"
             :resource-count="resourceTotal"
-            :node-count="courseStore.currentCourse.node_count"
+            :node-count="pageCourse.node_count"
           />
           <InlineMetrics
             :items="[
-              { icon: 'resource', label: '资源', value: courseStore.currentCourse.resource_count },
-              { icon: 'relation', label: '知识点', value: courseStore.currentCourse.node_count },
-              { icon: 'link', label: '关系', value: courseStore.currentCourse.relation_count },
+              { icon: 'resource', label: '资源', value: pageCourse.resource_count },
+              { icon: 'relation', label: '知识点', value: pageCourse.node_count },
+              { icon: 'link', label: '关系', value: pageCourse.relation_count },
               { icon: 'check', label: '可抽取', value: resourceSummary.ready },
               { icon: 'extraction', label: '抽取任务', value: taskSummary.total },
             ]"
@@ -447,13 +450,23 @@ onUnmounted(() => {
           :message="loadError"
           show-retry
           @retry="load"
-        />
+        >
+          <template #actions>
+            <AppButton
+              variant="secondary"
+              size="sm"
+              @click="router.push('/courses')"
+            >
+              返回课程管理
+            </AppButton>
+          </template>
+        </ErrorState>
         <LoadingState
           v-if="loading"
           label="加载课程详情"
         />
 
-        <template v-else>
+        <template v-else-if="!loadError">
           <div class="course-detail-workspace-grid">
             <section
               v-smooth-corner

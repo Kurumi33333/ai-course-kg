@@ -1,6 +1,6 @@
 import { api } from './client'
 import axios from 'axios'
-import type { BulkAcceptResponse, CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit, Course, ExtractionTask, GraphResponse, KnowledgeNode, KnowledgeRelation, LearningPathResponse, NodePayload, NodeUpdate, Page, RelationPayload, RelationUpdate, Resource, SearchResult, User } from '../types'
+import type { BulkAcceptResponse, CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit, Course, ExtractionTask, GraphResponse, KnowledgeNode, KnowledgeRelation, LearningPathResponse, NodePayload, NodeUpdate, Page, RelationPayload, RelationUpdate, Resource, ReviewSummary, SearchResult, User } from '../types'
 
 export type PageRequestOptions = {
   page?: number
@@ -75,6 +75,9 @@ export const extractionApi = {
 }
 
 export const reviewApi = {
+  summary: (courseId: number, options: { signal?: AbortSignal } = {}) => api.get<ReviewSummary>(`/courses/${courseId}/review-summary`, { signal: options.signal }).then((r) => r.data),
+  courseNodes: (courseId: number, options: { taskId?: number | null; status?: string; page?: number; pageSize?: number; signal?: AbortSignal } = {}) => api.get<Page<CandidateNode>>(`/courses/${courseId}/review-candidates/nodes`, { params: { status: options.status ?? 'pending', task_id: options.taskId ?? undefined, page: options.page ?? 1, page_size: options.pageSize ?? 50 }, signal: options.signal }).then((r) => r.data),
+  courseRelations: (courseId: number, options: { taskId?: number | null; status?: string; page?: number; pageSize?: number; signal?: AbortSignal } = {}) => api.get<Page<CandidateRelation>>(`/courses/${courseId}/review-candidates/relations`, { params: { status: options.status ?? 'pending', task_id: options.taskId ?? undefined, page: options.page ?? 1, page_size: options.pageSize ?? 50 }, signal: options.signal }).then((r) => r.data),
   nodes: (taskId: number, options: { status?: string; page?: number; pageSize?: number; signal?: AbortSignal } = {}) => api.get<Page<CandidateNode>>(`/extraction-tasks/${taskId}/candidate-nodes`, { params: { status: options.status ?? 'pending', page: options.page ?? 1, page_size: options.pageSize ?? 50 }, signal: options.signal }).then((r) => r.data),
   relations: (taskId: number, options: { status?: string; page?: number; pageSize?: number; signal?: AbortSignal } = {}) => api.get<Page<CandidateRelation>>(`/extraction-tasks/${taskId}/candidate-relations`, { params: { status: options.status ?? 'pending', page: options.page ?? 1, page_size: options.pageSize ?? 50 }, signal: options.signal }).then((r) => r.data),
   acceptNode: (id: number) => api.post<CandidateNode>(`/candidate-nodes/${id}/accept`).then((r) => r.data),

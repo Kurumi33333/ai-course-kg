@@ -900,6 +900,8 @@
 @media (max-width: 1180px) {
   :root { --task-page-inline: 24px; --task-rail-width: 320px; }
   .app-shell[data-dashboard-01-business] .course-context-deck { grid-template-columns: 1fr; }
+  .app-shell[data-dashboard-01-business] .course-detail-workspace-grid,
+  .app-shell[data-dashboard-01-business] .course-detail-page[data-section="extraction"] .course-detail-workspace-grid { grid-template-columns: 1fr; }
   .app-shell[data-dashboard-01-business] .course-context-deck > .inline-metrics { padding: 0 10px 8px; }
   .app-shell[data-dashboard-01-business] .users-command-bar { grid-template-columns: 1fr auto; }
   .app-shell[data-dashboard-01-business] .users-command-bar > .inline-metrics { justify-self: end; }
@@ -1039,14 +1041,18 @@
   .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(4) { grid-area: source; align-self: center; text-align: right; }
   .app-shell[data-dashboard-01-business] .review-table [data-slot="table-cell"]:nth-child(5) { grid-area: actions; }
   .app-shell[data-dashboard-01-business] .review-actions { justify-content: flex-start; flex-wrap: wrap; }
-  .app-shell[data-dashboard-01-business] .graph-canvas-shell { overflow-x: auto; }
-  .app-shell[data-dashboard-01-business] .graph-main-canvas { min-width: 680px; }
+  .app-shell[data-dashboard-01-business] .graph-canvas-shell { overflow: hidden; }
+  .app-shell[data-dashboard-01-business] .graph-main-canvas {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
   .app-shell[data-dashboard-01-business] .graph-mobile-pan-hint {
     position: sticky;
     z-index: 2;
     left: 12px;
     width: max-content;
-    display: block;
+    display: none;
     margin: 10px 0 -30px 12px;
     border-radius: 999px;
     padding: 6px 10px;

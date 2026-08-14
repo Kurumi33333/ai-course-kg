@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
 import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
+import ReviewCandidateList from '../components/review/ReviewCandidateList.vue'
+import ReviewDetailForm from '../components/review/ReviewDetailForm.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppButton from '../components/primitives/AppButton.vue'
-import AppFormField from '../components/primitives/AppFormField.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
-import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
@@ -14,6 +15,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Progress } from '../components/ui/progress'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
+import { useMediaQuery } from '@vueuse/core'
 import { useReviewQueue } from '../composables/useReviewQueue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import {
@@ -21,7 +24,9 @@ import {
   candidateRelationTypes as relationTypes,
   reviewStatuses as statuses,
 } from '../domain/reviewModel'
-import { uiConfig } from '../design/tokens'
+import { responsiveAcceptanceTokens, uiConfig } from '../design/tokens'
+
+const isMobileReview = useMediaQuery(`(max-width: ${responsiveAcceptanceTokens.mobileBreakpointPx - 1}px)`)
 
 const {
   bulkConfirmOpen,
@@ -44,6 +49,7 @@ const {
   editingNode,
   editingRelation,
   error,
+  isAggregate,
   kind,
   kindLabel,
   loading,
@@ -51,6 +57,7 @@ const {
   nodeEditError,
   nodeFieldErrors,
   openDetail,
+  overallCounts,
   page,
   pageCount,
   relationEdit,
@@ -65,11 +72,41 @@ const {
   saveRelation,
   selectKind,
   selectStatus,
+  selectTask,
   setPage,
   status,
   taskId,
+  tasks,
   total,
 } = useReviewQueue()
+
+const lastDetailTrigger = ref<HTMLElement | null>(null)
+
+function handleDetail(candidate: Parameters<typeof openDetail>[0]) {
+  lastDetailTrigger.value = document.activeElement instanceof HTMLElement
+    ? document.activeElement
+    : null
+  openDetail(candidate)
+}
+
+function handleCloseDetail() {
+  closeDetail()
+}
+
+function updateNodeEdit(update: Partial<typeof nodeEdit.value>) {
+  Object.assign(nodeEdit.value, update)
+}
+
+function updateRelationEdit(update: Partial<typeof relationEdit.value>) {
+  Object.assign(relationEdit.value, update)
+}
+
+watch(detailOpen, (open, wasOpen) => {
+  if (open || !wasOpen) return
+  const trigger = lastDetailTrigger.value
+  lastDetailTrigger.value = null
+  void nextTick(() => trigger?.focus({ preventScroll: true }))
+})
 
 function handleKindTab(value: unknown) {
   if (value === 'nodes' || value === 'relations') selectKind(value)
@@ -80,6 +117,14 @@ function handleStatusTab(value: unknown) {
     selectStatus(value as (typeof statuses)[number]['value'])
   }
 }
+
+function handleTaskSelect(value: unknown) {
+  selectTask(value)
+}
+
+function taskPendingCount(task: { pending_candidate_node_count?: number; pending_candidate_relation_count?: number }) {
+  return (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0)
+}
 </script>
 
 <template>
@@ -87,15 +132,19 @@ function handleStatusTab(value: unknown) {
     <MotionPage>
       <PageContainer class="review-page-container">
         <PageHeader
-          :eyebrow="`${course?.name || `课程 #${courseId}`} · 任务 #${taskId}`"
+          :eyebrow="`${course?.name || `课程 #${courseId}`} · ${taskId ? `任务 #${taskId}` : '全部审核任务'}`"
           title="审核候选知识"
           description="先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。"
         >
           <template #actions>
+            <span
+              v-if="isAggregate"
+              class="review-bulk-hint"
+            >选择具体任务后可批量通过</span>
             <AppButton
               icon="sparkles"
               variant="primary-outline"
-              :disabled="counts.pending === 0"
+              :disabled="overallCounts.pending === 0 || isAggregate"
               @click="bulkConfirmOpen = true"
             >
               通过高置信候选
@@ -109,7 +158,7 @@ function handleStatusTab(value: unknown) {
           aria-label="当前审核进度"
         >
           <div class="review-progress-copy">
-            <strong>{{ counts.pending }} 条待处理</strong>
+            <strong>{{ overallCounts.pending }} 条待处理</strong>
             <small>已完成 {{ reviewedCount }} / {{ reviewTotal }} 条</small>
           </div>
           <div class="review-progress-track">
@@ -121,8 +170,8 @@ function handleStatusTab(value: unknown) {
             <strong>{{ reviewProgress }}%</strong>
           </div>
           <dl class="review-progress-counts">
-            <div><dt>已通过</dt><dd>{{ counts.accepted }}</dd></div>
-            <div><dt>已拒绝</dt><dd>{{ counts.rejected }}</dd></div>
+            <div><dt>已通过</dt><dd>{{ overallCounts.accepted }}</dd></div>
+            <div><dt>已拒绝</dt><dd>{{ overallCounts.rejected }}</dd></div>
           </dl>
         </section>
 
@@ -154,6 +203,35 @@ function handleStatusTab(value: unknown) {
               <div>
                 <h2>{{ status === 'pending' ? '逐条确认候选内容' : `${statuses.find((item) => item.value === status)?.label}记录` }}</h2>
                 <small v-if="status === 'pending'">建议先处理高置信内容，详情中可核对原文证据。</small>
+              </div>
+              <div class="review-task-filter">
+                <span>审核范围</span>
+                <Select
+                  :key="`review-task-scope-${taskId ?? 'all'}-${tasks.length}-${overallCounts.pending}`"
+                  :model-value="taskId ? String(taskId) : 'all'"
+                  @update:model-value="handleTaskSelect"
+                >
+                  <SelectTrigger
+                    aria-label="选择审核任务范围"
+                    class="review-task-select"
+                  >
+                    <SelectValue placeholder="全部任务" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="all">
+                        全部任务（{{ tasks.length }}） · {{ overallCounts.pending }} 条待审核
+                      </SelectItem>
+                      <SelectItem
+                        v-for="task in tasks"
+                        :key="task.id"
+                        :value="String(task.id)"
+                      >
+                        任务 #{{ task.id }} · {{ resourceMap.get(task.resource_id) || '课程资料' }} · {{ taskPendingCount(task) }} 条待审核
+                      </SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
               <Tabs
                 :model-value="kind"
@@ -290,7 +368,7 @@ function handleStatusTab(value: unknown) {
                           size="sm"
                           variant="secondary"
                           :disabled="busy === candidate.id"
-                          @click="openDetail(candidate)"
+                          @click="handleDetail(candidate)"
                         >
                           详情
                         </AppButton>
@@ -299,6 +377,14 @@ function handleStatusTab(value: unknown) {
                   </TableBody>
                 </Table>
               </div>
+              <ReviewCandidateList
+                :rows="rows"
+                :status="status"
+                :busy="busy"
+                :resource-map="resourceMap"
+                @decide="decide"
+                @detail="handleDetail"
+              />
             </template>
 
             <footer class="review-pagination">
@@ -327,173 +413,70 @@ function handleStatusTab(value: unknown) {
           </section>
 
           <aside
+            v-if="!isMobileReview"
             v-smooth-corner
             class="review-detail-panel"
+            :data-empty="!detailOpen && !editingNode && !editingRelation ? 'true' : undefined"
             aria-label="候选详情"
           >
-            <header class="review-detail-header">
-              <div>
-                <h2>{{ editingNode ? '编辑候选知识点' : editingRelation ? '编辑候选关系' : '选择一条记录' }}</h2>
-                <p>核对证据并修正字段，保存后才会写入正式知识图谱。</p>
-              </div>
-              <AppButton
-                v-if="detailOpen"
-                icon="x"
-                size="icon"
-                variant="ghost"
-                label="关闭候选详情"
-                @click="closeDetail"
-              />
-            </header>
-            <div class="review-detail-content">
-              <EmptyState
-                v-if="!detailOpen"
-                icon="file"
-                title="选择候选记录"
-                description="点击列表中的详情，右侧会显示原文证据与可编辑字段。"
-              />
-              <form
-                v-if="editingNode"
-                class="review-form"
-                @submit.prevent="saveNode"
-              >
-                <p
-                  v-if="nodeEditError"
-                  class="review-form-summary"
-                  role="alert"
-                >
-                  {{ nodeEditError }}
-                </p>
-                <AppFormField
-                  id="review-node-name"
-                  v-model="nodeEdit.name"
-                  label="名称"
-                  required
-                  :error="nodeFieldErrors.name"
-                />
-                <AppFormField
-                  id="review-node-type"
-                  v-model="nodeEdit.type"
-                  label="类型"
-                  control="select"
-                  :options="nodeTypes"
-                  required
-                  :error="nodeFieldErrors.type"
-                />
-                <AppFormField
-                  id="review-node-chapter"
-                  v-model="nodeEdit.chapter"
-                  label="章节"
-                />
-                <AppFormField
-                  id="review-node-keywords"
-                  v-model="nodeEdit.keywordsText"
-                  label="关键词"
-                />
-                <AppFormField
-                  id="review-node-description"
-                  v-model="nodeEdit.description"
-                  class="span-2"
-                  label="描述"
-                  control="textarea"
-                />
-                <AppFormField
-                  id="review-node-evidence"
-                  v-model="nodeEdit.evidence_text"
-                  class="span-2"
-                  label="证据"
-                  control="textarea"
-                />
-                <div class="span-2 review-form-actions">
-                  <AppButton
-                    type="button"
-                    variant="secondary"
-                    @click="closeDetail"
-                  >
-                    取消
-                  </AppButton>
-                  <AppButton
-                    type="submit"
-                    icon="check"
-                    :loading="busy === editingNode.id"
-                  >
-                    保存并确认
-                  </AppButton>
-                </div>
-              </form>
-              <form
-                v-if="editingRelation"
-                class="review-form"
-                @submit.prevent="saveRelation"
-              >
-                <p
-                  v-if="relationEditError"
-                  class="review-form-summary"
-                  role="alert"
-                >
-                  {{ relationEditError }}
-                </p>
-                <AppFormField
-                  id="review-relation-source"
-                  v-model="relationEdit.source_name"
-                  label="源节点"
-                  required
-                  :error="relationFieldErrors.source_name"
-                />
-                <AppFormField
-                  id="review-relation-target"
-                  v-model="relationEdit.target_name"
-                  label="目标节点"
-                  required
-                  :error="relationFieldErrors.target_name"
-                />
-                <AppFormField
-                  id="review-relation-type"
-                  v-model="relationEdit.relation_type"
-                  label="关系类型"
-                  control="select"
-                  :options="relationTypes"
-                  required
-                  :error="relationFieldErrors.relation_type"
-                />
-                <AppFormField
-                  id="review-relation-confidence"
-                  v-model="relationEdit.confidence"
-                  label="置信度"
-                  type="number"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  help-text="可选，范围为 0 到 1。"
-                  :error="relationFieldErrors.confidence"
-                />
-                <AppFormField
-                  id="review-relation-evidence"
-                  v-model="relationEdit.evidence_text"
-                  class="span-2"
-                  label="证据"
-                  control="textarea"
-                />
-                <div class="span-2 review-form-actions">
-                  <AppButton
-                    type="button"
-                    variant="secondary"
-                    @click="closeDetail"
-                  >
-                    取消
-                  </AppButton>
-                  <AppButton
-                    type="submit"
-                    icon="check"
-                    :loading="busy === editingRelation.id"
-                  >
-                    保存并确认
-                  </AppButton>
-                </div>
-              </form>
-            </div>
+            <ReviewDetailForm
+              :detail-open="detailOpen"
+              :editing-node="editingNode"
+              :editing-relation="editingRelation"
+              :node-edit="nodeEdit"
+              :node-edit-error="nodeEditError"
+              :node-field-errors="nodeFieldErrors"
+              :relation-edit="relationEdit"
+              :relation-edit-error="relationEditError"
+              :relation-field-errors="relationFieldErrors"
+              :busy="busy"
+              :node-types="nodeTypes"
+              :relation-types="relationTypes"
+              @close="handleCloseDetail"
+              @save-node="saveNode"
+              @save-relation="saveRelation"
+              @update:node-edit="updateNodeEdit"
+              @update:relation-edit="updateRelationEdit"
+            />
           </aside>
         </div>
+
+        <Sheet
+          :open="detailOpen && isMobileReview"
+          @update:open="(open) => !open && handleCloseDetail()"
+        >
+          <SheetContent
+            side="right"
+            class="app-sheet-panel w-full sm:max-w-[var(--kg-sheet-width)]"
+          >
+            <SheetHeader class="app-sheet-header">
+              <SheetTitle>候选详情</SheetTitle>
+              <SheetDescription>核对证据并修正字段，保存后才会写入正式知识图谱。</SheetDescription>
+            </SheetHeader>
+            <div class="app-sheet-content">
+              <ReviewDetailForm
+                :detail-open="detailOpen"
+                :editing-node="editingNode"
+                :editing-relation="editingRelation"
+                :node-edit="nodeEdit"
+                :node-edit-error="nodeEditError"
+                :node-field-errors="nodeFieldErrors"
+                :relation-edit="relationEdit"
+                :relation-edit-error="relationEditError"
+                :relation-field-errors="relationFieldErrors"
+                :busy="busy"
+                :node-types="nodeTypes"
+                :relation-types="relationTypes"
+                :show-header="false"
+                @close="handleCloseDetail"
+                @save-node="saveNode"
+                @save-relation="saveRelation"
+                @update:node-edit="updateNodeEdit"
+                @update:relation-edit="updateRelationEdit"
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
 
         <Sheet
           :open="bulkConfirmOpen"
@@ -518,7 +501,7 @@ function handleStatusTab(value: unknown) {
                 <dl>
                   <div><dt>处理范围</dt><dd>知识点与关系</dd></div>
                   <div><dt>最低置信度</dt><dd>{{ Math.round(uiConfig.bulkAcceptMinConfidence * 100) }}%</dd></div>
-                  <div><dt>当前待审核</dt><dd>{{ counts.pending }} 条{{ kindLabel }}</dd></div>
+                  <div><dt>当前待审核</dt><dd>{{ overallCounts.pending }} 条候选</dd></div>
                 </dl>
                 <div class="review-form-actions">
                   <AppButton
