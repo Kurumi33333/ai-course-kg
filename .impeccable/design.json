@@ -107,28 +107,28 @@
       "kind": "button",
       "description": "Apple Blue 到 Indigo 的主操作；通过共享 shadcn-vue Button/AppButton 生成。",
       "html": "<button class=\"app-button\">确认操作</button>",
-      "css": ".app-button { border-radius: 999px; background: linear-gradient(135deg,#007aff,#5856d6); color:#fff; box-shadow: var(--kg-shadow-glass); }"
+      "css": ".app-button { border-radius: 10px; background: linear-gradient(135deg,#007aff,#5856d6); color:#fff; box-shadow: var(--kg-shadow-glass); }"
     },
     {
       "name": "Glass Workspace",
       "kind": "card",
       "description": "任务区域的单层玻璃容器；内部分区只能使用透明背景和分隔线。",
       "html": "<section class=\"kg-glass\"><h2>工作区</h2></section>",
-      "css": ".kg-glass { background: rgba(255,255,255,.58); backdrop-filter: blur(28px) saturate(180%); border-radius: 32px; box-shadow: var(--kg-shadow-glass); }"
+      "css": ".kg-glass { background: rgba(255,255,255,.58); backdrop-filter: blur(28px) saturate(180%); border-radius: 16px; box-shadow: var(--kg-shadow-glass); }"
     },
     {
       "name": "Page Chrome",
       "kind": "navigation",
-      "description": "左侧侧栏开关、中央紧凑标题、右侧搜索通知头像；打开搜索不改变页面宽度。",
+      "description": "左侧侧栏开关与页面标题、右侧搜索通知头像；打开搜索不改变页面宽度。",
       "html": "<header class=\"page-chrome\"></header>",
-      "css": ".page-chrome { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }"
+      "css": ".page-chrome { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; }"
     },
     {
       "name": "Segmented Control",
       "kind": "tabs",
       "description": "shadcn-vue Tabs 上的 motion-v spring 滑块。",
       "html": "<div data-slot=\"tabs-list\"></div>",
-      "css": "[data-slot=tabs-list] { border-radius: 999px; background: rgba(228,238,252,.72); }"
+      "css": "[data-slot=tabs-list] { border-radius: 12px; background: rgba(228,238,252,.72); } [data-slot=tabs-trigger] { border-radius: 10px; }"
     }
   ],
   "narrative": {

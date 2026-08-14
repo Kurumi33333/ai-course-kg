@@ -86,7 +86,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <div class="site-header-actions">
       <Button
         v-if="!props.hideTopSearch"
-        class="top-search"
+        class="top-search overflow-hidden min-w-0"
         variant="ghost"
         size="sm"
         aria-label="打开智能搜索"
@@ -94,10 +94,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       >
         <AppIcon
           name="search"
+          class="shrink-0"
           data-icon="inline-start"
         />
-        <span class="top-search-label">搜索课程、知识点、资源、路径</span>
-        <kbd>{{ searchShortcut }}</kbd>
+        <span class="top-search-label truncate min-w-0 flex-1 text-left">搜索课程、知识点、资源、路径</span>
+        <kbd class="shrink-0 ml-auto">{{ searchShortcut }}</kbd>
       </Button>
       <Button
         variant="ghost"

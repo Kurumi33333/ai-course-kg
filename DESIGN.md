@@ -13,9 +13,9 @@ typography:
   largeTitle: "clamp(2rem, 2.4vw, 2.5rem)"
   compactTitle: "0.8125rem"
 rounded:
-  control: "20px"
-  panel: "26px"
-  canvas: "32px"
+  control: "12px"
+  panel: "16px"
+  canvas: "16px"
   pill: "999px"
 breakpoints:
   mobileSidebar: "1024px"
@@ -74,11 +74,11 @@ breakpoints:
 
 ## Shape
 
-- 图标底板与紧凑控件：连续圆角约 14-20px。
-- 普通按钮、输入和选择器：20px；独立控件按高度接近胶囊。
-- 任务面板：26px。
-- 主工作区和浮层：32px。
-- 圆形图标按钮与 Avatar 保持正圆。
+- 图标底板与紧凑控件：10px；不使用默认圆形图标底板。
+- 普通输入、选择器和搜索框：12px；按钮：10px。
+- 页面主容器与任务面板：16px。
+- Badge / Tag 使用 999px 胶囊；头像、步骤点等语义圆形保持正圆。
+- 图标按钮遵循 10px 圆角，不使用默认圆形底板。
 
 支持 `corner-shape: squircle` 时使用原生连续曲线；其余浏览器由 `figma-squircle` 指令降级。可复用控件必须走共享 shadcn-vue / AppButton / AppCardLink 体系。
 
