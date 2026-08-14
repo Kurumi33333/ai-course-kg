@@ -9094,7 +9094,6 @@ select:focus-visible {
 }
 
 [data-sidebar="menu-button"] {
-  position: relative;
   border-radius: var(--kg-radius-sm) !important;
   transition: transform var(--kg-control-transition), background-color var(--kg-control-transition), box-shadow var(--kg-control-transition);
 }
@@ -9109,18 +9108,6 @@ select:focus-visible {
   color: #0057d9 !important;
   background: linear-gradient(90deg, rgba(191, 218, 255, 0.78), rgba(235, 242, 255, 0.58)) !important;
   box-shadow: 0 10px 24px rgba(0, 122, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.82);
-}
-
-[data-sidebar="menu-button"][data-active="true"]::before {
-  position: absolute;
-  top: 26%;
-  bottom: 26%;
-  left: 0.22rem;
-  width: 1px;
-  border-radius: var(--kg-radius-pill);
-  background: var(--kg-brand-blue);
-  box-shadow: 0 0 10px 2px rgba(0, 122, 255, 0.42);
-  content: "";
 }
 
 .sidebar-account-panel {
