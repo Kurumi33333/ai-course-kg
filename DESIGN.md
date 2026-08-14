@@ -1,33 +1,37 @@
 ---
 name: 课程知识图谱系统
-description: Light-first Apple Glass 课程工作台
-visualWorld: APPLE-GLASS-2026
+description: 克制瑞士风格课程工作台
+visualWorld: SWISS-INTERNATIONAL-2026
 colors:
-  primary: "#007aff"
-  indigo: "#5856d6"
-  background: "#edf4ff"
-  foreground: "#10203b"
-  success: "#18a874"
+  primary: "#1e3a5f"
+  background: "#f5f2eb"
+  paper: "#faf8f4"
+  foreground: "#1a1a1a"
+  success: "#3d7a5c"
 typography:
-  fontFamily: 'Inter, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif'
-  largeTitle: "clamp(2rem, 2.4vw, 2.5rem)"
-  compactTitle: "0.8125rem"
+  fontFamily: 'Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
+  largeTitle: "clamp(30px, 2.4vw, 36px)"
+  compactTitle: "13px"
 rounded:
-  control: "12px"
-  panel: "16px"
-  canvas: "16px"
+  compact: "4px"
+  control: "8px"
+  button: "10px"
+  panel: "10px"
+  floating: "12px"
+  large: "14px"
   pill: "999px"
 breakpoints:
-  mobileSidebar: "1024px"
+  mobile: "767px"
+  sidebarDrawer: "1023px"
 ---
 
 # Design System: 课程知识图谱系统
 
 ## Creative North Star
 
-**macOS Sequoia + visionOS 课程工作台。**
+**Swiss International Style：信息优先、结构清晰、克制而有秩序。**
 
-系统使用透明毛玻璃、连续圆角、蓝紫环境光和精细多层阴影建立层级，同时保持高频业务工作台的信息密度。玻璃是材质，不是颜色遮罩：默认表面必须让后方内容产生可见的 `backdrop-filter` 模糊和饱和度增强。
+系统使用暖奶油底色、纸张表面、低饱和海军蓝和 4px 间距网格建立层级。材质由实色、细边框和低对比度阴影表达，不使用玻璃、环境光或品牌渐变制造层级。
 
 当前只实现 Light 模式，不假定暗色模式已经存在。
 
@@ -39,125 +43,98 @@ breakpoints:
 - 页面首先呈现当前课程、当前任务和下一步操作，不平均分配视觉权重。
 - 禁止 Card 套 Card、无意义容器和黑色强边框。
 
-## Color and Ambient Light
+## Color
 
-- **Apple Blue `#007AFF`**：主操作、焦点、当前步骤和知识关系。
-- **Indigo `#5856D6`**：与 Apple Blue 组成有限的品牌渐变，主要用于主按钮、品牌标记和少量英雄区域。
-- **Background `#EDF4FF`**：Light-first 冷蓝底色，承载多层 ambient mesh。
-- **Foreground `#10203B`**：主标题、数据和高优先级正文。
-- **Success `#18A874`**：审核通过、可用和完成状态，不替代默认主色。
+- **Ink `#1a1a1a`**：标题、正文和高优先级数据。
+- **Navy `#1e3a5f`**：主操作、当前步骤和知识关系。
+- **Cream `#f5f2eb`**：页面背景。
+- **Paper `#faf8f4`**：卡片、侧栏和工作区表面。
+- **Sand `#d8d3c8`**：边界和分隔线。
+- **Green / Amber / Red**：只用于真实状态，不替代主色。
 
-环境背景可使用低不透明度蓝、靛和紫色径向渐变。大面积渐变只能承担环境光或重点区域，不得覆盖正文可读性。
+所有颜色令牌由 `frontend/src/style.css` 的单一 `:root` 管理；组件通过语义令牌或现有 `--kg-*` 兼容别名取色。
 
-## Glass Material
+## Shape and Spacing
 
-共享玻璃令牌由 `frontend/src/style.css` 管理：
+- 页面主容器：16px；普通面板和卡片：10px。
+- 普通控件：8px；按钮：10px；浮层：12px；Badge / Tag：999px。
+- 头像、节点点位等语义图标保持正圆。
+- 所有间距优先使用 4px 网格。
+- 支持 `corner-shape: squircle` 时保留原生连续曲线；其他浏览器由共享指令降级。
+- 复用控件必须走共享 shadcn-vue / AppButton / AppCardLink 体系。
 
-- 柔和玻璃：`rgba(255, 255, 255, 0.48-0.58)`。
-- 强玻璃：`rgba(255, 255, 255, 0.68-0.74)`。
-- 标准模糊：`blur(28px) saturate(180%)`。
-- 重模糊：`blur(44px)`，只用于浮层和认证卡。
-- 边界使用半透明白色高光与柔和蓝灰线，不使用黑色硬边框。
-- 内高光使用上下两条低透明度 inset highlight，表达玻璃厚度。
+## Typography
 
-页面滚动遮罩使用纯 `backdrop-filter`，不以实色渐变伪装毛玻璃。遮罩在首个滚动帧激活，顶部 UI 同步降低透明度，避免延迟割裂。
-
-## Elevation
-
-深度由三层阴影共同表达：
-
-1. **Ambient**：大范围、低不透明度环境阴影。
-2. **Drop**：中等范围投影，表达悬浮高度。
-3. **Contact**：紧贴表面的接触阴影，固定边缘。
-
-卡片 hover 可轻微上浮并增强阴影。表格行、资源行和导航项只使用轻量光晕，不能都变成独立厚重卡片。
-
-## Shape
-
-- 图标底板与紧凑控件：10px；不使用默认圆形图标底板。
-- 普通输入、选择器和搜索框：12px；按钮：10px。
-- 页面主容器与任务面板：16px。
-- Badge / Tag 使用 999px 胶囊；头像、步骤点等语义圆形保持正圆。
-- 图标按钮遵循 10px 圆角，不使用默认圆形底板。
-
-支持 `corner-shape: squircle` 时使用原生连续曲线；其余浏览器由 `figma-squircle` 指令降级。可复用控件必须走共享 shadcn-vue / AppButton / AppCardLink 体系。
-
-## Typography and Hierarchy
-
-- 页面保留一个语义 `h1` Large Title，使用紧凑字距和 750 左右字重。
-- Large Title 越过顶部 Chrome 后，中央显示同名紧凑标题；紧凑标题为视觉副本并 `aria-hidden`。
-- 分区标题、正文、元数据依次降低字号、字重与对比度。
+- 字体：`Inter`, `Noto Sans SC`, `Microsoft YaHei`, `system-ui`。
+- 页面保留一个语义 `h1` Large Title；顶部紧凑标题是视觉副本并 `aria-hidden`。
+- 字号使用 10 / 12 / 14 / 16 / 20 / 24 / 30 / 36px。
+- 字重使用 450 / 580 / 680；正文行高 1.55，标题行高 1.15。
 - 中文正文控制行宽，说明文本不与统计数字争抢权重。
+
+## Surfaces and Elevation
+
+- Header、侧栏和页面背景使用不透明语义表面。
+- 卡片使用纸张表面、1px Sand 边框和低对比度阴影。
+- 不使用 `backdrop-filter`、内高光、环境 mesh 或渐变品牌按钮。
+- 外层工作区承载边界和阴影，内部结构优先使用留白和分隔线。
 
 ## Layout and Chrome
 
-- 桌面采用固定侧栏和内容工作区；侧栏使用 Finder 式 vibrancy glass。
-- 小于 1024px 时侧栏进入 Sheet 抽屉，不保留桌面占位；左上角 SidebarTrigger 显示。
-- 顶部 Chrome 使用左侧侧栏开关、中央紧凑标题、右侧搜索/通知/头像三段布局。
-- 搜索打开后直接进入同位置输入状态，不弹出二级搜索界面，不改变页面宽度。
-- 页面和内部滚动容器都使用透明轨道、单一圆角滑块，无箭头按钮或异色轨道。
+- 桌面采用固定侧栏和内容工作区；侧栏为 Paper 表面。
+- 小于 1024px 时侧栏进入 Sheet 抽屉，不保留桌面占位。
+- 顶部 Chrome 高度 56px，使用左侧导航触发器、页面标题和右侧搜索/通知/头像。
+- 搜索框宽度受控，静置、hover、focus 共用同一尺寸和圆角；focus 只增加语义 focus ring，不改变背景或结构。
+- 打开搜索不改变页面宽度，不产生二级浮层或独立渐变背景。
 
 ## Components
 
 ### Buttons and Inputs
 
-- Primary 使用 Apple Blue 到 Indigo 的克制渐变、白色文字和多层悬浮阴影。
-- Secondary 使用半透明玻璃或中性表面。
-- 输入框使用连续圆角、轻内阴影和蓝色焦点光晕。
+- Primary 使用实色 Navy，hover 使用 Mid Navy；按压只允许轻微 `scale(0.98)`。
+- Secondary / Outline 使用 Paper 表面和 Sand 边框。
+- 输入框使用 White 表面、8px 圆角和统一 focus ring。
 - 危险色只用于真实破坏性操作。
 
 ### Cards and Workspaces
 
-- 外层工作区拥有玻璃材质、边界和阴影。
-- 内部分区优先用留白、透明背景和渐隐分隔线；禁止内外同时拥有完整玻璃边界与阴影。
-- 课程条目和可点击对象可以是悬浮卡；统计项优先共享数据带。
+- 外层工作区只保留一层表面、边框和阴影。
+- 课程卡、动态卡和上传资源区域遵循同一 10px 面板圆角。
+- 统计项优先共享数据带，不重复堆叠独立厚重卡片。
 
 ### Navigation and Tabs
 
-- Active 导航使用浅蓝光晕和左侧发光指示线。
-- Tabs 使用 Apple Segmented Control；选中底板通过 `motion-v` spring 横向移动。
+- Active 导航使用浅蓝灰底色和 Navy 文字，不使用左侧蓝色竖线。
+- Tabs 使用 8px 控件容器和 6px 选中项，不使用胶囊 Segmented Control。
 - 键盘焦点必须清晰，不能只依赖 hover。
 
 ### Route Materials
 
-- Dashboard：大型课程玻璃面板、渐变主操作、建设进度与动态区。
-- 课程管理：Featured 课程英雄卡与轻量课程网格。
-- 图谱：环境网格画布、玻璃控制条和详情侧栏。
-- 搜索：Spotlight 风格主搜索与玻璃结果区。
-- 审核：状态行、渐变置信度、单层列表与详情结构。
-- 学习路径：连线动画和步骤玻璃条目。
-- 节点详情：按概念、算法、模型、应用、章节切换英雄渐变。
-- 个人中心：只由外层账户面板承载玻璃，内部设置区使用分隔线。
+- Dashboard：Paper 工作区、Navy 下一步操作和清晰建设进度。
+- 课程管理：暖底色、轻边框课程网格。
+- 图谱：Paper 画布、低对比度网格和 Navy 控制条。
+- 搜索：稳定的实色搜索命令区与结果列表。
+- 审核：状态色仅用于状态行和置信度。
 
-## Motion
+## Motion and Accessibility
 
-- 交互使用 `motion-v` spring，令牌包含 `bounce`、`elastic`、`float`。
-- 页面进入使用轻微位移、透明度和模糊；卡片 hover 上浮约 5px。
-- 常规状态切换约 180ms，无弹跳的顶部标题使用 tween。
-- `prefers-reduced-motion: reduce` 下停止环境光、连线、弹簧和位移动画，只保留必要的即时状态变化。
-
-## Transparency Fallback
-
-`prefers-reduced-transparency: reduce` 或不支持 `backdrop-filter` 时：
-
-- 所有玻璃面板改用不透明语义背景。
-- 禁用 `backdrop-filter` 与 `-webkit-backdrop-filter`。
-- Top Edge Blur 改为语义背景渐隐。
-- 认证 Story 使用实色主色，文字对比度保持可读。
+- 常规状态切换 120–180ms；不使用 hover 上浮制造层级。
+- `prefers-reduced-motion: reduce` 下停止非必要位移和装饰动画。
+- `prefers-contrast: more` 下提高 Sand 边界和文本对比度。
+- 所有控件保留可见键盘焦点，搜索打开和关闭不造成布局跳动。
 
 ## Do / Don’t
 
 ### Do
 
 - 使用真实 API 状态、空态、错误态和权限状态。
-- 用玻璃材质和阴影表达层级，用排版表达信息优先级。
-- 将复用尺寸、断点、圆角、阴影、模糊和动画放入 design token。
+- 用排版、间距、边界和低对比度阴影表达层级。
+- 将复用尺寸、断点、圆角、阴影和动画放入 design token。
 - 在 390 / 768 / 1024 / 1440px 验证真实业务路由。
 
 ### Don’t
 
-- 不使用黑色强边框、卡片汤、容器套娃或平均权重 KPI 墙。
-- 不使用颜色遮罩冒充毛玻璃。
-- 不让打开搜索、抽屉、Dialog 或 Sheet 导致页面横向偏移。
+- 不使用黑色硬边框、Card 套 Card、容器套娃或平均权重 KPI 墙。
+- 不使用玻璃、环境 mesh、品牌渐变或超大胶囊搜索框。
+- 不让打开搜索、Sheet 或 Dialog 导致页面横向偏移。
 - 不把 AI 候选表现为正式知识。
-- 不宣称未实现的暗色模式。
+- 不宣称尚未实现的暗色模式。
