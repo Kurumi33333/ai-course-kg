@@ -96,12 +96,12 @@ function selectCourse(courseId: number) {
 
 <template>
   <Sidebar
-    class="dashboard-sidebar apple-vibrancy-sidebar"
+    class="dashboard-sidebar"
     variant="sidebar"
     collapsible="offcanvas"
     aria-label="主导航"
   >
-    <SidebarHeader class="app-sidebar-glass-header">
+    <SidebarHeader class="app-sidebar-header">
       <div class="flex items-center gap-2 px-2">
         <div class="sidebar-brand-mark flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
           <IconInnerShadowTop class="size-4" />

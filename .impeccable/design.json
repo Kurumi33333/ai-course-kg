@@ -1,146 +1,113 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-13T00:00:00+08:00",
-  "title": "Design System: 课程知识图谱系统 Apple Glass",
+  "generatedAt": "2026-08-14T00:00:00+08:00",
+  "title": "Design System: 课程知识图谱系统 Swiss",
   "extensions": {
-    "visualWorld": "APPLE-GLASS-2026",
+    "visualWorld": "SWISS-INTERNATIONAL-2026",
     "colorMeta": {
       "primary": {
         "role": "primary",
-        "displayName": "Apple Blue",
-        "canonical": "#007aff",
-        "tonalRamp": ["#003d80", "#0059b8", "#007aff", "#5ac8fa", "#dceeff"]
-      },
-      "indigo": {
-        "role": "accent",
-        "displayName": "Apple Indigo",
-        "canonical": "#5856d6",
-        "tonalRamp": ["#2d2b76", "#4441aa", "#5856d6", "#a8a7ee", "#ececff"]
+        "displayName": "Swiss Navy",
+        "canonical": "#1e3a5f",
+        "tonalRamp": ["#14283f", "#1e3a5f", "#2a4d75", "#3a6491", "#edf1f6"]
       },
       "background": {
         "role": "neutral",
-        "displayName": "Ambient Blue",
-        "canonical": "#edf4ff",
-        "tonalRamp": ["#10203b", "#5a6f85", "#c9d8eb", "#edf4ff", "#fbfcff"]
+        "displayName": "Warm Cream",
+        "canonical": "#f5f2eb",
+        "tonalRamp": ["#c5c0b5", "#d8d3c8", "#ece8df", "#f5f2eb", "#faf8f4"]
+      },
+      "foreground": {
+        "role": "text",
+        "displayName": "Swiss Ink",
+        "canonical": "#1a1a1a",
+        "tonalRamp": ["#1a1a1a", "#3d3d3d", "#6b6b6b", "#999999", "#e5e1d9"]
       },
       "success": {
         "role": "status",
         "displayName": "Confirmed Green",
-        "canonical": "#18a874",
-        "tonalRamp": ["#0c4935", "#147d5b", "#18a874", "#8bdabd", "#eaf9f3"]
+        "canonical": "#3d7a5c",
+        "tonalRamp": ["#2c5a43", "#3d7a5c", "#e6f0eb"]
       }
     },
     "typographyMeta": {
       "largeTitle": {
         "displayName": "Large Title",
-        "purpose": "页面唯一语义 h1；滚动后由顶部紧凑标题提供视觉连续性。"
+        "purpose": "页面唯一语义 h1；顶部紧凑标题提供视觉连续性。"
       },
       "compactTitle": {
         "displayName": "Compact Chrome Title",
-        "purpose": "Large Title 越过顶部后显示的 aria-hidden 视觉副本。"
+        "purpose": "页面标题的稳定视觉副本。"
       },
       "body": {
         "displayName": "Chinese Workbench Body",
         "purpose": "课程说明、证据和帮助文字。"
       }
     },
-    "glass": [
-      {
-        "name": "soft",
-        "value": "rgba(255,255,255,.48-.58) / blur(28px) saturate(180%)",
-        "purpose": "常驻工作区和卡片。"
-      },
-      {
-        "name": "strong",
-        "value": "rgba(255,255,255,.68-.74) / blur(44px)",
-        "purpose": "浮层、认证卡和高层级控制。"
-      }
+    "radii": [
+      { "name": "control", "value": "8px", "purpose": "输入、选择器、导航项。" },
+      { "name": "button", "value": "10px", "purpose": "按钮和普通面板。" },
+      { "name": "floating", "value": "12px", "purpose": "浮层和对话框。" },
+      { "name": "pill", "value": "999px", "purpose": "Badge / Tag。" }
     ],
     "shadows": [
-      {
-        "name": "ambient",
-        "value": "0 30px 80px rgba(44,71,118,.14)",
-        "purpose": "大范围环境层级。"
-      },
-      {
-        "name": "drop",
-        "value": "0 12px 32px rgba(50,84,140,.12)",
-        "purpose": "悬浮投影。"
-      },
-      {
-        "name": "contact",
-        "value": "0 2px 8px rgba(34,63,112,.10)",
-        "purpose": "贴合表面的接触阴影。"
-      }
+      { "name": "xs", "value": "0 1px 2px rgb(0 0 0 / 4%)", "purpose": "轻微层级。" },
+      { "name": "sm", "value": "0 1px 3px rgb(0 0 0 / 6%)", "purpose": "卡片和工作区。" },
+      { "name": "md", "value": "0 4px 12px rgb(0 0 0 / 8%)", "purpose": "浮层。" }
     ],
     "motion": [
-      {
-        "name": "chrome-title",
-        "value": "180ms cubic-bezier(0.16,1,0.3,1)",
-        "purpose": "Large Title 和紧凑标题切换。"
-      },
-      {
-        "name": "spring",
-        "value": "motion-v bounce / elastic / float",
-        "purpose": "分段滑块、hover 和按压反馈。"
-      }
+      { "name": "control", "value": "120ms ease", "purpose": "控件 hover / focus。" },
+      { "name": "surface", "value": "180ms cubic-bezier(0.2,0,0,1)", "purpose": "页面标题和状态切换。" }
     ],
     "breakpoints": [
-      {
-        "name": "mobile",
-        "value": "767px"
-      },
-      {
-        "name": "sidebar-drawer",
-        "value": "1023px"
-      }
+      { "name": "mobile", "value": "767px" },
+      { "name": "sidebar-drawer", "value": "1023px" }
     ],
     "fallbacks": [
-      "prefers-reduced-motion 停止环境、位移和弹簧动画。",
-      "prefers-reduced-transparency 使用不透明语义背景并禁用 backdrop-filter。",
-      "不支持 backdrop-filter 时 Top Edge Blur 使用语义背景渐隐。"
+      "prefers-reduced-motion 停止非必要位移和装饰动画。",
+      "prefers-contrast: more 提高边界和文本对比度。"
     ]
   },
   "components": [
     {
-      "name": "Primary Glass Button",
+      "name": "Primary Button",
       "kind": "button",
-      "description": "Apple Blue 到 Indigo 的主操作；通过共享 shadcn-vue Button/AppButton 生成。",
+      "description": "实色 Swiss Navy 主操作，通过共享 shadcn-vue Button/AppButton 生成。",
       "html": "<button class=\"app-button\">确认操作</button>",
-      "css": ".app-button { border-radius: 10px; background: linear-gradient(135deg,#007aff,#5856d6); color:#fff; box-shadow: var(--kg-shadow-glass); }"
+      "css": ".app-button { border-radius: 10px; background: var(--swiss-blue); color: var(--swiss-white); box-shadow: none; }"
     },
     {
-      "name": "Glass Workspace",
+      "name": "Paper Workspace",
       "kind": "card",
-      "description": "任务区域的单层玻璃容器；内部分区只能使用透明背景和分隔线。",
-      "html": "<section class=\"kg-glass\"><h2>工作区</h2></section>",
-      "css": ".kg-glass { background: rgba(255,255,255,.58); backdrop-filter: blur(28px) saturate(180%); border-radius: 16px; box-shadow: var(--kg-shadow-glass); }"
+      "description": "单层纸张表面，内部结构使用留白和分隔线。",
+      "html": "<section class=\"section-card\"><h2>工作区</h2></section>",
+      "css": ".section-card { background: var(--swiss-paper); border: 1px solid var(--swiss-sand); border-radius: 10px; box-shadow: var(--swiss-shadow-sm); }"
     },
     {
       "name": "Page Chrome",
       "kind": "navigation",
-      "description": "左侧侧栏开关与页面标题、右侧搜索通知头像；打开搜索不改变页面宽度。",
-      "html": "<header class=\"page-chrome\"></header>",
-      "css": ".page-chrome { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0,1fr) auto; }"
+      "description": "稳定的 56px Header；搜索静置、hover、focus 共用相同几何。",
+      "html": "<header class=\"page-chrome site-header\"></header>",
+      "css": ".page-chrome { height: 56px; background: var(--swiss-paper); border-bottom: 1px solid var(--swiss-sand); }"
     },
     {
-      "name": "Segmented Control",
+      "name": "Tabs",
       "kind": "tabs",
-      "description": "shadcn-vue Tabs 上的 motion-v spring 滑块。",
+      "description": "8px 容器和 6px 选中项，不使用胶囊化布局。",
       "html": "<div data-slot=\"tabs-list\"></div>",
-      "css": "[data-slot=tabs-list] { border-radius: 12px; background: rgba(228,238,252,.72); } [data-slot=tabs-trigger] { border-radius: 10px; }"
+      "css": "[data-slot=tabs-list] { border-radius: 8px; background: var(--swiss-cream-deep); } [data-slot=tabs-trigger] { border-radius: 6px; }"
     }
   ],
   "narrative": {
-    "northStar": "macOS Sequoia + visionOS 课程工作台",
-    "overview": "Light-first 中文课程工作台，以真实毛玻璃、连续圆角、蓝紫环境光和多层阴影建立层级，同时保持任务优先的信息结构。",
+    "northStar": "Swiss International Style 课程工作台",
+    "overview": "暖奶油背景、纸张表面、低饱和海军蓝、4px 网格和单一圆角体系构成高密度中文工作台。",
     "keyCharacteristics": [
-      "纯 backdrop blur 玻璃材质",
-      "Apple Blue 与 Indigo 点缀",
-      "Large Title 到紧凑标题",
+      "实色纸张表面",
+      "低对比度边框和阴影",
+      "稳定的 Header 与搜索几何",
       "1024px 侧栏抽屉断点",
       "单层工作区",
-      "reduced motion/transparency 回退"
+      "reduced motion / high contrast 支持"
     ],
     "rules": [
       {
@@ -149,14 +116,14 @@
         "body": "AI 只生成候选，人工审核后才进入正式图谱。"
       },
       {
-        "section": "Glass",
-        "name": "Material Not Overlay",
-        "body": "玻璃必须模糊后方内容，不能使用颜色遮罩冒充。"
+        "section": "Surface",
+        "name": "Single Surface",
+        "body": "外层工作区承载表面、边界和阴影，内部结构使用留白和分隔线。"
       },
       {
-        "section": "Composition",
-        "name": "Single Surface",
-        "body": "外层工作区承载材质，内部结构使用留白和分隔线。"
+        "section": "Shape",
+        "name": "One Radius Scale",
+        "body": "普通控件 8px、按钮和面板 10px、浮层 12px、Badge / Tag 999px。"
       }
     ],
     "dos": [
@@ -165,9 +132,9 @@
       "保持中文界面、课程隔离和人工审核门禁。"
     ],
     "donts": [
-      "不要使用黑色硬边框、Card 套 Card 或平均权重 KPI 墙。",
-      "不要让搜索、Sheet 或 Dialog 导致页面横向偏移。",
-      "不要宣称尚未实现的暗色模式。"
+      "不要使用黑色硬边框、Card 套 Card 或容器套娃。",
+      "不要使用玻璃、环境 mesh、品牌渐变或超大胶囊搜索框。",
+      "不要让搜索、Sheet 或 Dialog 导致页面横向偏移。"
     ]
   }
 }

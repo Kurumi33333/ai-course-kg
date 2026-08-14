@@ -91,7 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <header
-    class="site-header page-chrome apple-page-chrome"
+    class="site-header page-chrome"
     data-page-chrome
     :data-scrolled="props.isScrolled"
     :data-title-collapsed="props.titleCollapsed"

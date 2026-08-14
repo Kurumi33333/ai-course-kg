@@ -104,7 +104,6 @@ function taskAction(task: ExtractionTask) {
   <section
     v-smooth-corner
     class="dashboard-activity-section"
-    data-glass-surface="activity"
     aria-labelledby="dashboard-activity-title"
   >
     <header class="dashboard-activity-header">

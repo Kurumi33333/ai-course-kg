@@ -46,7 +46,7 @@ const isDashboardRoute = computed(() => route.path === '/dashboard')
 const displayName = computed(() => auth.user?.username || '当前用户')
 const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
 const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
-// Keep one shared scroll source for title collapse and immediate glass visibility.
+// Keep one shared scroll source for title collapse and page chrome state.
 // Control opacity remains progressively driven by the CSS scroll timeline.
 const { y: scrollY } = useWindowScroll()
 const isScrolled = computed(() => scrollY.value > 0)
@@ -74,12 +74,12 @@ const chromeStyle = {
   '--page-edge-blur-height': `${pageChromeDesign.edgeBlurHeightPx}px`,
   '--page-edge-blur-radius': `${pageChromeDesign.edgeBlurRadiusPx}px`,
   '--page-edge-blur-saturation': pageChromeDesign.edgeBlurSaturation,
-  '--page-edge-glass-surface-strength': `${pageChromeDesign.edgeGlassSurfaceStrength}%`,
+  '--page-edge-surface-strength': `${pageChromeDesign.edgeSurfaceStrength}%`,
   '--page-edge-blur-opacity': pageChromeDesign.edgeBlurOpacityMin,
   '--page-edge-blur-opacity-min': pageChromeDesign.edgeBlurOpacityMin,
   '--page-edge-blur-opacity-max': pageChromeDesign.edgeBlurOpacityMax,
   '--page-edge-fallback-strength': `${pageChromeDesign.edgeBlurFallbackStrength}%`,
-  '--page-edge-blur-mask': `linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskSoftOpacity}) ${pageChromeDesign.edgeBlurMaskSoftEndPct}%, rgba(0, 0, 0, ${pageChromeDesign.edgeBlurMaskFadeOpacity}) ${pageChromeDesign.edgeBlurMaskFadeEndPct}%, transparent 100%)`,
+  '--page-edge-blur-mask': 'none',
   '--page-edge-reduced-solid-stop': `${pageChromeDesign.edgeBlurReducedSolidStop}%`,
 } as CSSProperties
 
@@ -137,7 +137,6 @@ onMounted(async () => {
   <SidebarProvider
     class="app-shell"
     data-dashboard-01-business
-    data-apple-glass-world
     :data-dashboard-route="isDashboardRoute"
     :style="chromeStyle"
   >
@@ -153,7 +152,7 @@ onMounted(async () => {
       <DashboardSiteHeader
         :page-title="compactTitle"
         :page-description="pageDescription"
-        :show-header-title="isDashboardRoute"
+        :show-header-title="true"
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"
