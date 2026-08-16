@@ -18,6 +18,7 @@ frontend/*.tsbuildinfo
 frontend/output/playwright/
 node_modules/
 dist/
+.freebuff
 
 # Local browser and visual QA artifacts
 .playwright-cli/
