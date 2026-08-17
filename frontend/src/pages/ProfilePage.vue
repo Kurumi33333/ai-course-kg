@@ -3,8 +3,11 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IconCheck,
+  IconDeviceDesktop,
   IconLogout,
+  IconMoon,
   IconShield,
+  IconSun,
   IconUser,
 } from '@tabler/icons-vue'
 import AppLayout from '../components/layout/AppLayout.vue'
@@ -15,9 +18,11 @@ import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Button } from '../components/ui/button'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
+import { useTheme } from '../composables/useTheme'
 
 const auth = useAuthStore()
 const router = useRouter()
+const { isDark, mode, setMode } = useTheme()
 
 const roleLabel = computed(() => auth.user?.role === 'admin' ? '管理员' : '学习者')
 const statusLabel = computed(() => auth.user?.is_active ? '账号正常' : '账号停用')
@@ -153,7 +158,88 @@ function logout() {
               </dl>
             </section>
 
-            <!-- Section 2: Permission & Access Scope -->
+            <!-- Section 2: Appearance & Theme Mode -->
+            <section
+              v-smooth-corner
+              class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+            >
+              <div class="flex items-center justify-between border-b border-border/50 pb-3">
+                <div class="space-y-0.5">
+                  <h2 class="text-base font-bold tracking-tight text-foreground">
+                    界面外观
+                  </h2>
+                  <p class="text-xs text-muted-foreground">
+                    自定义界面深浅色主题模式与系统同步偏好
+                  </p>
+                </div>
+                <div class="flex size-8 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground">
+                  <IconSun
+                    v-if="!isDark"
+                    class="size-4.5"
+                  />
+                  <IconMoon
+                    v-else
+                    class="size-4.5"
+                  />
+                </div>
+              </div>
+
+              <!-- Segmented Theme Options Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  class="flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer"
+                  :class="mode === 'light' ? 'border-primary bg-primary/5 text-foreground ring-1 ring-primary/30 shadow-xs' : 'border-border/70 bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground'"
+                  @click="setMode('light')"
+                >
+                  <IconSun class="size-4 shrink-0" />
+                  <div class="text-left flex-1 min-w-0">
+                    <span class="block font-semibold">浅色模式</span>
+                    <span class="text-[10px] text-muted-foreground block truncate">清爽明亮</span>
+                  </div>
+                  <IconCheck
+                    v-if="mode === 'light'"
+                    class="size-3.5 text-primary shrink-0"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  class="flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer"
+                  :class="mode === 'dark' ? 'border-primary bg-primary/5 text-foreground ring-1 ring-primary/30 shadow-xs' : 'border-border/70 bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground'"
+                  @click="setMode('dark')"
+                >
+                  <IconMoon class="size-4 shrink-0" />
+                  <div class="text-left flex-1 min-w-0">
+                    <span class="block font-semibold">深色模式</span>
+                    <span class="text-[10px] text-muted-foreground block truncate">沉浸护眼</span>
+                  </div>
+                  <IconCheck
+                    v-if="mode === 'dark'"
+                    class="size-3.5 text-primary shrink-0"
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  class="flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium transition-all cursor-pointer"
+                  :class="mode === 'auto' ? 'border-primary bg-primary/5 text-foreground ring-1 ring-primary/30 shadow-xs' : 'border-border/70 bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground'"
+                  @click="setMode('auto')"
+                >
+                  <IconDeviceDesktop class="size-4 shrink-0" />
+                  <div class="text-left flex-1 min-w-0">
+                    <span class="block font-semibold">跟随系统</span>
+                    <span class="text-[10px] text-muted-foreground block truncate">自动同步</span>
+                  </div>
+                  <IconCheck
+                    v-if="mode === 'auto'"
+                    class="size-3.5 text-primary shrink-0"
+                  />
+                </button>
+              </div>
+            </section>
+
+            <!-- Section 3: Permission & Access Scope -->
             <section
               v-smooth-corner
               class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3.5"
@@ -186,7 +272,7 @@ function logout() {
               </div>
             </section>
 
-            <!-- Section 3: Session & Logout -->
+            <!-- Section 4: Session & Logout -->
             <footer
               v-smooth-corner
               class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs"

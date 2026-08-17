@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -88,7 +90,6 @@
 }
 
 :root {
-
   /* shadcn-vue official Neutral / Zinc design tokens */
   --background: #ffffff;
   --foreground: #09090b;
@@ -865,9 +866,77 @@
   --dashboard-course-focus-padding: 2rem;
   --dashboard-course-action-panel-padding: 2rem 1.75rem;
   --dashboard-workflow-padding: 1.5rem;
-  --dashboard-activity-padding: 1.5rem;
 }
 
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #d4d4d8;
+
+  --sidebar: #18181b;
+  --sidebar-background: #18181b;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #18181b;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #d4d4d8;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+
+  --chart-1: #fafafa;
+  --chart-2: #a1a1aa;
+  --chart-3: #71717a;
+  --chart-4: #3f3f46;
+  --chart-5: #27272a;
+
+  /* Aliases mapped to Dark Neutral / Zinc primitives */
+  --swiss-ink: #fafafa;
+  --swiss-ink-soft: #e4e4e7;
+  --swiss-ink-muted: #a1a1aa;
+  --swiss-ink-faint: #71717a;
+  --swiss-blue: #fafafa;
+  --swiss-blue-mid: #e4e4e7;
+  --swiss-blue-light: #a1a1aa;
+  --swiss-blue-soft: #27272a;
+  --swiss-blue-wash: #18181b;
+  --swiss-blue-on: #18181b;
+  --swiss-cream: #09090b;
+  --swiss-cream-deep: #18181b;
+  --swiss-paper: #18181b;
+  --swiss-white: #18181b;
+  --swiss-sand: #27272a;
+  --swiss-sand-light: #27272a;
+  --swiss-sand-deep: #3f3f46;
+  --swiss-red: #ef4444;
+  --swiss-red-soft: rgba(239, 68, 68, 0.15);
+  --swiss-red-on: #fca5a5;
+  --swiss-green: #10b981;
+  --swiss-green-soft: rgba(16, 185, 129, 0.15);
+  --swiss-green-on: #6ee7b7;
+  --swiss-amber: #f59e0b;
+  --swiss-amber-soft: rgba(245, 158, 11, 0.15);
+  --swiss-amber-on: #fcd34d;
+}
 
 * { box-sizing: border-box; }
 
