@@ -222,10 +222,10 @@ onBeforeUnmount(() => {
                   <span>排序</span>
                   <AppSelectControl
                     :model-value="sort"
-                    @update:model-value="changeSort"
                     aria-label="课程排序"
                     :options="sortOptions"
                     placeholder="知识点最多"
+                    @update:model-value="changeSort"
                   />
                 </div>
                 <AppButton

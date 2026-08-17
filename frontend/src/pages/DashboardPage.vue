@@ -18,7 +18,6 @@ import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { resolveDashboardNextAction } from '../lib/dashboardState'
 import { uiConfig } from '../design/tokens'
-import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, ReviewSummary } from '../types'
@@ -167,17 +166,13 @@ onMounted(load)
 
 <template>
   <AppLayout>
-    <main
-      class="dashboard-reference-page"
-      data-apple-workbench
-    >
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <PageHeader
         title="工作台"
         description="掌握课程建设进度与待处理事项"
       />
       <Alert
         v-if="error"
-        class="mb-6"
         variant="destructive"
       >
         <AlertTitle>加载 Dashboard 失败</AlertTitle>
@@ -197,34 +192,28 @@ onMounted(load)
 
       <MotionPage
         v-else
-        class="dashboard-entry"
+        class="space-y-6"
       >
         <div
           v-if="currentCourse"
-          class="dashboard-workbench-grid"
+          class="space-y-6"
         >
-          <div
-            v-smooth-corner
-            class="dashboard-command-center"
-          >
-            <DashboardCourseOverview
-              class="dashboard-workbench-focus"
-              :course="currentCourse"
-              :pending-candidate-count="dashboardPendingCandidateCount"
-              :recent-extraction-status="recentExtractionStatus"
-              :next-action="nextAction"
-              :export-disabled="loading"
-              @open-task="taskDialogOpen = true"
-              @export-report="exportReport"
-            />
-            <DashboardSectionCards
-              class="dashboard-workbench-metrics"
-              :items="sectionCards"
-              :extraction-status="recentExtractionStatus"
-            />
-          </div>
+          <DashboardCourseOverview
+            :course="currentCourse"
+            :pending-candidate-count="dashboardPendingCandidateCount"
+            :recent-extraction-status="recentExtractionStatus"
+            :next-action="nextAction"
+            :export-disabled="loading"
+            @open-task="taskDialogOpen = true"
+            @export-report="exportReport"
+          />
+
+          <DashboardSectionCards
+            :items="sectionCards"
+            :extraction-status="recentExtractionStatus"
+          />
+
           <DashboardActivityTable
-            class="dashboard-workbench-activity"
             :nodes="featuredNodes"
             :tasks="actionableTasks"
             :course-id="currentCourse.id"
@@ -236,17 +225,18 @@ onMounted(load)
 
         <Empty
           v-else
-          class="min-h-64 border-0 bg-transparent"
+          class="min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-2xl p-12 text-center"
         >
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <IconFileDescription />
+              <IconFileDescription class="size-8 text-muted-foreground" />
             </EmptyMedia>
             <EmptyTitle>还没有课程</EmptyTitle>
             <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
           </EmptyHeader>
           <Button
             size="sm"
+            class="rounded-xl shadow-xs"
             @click="router.push('/courses')"
           >
             进入课程管理

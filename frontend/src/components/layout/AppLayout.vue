@@ -135,7 +135,7 @@ onMounted(async () => {
 
 <template>
   <SidebarProvider
-    class="app-shell"
+    class="app-shell min-h-screen bg-background text-foreground"
     data-dashboard-01-business
     :data-dashboard-route="isDashboardRoute"
     :style="chromeStyle"
@@ -147,7 +147,7 @@ onMounted(async () => {
       :admin="auth.isAdmin"
       @logout="logout"
     />
-    <SidebarInset class="app-main app-main-flat">
+    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background">
       <TopEdgeBlur :active="isScrolled" />
       <DashboardSiteHeader
         :page-title="compactTitle"

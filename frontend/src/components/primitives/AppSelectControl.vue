@@ -9,7 +9,7 @@ export interface AppSelectOption {
 defineProps<{
   modelValue: string
   options: readonly AppSelectOption[]
-  ariaLabel: string
+  ariaLabel?: string
   placeholder?: string
 }>()
 
@@ -24,7 +24,7 @@ const emit = defineEmits<{
     @update:model-value="emit('update:modelValue', String($event))"
   >
     <SelectTrigger
-      :aria-label="ariaLabel"
+      :aria-label="ariaLabel || ($attrs['aria-label'] as string | undefined)"
       class="app-select-control"
     >
       <SelectValue :placeholder="placeholder" />

@@ -10,6 +10,8 @@ const reducedMotion = useReducedMotion()
 <template>
   <motion.div
     class="inline-flex"
+    :disabled="disabled ? '' : undefined"
+    :aria-disabled="disabled ? 'true' : undefined"
     :while-tap="disabled || reducedMotion ? {} : motionTokens.press[mode ?? 'button']"
     :transition="motionTokens.spring.buttonPress"
   >

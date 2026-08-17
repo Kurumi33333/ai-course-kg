@@ -290,10 +290,10 @@ onBeforeUnmount(() => {
                 <small>当前课程</small>
                 <AppSelectControl
                   :model-value="String(courseId)"
-                  @update:model-value="changeCourse"
                   aria-label="当前课程"
                   :options="courseOptions"
                   :placeholder="currentCourse?.name || '选择课程'"
+                  @update:model-value="changeCourse"
                 />
               </span>
             </div>
@@ -316,10 +316,10 @@ onBeforeUnmount(() => {
             <div class="graph-layout-select">
               <AppSelectControl
                 :model-value="layoutMode"
-                @update:model-value="changeLayout"
                 aria-label="图谱布局"
                 :options="layoutOptions"
                 placeholder="力导向布局"
+                @update:model-value="changeLayout"
               />
             </div>
             <Popover v-model:open="filterOpen">

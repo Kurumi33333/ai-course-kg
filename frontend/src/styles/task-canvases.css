@@ -1,5 +1,5 @@
 /* Workspace task canvases -------------------------------------------------
-   Shared geometry lives here; route pages vary their task topology. */
+   Neutral / Zinc minimal task canvases adhering to shadcn-vue design system. */
 :root {
   --task-content-max: 1240px;
   --task-page-inline: 32px;
@@ -8,19 +8,19 @@
   --task-page-gap: 24px;
   --task-group-gap: 16px;
   --task-tight-gap: 10px;
-  --task-canvas-radius: 32px;
-  --task-panel-radius: 26px;
-  --task-control-radius: 20px;
+  --task-canvas-radius: calc(var(--radius) * 2.25);
+  --task-panel-radius: calc(var(--radius) * 1.35);
+  --task-control-radius: var(--radius);
   --task-canvas-padding: 24px;
   --task-rail-width: 350px;
   --task-compact-rail-width: 310px;
-  --task-line: color-mix(in srgb, var(--border) 58%, transparent);
-  --task-surface: rgba(255, 255, 255, 0.58);
-  --task-surface-subtle: rgba(244, 248, 255, 0.5);
-  --task-surface-blue: rgba(225, 238, 255, 0.58);
-  --task-shadow: var(--kg-shadow-glass);
-  --task-shadow-hover: var(--kg-shadow-glass-hover);
-  --task-title-size: clamp(2rem, 3vw, 2.625rem);
+  --task-line: #e4e4e7;
+  --task-surface: #ffffff;
+  --task-surface-subtle: #fafafa;
+  --task-surface-blue: #f4f4f5;
+  --task-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --task-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --task-title-size: clamp(1.75rem, 2.4vw, 2.25rem);
   --task-section-title-size: 1.125rem;
   --task-body-size: 0.875rem;
   --task-caption-size: 0.75rem;
@@ -29,9 +29,10 @@
   --task-canvas-min-height: 560px;
   --task-search-start-min-height: 360px;
   --task-motion-duration: 180ms;
+  --task-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* macOS Sequoia + visionOS task material ---------------------------------- */
+/* shadcn-vue Neutral / Zinc task canvas surfaces --------------------------- */
 .app-shell[data-dashboard-01-business] .course-catalog-canvas,
 .app-shell[data-dashboard-01-business] .course-context-deck,
 .app-shell[data-dashboard-01-business] .resource-workspace,
@@ -49,41 +50,42 @@
 .app-shell[data-dashboard-01-business] .node-learning-section,
 .app-shell[data-dashboard-01-business] .profile-account-panel,
 .app-shell[data-dashboard-01-business] .users-workspace {
-  border: 1px solid var(--kg-glass-border) !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--task-surface) !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  corner-shape: squircle;
+  background: var(--card, #ffffff) !important;
   box-shadow: var(--task-shadow) !important;
-  backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
-  -webkit-backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* Course catalog and resources */
 .app-shell[data-dashboard-01-business] .course-catalog-header {
-  border: 0;
-  border-radius: var(--task-canvas-radius);
-  background: radial-gradient(circle at 92% 8%, rgba(90, 117, 255, 0.16), transparent 34%), rgba(255, 255, 255, 0.42);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--task-panel-radius);
+  background: var(--card, #ffffff);
+  box-shadow: var(--task-shadow);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-card {
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 12px 36px rgba(44, 71, 118, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-  transition: transform var(--task-motion-duration) cubic-bezier(0.16, 1, 0.3, 1), box-shadow var(--task-motion-duration) cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform var(--task-motion-duration) var(--task-motion-easing), box-shadow var(--task-motion-duration) var(--task-motion-easing), border-color var(--task-motion-duration) var(--task-motion-easing) !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 48px rgba(44, 71, 118, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
-  border-color: rgba(0, 122, 255, 0.3) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--task-shadow-hover) !important;
+  border-color: #d4d4d8 !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-card {
-  background: radial-gradient(circle at 92% 10%, rgba(92, 103, 255, 0.18), transparent 40%), linear-gradient(145deg, rgba(239, 247, 255, 0.88), rgba(243, 240, 255, 0.76)) !important;
-  border-color: rgba(0, 122, 255, 0.25) !important;
+  background: var(--card, #ffffff) !important;
+  border-color: #d4d4d8 !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-management-controls,
@@ -93,8 +95,8 @@
 .app-shell[data-dashboard-01-business] .path-workspace-header,
 .app-shell[data-dashboard-01-business] .users-command-bar,
 .app-shell[data-dashboard-01-business] .search-panel-header {
-  border-color: color-mix(in srgb, var(--kg-glass-border-muted) 72%, transparent) !important;
-  background: rgba(255, 255, 255, 0.26) !important;
+  border-color: var(--border, #e4e4e7) !important;
+  background: var(--card, #ffffff) !important;
 }
 
 .app-shell[data-dashboard-01-business] .resource-row,
@@ -103,11 +105,11 @@
 .app-shell[data-dashboard-01-business] .search-result-row,
 .app-shell[data-dashboard-01-business] .node-resource-row,
 .app-shell[data-dashboard-01-business] .users-row {
-  border-color: transparent !important;
+  border: 1px solid transparent !important;
   border-radius: var(--task-control-radius);
-  background: rgba(255, 255, 255, 0.34);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
-  transition: transform var(--task-motion-duration) cubic-bezier(0.16, 1, 0.3, 1), background-color var(--task-motion-duration) ease, box-shadow var(--task-motion-duration) ease;
+  background: var(--card, #ffffff);
+  box-shadow: none;
+  transition: background-color var(--task-motion-duration) var(--task-motion-easing), border-color var(--task-motion-duration) var(--task-motion-easing);
 }
 
 .app-shell[data-dashboard-01-business] .resource-row:hover,
@@ -116,9 +118,9 @@
 .app-shell[data-dashboard-01-business] .search-result-row:hover,
 .app-shell[data-dashboard-01-business] .node-resource-row:hover,
 .app-shell[data-dashboard-01-business] .users-row:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.58);
-  box-shadow: 0 14px 30px rgba(42, 73, 122, 0.1), var(--kg-glass-inner-glow);
+  transform: none;
+  background: var(--muted, #f4f4f5);
+  border-color: var(--border, #e4e4e7) !important;
 }
 
 /* Graph */
@@ -128,30 +130,30 @@
 
 .app-shell[data-dashboard-01-business] .graph-canvas-shell {
   position: relative;
-  background-color: rgba(247, 251, 255, 0.42);
-  background-image: radial-gradient(circle at 50% 42%, rgba(0, 122, 255, 0.12), transparent 54%), linear-gradient(rgba(122, 154, 199, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(122, 154, 199, 0.12) 1px, transparent 1px);
-  background-size: 100% 100%, var(--kg-graph-grid-size) var(--kg-graph-grid-size), var(--kg-graph-grid-size) var(--kg-graph-grid-size);
+  background-color: var(--card, #ffffff);
+  background-image: linear-gradient(var(--border, #e4e4e7) 1px, transparent 1px), linear-gradient(90deg, var(--border, #e4e4e7) 1px, transparent 1px);
+  background-size: var(--kg-graph-grid-size) var(--kg-graph-grid-size);
 }
 
 .app-shell[data-dashboard-01-business] .graph-command-bar,
 .app-shell[data-dashboard-01-business] .graph-node-detail-panel,
 .app-shell[data-dashboard-01-business] .graph-legend,
 .app-shell[data-dashboard-01-business] .graph-mini-map {
-  border-color: var(--kg-glass-border) !important;
+  border-color: var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: rgba(255, 255, 255, 0.62) !important;
-  box-shadow: 0 22px 54px rgba(42, 72, 120, 0.13), var(--kg-glass-inner-glow) !important;
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .app-shell[data-dashboard-01-business] .graph-node-detail-panel {
-  animation: kg-detail-materialize 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: kg-detail-materialize 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes kg-detail-materialize {
-  from { transform: translateX(18px) scale(0.985); opacity: 0.7; filter: blur(8px); }
-  to { transform: translateX(0) scale(1); opacity: 1; filter: blur(0); }
+  from { transform: translateX(8px); opacity: 0.8; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 /* Spotlight search */
@@ -159,40 +161,40 @@
   position: relative;
   overflow: hidden;
   min-height: 7.5rem;
-  background: radial-gradient(circle at 78% 0%, rgba(103, 93, 255, 0.17), transparent 42%), rgba(255, 255, 255, 0.58) !important;
+  background: var(--card, #ffffff) !important;
 }
 
 .app-shell[data-dashboard-01-business] .search-command-input {
   min-height: 4.5rem;
-  border-radius: var(--kg-radius-lg) !important;
+  border-radius: var(--task-control-radius) !important;
   font-size: clamp(1.125rem, 2vw, 1.5rem);
-  font-weight: 560;
-  letter-spacing: -0.018em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 .app-shell[data-dashboard-01-business] .search-result-row[data-active="true"],
 .app-shell[data-dashboard-01-business] .search-result-row[aria-current="true"] {
-  background: linear-gradient(135deg, rgba(205, 227, 255, 0.76), rgba(232, 226, 255, 0.56)) !important;
-  box-shadow: 0 16px 34px rgba(0, 122, 255, 0.12), var(--kg-glass-inner-glow);
+  background: var(--muted, #f4f4f5) !important;
+  box-shadow: none;
 }
 
 /* Review */
 .app-shell[data-dashboard-01-business] .review-progress-panel {
-  background: radial-gradient(circle at 88% 20%, rgba(92, 103, 255, 0.15), transparent 38%), rgba(255, 255, 255, 0.54) !important;
+  background: var(--card, #ffffff) !important;
 }
 
 .app-shell[data-dashboard-01-business] .review-progress-bar,
 .app-shell[data-dashboard-01-business] .review-confidence > span {
-  background: var(--kg-brand-gradient) !important;
-  box-shadow: 0 0 18px rgba(0, 122, 255, 0.24);
+  background: var(--primary, #18181b) !important;
+  box-shadow: none;
 }
 
 .app-shell[data-dashboard-01-business] .review-row[data-status="accepted"] {
-  box-shadow: inset 0 0 0 1px rgba(24, 168, 116, 0.2), 0 14px 32px rgba(24, 168, 116, 0.08);
+  box-shadow: none;
 }
 
 .app-shell[data-dashboard-01-business] .review-row[data-status="rejected"] {
-  box-shadow: inset 0 0 0 1px rgba(198, 40, 40, 0.16), 0 14px 32px rgba(198, 40, 40, 0.07);
+  box-shadow: none;
 }
 
 /* Learning path */
@@ -207,11 +209,11 @@
   left: 1.28rem;
   width: 2px;
   border-radius: var(--kg-radius-pill);
-  background: linear-gradient(to bottom, var(--kg-brand-blue), rgba(88, 86, 214, 0.18));
-  box-shadow: 0 0 14px rgba(0, 122, 255, 0.2);
+  background: var(--border, #e4e4e7);
+  box-shadow: none;
   content: "";
   transform-origin: top;
-  animation: kg-path-reveal 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: kg-path-reveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes kg-path-reveal {
@@ -221,67 +223,53 @@
 
 .app-shell[data-dashboard-01-business] .path-step-content,
 .app-shell[data-dashboard-01-business] .path-prerequisite-list > * {
-  border-color: var(--kg-glass-border) !important;
+  border-color: var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: rgba(255, 255, 255, 0.46) !important;
-  box-shadow: 0 14px 34px rgba(44, 71, 118, 0.09), var(--kg-glass-inner-glow);
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow);
 }
 
 .app-shell[data-dashboard-01-business] .path-step-index {
   position: relative;
   z-index: 1;
-  border-color: rgba(255, 255, 255, 0.64) !important;
-  background: var(--kg-brand-gradient) !important;
-  box-shadow: 0 12px 28px rgba(0, 122, 255, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  border-color: var(--border, #e4e4e7) !important;
+  background: var(--primary, #18181b) !important;
+  color: var(--primary-foreground, #fafafa) !important;
+  box-shadow: none;
 }
 
 /* Node detail */
-.app-shell[data-dashboard-01-business] .node-page-container .page-header-system {
+.app-shell[data-dashboard-01-business] .node-page-container .page-header-system,
+.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="concept"] .page-header-system,
+.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="algorithm"] .page-header-system,
+.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="model"] .page-header-system,
+.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="application"] .page-header-system,
+.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="chapter"] .page-header-system {
   position: relative;
   overflow: hidden;
-  min-height: 11rem;
+  min-height: 10rem;
   padding: 2rem !important;
-  border: 1px solid var(--kg-glass-border);
-  border-radius: var(--task-canvas-radius);
-  background: radial-gradient(circle at 12% 18%, rgba(64, 169, 255, 0.24), transparent 34%), radial-gradient(circle at 88% 6%, rgba(117, 82, 255, 0.18), transparent 38%), rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--task-panel-radius);
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow);
-  backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
-  -webkit-backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
-}
-
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="concept"] .page-header-system {
-  background: radial-gradient(circle at 12% 18%, rgba(64, 169, 255, 0.3), transparent 34%), radial-gradient(circle at 88% 6%, rgba(92, 103, 255, 0.18), transparent 38%), rgba(255, 255, 255, 0.5);
-}
-
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="algorithm"] .page-header-system {
-  background: radial-gradient(circle at 12% 18%, rgba(88, 86, 214, 0.3), transparent 34%), radial-gradient(circle at 88% 6%, rgba(191, 90, 242, 0.18), transparent 38%), rgba(255, 255, 255, 0.5);
-}
-
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="model"] .page-header-system {
-  background: radial-gradient(circle at 12% 18%, rgba(90, 200, 250, 0.28), transparent 34%), radial-gradient(circle at 88% 6%, rgba(0, 122, 255, 0.18), transparent 38%), rgba(255, 255, 255, 0.5);
-}
-
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="application"] .page-header-system {
-  background: radial-gradient(circle at 12% 18%, rgba(52, 199, 89, 0.25), transparent 34%), radial-gradient(circle at 88% 6%, rgba(48, 176, 199, 0.17), transparent 38%), rgba(255, 255, 255, 0.5);
-}
-
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="chapter"] .page-header-system {
-  background: radial-gradient(circle at 12% 18%, rgba(255, 159, 10, 0.24), transparent 34%), radial-gradient(circle at 88% 6%, rgba(255, 55, 95, 0.14), transparent 38%), rgba(255, 255, 255, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .app-shell[data-dashboard-01-business] .node-hero-icon,
 .app-shell[data-dashboard-01-business] .node-resource-icon,
 .app-shell[data-dashboard-01-business] .profile-permission-icon {
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  background: var(--kg-brand-gradient) !important;
-  color: white !important;
-  box-shadow: 0 16px 34px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--border, #e4e4e7);
+  background: var(--primary, #18181b) !important;
+  color: var(--primary-foreground, #fafafa) !important;
+  box-shadow: none;
 }
 
 .app-shell[data-dashboard-01-business] .node-relation-chip {
-  border-color: var(--kg-glass-border) !important;
-  background: rgba(255, 255, 255, 0.48) !important;
-  box-shadow: 0 12px 28px rgba(44, 71, 118, 0.08), var(--kg-glass-inner-glow);
+  border-color: var(--border, #e4e4e7) !important;
+  background: var(--muted, #f4f4f5) !important;
+  box-shadow: none;
 }
 
 /* Profile and users */
@@ -291,23 +279,17 @@
 }
 
 .app-shell[data-dashboard-01-business] .profile-account-identity::before {
-  position: absolute;
-  z-index: -1;
-  width: 9rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(from 180deg, rgba(0, 122, 255, 0.42), rgba(88, 86, 214, 0.26), rgba(90, 200, 250, 0.36), rgba(0, 122, 255, 0.42));
-  content: "";
-  filter: blur(24px);
-  opacity: 0.48;
+  display: none !important;
+  content: none !important;
 }
 
 .app-shell[data-dashboard-01-business] .users-avatar {
-  box-shadow: 0 10px 24px rgba(0, 122, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.74);
+  box-shadow: none;
 }
 
 .app-shell[data-dashboard-01-business] .users-row-actions [data-slot="button"]:not(.bg-transparent) {
-  background: var(--kg-brand-gradient) !important;
+  background: var(--primary, #18181b) !important;
+  color: var(--primary-foreground, #fafafa) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -345,7 +327,7 @@
   .app-shell[data-dashboard-01-business] .node-learning-section,
   .app-shell[data-dashboard-01-business] .profile-account-panel,
   .app-shell[data-dashboard-01-business] .users-workspace {
-    background: rgba(248, 251, 255, 0.96) !important;
+    background: var(--card, #ffffff) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -382,7 +364,7 @@
 
 .app-shell[data-dashboard-01-business] .page-header-description {
   max-width: var(--task-copy-measure);
-  color: color-mix(in srgb, var(--muted-foreground) 92%, var(--foreground));
+  color: var(--muted-foreground, #71717a);
   font-size: var(--task-body-size);
   line-height: 1.65;
 }
@@ -406,17 +388,17 @@
   align-items: center;
   gap: 9px;
   padding-inline: 18px;
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, #71717a);
 }
 
 .inline-metric:first-child { padding-left: 0; }
 .inline-metric:last-child { padding-right: 0; }
 .inline-metric + .inline-metric { border-left: 1px solid var(--task-line); }
-.inline-metric > svg { flex: 0 0 auto; color: var(--primary); }
+.inline-metric > svg { flex: 0 0 auto; color: var(--primary, #18181b); }
 .inline-metric > div { min-width: 0; display: grid; gap: 1px; }
 .inline-metric strong,
 .inline-metric > div > span { margin: 0; white-space: nowrap; }
-.inline-metric strong { color: var(--foreground); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; }
+.inline-metric strong { color: var(--foreground, #09090b); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; }
 .inline-metric > div > span { font-size: 0.6875rem; line-height: 1.3; }
 
 /* Course catalog */
@@ -431,8 +413,8 @@
   display: grid;
   gap: var(--task-group-gap);
   padding: var(--task-canvas-padding);
-  border-radius: var(--task-canvas-radius);
-  background: var(--task-surface);
+  border-radius: var(--task-panel-radius);
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow);
 }
 
@@ -453,9 +435,9 @@
 .app-shell[data-dashboard-01-business] .search-panel-header h2,
 .app-shell[data-dashboard-01-business] .node-learning-content h2 {
   margin: 0;
-  color: var(--foreground);
+  color: var(--foreground, #09090b);
   font-size: var(--task-section-title-size);
-  font-weight: 720;
+  font-weight: 600;
   letter-spacing: -0.018em;
 }
 
@@ -463,7 +445,7 @@
 .app-shell[data-dashboard-01-business] .users-command-bar p,
 .app-shell[data-dashboard-01-business] .search-panel-header p {
   margin: 5px 0 0;
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, #71717a);
   font-size: var(--task-caption-size);
 }
 
@@ -481,9 +463,9 @@
 .app-shell[data-dashboard-01-business] .course-search-field { gap: 6px; }
 .app-shell[data-dashboard-01-business] .course-search-field label,
 .app-shell[data-dashboard-01-business] .course-sort-control > span {
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, #71717a);
   font-size: var(--task-caption-size);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-grid {
@@ -497,7 +479,6 @@
   display: block;
   height: 100%;
 }
-/* Featured card is same grid size as regular cards — only visually distinct */
 .app-shell[data-dashboard-01-business] .course-library-link.is-featured {
   grid-column: auto;
 }
@@ -510,23 +491,21 @@
   flex-direction: column !important;
   padding: 0 !important;
   gap: 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 12px 36px rgba(44, 71, 118, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-  transition: transform var(--task-motion-duration) cubic-bezier(.16, 1, .3, 1), box-shadow var(--task-motion-duration) cubic-bezier(.16, 1, .3, 1), border-color 0.25s ease !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
+  transition: transform var(--task-motion-duration) var(--task-motion-easing), box-shadow var(--task-motion-duration) var(--task-motion-easing), border-color var(--task-motion-duration) var(--task-motion-easing) !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-card {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 50px rgba(44, 71, 118, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
-  border-color: rgba(0, 122, 255, 0.3) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--task-shadow-hover) !important;
+  border-color: #d4d4d8 !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-link:hover .course-arrow-icon {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-media {
@@ -536,7 +515,7 @@
   min-height: 140px;
   max-height: 170px;
   overflow: hidden;
-  background: #0f172a;
+  background: #18181b;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-cover {
@@ -551,11 +530,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-cover img {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-badges {
@@ -575,14 +554,12 @@
   padding: 3px 8px;
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: #ffffff;
-  background: rgba(16, 32, 59, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  background: rgba(9, 9, 11, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 .app-shell[data-dashboard-01-business] .course-badge-featured {
@@ -592,10 +569,10 @@
   padding: 3px 9px;
   border-radius: 6px;
   font-size: 11px;
-  font-weight: 650;
-  color: #ffffff;
-  background: linear-gradient(135deg, #007aff, #5856d6);
-  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.4);
+  font-weight: 600;
+  color: #fafafa;
+  background: #18181b;
+  border: 1px solid #27272a;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-body {
@@ -624,16 +601,16 @@
 
 .app-shell[data-dashboard-01-business] .course-library-code-label {
   font-size: 11px !important;
-  font-weight: 650 !important;
-  color: var(--primary) !important;
+  font-weight: 600 !important;
+  color: var(--muted-foreground, #71717a) !important;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-title {
   font-size: 1.0625rem !important;
-  font-weight: 700 !important;
-  color: var(--foreground) !important;
+  font-weight: 600 !important;
+  color: var(--foreground, #09090b) !important;
   line-height: 1.35 !important;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -647,9 +624,9 @@
   display: grid;
   place-items: center;
   border-radius: 8px;
-  color: var(--primary);
-  background: rgba(0, 122, 255, 0.08);
-  border: 1px solid rgba(0, 122, 255, 0.12);
+  color: var(--foreground, #09090b);
+  background: var(--muted, #f4f4f5);
+  border: 1px solid var(--border, #e4e4e7);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-content {
@@ -661,7 +638,7 @@
   min-height: 2.8em;
   line-height: 1.45;
   font-size: 12px;
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, #71717a);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -672,8 +649,8 @@
 .app-shell[data-dashboard-01-business] .course-featured-code {
   display: inline-block;
   margin-top: 6px;
-  color: var(--primary);
-  font-weight: 650;
+  color: var(--foreground, #09090b);
+  font-weight: 600;
   font-size: 12px;
 }
 
@@ -704,14 +681,14 @@
 
 .app-shell[data-dashboard-01-business] .course-stat-value {
   font-size: 13px;
-  font-weight: 750;
-  color: var(--foreground);
+  font-weight: 700;
+  color: var(--foreground, #09090b);
 }
 
 .app-shell[data-dashboard-01-business] .course-stat-label {
   font-size: 11px;
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--muted-foreground, #71717a);
 }
 
 .app-shell[data-dashboard-01-business] .course-library-footer {
@@ -719,23 +696,22 @@
   align-items: center;
   gap: 3px;
   font-size: 12px;
-  font-weight: 650;
-  color: var(--primary);
+  font-weight: 600;
+  color: var(--foreground, #09090b);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .app-shell[data-dashboard-01-business] .course-arrow-icon {
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
-/* Featured card — same layout as regular cards, only visual treatment differs */
 .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-card {
   display: flex !important;
   flex-direction: column !important;
-  background: radial-gradient(circle at 92% 10%, rgba(92, 103, 255, 0.18), transparent 40%), linear-gradient(145deg, rgba(239, 247, 255, 0.92), rgba(243, 240, 255, 0.82)) !important;
-  border: 1px solid rgba(0, 122, 255, 0.32) !important;
-  box-shadow: 0 12px 36px rgba(0, 122, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  background: var(--card, #ffffff) !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
+  box-shadow: var(--task-shadow) !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-library-link.is-featured .course-library-title {
@@ -748,7 +724,7 @@
 .app-shell[data-dashboard-01-business] .course-detail-cover {
   width: 64px !important;
   height: 64px !important;
-  border-radius: 18px !important;
+  border-radius: 12px !important;
 }
 
 .app-shell[data-dashboard-01-business] .course-context-deck {
@@ -757,8 +733,8 @@
   align-items: center;
   gap: var(--task-page-gap);
   padding: 10px 18px;
-  border-radius: var(--task-canvas-radius);
-  background: var(--task-surface);
+  border-radius: var(--task-panel-radius);
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow);
 }
 
@@ -793,19 +769,19 @@
   background: transparent;
 }
 
-.app-shell[data-dashboard-01-business] .course-workflow-step:hover > .app-card-link { background: var(--task-surface-subtle); }
-.app-shell[data-dashboard-01-business] .course-workflow-step.is-active > .app-card-link { color: var(--primary); background: var(--task-surface-blue); }
+.app-shell[data-dashboard-01-business] .course-workflow-step:hover > .app-card-link { background: var(--muted, #f4f4f5); }
+.app-shell[data-dashboard-01-business] .course-workflow-step.is-active > .app-card-link { color: var(--primary-foreground, #fafafa); background: var(--primary, #18181b); }
 .app-shell[data-dashboard-01-business] .course-workflow-index { display: none; }
 .app-shell[data-dashboard-01-business] .course-workflow-icon {
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 11px;
-  color: var(--muted-foreground);
-  background: var(--task-surface-subtle);
+  border-radius: 8px;
+  color: var(--muted-foreground, #71717a);
+  background: var(--muted, #f4f4f5);
 }
-.app-shell[data-dashboard-01-business] .course-workflow-step.is-active .course-workflow-icon { color: white; background: var(--primary); }
+.app-shell[data-dashboard-01-business] .course-workflow-step.is-active .course-workflow-icon { color: var(--primary-foreground, #fafafa); background: #27272a; }
 .app-shell[data-dashboard-01-business] .course-workflow-copy { min-width: 0; }
 .app-shell[data-dashboard-01-business] .course-workflow-copy strong,
 .app-shell[data-dashboard-01-business] .course-workflow-copy small { overflow: hidden; display: block; text-overflow: ellipsis; white-space: nowrap; }
@@ -828,9 +804,9 @@
 .app-shell[data-dashboard-01-business] .extraction-workspace {
   min-width: 0;
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 
@@ -861,9 +837,9 @@
 .app-shell[data-dashboard-01-business] .graph-workspace {
   min-height: var(--task-canvas-min-height);
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .graph-command-bar {
@@ -871,10 +847,10 @@
   gap: var(--task-tight-gap);
   padding: 12px 16px;
   border-bottom: 1px solid var(--task-line);
-  background: color-mix(in srgb, var(--card) 92%, var(--muted));
+  background: var(--card, #ffffff);
 }
 .app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); }
-.app-shell[data-dashboard-01-business] .graph-canvas-shell { min-height: var(--task-canvas-min-height); background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .graph-canvas-shell { min-height: var(--task-canvas-min-height); background: var(--card, #ffffff); }
 .app-shell[data-dashboard-01-business] .graph-mobile-pan-hint { display: none; }
 .app-shell[data-dashboard-01-business] .graph-node-detail-panel { border: 0 !important; border-left: 1px solid var(--task-line) !important; border-radius: 0 !important; box-shadow: none !important; }
 .app-shell[data-dashboard-01-business] .graph-node-detail-header { min-height: 82px; padding: 18px 20px; }
@@ -886,28 +862,28 @@
   grid-template-columns: minmax(190px, .8fr) minmax(240px, 1.5fr) auto;
   gap: var(--task-page-gap);
   padding: 14px 18px;
-  border: 0 !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: var(--task-surface-blue);
-  box-shadow: none !important;
+  background: var(--card, #ffffff);
+  box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .review-progress-copy { gap: 2px; }
 .app-shell[data-dashboard-01-business] .review-progress-copy > strong { font-size: 1rem; }
-.app-shell[data-dashboard-01-business] .review-progress-counts > div { border-left-color: color-mix(in srgb, var(--primary) 14%, transparent); }
+.app-shell[data-dashboard-01-business] .review-progress-counts > div { border-left-color: var(--border, #e4e4e7); }
 .app-shell[data-dashboard-01-business] .review-workspace-grid { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); gap: var(--task-page-gap); }
 .app-shell[data-dashboard-01-business] .review-workspace,
 .app-shell[data-dashboard-01-business] .review-detail-panel {
   min-width: 0;
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .review-command-bar,
 .app-shell[data-dashboard-01-business] .review-detail-header { min-height: 92px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
 .app-shell[data-dashboard-01-business] .review-status-tabs { padding: 12px 20px; border-bottom: 1px solid var(--task-line); }
-.app-shell[data-dashboard-01-business] .review-table [data-slot="table-head"] { background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .review-table [data-slot="table-head"] { background: var(--muted, #f4f4f5); }
 .app-shell[data-dashboard-01-business] .review-table [data-slot="table-row"] { border-bottom-color: var(--task-line); }
 
 /* Search */
@@ -917,29 +893,29 @@
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 12px;
   padding: 12px;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .search-course-context { border-right: 1px solid var(--task-line); }
-.app-shell[data-dashboard-01-business] .search-command-input { min-height: 52px; border: 0; border-radius: var(--task-control-radius); background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .search-command-input { min-height: 52px; border: 0; border-radius: var(--task-control-radius); background: var(--muted, #f4f4f5); }
 .app-shell[data-dashboard-01-business] .search-start-state {
   min-height: var(--task-search-start-min-height);
   border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
+  border-radius: var(--task-panel-radius) !important;
   background: transparent;
   box-shadow: none !important;
 }
 .app-shell[data-dashboard-01-business] .search-start-actions { display: flex; justify-content: center; gap: var(--task-tight-gap); margin-top: 10px; }
-.app-shell[data-dashboard-01-business] .search-start-icon { width: 56px; height: 56px; border-radius: 18px; color: var(--primary); background: var(--task-surface-blue); }
+.app-shell[data-dashboard-01-business] .search-start-icon { width: 56px; height: 56px; border-radius: 12px; color: var(--primary, #18181b); background: var(--muted, #f4f4f5); border: 1px solid var(--border, #e4e4e7); }
 .app-shell[data-dashboard-01-business] .search-list-first { grid-template-columns: minmax(0, 1.25fr) minmax(var(--task-compact-rail-width), .75fr); gap: var(--task-page-gap); }
 .app-shell[data-dashboard-01-business] .search-results-panel,
 .app-shell[data-dashboard-01-business] .search-graph-panel {
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .search-panel-header { min-height: 84px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
@@ -954,9 +930,9 @@
   flex-wrap: wrap;
   gap: var(--task-page-gap);
   padding: 18px 20px;
-  border: 0 !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: var(--task-surface-blue);
+  background: var(--card, #ffffff);
 }
 .app-shell[data-dashboard-01-business] .path-overview > .path-progress-copy,
 .app-shell[data-dashboard-01-business] .path-overview > .inline-metrics {
@@ -981,9 +957,9 @@
 .app-shell[data-dashboard-01-business] .path-workspace-grid { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); gap: var(--task-page-gap); }
 .app-shell[data-dashboard-01-business] .path-workspace {
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .path-workspace-header { min-height: 76px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
@@ -992,9 +968,9 @@
 .app-shell[data-dashboard-01-business] .path-step-content { background: transparent; }
 .app-shell[data-dashboard-01-business] .path-support { gap: var(--task-group-gap); }
 .app-shell[data-dashboard-01-business] .path-guide-panel {
-  border: 0 !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: var(--card);
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .path-guide-panel + .path-guide-panel { border-top: 0; }
@@ -1016,8 +992,9 @@
   min-width: 0;
   overflow: hidden;
   display: grid;
-  border-radius: var(--task-canvas-radius);
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: var(--task-panel-radius);
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow);
 }
 .app-shell[data-dashboard-01-business] .node-learning-section {
@@ -1029,8 +1006,8 @@
 }
 .app-shell[data-dashboard-01-business] .node-learning-section + .node-learning-section { border-top: 1px solid var(--task-line) !important; }
 .app-shell[data-dashboard-01-business] .node-description { max-width: 70ch; font-size: 0.9375rem; line-height: 1.75; }
-.app-shell[data-dashboard-01-business] .node-resource-action { border-color: transparent !important; background: var(--task-surface-subtle); }
-.app-shell[data-dashboard-01-business] .node-relation-chip { border: 0; background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .node-resource-action { border-color: var(--border, #e4e4e7) !important; background: var(--muted, #f4f4f5); }
+.app-shell[data-dashboard-01-business] .node-relation-chip { border: 1px solid var(--border, #e4e4e7); background: var(--muted, #f4f4f5); }
 
 /* Profile */
 .app-shell[data-dashboard-01-business] .profile-page-container { max-width: 1040px; }
@@ -1039,9 +1016,9 @@
   overflow: hidden;
   display: grid;
   grid-template-columns: var(--task-compact-rail-width) minmax(0, 1fr);
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .profile-account-identity {
@@ -1052,12 +1029,13 @@
   gap: 16px 12px;
   padding: 30px 24px;
   border: 0;
-  background: var(--task-surface-blue);
+  border-right: 1px solid var(--task-line);
+  background: var(--muted, #f4f4f5);
 }
 .app-shell[data-dashboard-01-business] .profile-account-identity > [data-slot="avatar"] { grid-row: 1 / span 2; }
 .app-shell[data-dashboard-01-business] .profile-account-status,
 .app-shell[data-dashboard-01-business] .profile-account-summary { grid-column: 1 / -1; }
-.app-shell[data-dashboard-01-business] .profile-account-summary { margin: 8px 0 0; color: var(--muted-foreground); font-size: var(--task-body-size); line-height: 1.65; }
+.app-shell[data-dashboard-01-business] .profile-account-summary { margin: 8px 0 0; color: var(--muted-foreground, #71717a); font-size: var(--task-body-size); line-height: 1.65; }
 .app-shell[data-dashboard-01-business] .profile-settings-stack { min-width: 0; display: grid; align-content: start; }
 .app-shell[data-dashboard-01-business] .profile-settings-section,
 .app-shell[data-dashboard-01-business] .profile-session-panel { padding: 24px 28px; border: 0; background: transparent; }
@@ -1070,9 +1048,9 @@
 .app-shell[data-dashboard-01-business] .users-page-container { max-width: 1180px; }
 .app-shell[data-dashboard-01-business] .users-workspace {
   overflow: hidden;
-  border: 0 !important;
-  border-radius: var(--task-canvas-radius) !important;
-  background: var(--card);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
 .app-shell[data-dashboard-01-business] .users-command-bar {
@@ -1084,7 +1062,7 @@
   padding: 20px 22px;
   border-bottom: 1px solid var(--task-line);
 }
-.app-shell[data-dashboard-01-business] .users-table [data-slot="table-head"] { background: var(--task-surface-subtle); }
+.app-shell[data-dashboard-01-business] .users-table [data-slot="table-head"] { background: var(--muted, #f4f4f5); }
 .app-shell[data-dashboard-01-business] .users-table [data-slot="table-row"].users-row { border-bottom-color: var(--task-line); }
 .app-shell[data-dashboard-01-business] .users-pagination { border-top: 1px solid var(--task-line); }
 
@@ -1094,7 +1072,7 @@
   --auth-form-width: 430px;
   min-height: 100dvh;
   padding: 32px;
-  background: color-mix(in srgb, var(--background) 90%, var(--primary) 10%);
+  background: var(--background, #ffffff);
 }
 .auth-stage {
   width: min(100%, var(--auth-stage-max));
@@ -1102,24 +1080,34 @@
   overflow: visible;
   grid-template-columns: minmax(0, 1fr) var(--auth-form-width);
   gap: 48px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-canvas-radius) !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
 }
-.auth-story { justify-content: space-between; padding: 34px 20px; border: 0; background: transparent; }
+.auth-story {
+  justify-content: space-between;
+  padding: 34px 20px;
+  border: 0;
+  border-radius: var(--task-canvas-radius) 0 0 var(--task-canvas-radius) !important;
+  background: var(--primary, #18181b) !important;
+  color: var(--primary-foreground, #fafafa) !important;
+}
 .auth-story-copy { max-width: 560px; }
-.auth-story-copy h1 { max-width: none; font-size: clamp(2.8rem, 5vw, 4.75rem); line-height: .98; letter-spacing: -.04em; }
+.auth-story-copy h1 { max-width: none; font-size: clamp(2.4rem, 4.5vw, 4rem); line-height: 1.05; letter-spacing: -.03em; color: var(--primary-foreground, #fafafa); }
 .auth-story-copy h1 > span { display: block; white-space: nowrap; }
-.auth-story-copy p { max-width: 48ch; font-size: 0.9375rem; line-height: 1.75; }
+.auth-story-copy p { max-width: 48ch; font-size: 0.9375rem; line-height: 1.75; color: #a1a1aa !important; }
 .auth-feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .auth-feature-list li { align-items: flex-start; padding: 0; border: 0; background: transparent; }
+.auth-feature-list strong { color: var(--primary-foreground, #fafafa) !important; font-size: 11px; }
+.auth-feature-list small { color: #a1a1aa !important; font-size: 10px; }
 .auth-card {
   align-self: center;
   padding: 34px;
   border: 0 !important;
-  border-radius: 28px !important;
-  background: var(--card);
-  box-shadow: var(--task-shadow) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff);
+  box-shadow: none !important;
 }
 
 @media (max-width: 1180px) {
@@ -1148,8 +1136,8 @@
   .app-shell[data-dashboard-01-business] .search-list-first { grid-template-columns: 1fr; }
   .app-shell[data-dashboard-01-business] .profile-account-panel { grid-template-columns: 260px minmax(0, 1fr); }
   .auth-stage { grid-template-columns: 1fr; gap: 24px; }
-  .auth-story { min-height: auto; gap: 32px; padding: 12px; }
-  .auth-story-copy h1 { max-width: none; font-size: 3rem; }
+  .auth-story { min-height: auto; gap: 32px; padding: 24px; border-radius: var(--task-panel-radius) !important; }
+  .auth-story-copy h1 { max-width: none; font-size: 2.5rem; }
   .auth-card { width: min(100%, var(--auth-form-width)); justify-self: center; }
 }
 
@@ -1160,9 +1148,9 @@
     --task-page-block-end: 40px;
     --task-page-gap: 18px;
     --task-canvas-padding: 18px;
-    --task-canvas-radius: 22px;
-    --task-panel-radius: 18px;
-    --task-title-size: 2rem;
+    --task-canvas-radius: 10px;
+    --task-panel-radius: 8px;
+    --task-title-size: 1.75rem;
   }
   .app-shell[data-dashboard-01-business] .page-header-system { min-height: auto; align-items: flex-start; gap: 14px; }
   .app-shell[data-dashboard-01-business] .page-header-actions { align-self: stretch; }
@@ -1275,8 +1263,8 @@
     margin: 10px 0 -30px 12px;
     border-radius: 999px;
     padding: 6px 10px;
-    color: var(--muted-foreground);
-    background: color-mix(in srgb, var(--card) 92%, transparent);
+    color: var(--muted-foreground, #71717a);
+    background: var(--card, #ffffff);
     font-size: var(--task-caption-size);
   }
   .app-shell[data-dashboard-01-business] .search-command { grid-template-columns: 1fr; }
@@ -1292,7 +1280,7 @@
   .auth-shell { padding: 18px; }
   .auth-stage { min-height: auto; }
   .auth-story { display: none; }
-  .auth-card { padding: 26px 22px; border-radius: 24px !important; }
+  .auth-card { padding: 26px 22px; border-radius: var(--task-panel-radius) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1300,8 +1288,7 @@
   .app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-card { transform: none; }
 }
 
-/* Final material precedence: geometry above stays authoritative; this layer
-   only reapplies the shared glass world after route-specific layout rules. */
+/* Material precedence override layer */
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-catalog-canvas,
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-context-deck,
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .resource-workspace,
@@ -1319,43 +1306,39 @@
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .node-learning-section,
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .profile-account-panel,
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .users-workspace {
-  border-color: var(--kg-glass-border) !important;
-  background: var(--task-surface) !important;
+  border-color: var(--border, #e4e4e7) !important;
+  background: var(--card, #ffffff) !important;
   box-shadow: var(--task-shadow) !important;
-  backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
-  -webkit-backdrop-filter: blur(var(--kg-glass-blur)) saturate(var(--kg-glass-saturation));
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-catalog-header {
-  background: radial-gradient(circle at 92% 8%, rgba(90, 117, 255, 0.16), transparent 34%), rgba(255, 255, 255, 0.42) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-library-card {
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid var(--border, #e4e4e7) !important;
   border-radius: var(--task-panel-radius) !important;
-  background: rgba(255, 255, 255, 0.65) !important;
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 12px 36px rgba(44, 71, 118, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  background: var(--card, #ffffff) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: var(--task-shadow) !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-library-link.is-featured .course-library-card {
-  background: radial-gradient(circle at 92% 10%, rgba(92, 103, 255, 0.18), transparent 40%), linear-gradient(145deg, rgba(239, 247, 255, 0.88), rgba(243, 240, 255, 0.76)) !important;
-  border-color: rgba(0, 122, 255, 0.25) !important;
+  background: var(--card, #ffffff) !important;
+  border-color: var(--border, #e4e4e7) !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .graph-canvas-shell {
-  background-color: rgba(247, 251, 255, 0.42) !important;
-  background-image: radial-gradient(circle at 50% 42%, rgba(0, 122, 255, 0.12), transparent 54%), linear-gradient(rgba(122, 154, 199, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(122, 154, 199, 0.12) 1px, transparent 1px) !important;
+  background-color: var(--card, #ffffff) !important;
+  background-image: linear-gradient(var(--border, #e4e4e7) 1px, transparent 1px), linear-gradient(90deg, var(--border, #e4e4e7) 1px, transparent 1px) !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .search-command {
-  background: radial-gradient(circle at 78% 0%, rgba(103, 93, 255, 0.17), transparent 42%), rgba(255, 255, 255, 0.58) !important;
-}
-
-@media (max-width: 767px) {
-  .auth-card { border-radius: var(--kg-radius-xl) !important; }
+  background: var(--card, #ffffff) !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .profile-settings-section,
@@ -1374,83 +1357,28 @@
 }
 
 .auth-stage {
-  border: 1px solid var(--kg-glass-border) !important;
-  border-radius: var(--kg-radius-2xl) !important;
-  background: rgba(255, 255, 255, 0.28) !important;
-  box-shadow: var(--kg-shadow-glass) !important;
-  backdrop-filter: blur(30px) saturate(170%);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: var(--task-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .auth-story {
   position: relative;
   overflow: hidden;
-  border-radius: var(--kg-radius-2xl) 0 0 var(--kg-radius-2xl) !important;
+  border-radius: var(--task-panel-radius) 0 0 var(--task-panel-radius) !important;
   padding: 34px 20px;
-  background: radial-gradient(circle at 14% 12%, rgba(112, 190, 255, 0.54), transparent 30%), linear-gradient(145deg, rgba(0, 122, 255, 0.94), rgba(88, 86, 214, 0.92)) !important;
-  color: white;
-}
-
-.auth-story-copy p,
-.auth-feature-list small {
-  color: rgba(255, 255, 255, 0.88) !important;
-}
-
-.auth-feature-list strong,
-.auth-brand strong {
-  color: white !important;
+  background: var(--primary, #18181b) !important;
+  color: var(--primary-foreground, #fafafa) !important;
 }
 
 .auth-card {
-  border: 1px solid var(--kg-glass-border) !important;
-  border-radius: var(--kg-radius-2xl) !important;
-  background: rgba(255, 255, 255, 0.72) !important;
-  box-shadow: 0 36px 100px rgba(39, 65, 112, 0.2), 0 12px 34px rgba(39, 65, 112, 0.12), var(--kg-glass-inner-glow) !important;
-  backdrop-filter: blur(var(--kg-glass-blur-heavy)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--kg-glass-blur-heavy)) saturate(185%);
-}
-
-@media (max-width: 1023px) {
-  .auth-story {
-    border-radius: var(--kg-radius-2xl) !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .auth-card { border-radius: var(--kg-radius-xl) !important; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-catalog-canvas,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-context-deck,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .resource-workspace,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .extraction-workspace,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .graph-workspace,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .review-progress-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .review-workspace,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .review-detail-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .search-command,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .search-results-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .search-graph-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .path-overview,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .path-workspace,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .path-guide-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .node-learning-section,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .profile-account-panel,
-  .app-shell[data-dashboard-01-business][data-apple-glass-world] .users-workspace,
-  .app-shell[data-dashboard-01-business] .graph-command-bar,
-  .app-shell[data-dashboard-01-business] .graph-node-detail-panel,
-  .app-shell[data-dashboard-01-business] .graph-legend,
-  .app-shell[data-dashboard-01-business] .graph-mini-map,
-  .app-shell[data-dashboard-01-business] .node-page-container .page-header-system,
-  .auth-stage,
-  .auth-card {
-    background: var(--background) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .auth-story {
-    background: var(--primary) !important;
-  }
+  border: 1px solid var(--border, #e4e4e7) !important;
+  border-radius: var(--task-panel-radius) !important;
+  background: var(--card, #ffffff) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
