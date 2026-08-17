@@ -4,20 +4,18 @@ import { useRoute, useRouter } from 'vue-router'
 import { courseApi, extractionApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
-import PageContainer from '../components/layout/PageContainer.vue'
 import ExtractionTaskList from '../components/course/ExtractionTaskList.vue'
 import ResourceList from '../components/course/ResourceList.vue'
 import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
 import CourseCover from '../components/course/CourseCover.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
-import AppButton from '../components/primitives/AppButton.vue'
 import AppFilePicker from '../components/primitives/AppFilePicker.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
+import { Button } from '../components/ui/button'
 import { vSmoothCorner } from '../directives/smoothCorner'
-import InlineMetrics from '../components/app/InlineMetrics.vue'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import { openUrlInNewTab } from '../lib/open-url'
@@ -392,21 +390,24 @@ onUnmounted(() => {
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer
-        class="course-detail-page"
+      <main
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
         :data-section="activeSection"
       >
+        <!-- Page Header -->
         <PageHeader
           :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
           :title="pageCourse?.name || '课程详情'"
           :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
         >
           <template #leading>
-            <CourseCover
-              v-if="pageCourse"
-              class="course-detail-cover"
-              :course="pageCourse"
-            />
+            <div class="size-12 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted shadow-2xs">
+              <CourseCover
+                v-if="pageCourse"
+                class="size-full object-cover"
+                :course="pageCourse"
+              />
+            </div>
           </template>
           <template #actions>
             <AppFilePicker
@@ -421,29 +422,50 @@ onUnmounted(() => {
           </template>
         </PageHeader>
 
+        <!-- Top Workflow Pipeline & Metrics Ribbon -->
         <section
           v-if="pageCourse"
           v-smooth-corner
-          class="course-context-deck"
+          class="flex flex-col gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between"
         >
           <CourseWorkflowNav
+            class="flex-1"
             :course-id="courseId"
             :active="activeSection"
             :resource-count="resourceTotal"
             :node-count="pageCourse.node_count"
           />
-          <InlineMetrics
-            :items="[
-              { icon: 'resource', label: '资源', value: pageCourse.resource_count },
-              { icon: 'relation', label: '知识点', value: pageCourse.node_count },
-              { icon: 'link', label: '关系', value: pageCourse.relation_count },
-              { icon: 'check', label: '可抽取', value: resourceSummary.ready },
-              { icon: 'extraction', label: '抽取任务', value: taskSummary.total },
-            ]"
-            label="课程统计"
-          />
+
+          <!-- Inline Stats Strip -->
+          <div class="flex items-center gap-4 px-2 py-1 text-xs text-muted-foreground border-t lg:border-t-0 lg:border-l border-border/60 lg:pl-5 shrink-0">
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span>资源</span>
+              <strong class="font-mono text-foreground font-bold">{{ pageCourse.resource_count }}</strong>
+            </span>
+            <span class="text-border">·</span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span>知识点</span>
+              <strong class="font-mono text-foreground font-bold">{{ pageCourse.node_count }}</strong>
+            </span>
+            <span class="text-border">·</span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span>关系</span>
+              <strong class="font-mono text-foreground font-bold">{{ pageCourse.relation_count }}</strong>
+            </span>
+            <span class="text-border">·</span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span>可抽取</span>
+              <strong class="font-mono text-foreground font-bold">{{ resourceSummary.ready }}</strong>
+            </span>
+            <span class="text-border">·</span>
+            <span class="inline-flex items-center gap-1.5 font-medium">
+              <span>抽取任务</span>
+              <strong class="font-mono text-foreground font-bold">{{ taskSummary.total }}</strong>
+            </span>
+          </div>
         </section>
 
+        <!-- Error / Loading States -->
         <ErrorState
           v-if="loadError"
           class="mb-4"
@@ -452,59 +474,87 @@ onUnmounted(() => {
           @retry="load"
         >
           <template #actions>
-            <AppButton
+            <Button
               variant="secondary"
               size="sm"
+              class="rounded-xl shadow-2xs"
               @click="router.push('/courses')"
             >
               返回课程管理
-            </AppButton>
+            </Button>
           </template>
         </ErrorState>
+
         <LoadingState
           v-if="loading"
           label="加载课程详情"
         />
 
+        <!-- Two Column Main Workspace Grid -->
         <template v-else-if="!loadError">
-          <div class="course-detail-workspace-grid">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <!-- Left Workspace: Course Resources -->
             <section
               v-smooth-corner
-              class="resource-workspace"
+              class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
-              <header class="resource-workspace-header">
-                <div>
-                  <h2>课程资料</h2>
-                  <p>可上传并解析 TXT、DOCX、PDF；网页、PPTX、视频作为参考资源打开，不参与当前智能抽取。</p>
+              <!-- Section Header -->
+              <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-3.5">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold tracking-tight text-foreground">
+                      课程资料
+                    </h2>
+                    <span class="rounded-full bg-muted px-2 py-0.2 text-[11px] font-mono font-semibold text-muted-foreground">
+                      {{ resourceSummary.total }}
+                    </span>
+                  </div>
+                  <p class="text-xs text-muted-foreground leading-relaxed max-w-sm">
+                    可上传并解析 TXT、DOCX、PDF；网页、PPTX、视频作为参考资源打开，不参与当前智能抽取。
+                  </p>
                 </div>
+
                 <div
-                  class="resource-summary"
+                  class="flex items-center gap-2 text-xs font-mono shrink-0"
                   aria-label="资源概览"
                 >
-                  <span><strong>{{ resourceSummary.total }}</strong><small>本页资源</small></span>
-                  <span><strong>{{ resourceSummary.ready }}</strong><small>本页可抽取</small></span>
-                  <span><strong>{{ resourceSummary.size }}</strong><small>本页容量</small></span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>本页资源:</span>
+                    <strong class="text-foreground font-bold">{{ resourceSummary.total }}</strong>
+                  </span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>可抽取:</span>
+                    <strong class="text-foreground font-bold">{{ resourceSummary.ready }}</strong>
+                  </span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>容量:</span>
+                    <strong class="text-foreground font-bold">{{ resourceSummary.size }}</strong>
+                  </span>
                 </div>
               </header>
+
+              <!-- Operation Errors -->
               <ErrorState
                 v-if="uploadError"
-                class="resource-operation-error"
                 :message="uploadError"
                 show-retry
                 @retry="selectedFile && upload(selectedFile)"
               />
               <ErrorState
                 v-if="resourcePageError"
-                class="resource-operation-error"
                 :message="resourcePageError"
                 show-retry
                 @retry="retryResourcePage"
               />
+
+              <!-- Resource Empty State -->
               <EmptyState
                 v-if="!resources.length && !resourcePageError"
                 title="暂无资源"
                 description="上传课程资料后，可继续解析并抽取知识。"
               />
+
+              <!-- Resource List -->
               <ResourceList
                 v-else-if="resources.length"
                 :resources="resources"
@@ -513,108 +563,141 @@ onUnmounted(() => {
                 @extract="extract"
                 @open="openResource"
               />
+
+              <!-- Resource Pagination -->
               <nav
                 v-if="resourcePageCount > 1"
-                class="course-detail-pagination"
+                class="flex items-center justify-between border-t border-border/50 pt-3 text-xs"
                 aria-label="资源分页"
               >
-                <span>第 {{ resourcePage }} / {{ resourcePageCount }} 页，共 {{ resourceTotal }} 条</span>
-                <div>
-                  <AppButton
+                <span class="text-muted-foreground font-medium">第 {{ resourcePage }} / {{ resourcePageCount }} 页，共 {{ resourceTotal }} 条</span>
+                <div class="flex items-center gap-1.5">
+                  <Button
                     size="sm"
-                    variant="secondary"
-                    icon="back"
-                    label="资源上一页"
+                    variant="outline"
+                    class="rounded-lg h-7.5 text-xs shadow-2xs"
+                    aria-label="资源上一页"
                     :disabled="resourceLoading || resourcePage <= 1"
                     @click="changeResourcePage(resourcePage - 1)"
                   >
                     上一页
-                  </AppButton>
-                  <AppButton
+                  </Button>
+                  <Button
                     size="sm"
-                    variant="secondary"
-                    icon="next"
-                    label="资源下一页"
+                    variant="outline"
+                    class="rounded-lg h-7.5 text-xs shadow-2xs"
+                    aria-label="资源下一页"
                     :disabled="resourceLoading || resourcePage >= resourcePageCount"
                     @click="changeResourcePage(resourcePage + 1)"
                   >
                     下一页
-                  </AppButton>
+                  </Button>
                 </div>
               </nav>
             </section>
 
+            <!-- Right Workspace: Extraction Tasks -->
             <section
               v-smooth-corner
-              class="extraction-workspace"
+              class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
-              <header class="resource-workspace-header">
-                <div><h2>抽取任务</h2><p>查看处理状态，并进入 Review 确认知识点和关系。</p></div>
+              <!-- Section Header -->
+              <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-3.5">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold tracking-tight text-foreground">
+                      抽取任务
+                    </h2>
+                    <span class="rounded-full bg-muted px-2 py-0.2 text-[11px] font-mono font-semibold text-muted-foreground">
+                      {{ taskSummary.total }}
+                    </span>
+                  </div>
+                  <p class="text-xs text-muted-foreground leading-relaxed max-w-sm">
+                    查看处理状态，并进入 Review 确认知识点和关系。
+                  </p>
+                </div>
+
                 <div
-                  class="resource-summary"
+                  class="flex items-center gap-2 text-xs font-mono shrink-0"
                   aria-label="任务概览"
                 >
-                  <span><strong>{{ taskSummary.total }}</strong><small>本页任务</small></span>
-                  <span><strong>{{ taskSummary.running }}</strong><small>本页处理中</small></span>
-                  <span><strong>{{ taskSummary.completed }}</strong><small>本页已完成</small></span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>本页任务:</span>
+                    <strong class="text-foreground font-bold">{{ taskSummary.total }}</strong>
+                  </span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>处理中:</span>
+                    <strong class="text-foreground font-bold">{{ taskSummary.running }}</strong>
+                  </span>
+                  <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                    <span>已完成:</span>
+                    <strong class="text-foreground font-bold">{{ taskSummary.completed }}</strong>
+                  </span>
                 </div>
               </header>
+
+              <!-- Operation Errors -->
               <ErrorState
                 v-if="operationError"
-                class="resource-operation-error"
                 :message="operationError"
               />
               <ErrorState
                 v-if="taskPageError"
-                class="resource-operation-error"
                 :message="taskPageError"
                 show-retry
                 @retry="retryTaskPage"
               />
+
+              <!-- Task Empty State -->
               <EmptyState
                 v-if="!tasks.length && !taskPageError"
                 title="暂无抽取任务"
                 description="从课程资源发起智能抽取后，任务会显示在这里。"
               />
+
+              <!-- Task List -->
               <ExtractionTaskList
                 v-else-if="tasks.length"
                 :tasks="tasks"
                 :retrying-id="retryingTaskId"
                 @retry="retry"
               />
+
+              <!-- Task Pagination -->
               <nav
                 v-if="taskPageCount > 1"
-                class="course-detail-pagination"
+                class="flex items-center justify-between border-t border-border/50 pt-3 text-xs"
                 aria-label="抽取任务分页"
               >
-                <span>第 {{ taskPage }} / {{ taskPageCount }} 页，共 {{ taskTotal }} 条</span>
-                <div>
-                  <AppButton
+                <span class="text-muted-foreground font-medium">第 {{ taskPage }} / {{ taskPageCount }} 页，共 {{ taskTotal }} 条</span>
+                <div class="flex items-center gap-1.5">
+                  <Button
                     size="sm"
-                    variant="secondary"
-                    icon="back"
-                    label="任务上一页"
+                    variant="outline"
+                    class="rounded-lg h-7.5 text-xs shadow-2xs"
+                    aria-label="任务上一页"
                     :disabled="taskLoading || taskPage <= 1"
                     @click="changeTaskPage(taskPage - 1)"
                   >
                     上一页
-                  </AppButton>
-                  <AppButton
+                  </Button>
+                  <Button
                     size="sm"
-                    variant="secondary"
-                    icon="next"
-                    label="任务下一页"
+                    variant="outline"
+                    class="rounded-lg h-7.5 text-xs shadow-2xs"
+                    aria-label="任务下一页"
                     :disabled="taskLoading || taskPage >= taskPageCount"
                     @click="changeTaskPage(taskPage + 1)"
                   >
                     下一页
-                  </AppButton>
+                  </Button>
                 </div>
               </nav>
             </section>
           </div>
         </template>
-      </PageContainer>
+      </main>
     </MotionPage>
   </AppLayout>
 </template>
+

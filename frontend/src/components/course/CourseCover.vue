@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { IconBook } from '@tabler/icons-vue'
 import type { Course } from '../../types'
-import { vSmoothCorner } from '../../directives/smoothCorner'
-import AppIcon from '../primitives/AppIcon.vue'
 
 const props = defineProps<{ course: Course }>()
 const imageFailed = ref(false)
@@ -79,9 +78,8 @@ watch(
 </script>
 
 <template>
-  <span
-    v-smooth-corner
-    class="course-cover"
+  <div
+    class="relative size-full overflow-hidden bg-muted flex items-center justify-center"
     aria-hidden="true"
   >
     <img
@@ -89,34 +87,20 @@ watch(
       :src="imageSrc"
       :alt="props.course.name || '课程封面'"
       loading="lazy"
+      class="size-full object-cover transition-transform duration-300 group-hover:scale-104"
       @error="handleImageError"
     >
-    <AppIcon
-      v-else
-      name="book"
+    <div
+      v-if="imageSrc && !imageFailed"
+      class="absolute inset-0 bg-linear-to-t from-black/50 via-black/10 to-black/30 pointer-events-none"
     />
-  </span>
+    <div
+      v-else
+      class="flex flex-col items-center justify-center gap-2 text-muted-foreground p-6 text-center"
+    >
+      <IconBook class="size-8 stroke-[1.5]" />
+      <span class="text-[11px] font-mono font-medium">{{ props.course.code || 'COURSE' }}</span>
+    </div>
+  </div>
 </template>
 
-<style scoped>
-.course-cover {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  color: var(--muted-foreground);
-  background: var(--muted);
-  border-radius: var(--kg-radius-md, 8px);
-}
-
-.course-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  transition: transform 0.3s ease;
-}
-
-.course-cover:hover img {
-  transform: scale(1.03);
-}
-</style>

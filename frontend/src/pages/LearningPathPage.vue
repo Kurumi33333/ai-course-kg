@@ -1,21 +1,29 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import {
+  IconArrowRight,
+  IconBook,
+  IconBookmark,
+  IconBulb,
+  IconCheck,
+  IconDownload,
+  IconNetwork,
+  IconRoute,
+  IconTarget,
+} from '@tabler/icons-vue'
 import { graphApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
-import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
-import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
-import AppIcon from '../components/primitives/AppIcon.vue'
-import InlineMetrics from '../components/app/InlineMetrics.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { Button } from '../components/ui/button'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
@@ -174,39 +182,45 @@ onBeforeUnmount(() => {
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer class="learning-page-container learning-page-optimized">
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Page Header -->
         <PageHeader
           eyebrow="学习规划"
           :title="`掌握${targetNode?.label || '课程知识'}`"
           :description="pathSummary"
         >
           <template #actions>
-            <StatusBadge
-              value="系统推荐"
-              tone="info"
-            />
-            <template v-if="pathNodes.length">
-              <AppActionLink
-                :to="`/nodes/${pathNodes[0].node_id}`"
-                label="开始学习路径"
-                icon="play"
-              >
-                开始第一步
-              </AppActionLink>
-              <AppButton
-                icon="bookmark"
-                size="hero"
-                variant="secondary-outline"
-                :pressed="saved"
-                :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
-                @click="toggleSavedState"
-              >
-                {{ saved ? '已标记' : '标记路径' }}
-              </AppButton>
-            </template>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                系统推荐
+              </span>
+              <template v-if="pathNodes.length">
+                <AppActionLink
+                  :to="`/nodes/${pathNodes[0].node_id}`"
+                  label="开始学习路径"
+                  icon="play"
+                  size="default"
+                >
+                  开始第一步
+                </AppActionLink>
+                <Button
+                  variant="outline"
+                  size="default"
+                  :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
+                  @click="toggleSavedState"
+                >
+                  <IconBookmark
+                    class="size-4"
+                    :class="{ 'fill-current text-foreground': saved }"
+                  />
+                  <span>{{ saved ? '已标记' : '标记路径' }}</span>
+                </Button>
+              </template>
+            </div>
           </template>
         </PageHeader>
 
+        <!-- Error & Loading States -->
         <ErrorState
           v-if="error"
           class="mb-4"
@@ -214,10 +228,12 @@ onBeforeUnmount(() => {
           show-retry
           @retry="load"
         />
+
         <LoadingState
           v-if="loading"
           label="加载学习路径"
         />
+
         <EmptyState
           v-else-if="!pathResult || !pathNodes.length"
           icon="path"
@@ -232,150 +248,268 @@ onBeforeUnmount(() => {
             从知识图谱选择目标
           </AppActionLink>
         </EmptyState>
+
+        <!-- Main Content -->
         <template v-else>
+          <!-- Path Overview Ribbon Card -->
           <section
             v-smooth-corner
-            class="path-overview"
+            class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-4.5 shadow-xs"
           >
-            <div class="path-progress-copy">
-              <strong>学习顺序已生成，共 {{ pathNodes.length }} 步</strong>
-              <small>路径仅依据正式图谱中的前置关系生成，不虚构完成度。</small>
+            <div class="space-y-0.5 min-w-[200px]">
+              <strong class="text-sm font-bold text-foreground block">
+                学习顺序已生成，共 {{ pathNodes.length }} 步
+              </strong>
+              <small class="text-xs text-muted-foreground block">
+                路径仅依据正式图谱中的前置关系生成，不虚构完成度。
+              </small>
             </div>
-            <InlineMetrics
-              :items="[
-                { icon: 'path', label: '推荐顺序', value: `${pathNodes.length} 步` },
-                { icon: 'relation', label: '前置知识点', value: `${prerequisiteCount} 个` },
-                { icon: 'book', label: '涉及范围', value: `${chapterCount} 章` },
-                { icon: 'target', label: '目标类型', value: targetNode?.type || '—' },
-              ]"
-              label="路径概览"
-            />
+
+            <div class="flex items-center gap-4 text-xs border-t md:border-t-0 md:border-l border-border/60 pt-3 md:pt-0 md:pl-5 shrink-0 flex-wrap">
+              <div class="flex items-center gap-2">
+                <IconRoute class="size-4 text-muted-foreground" />
+                <div>
+                  <div class="font-mono text-foreground font-bold leading-none">
+                    {{ pathNodes.length }} 步
+                  </div>
+                  <div class="text-[10px] text-muted-foreground mt-0.5">
+                    推荐顺序
+                  </div>
+                </div>
+              </div>
+              <span class="text-border">·</span>
+              <div class="flex items-center gap-2">
+                <IconNetwork class="size-4 text-muted-foreground" />
+                <div>
+                  <div class="font-mono text-foreground font-bold leading-none">
+                    {{ prerequisiteCount }} 个
+                  </div>
+                  <div class="text-[10px] text-muted-foreground mt-0.5">
+                    前置知识点
+                  </div>
+                </div>
+              </div>
+              <span class="text-border">·</span>
+              <div class="flex items-center gap-2">
+                <IconBook class="size-4 text-muted-foreground" />
+                <div>
+                  <div class="font-mono text-foreground font-bold leading-none">
+                    {{ chapterCount }} 章
+                  </div>
+                  <div class="text-[10px] text-muted-foreground mt-0.5">
+                    涉及范围
+                  </div>
+                </div>
+              </div>
+              <span class="text-border">·</span>
+              <div class="flex items-center gap-2">
+                <IconTarget class="size-4 text-muted-foreground" />
+                <div>
+                  <div class="font-mono text-foreground font-bold leading-none">
+                    {{ targetNode?.type || '—' }}
+                  </div>
+                  <div class="text-[10px] text-muted-foreground mt-0.5">
+                    目标类型
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
 
-          <div class="path-workspace-grid">
+          <!-- 2-Column Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Path Steps Timeline (7 or 8 cols) -->
             <section
               v-smooth-corner
-              class="path-workspace"
+              class="lg:col-span-7 xl:col-span-8 flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
             >
-              <div class="path-workspace-header">
-                <div>
-                  <h2>学习路线</h2>
+              <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
+                <div class="space-y-0.5">
+                  <h2 class="text-base font-bold tracking-tight text-foreground">
+                    学习路线
+                  </h2>
+                  <p class="text-xs text-muted-foreground">
+                    点击任一步查看知识详情与关联资料
+                  </p>
                 </div>
-                <small>点击任一步查看知识与资料</small>
+                <span class="text-[11px] font-mono text-muted-foreground">
+                  共 {{ pathNodes.length }} 个节点
+                </span>
               </div>
-              <ol class="path-step-list">
+
+              <!-- Step Timeline List -->
+              <ol class="path-step-list space-y-2.5">
                 <li
                   v-for="(step, index) in pathNodes"
                   :key="step.node_id"
+                  class="group"
                   :class="{ 'is-target': step.node_id === targetNode?.node_id }"
                 >
-                  <span class="path-step-index">{{ index + 1 }}</span>
                   <AppCardLink
                     :to="`/nodes/${step.node_id}`"
                     :label="`学习第 ${index + 1} 步：${step.label}`"
+                    class="flex items-start gap-3.5 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs group-hover:bg-muted/20"
                   >
-                    <div class="path-step-content">
-                      <div class="path-step-heading">
-                        <div>
-                          <small>{{ step.chapter || `第 ${index + 1} 步` }}</small>
-                          <h3>{{ step.label }}</h3>
+                    <!-- Index Number Pill -->
+                    <div
+                      class="flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold transition-colors mt-0.5"
+                      :class="[
+                        step.node_id === targetNode?.node_id
+                          ? 'bg-foreground text-background shadow-xs'
+                          : 'bg-muted text-muted-foreground border border-border/60',
+                      ]"
+                    >
+                      <span class="path-step-index">{{ index + 1 }}</span>
+                    </div>
+
+                    <!-- Step Content -->
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <span class="text-[10px] font-mono text-muted-foreground block truncate">
+                            {{ step.chapter || `第 ${index + 1} 步` }}
+                          </span>
+                          <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                            {{ step.label }}
+                          </h3>
                         </div>
+
                         <StatusBadge
                           :value="step.node_id === targetNode?.node_id ? '学习目标' : step.type"
                           :tone="nodeTone(step)"
                         />
                       </div>
-                      <p>{{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}</p>
-                      <span class="path-step-open">查看知识点 <AppIcon
-                        name="next"
-                        :size="14"
-                      /></span>
+
+                      <p class="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}
+                      </p>
+
+                      <div class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground pt-0.5 transition-colors">
+                        <span class="path-step-open">查看知识点</span>
+                        <IconArrowRight class="size-3" />
+                      </div>
                     </div>
                   </AppCardLink>
                 </li>
               </ol>
             </section>
 
-            <aside class="path-support">
+            <!-- Right: Support Sidebars (4 or 5 cols) -->
+            <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
+              <!-- Prerequisites Panel -->
               <section
                 v-smooth-corner
-                class="path-guide-panel path-prerequisites-panel"
+                class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3.5"
               >
-                <span class="path-guide-icon"><AppIcon
-                  name="relation"
-                  :size="22"
-                /></span>
-                <div>
-                  <h2>开始前先掌握</h2>
+                <div class="flex items-center gap-3">
+                  <div class="flex size-9 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground">
+                    <IconNetwork class="size-4.5" />
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-foreground">
+                      开始前先掌握
+                    </h2>
+                    <p class="text-[11px] text-muted-foreground">
+                      建议优先掌握的前置知识
+                    </p>
+                  </div>
                 </div>
+
                 <ul
                   v-if="prerequisiteNodes.length"
-                  class="path-prerequisite-list"
+                  class="path-prerequisite-list space-y-2"
                 >
                   <li
                     v-for="prerequisite in prerequisiteNodes"
                     :key="prerequisite.node_id"
+                    class="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-2.5 text-xs"
                   >
-                    <AppIcon
-                      name="check"
-                      :size="15"
-                    />
-                    <span>
-                      <strong>{{ prerequisite.label }}</strong>
-                      <small>{{ prerequisite.type }} · {{ prerequisite.chapter || '正式图谱节点' }}</small>
-                    </span>
+                    <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <strong class="font-semibold text-foreground block truncate">{{ prerequisite.label }}</strong>
+                      <small class="text-[10px] text-muted-foreground block truncate">{{ prerequisite.type }} · {{ prerequisite.chapter || '正式图谱节点' }}</small>
+                    </div>
                   </li>
                 </ul>
+
                 <p
                   v-else
-                  class="path-prerequisite-empty"
+                  class="text-xs text-muted-foreground p-3 rounded-xl border border-dashed border-border/60 bg-muted/20 text-center"
                 >
                   无需先修，可直接开始。
                 </p>
+
                 <AppActionLink
                   v-if="prerequisiteNodes[0]"
                   :to="`/nodes/${prerequisiteNodes[0].node_id}`"
                   label="查看先修知识"
                   icon="next"
+                  class="w-full justify-center"
                 >
                   查看先修知识
                 </AppActionLink>
               </section>
+
+              <!-- Target Node Detail Panel -->
               <section
                 v-smooth-corner
-                class="path-guide-panel"
+                class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
               >
-                <span class="path-guide-icon"><AppIcon
-                  name="target"
-                  :size="22"
-                /></span>
-                <div>
-                  <h2>{{ targetNode?.label }}</h2>
-                  <p>{{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}</p>
+                <div class="flex items-center gap-3">
+                  <div class="flex size-9 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground">
+                    <IconTarget class="size-4.5" />
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <h2 class="text-sm font-bold text-foreground truncate">
+                      {{ targetNode?.label }}
+                    </h2>
+                    <p class="text-[11px] text-muted-foreground truncate">
+                      {{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}
+                    </p>
+                  </div>
                 </div>
-                <dl>
-                  <div><dt>知识类型</dt><dd>{{ targetNode?.type }}</dd></div>
-                  <div><dt>所属章节</dt><dd>{{ targetNode?.chapter || '暂未归类' }}</dd></div>
+
+                <dl class="rounded-xl border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
+                  <div class="flex justify-between">
+                    <dt class="text-muted-foreground">
+                      知识类型
+                    </dt>
+                    <dd class="font-medium text-foreground">
+                      {{ targetNode?.type }}
+                    </dd>
+                  </div>
+                  <div class="flex justify-between">
+                    <dt class="text-muted-foreground">
+                      所属章节
+                    </dt>
+                    <dd class="font-medium text-foreground">
+                      {{ targetNode?.chapter || '暂未归类' }}
+                    </dd>
+                  </div>
                 </dl>
-                <div class="path-guide-advice">
-                  <AppIcon
-                    name="lightbulb"
-                    :size="18"
-                  />
-                  <p>路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。</p>
+
+                <div class="flex items-start gap-2.5 p-3 rounded-xl border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
+                  <IconBulb class="size-4 text-foreground shrink-0 mt-0.5" />
+                  <p class="text-[11px]">
+                    路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。
+                  </p>
                 </div>
-                <AppButton
-                  icon="download"
+
+                <Button
                   variant="secondary"
+                  size="sm"
+                  class="w-full rounded-xl h-8 text-xs gap-1.5 shadow-2xs"
                   @click="exportPath"
                 >
-                  导出路径
-                </AppButton>
+                  <IconDownload class="size-3.5" />
+                  <span>导出路径</span>
+                </Button>
               </section>
             </aside>
           </div>
         </template>
-      </PageContainer>
+      </main>
     </MotionPage>
   </AppLayout>
 </template>
+

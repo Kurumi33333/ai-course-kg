@@ -1,39 +1,31 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import {
+  IconArrowUpRight,
+  IconCheck,
+  IconClock,
+  IconRefresh,
+  IconX,
+} from '@tabler/icons-vue'
 import type { ExtractionTask } from '../../types'
-import AppButton from '../primitives/AppButton.vue'
-import AppIcon from '../primitives/AppIcon.vue'
-import StatusBadge from '../primitives/StatusBadge.vue'
+import { Button } from '../ui/button'
 
-defineProps<{ tasks: ExtractionTask[]; retryingId?: number | null }>()
-const emit = defineEmits<{ retry: [task: ExtractionTask] }>()
+const props = defineProps<{
+  tasks: ExtractionTask[]
+  retryingId?: number | null
+}>()
+
+const emit = defineEmits<{
+  retry: [task: ExtractionTask]
+}>()
+
 const router = useRouter()
 
 function statusLabel(status: string) {
   if (status === 'completed') return '已完成'
-  if (status === 'running') return '处理中'
+  if (status === 'running') return '抽取中'
   if (status === 'failed') return '失败'
-  return '等待中'
-}
-
-function statusTone(status: string): 'success' | 'info' | 'danger' | 'warning' {
-  if (status === 'completed') return 'success'
-  if (status === 'running') return 'info'
-  if (status === 'failed') return 'danger'
-  return 'warning'
-}
-
-function statusIcon(status: string) {
-  if (status === 'completed') return 'check'
-  if (status === 'failed') return 'close'
-  return 'clock'
-}
-
-function statusDescription(task: ExtractionTask) {
-  if (task.status === 'completed') return `已生成 ${task.candidate_node_count + task.candidate_relation_count} 个候选项，等待 Review 确认。`
-  if (task.status === 'running') return '正在分析资源内容并提取知识点与关系。'
-  if (task.status === 'failed') return task.error_message || '抽取未完成，请检查资源后重新发起。'
-  return '任务已进入队列，等待开始处理。'
+  return '排队中'
 }
 
 function modeLabel(mode: string) {
@@ -45,54 +37,115 @@ function modeLabel(mode: string) {
 </script>
 
 <template>
-  <div class="extraction-task-list">
+  <div class="space-y-2">
     <article
       v-for="task in tasks"
       :key="task.id"
-      class="extraction-task-row"
-      :data-status="task.status"
-      :title="statusDescription(task)"
+      class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs"
+      :title="task.error_message || `抽取任务 #${task.id}`"
     >
-      <span class="extraction-task-status"><AppIcon
-        :name="statusIcon(task.status)"
-        :size="21"
-      /></span>
-      <span class="extraction-task-copy">
-        <span class="extraction-task-title">
-          <strong>抽取任务 #{{ task.id }}</strong>
-          <StatusBadge
-            :value="statusLabel(task.status)"
-            :tone="statusTone(task.status)"
+      <!-- Task Status & Info -->
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div
+          class="flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-2xs"
+          :class="[
+            task.status === 'completed'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+              : task.status === 'failed'
+                ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                : 'border-border/60 bg-muted/60 text-muted-foreground',
+          ]"
+        >
+          <IconCheck
+            v-if="task.status === 'completed'"
+            class="size-4.5 stroke-[2.5]"
           />
+          <IconX
+            v-else-if="task.status === 'failed'"
+            class="size-4.5 stroke-[2.5]"
+          />
+          <IconClock
+            v-else
+            class="size-4.5 animate-spin duration-3000"
+          />
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-2">
+            <h4 class="text-xs font-semibold text-foreground">
+              抽取任务 #{{ task.id }}
+            </h4>
+            <span
+              class="inline-flex items-center rounded-full px-2 py-0.2 text-[10px] font-medium"
+              :class="[
+                task.status === 'completed'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                  : task.status === 'running'
+                    ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                    : task.status === 'failed'
+                      ? 'bg-destructive/10 text-destructive border border-destructive/20'
+                      : 'bg-muted text-muted-foreground border border-border/60',
+              ]"
+            >
+              {{ statusLabel(task.status) }}
+            </span>
+            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-[10px] font-mono text-muted-foreground">
+              {{ modeLabel(task.mode) }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] text-muted-foreground">
+            <span
+              v-if="task.status === 'failed' && task.error_message"
+              class="text-destructive truncate max-w-xs font-medium"
+            >
+              {{ task.error_message }}
+            </span>
+            <template v-else>
+              <span>{{ task.candidate_node_count }} 个候选知识点</span>
+              <span class="text-border">·</span>
+              <span>{{ task.candidate_relation_count }} 个候选关系</span>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+        <Button
+          v-if="task.status === 'completed'"
+          size="sm"
+          class="h-8 rounded-lg text-xs gap-1 shadow-2xs"
+          @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
+        >
+          <span>进入 Review</span>
+          <IconArrowUpRight class="size-3.5" />
+        </Button>
+
+        <Button
+          v-else-if="task.status === 'failed'"
+          variant="destructive"
+          size="sm"
+          class="h-8 rounded-lg text-xs gap-1 shadow-2xs"
+          :disabled="props.retryingId === task.id"
+          :aria-busy="props.retryingId === task.id ? 'true' : undefined"
+          @click="emit('retry', task)"
+        >
+          <IconRefresh
+            class="size-3.5"
+            :class="{ 'animate-spin': props.retryingId === task.id }"
+          />
+          <span>重试抽取</span>
+        </Button>
+
+        <span
+          v-else
+          class="text-xs text-muted-foreground font-medium px-2 py-1 bg-muted/50 rounded-lg"
+        >
+          {{ statusLabel(task.status) }}
         </span>
-        <small>{{ statusDescription(task) }}</small>
-        <span class="extraction-task-meta">
-          <span>{{ modeLabel(task.mode) }}</span>
-          <span><strong>{{ task.candidate_node_count }}</strong> 候选节点</span>
-          <span><strong>{{ task.candidate_relation_count }}</strong> 候选关系</span>
-        </span>
-      </span>
-      <AppButton
-        v-if="task.status === 'completed'"
-        icon="list"
-        variant="secondary"
-        @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
-      >
-        进入 Review
-      </AppButton>
-      <AppButton
-        v-else-if="task.status === 'failed'"
-        icon="refresh"
-        variant="danger-outline"
-        :loading="retryingId === task.id"
-        @click="emit('retry', task)"
-      >
-        重试抽取
-      </AppButton>
-      <span
-        v-else
-        class="extraction-task-state"
-      >{{ statusLabel(task.status) }}</span>
+      </div>
     </article>
   </div>
 </template>
+
