@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { IconBell, IconSearch, IconX } from '@tabler/icons-vue'
+import ThemeToggle from '../theme/ThemeToggle.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -146,6 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <IconX class="size-3.5" />
         </Button>
       </form>
+      <ThemeToggle />
       <Button
         variant="ghost"
         size="icon"
