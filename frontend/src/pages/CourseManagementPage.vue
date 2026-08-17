@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import {
+  IconBook,
+  IconChevronLeft,
+  IconChevronRight,
+  IconFileText,
+  IconGitBranch,
+  IconLayoutGrid,
+  IconPlus,
+  IconSearch,
+  IconSparkles,
+} from '@tabler/icons-vue'
 import { courseApi } from '../api'
 import type { PageRequestOptions } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
-import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
-import AppButton from '../components/primitives/AppButton.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import AppIcon from '../components/primitives/AppIcon.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import AppSelectControl from '../components/primitives/AppSelectControl.vue'
 import CourseCard from '../components/course/CourseCard.vue'
-import InlineMetrics from '../components/app/InlineMetrics.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/field'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
@@ -23,6 +30,7 @@ import { Textarea } from '../components/ui/textarea'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { Course } from '../types'
+import { vSmoothCorner } from '../directives/smoothCorner'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
@@ -60,12 +68,14 @@ const displayTotals = computed(() => displayCourses.value.reduce(
   }),
   { resources: 0, nodes: 0, relations: 0 },
 ))
+
 const stats = computed(() => [
-  { icon: 'book', label: '课程总数', value: pageTotal.value },
-  { icon: 'file', label: '本页课程资源', value: displayTotals.value.resources },
-  { icon: 'check', label: '本页知识点', value: displayTotals.value.nodes },
-  { icon: 'relation', label: '本页知识关系', value: displayTotals.value.relations },
+  { icon: IconBook, label: '课程总数', value: pageTotal.value, note: '全部空间' },
+  { icon: IconFileText, label: '本页课程资源', value: displayTotals.value.resources, note: '资料文件' },
+  { icon: IconSparkles, label: '本页知识点', value: displayTotals.value.nodes, note: '图谱实体' },
+  { icon: IconGitBranch, label: '本页知识关系', value: displayTotals.value.relations, note: '结构关联' },
 ])
+
 const visibleCourses = computed(() => {
   const keyword = search.value.trim().toLowerCase()
   const courses = displayCourses.value.filter((course) => (
@@ -77,6 +87,7 @@ const visibleCourses = computed(() => {
     return right.node_count - left.node_count || right.resource_count - left.resource_count || left.id - right.id
   })
 })
+
 async function load(requestedPage = page.value) {
   const version = ++loadVersion
   loadController?.abort()
@@ -155,7 +166,7 @@ onBeforeUnmount(() => {
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer class="course-management-page">
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
           eyebrow="课程空间"
           title="课程管理"
@@ -167,207 +178,260 @@ onBeforeUnmount(() => {
           >
             <Button
               size="sm"
+              class="rounded-xl shadow-xs gap-1.5"
               @click="openCreateSheet"
             >
-              <AppIcon
-                name="add"
-                data-icon="inline-start"
-              />
-              创建课程
+              <IconPlus class="size-4" />
+              <span>创建课程</span>
             </Button>
           </template>
         </PageHeader>
 
         <ErrorState
           v-if="loadError"
-          class="mb-5"
           :message="loadError"
           show-retry
           @retry="load"
         />
+
         <LoadingState
           v-if="loading"
           label="加载课程"
         />
+
         <div
           v-if="!loading"
-          class="course-management-stack"
-          :class="{ 'is-dense': denseGrid }"
+          class="space-y-6"
         >
-          <section class="course-management-content">
-            <header class="course-management-header">
-              <div class="course-catalog-heading">
-                <div>
-                  <h2>全部课程</h2>
-                  <p>按课程进入独立资源、审核与正式图谱空间。</p>
+          <!-- Standalone Stats Strip (Direct, no nested outer wrapper) -->
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <div
+              v-for="item in stats"
+              :key="item.label"
+              v-smooth-corner
+              class="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-2xs transition-colors hover:border-border"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium text-muted-foreground truncate">
+                  {{ item.label }}
                 </div>
-                <InlineMetrics
-                  :items="stats"
-                  label="课程概览"
+                <div class="text-2xl font-bold tracking-tight text-foreground font-mono mt-1">
+                  {{ item.value }}
+                </div>
+              </div>
+              <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
+                <component
+                  :is="item.icon"
+                  class="size-4.5"
                 />
               </div>
-              <div class="course-management-controls">
-                <Field class="course-search-field">
-                  <FieldLabel for="course-management-search">
-                    搜索课程
-                  </FieldLabel>
+            </div>
+          </div>
+
+          <!-- Controls & Filter Toolbar (Direct, un-nested) -->
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1">
+            <!-- Search Bar -->
+            <div class="relative flex-1 max-w-sm">
+              <Field class="space-y-0">
+                <FieldLabel
+                  for="course-management-search"
+                  class="sr-only"
+                >
+                  搜索课程
+                </FieldLabel>
+                <div class="relative flex items-center">
+                  <IconSearch class="absolute left-3 size-4 text-muted-foreground/70 pointer-events-none" />
                   <Input
                     id="course-management-search"
                     v-model="search"
                     type="search"
-                    placeholder="课程名称或代码"
-                  />
-                </Field>
-                <div class="course-sort-control">
-                  <span>排序</span>
-                  <AppSelectControl
-                    :model-value="sort"
-                    aria-label="课程排序"
-                    :options="sortOptions"
-                    placeholder="知识点最多"
-                    @update:model-value="changeSort"
+                    class="h-9 pl-9 pr-3 rounded-lg border-border/80 bg-background text-xs shadow-2xs hover:border-border transition-colors placeholder:text-muted-foreground/60"
+                    placeholder="搜索课程名称或代码..."
                   />
                 </div>
-                <AppButton
-                  icon="list"
-                  variant="secondary"
-                  :pressed="denseGrid"
-                  @click="denseGrid = !denseGrid"
-                >
-                  {{ denseGrid ? '紧凑网格' : '标准网格' }}
-                </AppButton>
-              </div>
-            </header>
-
-            <EmptyState
-              v-if="!displayCourses.length"
-              icon="course"
-              title="暂无课程"
-              description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
-            />
-            <EmptyState
-              v-else-if="!visibleCourses.length"
-              icon="search"
-              title="没有匹配课程"
-              description="调整搜索关键词后重试。"
-            />
-            <div
-              v-else
-              class="course-library-grid"
-            >
-              <CourseCard
-                v-for="course in visibleCourses"
-                :key="course.id"
-                :course="course"
-                :featured="course.id === courseStore.currentCourse?.id"
-              />
+              </Field>
             </div>
-            <nav
-              v-if="pageCount > 1"
-              class="course-management-pagination"
-              aria-label="课程分页"
-            >
-              <span>第 {{ page }} / {{ pageCount }} 页，共 {{ pageTotal }} 门课程</span>
-              <div>
-                <AppButton
-                  size="sm"
-                  variant="secondary"
-                  icon="back"
-                  label="课程上一页"
-                  :disabled="loading || page <= 1"
-                  @click="changePage(page - 1)"
-                >
-                  上一页
-                </AppButton>
-                <AppButton
-                  size="sm"
-                  variant="secondary"
-                  icon="next"
-                  label="课程下一页"
-                  :disabled="loading || page >= pageCount"
-                  @click="changePage(page + 1)"
-                >
-                  下一页
-                </AppButton>
+
+            <!-- Sort & View Controls -->
+            <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
+              <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                <span class="text-xs font-medium">排序</span>
+                <AppSelectControl
+                  :model-value="sort"
+                  aria-label="课程排序"
+                  :options="sortOptions"
+                  placeholder="知识点最多"
+                  class="w-32"
+                  @update:model-value="changeSort"
+                />
               </div>
-            </nav>
-          </section>
+
+              <Button
+                variant="outline"
+                size="sm"
+                class="rounded-lg h-9 text-xs gap-1.5 shadow-2xs"
+                :class="{ 'bg-muted': denseGrid }"
+                @click="denseGrid = !denseGrid"
+              >
+                <IconLayoutGrid class="size-3.5" />
+                <span>{{ denseGrid ? '紧凑网格' : '标准网格' }}</span>
+              </Button>
+            </div>
+          </div>
+
+          <!-- Courses Grid -->
+          <EmptyState
+            v-if="!displayCourses.length"
+            icon="course"
+            title="暂无课程"
+            description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
+          />
+          <EmptyState
+            v-else-if="!visibleCourses.length"
+            icon="search"
+            title="没有匹配课程"
+            description="调整搜索关键词后重试。"
+          />
+          <div
+            v-else
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            :class="{ 'md:grid-cols-3 lg:grid-cols-4 gap-4': denseGrid }"
+          >
+            <CourseCard
+              v-for="course in visibleCourses"
+              :key="course.id"
+              :course="course"
+              :featured="course.id === courseStore.currentCourse?.id"
+            />
+          </div>
+
+          <!-- Pagination Footer -->
+          <nav
+            v-if="pageCount > 1"
+            class="flex items-center justify-between rounded-xl border border-border/80 bg-card px-4 py-3 shadow-xs text-xs"
+            aria-label="课程分页"
+          >
+            <span class="text-muted-foreground font-medium">第 {{ page }} / {{ pageCount }} 页，共 {{ pageTotal }} 门课程</span>
+            <div class="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
+                aria-label="课程上一页"
+                :disabled="loading || page <= 1"
+                @click="changePage(page - 1)"
+              >
+                <IconChevronLeft class="size-3.5" />
+                <span>上一页</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
+                aria-label="课程下一页"
+                :disabled="loading || page >= pageCount"
+                @click="changePage(page + 1)"
+              >
+                <span>下一页</span>
+                <IconChevronRight class="size-3.5" />
+              </Button>
+            </div>
+          </nav>
         </div>
-      </PageContainer>
+      </main>
     </MotionPage>
 
+    <!-- Create Course Sheet -->
     <Sheet
       :open="createOpen"
       @update:open="createOpen = $event"
     >
       <SheetContent
         side="right"
-        class="app-sheet-panel w-full sm:max-w-[var(--kg-sheet-width)]"
+        class="w-full sm:max-w-md border-l border-border bg-card p-6"
       >
-        <SheetHeader class="app-sheet-header">
-          <SheetTitle>创建课程</SheetTitle>
-          <SheetDescription>添加课程基础信息，后续可继续上传资源并构建图谱。</SheetDescription>
+        <SheetHeader class="space-y-1 text-left">
+          <SheetTitle class="text-lg font-bold text-foreground">
+            创建课程空间
+          </SheetTitle>
+          <SheetDescription class="text-xs text-muted-foreground">
+            添加课程基础信息，后续可继续上传资源并自动构建领域知识图谱。
+          </SheetDescription>
         </SheetHeader>
-        <div class="app-sheet-content">
+        <div class="mt-6">
           <form
-            class="course-create-form"
+            class="space-y-4"
             @submit.prevent="createCourse"
           >
             <ErrorState
               v-if="createError"
               :message="createError"
             />
-            <FieldGroup>
-              <Field>
-                <FieldLabel for="course-name">
+            <FieldGroup class="space-y-4">
+              <Field class="space-y-1.5">
+                <FieldLabel
+                  for="course-name"
+                  class="text-xs font-semibold text-foreground"
+                >
                   课程名称
                 </FieldLabel>
                 <Input
                   id="course-name"
                   v-model="name"
+                  class="rounded-xl border-border text-xs"
                   placeholder="例如：人工智能基础"
                   required
                   :aria-invalid="Boolean(nameError)"
                 />
                 <FieldError :errors="[nameError]" />
               </Field>
-              <Field>
-                <FieldLabel for="course-code">
+              <Field class="space-y-1.5">
+                <FieldLabel
+                  for="course-code"
+                  class="text-xs font-semibold text-foreground"
+                >
                   课程代码
                 </FieldLabel>
                 <Input
                   id="course-code"
                   v-model="code"
+                  class="rounded-xl border-border text-xs font-mono"
                   placeholder="例如：AI-101"
                 />
               </Field>
-              <Field class="course-description-field">
-                <FieldLabel for="course-description">
+              <Field class="space-y-1.5">
+                <FieldLabel
+                  for="course-description"
+                  class="text-xs font-semibold text-foreground"
+                >
                   课程描述
                 </FieldLabel>
                 <Textarea
                   id="course-description"
                   v-model="description"
-                  placeholder="简要说明课程目标与主要内容"
+                  class="rounded-xl border-border text-xs min-h-24 resize-none leading-relaxed"
+                  placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
                 />
               </Field>
             </FieldGroup>
-            <div class="course-create-actions">
-              <AppButton
+            <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-border/60">
+              <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
+                class="rounded-xl text-xs"
                 :disabled="saving"
                 @click="closeCreateSheet"
               >
                 取消
-              </AppButton>
-              <AppButton
+              </Button>
+              <Button
                 type="submit"
-                icon="add"
-                :loading="saving"
+                class="rounded-xl text-xs gap-1.5 shadow-xs"
+                :disabled="saving"
               >
-                创建课程
-              </AppButton>
+                <IconPlus class="size-3.5" />
+                <span>{{ saving ? '创建中...' : '创建课程' }}</span>
+              </Button>
             </div>
           </form>
         </div>
@@ -375,3 +439,4 @@ onBeforeUnmount(() => {
     </Sheet>
   </AppLayout>
 </template>
+

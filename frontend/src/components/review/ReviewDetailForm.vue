@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppButton from '../primitives/AppButton.vue'
+import { IconCheck, IconFileDescription, IconX } from '@tabler/icons-vue'
+import { Button } from '../ui/button'
 import AppFormField from '../primitives/AppFormField.vue'
-import EmptyState from '../primitives/EmptyState.vue'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
 import type { CandidateNodeEdit } from '../../types'
 
@@ -81,170 +81,214 @@ const relationEvidence = computed({
 </script>
 
 <template>
-  <div class="review-detail-form-shell">
-    <header
-      v-if="props.showHeader"
-      class="review-detail-header"
+  <div class="flex flex-col h-full">
+    <!-- Empty placeholder state (No double header, no nested card) -->
+    <div
+      v-if="!props.detailOpen"
+      class="flex flex-col items-center justify-center py-20 px-4 text-center my-auto space-y-3"
     >
-      <div>
-        <h2>{{ props.editingNode ? '编辑候选知识点' : props.editingRelation ? '编辑候选关系' : '选择一条记录' }}</h2>
-        <p>核对证据并修正字段，保存后才会写入正式知识图谱。</p>
+      <div class="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
+        <IconFileDescription class="size-6" />
       </div>
-      <AppButton
-        v-if="props.detailOpen"
-        icon="x"
-        size="icon"
-        variant="ghost"
-        label="关闭候选详情"
-        @click="emit('close')"
-      />
-    </header>
-    <div class="review-detail-content">
-      <EmptyState
-        v-if="!props.detailOpen"
-        icon="file"
-        title="选择候选记录"
-        description="点击列表中的详情，右侧会显示原文证据与可编辑字段。"
-      />
+      <div class="space-y-1">
+        <h3 class="text-sm font-bold text-foreground">
+          选择候选记录
+        </h3>
+        <p class="text-xs text-muted-foreground max-w-[240px] leading-relaxed">
+          点击左侧列表中的「详情」，在此处核对原文证据并编辑修正字段。
+        </p>
+      </div>
+    </div>
+
+    <!-- Active Form View (When editing a node or relation) -->
+    <div
+      v-else
+      class="space-y-4"
+    >
+      <!-- Header -->
+      <header
+        v-if="props.showHeader"
+        class="flex items-center justify-between border-b border-border/50 pb-3"
+      >
+        <div class="space-y-0.5 min-w-0 flex-1">
+          <h2 class="text-base font-bold tracking-tight text-foreground truncate">
+            {{ props.editingNode ? '编辑候选知识点' : '编辑候选关系' }}
+          </h2>
+          <p class="text-xs text-muted-foreground truncate">
+            核对证据并修正字段，保存后写入知识图谱。
+          </p>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          class="size-8 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
+          aria-label="关闭候选详情"
+          @click="emit('close')"
+        >
+          <IconX class="size-4" />
+        </Button>
+      </header>
+
+      <!-- Edit Node Form -->
       <form
         v-if="props.editingNode"
-        class="review-form"
+        class="space-y-3.5"
         @submit.prevent="emit('saveNode')"
       >
         <p
           v-if="props.nodeEditError"
-          class="review-form-summary"
+          class="p-2.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-xs font-medium"
           role="alert"
         >
           {{ props.nodeEditError }}
         </p>
-        <AppFormField
-          id="review-node-name"
-          v-model="nodeName"
-          label="名称"
-          required
-          :error="props.nodeFieldErrors.name"
-        />
-        <AppFormField
-          id="review-node-type"
-          v-model="nodeType"
-          label="类型"
-          control="select"
-          :options="props.nodeTypes"
-          required
-          :error="props.nodeFieldErrors.type"
-        />
-        <AppFormField
-          id="review-node-chapter"
-          v-model="nodeChapter"
-          label="章节"
-        />
-        <AppFormField
-          id="review-node-keywords"
-          v-model="nodeKeywords"
-          label="关键词"
-        />
-        <AppFormField
-          id="review-node-description"
-          v-model="nodeDescription"
-          class="span-2"
-          label="描述"
-          control="textarea"
-        />
-        <AppFormField
-          id="review-node-evidence"
-          v-model="nodeEvidence"
-          class="span-2"
-          label="证据"
-          control="textarea"
-        />
-        <div class="span-2 review-form-actions">
-          <AppButton
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <AppFormField
+            id="review-node-name"
+            v-model="nodeName"
+            label="名称"
+            required
+            :error="props.nodeFieldErrors.name"
+          />
+          <AppFormField
+            id="review-node-type"
+            v-model="nodeType"
+            label="类型"
+            control="select"
+            :options="props.nodeTypes"
+            required
+            :error="props.nodeFieldErrors.type"
+          />
+          <AppFormField
+            id="review-node-chapter"
+            v-model="nodeChapter"
+            label="章节"
+          />
+          <AppFormField
+            id="review-node-keywords"
+            v-model="nodeKeywords"
+            label="关键词"
+          />
+          <AppFormField
+            id="review-node-description"
+            v-model="nodeDescription"
+            class="sm:col-span-2"
+            label="描述"
+            control="textarea"
+          />
+          <AppFormField
+            id="review-node-evidence"
+            v-model="nodeEvidence"
+            class="sm:col-span-2"
+            label="证据"
+            control="textarea"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
+          <Button
             type="button"
             variant="secondary"
+            size="sm"
+            class="rounded-lg h-8 text-xs"
             @click="emit('close')"
           >
             取消
-          </AppButton>
-          <AppButton
+          </Button>
+          <Button
             type="submit"
-            icon="check"
-            :loading="props.busy === props.editingNode.id"
+            size="sm"
+            class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
+            :disabled="props.busy === props.editingNode.id"
           >
-            保存并确认
-          </AppButton>
+            <IconCheck class="size-3.5" />
+            <span>保存并确认</span>
+          </Button>
         </div>
       </form>
+
+      <!-- Edit Relation Form -->
       <form
         v-if="props.editingRelation"
-        class="review-form"
+        class="space-y-3.5"
         @submit.prevent="emit('saveRelation')"
       >
         <p
           v-if="props.relationEditError"
-          class="review-form-summary"
+          class="p-2.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-xs font-medium"
           role="alert"
         >
           {{ props.relationEditError }}
         </p>
-        <AppFormField
-          id="review-relation-source"
-          v-model="relationSource"
-          label="源节点"
-          required
-          :error="props.relationFieldErrors.source_name"
-        />
-        <AppFormField
-          id="review-relation-target"
-          v-model="relationTarget"
-          label="目标节点"
-          required
-          :error="props.relationFieldErrors.target_name"
-        />
-        <AppFormField
-          id="review-relation-type"
-          v-model="relationType"
-          label="关系类型"
-          control="select"
-          :options="props.relationTypes"
-          required
-          :error="props.relationFieldErrors.relation_type"
-        />
-        <AppFormField
-          id="review-relation-confidence"
-          v-model="relationConfidence"
-          label="置信度"
-          type="number"
-          min="0"
-          max="1"
-          step="0.01"
-          help-text="可选，范围为 0 到 1。"
-          :error="props.relationFieldErrors.confidence"
-        />
-        <AppFormField
-          id="review-relation-evidence"
-          v-model="relationEvidence"
-          class="span-2"
-          label="证据"
-          control="textarea"
-        />
-        <div class="span-2 review-form-actions">
-          <AppButton
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <AppFormField
+            id="review-relation-source"
+            v-model="relationSource"
+            label="源节点"
+            required
+            :error="props.relationFieldErrors.source_name"
+          />
+          <AppFormField
+            id="review-relation-target"
+            v-model="relationTarget"
+            label="目标节点"
+            required
+            :error="props.relationFieldErrors.target_name"
+          />
+          <AppFormField
+            id="review-relation-type"
+            v-model="relationType"
+            label="关系类型"
+            control="select"
+            :options="props.relationTypes"
+            required
+            :error="props.relationFieldErrors.relation_type"
+          />
+          <AppFormField
+            id="review-relation-confidence"
+            v-model="relationConfidence"
+            label="置信度"
+            type="number"
+            min="0"
+            max="1"
+            step="0.01"
+            help-text="可选，范围为 0 到 1。"
+            :error="props.relationFieldErrors.confidence"
+          />
+          <AppFormField
+            id="review-relation-evidence"
+            v-model="relationEvidence"
+            class="sm:col-span-2"
+            label="证据"
+            control="textarea"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
+          <Button
             type="button"
             variant="secondary"
+            size="sm"
+            class="rounded-lg h-8 text-xs"
             @click="emit('close')"
           >
             取消
-          </AppButton>
-          <AppButton
+          </Button>
+          <Button
             type="submit"
-            icon="check"
-            :loading="props.busy === props.editingRelation.id"
+            size="sm"
+            class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
+            :disabled="props.busy === props.editingRelation.id"
           >
-            保存并确认
-          </AppButton>
+            <IconCheck class="size-3.5" />
+            <span>保存并确认</span>
+          </Button>
         </div>
       </form>
     </div>
   </div>
 </template>
+

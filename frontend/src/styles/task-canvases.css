@@ -197,46 +197,7 @@
   box-shadow: none;
 }
 
-/* Learning path */
-.app-shell[data-dashboard-01-business] .path-step-list {
-  position: relative;
-}
 
-.app-shell[data-dashboard-01-business] .path-step-list::before {
-  position: absolute;
-  top: 1.5rem;
-  bottom: 1.5rem;
-  left: 1.28rem;
-  width: 2px;
-  border-radius: var(--kg-radius-pill);
-  background: var(--border, #e4e4e7);
-  box-shadow: none;
-  content: "";
-  transform-origin: top;
-  animation: kg-path-reveal 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes kg-path-reveal {
-  from { transform: scaleY(0); opacity: 0; }
-  to { transform: scaleY(1); opacity: 1; }
-}
-
-.app-shell[data-dashboard-01-business] .path-step-content,
-.app-shell[data-dashboard-01-business] .path-prerequisite-list > * {
-  border-color: var(--border, #e4e4e7) !important;
-  border-radius: var(--task-panel-radius) !important;
-  background: var(--card, #ffffff) !important;
-  box-shadow: var(--task-shadow);
-}
-
-.app-shell[data-dashboard-01-business] .path-step-index {
-  position: relative;
-  z-index: 1;
-  border-color: var(--border, #e4e4e7) !important;
-  background: var(--primary, #18181b) !important;
-  color: var(--primary-foreground, #fafafa) !important;
-  box-shadow: none;
-}
 
 /* Node detail */
 .app-shell[data-dashboard-01-business] .node-page-container .page-header-system,
@@ -303,8 +264,7 @@
     transform: none;
   }
 
-  .app-shell[data-dashboard-01-business] .graph-node-detail-panel,
-  .app-shell[data-dashboard-01-business] .path-step-list::before {
+  .app-shell[data-dashboard-01-business] .graph-node-detail-panel {
     animation: none;
   }
 }
@@ -962,18 +922,7 @@
   background: var(--card, #ffffff);
   box-shadow: var(--task-shadow) !important;
 }
-.app-shell[data-dashboard-01-business] .path-workspace-header { min-height: 76px; padding: 18px 20px; border-bottom: 1px solid var(--task-line); }
-.app-shell[data-dashboard-01-business] .path-step-list { padding: 10px 20px 22px; }
-.app-shell[data-dashboard-01-business] .path-step-list > li { padding-block: 10px; }
-.app-shell[data-dashboard-01-business] .path-step-content { background: transparent; }
-.app-shell[data-dashboard-01-business] .path-support { gap: var(--task-group-gap); }
-.app-shell[data-dashboard-01-business] .path-guide-panel {
-  border: 1px solid var(--border, #e4e4e7) !important;
-  border-radius: var(--task-panel-radius) !important;
-  background: var(--card, #ffffff);
-  box-shadow: var(--task-shadow) !important;
-}
-.app-shell[data-dashboard-01-business] .path-guide-panel + .path-guide-panel { border-top: 0; }
+
 
 /* Node reading workspace */
 .app-shell[data-dashboard-01-business] .node-learning-flow {

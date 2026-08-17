@@ -1,23 +1,29 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBan,
+  IconCheck,
+  IconSearch,
+  IconShield,
+  IconShieldCheck,
+  IconUserCheck,
+  IconUsers,
+} from '@tabler/icons-vue'
 import { userApi } from '../api'
 import { errorText } from '../api/client'
 import AppLayout from '../components/layout/AppLayout.vue'
-import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import UserList from '../components/users/UserList.vue'
-import AppButton from '../components/primitives/AppButton.vue'
-import AppIcon from '../components/primitives/AppIcon.vue'
-import InlineMetrics from '../components/app/InlineMetrics.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
-import AppSelectControl from '../components/primitives/AppSelectControl.vue'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
+import { Button } from '../components/ui/button'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
-import { Card, CardContent, CardFooter, CardHeader } from '../components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
 import { useAuthStore } from '../stores/auth.store'
 import type { User } from '../types'
@@ -34,11 +40,6 @@ const filterRole = ref('all')
 const pendingUser = ref<User | null>(null)
 const pendingAction = ref<'role' | 'status'>('role')
 const pageSize = uiConfig.defaultPageSize
-const userRoleOptions = [
-  { value: 'all', label: '全部' },
-  { value: 'user', label: '学习者' },
-  { value: 'admin', label: '管理员' },
-] as const
 
 const filteredUsers = computed(() => {
   const keyword = filterQuery.value.trim().toLowerCase()
@@ -127,7 +128,8 @@ onMounted(load)
 <template>
   <AppLayout>
     <MotionPage>
-      <PageContainer class="users-page-container">
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Page Header -->
         <PageHeader
           eyebrow="系统治理"
           title="用户管理"
@@ -141,70 +143,129 @@ onMounted(load)
           </template>
         </PageHeader>
 
+        <!-- Metric Stat Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            v-smooth-corner
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+          >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground shrink-0">
+              <IconUsers class="size-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
+              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
+            </div>
+          </div>
+
+          <div
+            v-smooth-corner
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+          >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground shrink-0">
+              <IconShieldCheck class="size-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
+              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
+            </div>
+          </div>
+
+          <div
+            v-smooth-corner
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+          >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <IconCheck class="size-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
+              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
+            </div>
+          </div>
+        </div>
+
         <ErrorState
           v-if="error"
-          class="mb-4"
           :message="error"
         />
+
         <LoadingState
           v-if="loading"
           label="加载系统用户"
         />
-        <Card
-          v-else
-          class="users-workspace gap-0 py-0"
-        >
-          <CardHeader class="users-command-bar">
-            <div>
-              <h2>系统用户</h2>
-              <p>筛选账号并调整其角色或使用状态。</p>
-            </div>
-            <InlineMetrics
-              :items="[
-                { icon: 'users', label: '全部账号', value: total },
-                { icon: 'userCheck', label: '本页管理员', value: adminCount },
-                { icon: 'check', label: '本页启用', value: activeCount },
-              ]"
-              label="用户概览"
-            />
-            <InputGroup class="users-search-field">
-              <InputGroupAddon>
-                <AppIcon
-                  name="search"
-                  :size="17"
-                />
-              </InputGroupAddon>
-              <InputGroupInput
-                v-model="filterQuery"
-                aria-label="搜索用户"
-                placeholder="搜索用户名或邮箱"
-              />
-            </InputGroup>
-            <AppSelectControl
-              v-model="filterRole"
-              aria-label="筛选用户角色"
-              :options="userRoleOptions"
-              placeholder="全部"
-            />
-          </CardHeader>
 
-          <CardContent class="users-table-scroll p-0">
-            <Table class="users-table">
+        <!-- Main User Workspace Card -->
+        <section
+          v-else
+          v-smooth-corner
+          class="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
+        >
+          <!-- Toolbar Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-b border-border/60 bg-card">
+            <div class="space-y-0.5">
+              <h2 class="text-base font-bold tracking-tight text-foreground">
+                系统用户列表
+              </h2>
+              <p class="text-xs text-muted-foreground">
+                筛选账号并调整其角色或使用状态。
+              </p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+              <div class="relative flex items-center min-w-[200px] sm:w-64">
+                <IconSearch class="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
+                <input
+                  v-model="filterQuery"
+                  aria-label="搜索用户"
+                  placeholder="搜索用户名或邮箱..."
+                  class="w-full h-9 pl-9 pr-3 text-xs bg-muted/40 rounded-xl border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
+                >
+              </div>
+
+              <Select v-model="filterRole">
+                <SelectTrigger
+                  aria-label="筛选用户角色"
+                  class="h-9 w-28 text-xs rounded-xl border border-border/70 bg-muted/40 shadow-none focus:ring-0 text-foreground"
+                >
+                  <SelectValue placeholder="全部角色" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">
+                      全部角色
+                    </SelectItem>
+                    <SelectItem value="user">
+                      学习者
+                    </SelectItem>
+                    <SelectItem value="admin">
+                      管理员
+                    </SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="overflow-x-auto">
+            <Table class="w-full text-xs">
               <TableHeader>
-                <TableRow>
-                  <TableHead>
+                <TableRow class="border-b border-border/60 hover:bg-transparent bg-muted/20">
+                  <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
                     用户
                   </TableHead>
-                  <TableHead>
+                  <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
                     加入时间
                   </TableHead>
-                  <TableHead>
+                  <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
                     状态
                   </TableHead>
-                  <TableHead>
+                  <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
                     权限
                   </TableHead>
-                  <TableHead class="text-right">
+                  <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-right">
                     操作
                   </TableHead>
                 </TableRow>
@@ -213,162 +274,252 @@ onMounted(load)
                 <TableRow
                   v-for="user in filteredUsers"
                   :key="user.id"
-                  class="users-row"
+                  class="border-b border-border/40 hover:bg-muted/30 transition-colors"
                 >
-                  <TableCell>
-                    <div class="users-user-cell">
-                      <span
-                        class="users-avatar"
-                        aria-hidden="true"
-                      >{{ initials(user.username) }}</span>
-                      <div class="users-identity">
-                        <div>
-                          <strong>{{ user.username }}</strong><StatusBadge
+                  <!-- Column: User Avatar & Info -->
+                  <TableCell class="py-3 px-4">
+                    <div class="flex items-center gap-3">
+                      <div class="flex size-9 items-center justify-center rounded-xl bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
+                        {{ initials(user.username) }}
+                      </div>
+                      <div class="min-w-0 space-y-0.5">
+                        <div class="flex items-center gap-2">
+                          <strong class="font-semibold text-sm text-foreground truncate">{{ user.username }}</strong>
+                          <span
                             v-if="user.id === auth.user?.id"
-                            value="当前账号"
-                            tone="info"
-                          />
+                            class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                          >
+                            当前账号
+                          </span>
                         </div>
-                        <small>{{ user.email }}</small>
+                        <small class="text-muted-foreground font-mono block truncate">{{ user.email }}</small>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
+
+                  <!-- Column: Date -->
+                  <TableCell class="py-3 px-4 font-mono text-muted-foreground">
                     <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
                   </TableCell>
-                  <TableCell>
+
+                  <!-- Column: Status -->
+                  <TableCell class="py-3 px-4">
                     <StatusBadge
                       :value="user.is_active ? '启用' : '停用'"
                       :tone="user.is_active ? 'success' : 'danger'"
                     />
                   </TableCell>
-                  <TableCell>
+
+                  <!-- Column: Role -->
+                  <TableCell class="py-3 px-4">
                     <StatusBadge
                       :value="user.role === 'admin' ? '管理员' : '学习者'"
                       :tone="user.role === 'admin' ? 'info' : 'muted'"
                     />
                   </TableCell>
-                  <TableCell class="text-right">
-                    <div class="users-row-actions">
-                      <AppButton
-                        class="users-role-action"
-                        icon="userCheck"
-                        :label="user.id === auth.user?.id ? '当前账号' : '变更角色'"
-                        size="sm"
-                        variant="secondary"
-                        :disabled="user.id === auth.user?.id"
-                        :loading="busy === user.id"
-                        @click="requestRoleChange(user)"
-                      />
-                      <AppButton
-                        :class="['users-status-action', user.is_active ? 'is-active' : 'is-inactive']"
-                        :icon="user.is_active ? 'close' : 'check'"
-                        :label="user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用'"
-                        size="sm"
-                        :variant="user.is_active ? 'danger-outline' : 'success-outline'"
-                        :disabled="user.id === auth.user?.id"
-                        :loading="busy === user.id"
-                        @click="requestStatusChange(user)"
-                      />
+
+                  <!-- Column: Actions -->
+                  <TableCell class="py-3 px-4 text-right">
+                    <div class="flex items-center justify-end gap-1.5">
+                      <!-- Role Change Action -->
+                      <div class="users-role-action inline-flex">
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          class="rounded-lg h-7 px-2.5 text-xs gap-1 shadow-none"
+                          :disabled="user.id === auth.user?.id"
+                          :aria-label="user.id === auth.user?.id ? '当前账号' : '变更角色'"
+                          @click="requestRoleChange(user)"
+                        >
+                          <IconUserCheck class="size-3.5 text-muted-foreground" />
+                          <span>{{ user.id === auth.user?.id ? '当前账号' : '变更角色' }}</span>
+                        </Button>
+                      </div>
+
+                      <!-- Status Change Action -->
+                      <div class="users-status-action inline-flex">
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          class="rounded-lg h-7 px-2.5 text-xs gap-1 shadow-none"
+                          :class="user.is_active ? 'text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30' : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/30'"
+                          :disabled="user.id === auth.user?.id"
+                          :aria-label="user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用'"
+                          @click="requestStatusChange(user)"
+                        >
+                          <IconBan
+                            v-if="user.is_active"
+                            class="size-3.5"
+                          />
+                          <IconCheck
+                            v-else
+                            class="size-3.5"
+                          />
+                          <span>{{ user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
+                        </Button>
+                      </div>
                     </div>
                   </TableCell>
                 </TableRow>
+
+                <!-- Filter Empty State -->
                 <TableRow v-if="!filteredUsers.length">
                   <TableCell
                     colspan="5"
-                    class="users-filter-empty"
+                    class="py-12 text-center text-muted-foreground text-xs"
                   >
-                    当前筛选条件下没有用户。
+                    当前筛选条件下没有匹配的用户。
                   </TableCell>
                 </TableRow>
               </TableBody>
             </Table>
-            <UserList
-              :users="filteredUsers"
-              :current-user-id="auth.user?.id"
-              :busy="busy"
-              @role="requestRoleChange"
-              @status="requestStatusChange"
-            />
-          </CardContent>
+          </div>
 
-          <CardFooter class="users-pagination">
-            <span>第 {{ page }} / {{ pageCount }} 页，共 {{ total }} 个账号</span>
-            <div>
-              <AppButton
-                icon="back"
+          <!-- Pagination Footer -->
+          <div class="flex items-center justify-between p-4 border-t border-border/60 bg-muted/10 text-xs">
+            <span class="text-muted-foreground font-medium">第 {{ page }} / {{ pageCount }} 页，共 {{ total }} 个账号</span>
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
                 size="sm"
-                variant="secondary"
+                class="rounded-xl h-8 px-3 text-xs gap-1 shadow-2xs"
                 :disabled="page <= 1"
                 @click="changePage(page - 1)"
               >
-                上一页
-              </AppButton>
-              <AppButton
-                icon="next"
+                <IconArrowLeft class="size-3.5" />
+                <span>上一页</span>
+              </Button>
+              <Button
+                variant="outline"
                 size="sm"
-                variant="secondary"
+                class="rounded-xl h-8 px-3 text-xs gap-1 shadow-2xs"
                 :disabled="page >= pageCount"
                 @click="changePage(page + 1)"
               >
-                下一页
-              </AppButton>
+                <span>下一页</span>
+                <IconArrowRight class="size-3.5" />
+              </Button>
             </div>
-          </CardFooter>
-        </Card>
+          </div>
+        </section>
 
+        <!-- Sheet Modal Confirmation -->
         <Sheet
           :open="Boolean(pendingUser)"
           @update:open="pendingUser = $event ? pendingUser : null"
         >
           <SheetContent
             side="right"
-            class="app-sheet-panel w-full sm:max-w-[var(--kg-sheet-width)]"
+            class="w-full sm:max-w-md p-6 space-y-6"
           >
-            <SheetHeader class="app-sheet-header">
-              <SheetTitle>{{ confirmationTitle }}</SheetTitle>
-              <SheetDescription>{{ confirmationDescription }}</SheetDescription>
+            <SheetHeader class="space-y-1 text-left">
+              <SheetTitle class="text-base font-bold text-foreground">
+                {{ confirmationTitle }}
+              </SheetTitle>
+              <SheetDescription class="text-xs text-muted-foreground">
+                {{ confirmationDescription }}
+              </SheetDescription>
             </SheetHeader>
-            <div class="app-sheet-content">
-              <div class="users-role-confirm">
-                <span><AppIcon
-                  :name="pendingAction === 'role' ? 'userCheck' : pendingUser?.is_active ? 'close' : 'check'"
-                  :size="24"
-                /></span>
-                <h3>{{ pendingAction === 'role' ? '权限将在确认后立即生效' : '账号状态将在确认后立即生效' }}</h3>
-                <p>{{ pendingAction === 'role' ? '管理员可以管理课程、知识图谱、抽取审核和系统用户。请确认该账号确实需要相应权限。' : '停用后该账号将无法继续使用当前登录凭证；如需恢复，可在这里重新启用。' }}</p>
-                <dl v-if="pendingUser">
-                  <div><dt>用户</dt><dd>{{ pendingUser.username }}</dd></div>
-                  <template v-if="pendingAction === 'role'">
-                    <div><dt>当前角色</dt><dd>{{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}</dd></div>
-                    <div><dt>变更为</dt><dd>{{ nextRoleLabel }}</dd></div>
-                  </template>
-                  <template v-else>
-                    <div><dt>当前状态</dt><dd>{{ pendingUser.is_active ? '启用' : '停用' }}</dd></div>
-                    <div><dt>变更为</dt><dd>{{ nextStatusLabel }}</dd></div>
-                  </template>
-                </dl>
-                <div class="users-role-confirm-actions">
-                  <AppButton
-                    variant="secondary"
-                    @click="pendingUser = null"
-                  >
-                    取消
-                  </AppButton>
-                  <AppButton
-                    :variant="pendingAction === 'status' && pendingUser?.is_active ? 'danger' : 'primary'"
-                    :icon="pendingAction === 'status' && pendingUser?.is_active ? 'close' : 'check'"
-                    :loading="busy === pendingUser?.id"
-                    @click="confirmPendingAction"
-                  >
-                    确认{{ pendingAction === 'role' ? '变更' : nextStatusLabel }}
-                  </AppButton>
+
+            <div class="space-y-5 text-xs">
+              <div class="flex items-center gap-3 p-3.5 rounded-xl border border-border/60 bg-muted/40">
+                <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0">
+                  <IconShield
+                    v-if="pendingAction === 'role'"
+                    class="size-5"
+                  />
+                  <IconBan
+                    v-else-if="pendingUser?.is_active"
+                    class="size-5"
+                  />
+                  <IconCheck
+                    v-else
+                    class="size-5"
+                  />
                 </div>
+                <div class="space-y-0.5">
+                  <h3 class="font-bold text-foreground">
+                    {{ pendingAction === 'role' ? '权限将在确认后立即生效' : '账号状态将在确认后立即生效' }}
+                  </h3>
+                  <p class="text-muted-foreground leading-relaxed">
+                    {{ pendingAction === 'role' ? '管理员可以管理课程、知识图谱、抽取审核和系统用户。' : '停用后该账号将无法继续登录系统；可在此处重新启用。' }}
+                  </p>
+                </div>
+              </div>
+
+              <dl
+                v-if="pendingUser"
+                class="divide-y divide-border/50 rounded-xl border border-border/60 bg-card p-3"
+              >
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-muted-foreground">
+                    用户
+                  </dt>
+                  <dd class="font-semibold text-foreground">
+                    {{ pendingUser.username }}
+                  </dd>
+                </div>
+                <template v-if="pendingAction === 'role'">
+                  <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">
+                      当前角色
+                    </dt>
+                    <dd class="font-semibold text-foreground">
+                      {{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}
+                    </dd>
+                  </div>
+                  <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">
+                      变更为
+                    </dt>
+                    <dd class="font-bold text-primary">
+                      {{ nextRoleLabel }}
+                    </dd>
+                  </div>
+                </template>
+                <template v-else>
+                  <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">
+                      当前状态
+                    </dt>
+                    <dd class="font-semibold text-foreground">
+                      {{ pendingUser.is_active ? '启用' : '停用' }}
+                    </dd>
+                  </div>
+                  <div class="flex items-center justify-between py-2">
+                    <dt class="text-muted-foreground">
+                      变更为
+                    </dt>
+                    <dd class="font-bold text-destructive">
+                      {{ nextStatusLabel }}
+                    </dd>
+                  </div>
+                </template>
+              </dl>
+
+              <div class="flex items-center justify-end gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  size="default"
+                  class="rounded-xl h-9 px-4 text-xs"
+                  @click="pendingUser = null"
+                >
+                  取消
+                </Button>
+                <Button
+                  :variant="pendingAction === 'status' && pendingUser?.is_active ? 'destructive' : 'default'"
+                  size="default"
+                  class="rounded-xl h-9 px-4 text-xs gap-1.5"
+                  :disabled="busy === pendingUser?.id"
+                  @click="confirmPendingAction"
+                >
+                  <span>确认{{ pendingAction === 'role' ? '变更' : nextStatusLabel }}</span>
+                </Button>
               </div>
             </div>
           </SheetContent>
         </Sheet>
-      </PageContainer>
+      </main>
     </MotionPage>
   </AppLayout>
 </template>
