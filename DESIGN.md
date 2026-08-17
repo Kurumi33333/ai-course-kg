@@ -1,25 +1,41 @@
 ---
 name: 课程知识图谱系统
-description: 克制瑞士风格课程工作台
-visualWorld: SWISS-INTERNATIONAL-2026
+description: shadcn-vue 官方默认黑白（Neutral / Zinc）极简课程工作台
+visualWorld: SHADCN-NEUTRAL-ZINC
 colors:
-  primary: "#1e3a5f"
-  background: "#f5f2eb"
-  paper: "#faf8f4"
-  foreground: "#1a1a1a"
-  success: "#3d7a5c"
+  primary: "#18181b"
+  primaryForeground: "#fafafa"
+  background: "#ffffff"
+  foreground: "#09090b"
+  card: "#ffffff"
+  cardForeground: "#09090b"
+  secondary: "#f4f4f5"
+  secondaryForeground: "#18181b"
+  muted: "#f4f4f5"
+  mutedForeground: "#71717a"
+  accent: "#f4f4f5"
+  accentForeground: "#18181b"
+  destructive: "#ef4444"
+  destructiveForeground: "#fafafa"
+  border: "#e4e4e7"
+  input: "#e4e4e7"
+  ring: "#18181b"
+  sidebar: "#fafafa"
+  success: "#10b981"
+  warning: "#f59e0b"
 typography:
   fontFamily: 'Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
-  largeTitle: "clamp(30px, 2.4vw, 36px)"
+  largeTitle: "clamp(28px, 2.2vw, 36px)"
   compactTitle: "13px"
 rounded:
-  compact: "4px"
-  control: "8px"
-  button: "10px"
-  panel: "10px"
-  floating: "12px"
-  large: "14px"
-  pill: "999px"
+  compact: "8px"
+  small: "10px"
+  control: "14px"
+  button: "14px"
+  panel: "19px"
+  floating: "24px"
+  large: "32px"
+  pill: "9999px"
 breakpoints:
   mobile: "767px"
   sidebarDrawer: "1023px"
@@ -29,11 +45,11 @@ breakpoints:
 
 ## Creative North Star
 
-**Swiss International Style：信息优先、结构清晰、克制而有秩序。**
+**shadcn-vue Neutral / Zinc 规范：纯粹、极简、高质感黑白灰与精细排版。**
 
-系统使用暖奶油底色、纸张表面、低饱和海军蓝和 4px 间距网格建立层级。材质由实色、细边框和低对比度阴影表达，不使用玻璃、环境光或品牌渐变制造层级。
+系统全面收口至 shadcn-vue 官方默认黑白（Neutral / Zinc）设计体系。以纯白 `#ffffff` 与近黑 `#09090b` 为基调，搭配 Zinc 灰阶 (`#fafafa`, `#f4f4f5`, `#e4e4e7`, `#71717a`, `#18181b`) 构建层级。材质由实色中性表面、细腻 1px 边框（`#e4e4e7`）和克制轻微阴影（`shadow-xs` / `shadow-sm`）表达，彻底移除高饱和度彩晕、重度玻璃拟态及无意义装饰渐变。
 
-当前只实现 Light 模式，不假定暗色模式已经存在。
+当前以 Light 模式为主体系，设计令牌已完全对齐标准 CSS 变量标准规范。
 
 ## Product Rules
 
@@ -41,101 +57,87 @@ breakpoints:
 - 所有课程数据与操作必须保持课程隔离。
 - AI 只生成候选；知识点和关系必须人工审核通过后，才能进入正式图谱。
 - 页面首先呈现当前课程、当前任务和下一步操作，不平均分配视觉权重。
-- 禁止 Card 套 Card、无意义容器和黑色强边框。
+- 禁止 Card 套 Card、无意义容器和粗重黑色边框；使用留白与统一 1px 浅灰边框表达边界。
 
-## Color
+## Color System (Zinc / Neutral)
 
-- **Ink `#1a1a1a`**：标题、正文和高优先级数据。
-- **Navy `#1e3a5f`**：主操作、当前步骤和知识关系。
-- **Cream `#f5f2eb`**：页面背景。
-- **Paper `#faf8f4`**：卡片、侧栏和工作区表面。
-- **Sand `#d8d3c8`**：边界和分隔线。
-- **Green / Amber / Red**：只用于真实状态，不替代主色。
-
-所有颜色令牌由 `frontend/src/style.css` 的单一 `:root` 管理；组件通过语义令牌或现有 `--kg-*` 兼容别名取色。
+- **Background `#ffffff`**：全局主页面与主工作区底色。
+- **Foreground `#09090b`**：主标题、核心正文及高优先级数据。
+- **Card `#ffffff` / Card-Foreground `#09090b`**：卡片与独立工作区表面。
+- **Primary `#18181b` / Primary-Foreground `#fafafa`**：主要按钮、强调操作与激活关键路径。
+- **Secondary `#f4f4f5` / Secondary-Foreground `#18181b`**：次级按钮、次级背景容器。
+- **Muted `#f4f4f5` / Muted-Foreground `#71717a`**：弱化区域、占位提示与辅助说明文字。
+- **Accent `#f4f4f5` / Accent-Foreground `#18181b`**：悬浮/选中状态、轻量标签。
+- **Destructive `#ef4444` / Destructive-Foreground `#fafafa`**：破坏性操作与错误警示。
+- **Border `#e4e4e7` / Input `#e4e4e7`**：全局统一 1px 浅中性分割线与输入控件描边。
+- **Ring `#18181b`**：统一无位移清晰 Focus 环。
+- **Sidebar `#fafafa` / Sidebar-Foreground `#18181b`**：侧边栏与导航抽屉。
+- **Semantic Status Colors**：
+  - Success `#10b981` / Soft Surface `#ecfdf5` / Soft Foreground `#065f46`
+  - Warning `#f59e0b` / Soft Surface `#fffbeb` / Soft Foreground `#92400e`
+  - Danger `#ef4444` / Soft Surface `#fef2f2` / Soft Foreground `#991b1b`
+  - Info `#3b82f6` / Soft Surface `#eff6ff` / Soft Foreground `#1e40af`
+  - 状态色仅用于真实业务状态反馈（审核状态、任务进度、置信度等），严禁替代主操作色。
 
 ## Shape and Spacing
 
-- 页面主容器：16px；普通面板和卡片：10px。
-- 普通控件：8px；按钮：10px；浮层：12px；Badge / Tag：999px。
-- 头像、节点点位等语义图标保持正圆。
-- 所有间距优先使用 4px 网格。
-- 支持 `corner-shape: squircle` 时保留原生连续曲线；其他浏览器由共享指令降级。
-- 复用控件必须走共享 shadcn-vue / AppButton / AppCardLink 体系。
+- 默认基准圆角：`--radius: 0.875rem (14px)`。
+- 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现圆润、流动且高级的现代曲率。
+- 按钮与输入控件：12px–14px（`rounded-xl` / `rounded-lg`），拥有饱满平滑的触感；
+- 普通面板与卡片：19px–20px（`rounded-2xl`）；
+- 浮层与对话框：24px–26px（`rounded-2xl` / `rounded-3xl`）；
+- 外层大容器与画布：32px（`rounded-3xl` / `rounded-4xl`）；
+- Badge / Tag / 头像 / 药丸按钮：`rounded-full` (9999px / `corner-shape: round`)。
+- 头像、图标指示点保持正圆。
+- 间距严格基于 4px / 8px 律动网格（4, 8, 12, 16, 20, 24, 32, 48px）。
+- 复用控件全部走共享 shadcn-vue / AppButton / AppCardLink 体系。
 
 ## Typography
 
-- 字体：`Inter`, `Noto Sans SC`, `Microsoft YaHei`, `system-ui`。
-- 页面保留一个语义 `h1` Large Title；顶部紧凑标题是视觉副本并 `aria-hidden`。
-- 字号使用 10 / 12 / 14 / 16 / 20 / 24 / 30 / 36px。
-- 字重使用 450 / 580 / 680；正文行高 1.55，标题行高 1.15。
-- 中文正文控制行宽，说明文本不与统计数字争抢权重。
+- 字体栈：`Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`；等宽字体：`ui-monospace, "SF Mono", Consolas, monospace`。
+- 字号阶梯：10 / 12 / 14 / 16 / 18 / 20 / 24 / 30 / 36px。
+- 字重阶梯：400 (Regular), 500 (Medium), 600 (Semibold), 700 (Bold)。
+- 标题行高 1.15–1.25，正文行高 1.55，字距微紧（`-0.02em` 至 `-0.04em`）。
 
 ## Surfaces and Elevation
 
-- Header、侧栏和页面背景使用不透明语义表面。
-- 卡片使用纸张表面、1px Sand 边框和低对比度阴影。
-- 不使用 `backdrop-filter`、内高光、环境 mesh 或渐变品牌按钮。
-- 外层工作区承载边界和阴影，内部结构优先使用留白和分隔线。
+- Header、侧栏与主视图均使用实色不透明表面（纯白 `#ffffff` 与极浅灰 `#fafafa`）。
+- 卡片采用纯白底、1px `#e4e4e7` 边框及极轻阴影（`shadow-xs`: `0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03)`，`shadow-sm`: `0 2px 5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02)`）。
+- 彻底禁止 `backdrop-filter` 磨砂毛玻璃、高饱和度环境光晕及彩虹渐变。
+- 聚焦外层工作区边界清晰度，内部依靠间距、浅灰细分隔线与中性灰阶呈现层次。
 
-## Layout and Chrome
-
-- 桌面采用固定侧栏和内容工作区；侧栏为 Paper 表面。
-- 小于 1024px 时侧栏进入 Sheet 抽屉，不保留桌面占位。
-- 顶部 Chrome 高度 56px，使用左侧导航触发器、页面标题和右侧搜索/通知/头像。
-- 搜索框宽度受控，静置、hover、focus 共用同一尺寸和圆角；focus 只增加语义 focus ring，不改变背景或结构。
-- 打开搜索不改变页面宽度，不产生二级浮层或独立渐变背景。
-
-## Components
+## Components Specification
 
 ### Buttons and Inputs
-
-- Primary 使用实色 Navy，hover 使用 Mid Navy；按压只允许轻微 `scale(0.98)`。
-- Secondary / Outline 使用 Paper 表面和 Sand 边框。
-- 输入框使用 White 表面、8px 圆角和统一 focus ring。
-- 危险色只用于真实破坏性操作。
-- 表格密集操作优先使用明确的图标按钮；可见区域不显示重复文字，但必须保留 `aria-label`，并使用统一 32px 控件尺寸。
+- **Primary Button**：实色 `#18181b` 背景、纯白 `#fafafa` 文字，`rounded-xl`，hover: `#27272a`，按压微缩 `scale(0.985)`。
+- **Secondary / Outline Button**：`#ffffff` 或 `#f4f4f5` 表面，1px `#e4e4e7` 边框，`rounded-xl`，hover: `#e4e4e7` / `#f4f4f5`。
+- **Input / Textarea**：纯白表面、`rounded-xl` (14px) 圆角、1px `#e4e4e7` 边框，focus 时呈现清晰的 `2px #18181b` 焦点环，无位移与跳动。
+- **Status Badges**：克制柔和的浅底深字状态药丸，不使用高饱和度大面积荧光色块。
 
 ### Cards and Workspaces
+- 单层表面、纯白卡片，统一 1px 边框与极轻微浮起感。
+- 数据指标共享中性数据带，避免过度堆叠独立厚重卡片。
 
-- 外层工作区只保留一层表面、边框和阴影。
-- 课程卡、动态卡和上传资源区域遵循同一 10px 面板圆角。
-- 统计项优先共享数据带，不重复堆叠独立厚重卡片。
+## Motion and Animation Standards
 
-### Navigation and Tabs
-
-- Active 导航使用浅蓝灰底色和 Navy 文字，不使用左侧蓝色竖线。
-- Tabs 使用 8px 控件容器和 6px 选中项，不使用胶囊 Segmented Control。
-- 键盘焦点必须清晰，不能只依赖 hover。
-
-### Route Materials
-
-- Dashboard：Paper 工作区、Navy 下一步操作和清晰建设进度。
-- 课程管理：暖底色、轻边框课程网格。
-- 图谱：Paper 画布、低对比度网格和 Navy 控制条。
-- 搜索：稳定的实色搜索命令区与结果列表。
-- 审核：状态色仅用于状态行和置信度。
-
-## Motion and Accessibility
-
-- 常规状态切换 120–180ms；不使用 hover 上浮制造层级。
-- `prefers-reduced-motion: reduce` 下停止非必要位移和装饰动画。
-- `prefers-contrast: more` 下提高 Sand 边界和文本对比度。
-- 所有控件保留可见键盘焦点，搜索打开和关闭不造成布局跳动。
+- 统一动画曲线：`cubic-bezier(0.16, 1, 0.3, 1)`。
+- 统一过渡时长：
+  - Instant: `0.08s`
+  - Fast (控件/按钮状态/Popover): `0.15s`
+  - Normal (抽屉/面板切换/模态): `0.22s`
+  - Slow (大型布局重排): `0.30s`
+- 按压反馈：统一微缩 `scale(0.985)`。
+- 支持 `prefers-reduced-motion: reduce`，在减弱动态偏好下彻底关闭位移与缩放动画。
 
 ## Do / Don’t
 
 ### Do
-
-- 使用真实 API 状态、空态、错误态和权限状态。
-- 用排版、间距、边界和低对比度阴影表达层级。
-- 将复用尺寸、断点、圆角、阴影和动画放入 design token。
-- 在 390 / 768 / 1024 / 1440px 验证真实业务路由。
+- 使用标准 shadcn-vue Neutral / Zinc 语义变量与纯净黑白灰阶梯。
+- 依靠精准排版、间距留白、1px 浅中性细线和极轻阴影构建质感。
+- 将所有尺寸、圆角、动画及颜色定义统一于单一可信源 `tokens.ts` 与 `style.css`。
 
 ### Don’t
-
-- 不使用黑色硬边框、Card 套 Card、容器套娃或平均权重 KPI 墙。
-- 不使用玻璃、环境 mesh、品牌渐变或超大胶囊搜索框。
-- 不让打开搜索、Sheet 或 Dialog 导致页面横向偏移。
-- 不把 AI 候选表现为正式知识。
-- 不宣称尚未实现的暗色模式。
+- 不使用高饱和度彩晕、环境光、粗黑边框或重度毛玻璃拟态。
+- 不使用紫色/蓝绿大渐变作为背景或大按钮。
+- 不使用 Card 套 Card 嵌套。
+- 不在无真实破坏性场景下滥用警示红色。

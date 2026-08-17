@@ -356,7 +356,8 @@ onMounted(load)
                     取消
                   </AppButton>
                   <AppButton
-                    icon="check"
+                    :variant="pendingAction === 'status' && pendingUser?.is_active ? 'danger' : 'primary'"
+                    :icon="pendingAction === 'status' && pendingUser?.is_active ? 'close' : 'check'"
                     :loading="busy === pendingUser?.id"
                     @click="confirmPendingAction"
                   >

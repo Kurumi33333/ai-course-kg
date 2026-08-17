@@ -91,7 +91,7 @@ export const reviewApi = {
 
 export const graphApi = {
   graph: (courseId: number, options: PageRequestOptions = {}) => api.get<GraphResponse>(`/courses/${courseId}/graph`, requestConfig(options)).then((r) => r.data),
-  node: (nodeId: number, options: PageRequestOptions = {}) => api.get<KnowledgeNode & Record<string, KnowledgeNode[]>>(`/nodes/${nodeId}`, requestConfig(options)).then((r) => r.data),
+  node: (nodeId: number, options: PageRequestOptions = {}) => api.get<KnowledgeNode & { prerequisites?: KnowledgeNode[]; successors?: KnowledgeNode[] }>(`/nodes/${nodeId}`, requestConfig(options)).then((r) => r.data),
   path: (nodeId: number, options: PageRequestOptions = {}) => api.get<LearningPathResponse>(`/nodes/${nodeId}/learning-path`, requestConfig(options)).then((r) => r.data),
   nodes: (courseId: number, options: PageRequestOptions | number = {}) => {
     const normalizedOptions = typeof options === 'number' ? { pageSize: options } : options

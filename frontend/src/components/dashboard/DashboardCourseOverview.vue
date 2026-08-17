@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import {
+  IconArrowUpRight,
+  IconClock,
+  IconDownload,
+  IconFileText,
+  IconFolder,
+  IconGitBranch,
+  IconNetwork,
+  IconSparkles,
+} from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
-import AppIcon from '../primitives/AppIcon.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { Course, DashboardNextAction } from '../../types'
 
@@ -38,12 +47,11 @@ const actionHeading = computed(() => props.nextAction.label === '上传第一份
   ? '上传课程资源'
   : props.nextAction.label)
 const actionDescription = computed(() => props.nextAction.label === '上传第一份资源'
-  ? '从 PDF / DOCX / TXT 开始，构建可追溯的知识图谱。'
+  ? '从 PDF / DOCX / TXT 开始，自动抽取实体与关系，构建知识图谱。'
   : props.nextAction.description)
 const actionButtonLabel = computed(() => props.nextAction.label === '上传第一份资源'
   ? '上传资源'
   : props.nextAction.label)
-const showResourceFormats = computed(() => props.nextAction.label === '上传第一份资源')
 const isEmptyCourse = computed(() => (
   props.course.resource_count === 0
   && props.course.node_count === 0
@@ -52,129 +60,184 @@ const isEmptyCourse = computed(() => (
 </script>
 
 <template>
-  <section
+  <div
     v-smooth-corner
-    class="dashboard-course-focus"
-    aria-labelledby="dashboard-course-overview-title"
+    class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs"
   >
-    <div class="dashboard-course-primary">
-      <header class="dashboard-course-heading">
-        <div class="dashboard-course-focus-copy">
-          <div class="dashboard-course-title-line">
-            <h2
-              id="dashboard-course-overview-title"
-              class="dashboard-course-focus-title"
-            >
-              {{ props.course.name }}
-            </h2>
-            <span class="dashboard-course-focus-code">
-              {{ props.course.code || '课程空间' }}
-            </span>
+    <!-- Header Section: Course Meta & Action Group -->
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+      <div class="space-y-3 min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+            <IconSparkles class="size-5" />
           </div>
-          <p class="dashboard-course-focus-description">
-            {{ props.course.description || '从课程资料开始，逐步构建可靠、可追溯的知识图谱。' }}
-          </p>
-          <p
-            v-if="isEmptyCourse"
-            class="dashboard-course-empty-note"
+          <h2
+            id="dashboard-course-overview-title"
+            class="text-2xl md:text-3xl font-bold tracking-tight text-foreground truncate"
           >
-            当前课程为空，先上传资源，再开始抽取。
-          </p>
+            {{ props.course.name }}
+          </h2>
+          <span class="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-3 py-0.5 text-xs font-mono font-medium text-muted-foreground">
+            {{ props.course.code || '课程空间' }}
+          </span>
+          <span
+            v-if="isEmptyCourse"
+            class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
+          >
+            未初始化
+          </span>
         </div>
+        <p class="text-sm md:text-base text-muted-foreground max-w-3xl leading-relaxed">
+          {{ props.course.description || '从课程资料开始，逐步构建可靠、结构化、可追溯的领域知识图谱。' }}
+        </p>
+      </div>
+
+      <!-- Action Group -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <Button
+          v-if="props.nextAction.kind === 'task'"
+          class="rounded-xl shadow-xs gap-1.5"
+          @click="emit('openTask')"
+        >
+          <IconSparkles class="size-4" />
+          <span>{{ actionButtonLabel }}</span>
+        </Button>
+        <Button
+          v-else
+          as-child
+          class="rounded-xl shadow-xs gap-1.5"
+        >
+          <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
+            <span>{{ actionButtonLabel }}</span>
+            <IconArrowUpRight class="size-4" />
+          </RouterLink>
+        </Button>
+
+        <Button
+          as-child
+          variant="outline"
+          class="rounded-xl shadow-2xs gap-1.5"
+        >
+          <RouterLink :to="`/courses/${props.course.id}/graph`">
+            <IconNetwork class="size-4 text-muted-foreground" />
+            <span>查看图谱</span>
+          </RouterLink>
+        </Button>
 
         <Button
           variant="ghost"
           size="icon"
-          class="dashboard-course-export"
+          class="rounded-xl text-muted-foreground hover:text-foreground"
           :disabled="props.exportDisabled"
+          title="导出报告"
           aria-label="导出报告"
           @click="emit('exportReport')"
         >
-          <AppIcon name="download" />
+          <IconDownload class="size-4" />
         </Button>
-      </header>
-
-      <dl class="dashboard-course-metrics">
-        <div>
-          <AppIcon name="resource" />
-          <div class="dashboard-course-metric-copy">
-            <dd>{{ props.course.resource_count }}</dd>
-            <dt>资源</dt>
-          </div>
-        </div>
-        <div>
-          <AppIcon name="relation" />
-          <div class="dashboard-course-metric-copy">
-            <dd>{{ props.course.node_count }}</dd>
-            <dt>知识点</dt>
-          </div>
-        </div>
-        <div>
-          <AppIcon name="link" />
-          <div class="dashboard-course-metric-copy">
-            <dd>{{ props.course.relation_count }}</dd>
-            <dt>关系</dt>
-          </div>
-        </div>
-        <div>
-          <AppIcon name="clock" />
-          <div class="dashboard-course-metric-copy">
-            <dt>最近更新</dt>
-            <dd>{{ lastUpdatedLabel }}</dd>
-          </div>
-        </div>
-      </dl>
+      </div>
     </div>
 
-    <aside
-      class="dashboard-course-action"
-      :data-tone="props.nextAction.tone"
-    >
-      <div class="dashboard-course-action-copy">
-        <h3>
-          <span class="dashboard-course-action-prefix">下一步</span>
-          {{ actionHeading }}
-        </h3>
-        <p>{{ actionDescription }}</p>
-        <span
-          v-if="showResourceFormats"
-          class="dashboard-course-action-formats"
-        >
-          PDF · DOCX · TXT
-        </span>
+    <!-- Metrics Strip -->
+    <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
+          <IconFolder class="size-5 text-muted-foreground" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
+            {{ props.course.resource_count }}
+          </div>
+          <div class="text-xs text-muted-foreground font-medium">
+            课程资源
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
+          <IconSparkles class="size-5 text-muted-foreground" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
+            {{ props.course.node_count }}
+          </div>
+          <div class="text-xs text-muted-foreground font-medium">
+            知识点
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
+          <IconGitBranch class="size-5 text-muted-foreground" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
+            {{ props.course.relation_count }}
+          </div>
+          <div class="text-xs text-muted-foreground font-medium">
+            知识关系
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
+          <IconClock class="size-5 text-muted-foreground" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm font-semibold tracking-tight text-foreground truncate font-mono">
+            {{ lastUpdatedLabel }}
+          </div>
+          <div class="text-xs text-muted-foreground font-medium">
+            最近更新
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Action Guide Banner -->
+    <div class="mt-6 flex flex-col gap-4 rounded-xl border border-border/70 bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <IconFileText class="size-4" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-foreground uppercase tracking-wider">建议下一步</span>
+            <span class="text-xs text-muted-foreground">·</span>
+            <span class="text-xs font-medium text-foreground truncate">{{ actionHeading }}</span>
+          </div>
+          <p class="text-xs text-muted-foreground truncate">
+            {{ actionDescription }}
+          </p>
+        </div>
       </div>
 
       <Button
         v-if="props.nextAction.kind === 'task'"
-        class="dashboard-course-focus-action"
+        variant="secondary"
+        size="sm"
+        class="rounded-lg shadow-2xs shrink-0 self-start sm:self-auto gap-1 text-xs"
         @click="emit('openTask')"
       >
-        <AppIcon
-          name="extraction"
-          data-icon="inline-start"
-        />
-        {{ actionButtonLabel }}
+        <span>立即执行</span>
+        <IconArrowUpRight class="size-3.5" />
       </Button>
       <Button
         v-else
         as-child
-        class="dashboard-course-focus-action"
+        variant="secondary"
+        size="sm"
+        class="rounded-lg shadow-2xs shrink-0 self-start sm:self-auto gap-1 text-xs"
       >
         <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
-          {{ actionButtonLabel }}
-          <AppIcon
-            name="arrowUpRight"
-            data-icon="inline-end"
-          />
+          <span>前往操作</span>
+          <IconArrowUpRight class="size-3.5" />
         </RouterLink>
       </Button>
-      <img
-        v-if="showResourceFormats"
-        class="dashboard-course-action-illustration"
-        src="/images/dashboard/upload-resources.png"
-        alt=""
-        aria-hidden="true"
-      >
-    </aside>
-  </section>
+    </div>
+  </div>
 </template>
+

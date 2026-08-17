@@ -15,6 +15,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import { Badge } from '../components/ui/badge'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { openUrlInNewTab } from '../lib/open-url'
 import type { Course, KnowledgeNode, Resource } from '../types'
@@ -100,27 +101,38 @@ async function openResource(resource: Resource) {
   }
 }
 
+let currentLoadId = 0
 async function load() {
+  const loadId = ++currentLoadId
   loading.value = true
   error.value = ''
-  node.value = null
   const nodeId = Number(route.params.nodeId)
   if (!Number.isFinite(nodeId) || nodeId <= 0) {
+    node.value = null
+    course.value = null
+    resources.value = []
     loading.value = false
     return
   }
   try {
-    node.value = await graphApi.node(nodeId)
+    const nodeData = await graphApi.node(nodeId)
+    if (loadId !== currentLoadId) return
     const [courseData, resourceData] = await Promise.all([
-      courseApi.detail(node.value.course_id),
-      resourceApi.list(node.value.course_id),
+      courseApi.detail(nodeData.course_id),
+      resourceApi.list(nodeData.course_id),
     ])
+    if (loadId !== currentLoadId) return
+    node.value = nodeData
     course.value = courseData
     resources.value = resourceData.items
   } catch (err) {
-    error.value = errorText(err)
+    if (loadId === currentLoadId) {
+      error.value = errorText(err)
+    }
   } finally {
-    loading.value = false
+    if (loadId === currentLoadId) {
+      loading.value = false
+    }
   }
 }
 
@@ -212,7 +224,12 @@ onMounted(load)
                       v-for="keyword in node.keywords"
                       :key="keyword"
                     >
-                      {{ keyword }}
+                      <Badge
+                        variant="secondary"
+                        class="font-normal"
+                      >
+                        {{ keyword }}
+                      </Badge>
                     </li>
                   </ul>
                 </div>

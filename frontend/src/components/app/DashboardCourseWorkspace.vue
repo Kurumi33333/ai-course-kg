@@ -117,7 +117,7 @@ defineProps<{
             v-for="course in supportingCourses"
             :key="course.id"
             :to="`/courses/${course.id}`"
-            class="dashboard-supporting-course-row"
+            class="dashboard-supporting-course-row transition-colors hover:bg-muted/50"
           >
             <span class="dashboard-supporting-course-icon">
               <AppIcon name="book" />

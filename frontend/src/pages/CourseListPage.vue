@@ -204,7 +204,7 @@ onMounted(load)
                     <RouterLink
                       v-for="node in featuredNodes"
                       :key="node.id"
-                      class="recent-node-link"
+                      class="recent-node-link transition-colors hover:bg-muted/50"
                       :to="`/nodes/${node.node_id}`"
                     >
                       <span class="recent-node-row">
@@ -251,7 +251,7 @@ onMounted(load)
                     <RouterLink
                       v-for="task in pendingTasks"
                       :key="task.id"
-                      class="dashboard-task-link"
+                      class="dashboard-task-link transition-colors hover:bg-muted/50"
                       :to="`/courses/${task.course_id}/extraction`"
                     >
                       <span class="dashboard-task-row">
