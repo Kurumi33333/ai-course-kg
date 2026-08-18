@@ -226,7 +226,7 @@ onMounted(load)
                     >
                       <Badge
                         variant="secondary"
-                        class="font-normal"
+                        class="px-3 py-1 text-xs font-medium rounded-full bg-secondary/80 text-secondary-foreground"
                       >
                         {{ keyword }}
                       </Badge>
