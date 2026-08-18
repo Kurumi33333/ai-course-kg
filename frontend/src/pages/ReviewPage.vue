@@ -5,6 +5,7 @@ import {
   IconArrowRight,
   IconCheck,
   IconEye,
+  IconFileDescription,
   IconSparkles,
   IconX,
 } from '@tabler/icons-vue'
@@ -18,6 +19,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Button } from '../components/ui/button'
+import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from '../components/ui/dialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
@@ -228,12 +230,11 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
           :message="error"
         />
 
-        <!-- Two Column Main Workspace Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Left Column: Candidate List Workspace (8 Cols) -->
+        <!-- Full Width Workspace Container -->
+        <div class="w-full">
           <section
             v-smooth-corner
-            class="lg:col-span-7 xl:col-span-8 flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
+            class="w-full flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4"
           >
             <!-- Command Toolbar -->
             <div class="space-y-3 border-b border-border/50 pb-4">
@@ -320,12 +321,18 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                     class="h-8 p-0.5 rounded-lg bg-muted"
                   >
                     <TabsTrigger
-                      v-for="item in statuses"
-                      :key="item.value"
-                      :value="item.value"
-                      class="h-7 rounded-md text-xs px-2.5 font-medium"
+                      v-for="s in statuses"
+                      :key="s.value"
+                      :value="s.value"
+                      class="h-7 rounded-md text-xs px-3 font-semibold flex items-center gap-1.5"
                     >
-                      {{ item.label }}（{{ counts[item.value] }}）
+                      <span>{{ s.label }}</span>
+                      <span
+                        v-if="counts[s.value]"
+                        class="text-[10px] font-mono px-1 rounded-full bg-muted-foreground/20 text-foreground"
+                      >
+                        {{ counts[s.value] }}
+                      </span>
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
@@ -335,7 +342,8 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
             <!-- Loading State -->
             <LoadingState
               v-if="loading"
-              label="加载候选记录"
+              class="py-12"
+              :label="`加载${kindLabel}审核列表`"
             />
 
             <!-- Empty State -->
@@ -360,7 +368,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                       <TableHead class="text-xs font-bold text-foreground w-32">
                         置信度
                       </TableHead>
-                      <TableHead class="text-xs font-bold text-foreground w-32">
+                      <TableHead class="text-xs font-bold text-foreground w-36">
                         抽取来源
                       </TableHead>
                       <TableHead class="text-xs font-bold text-foreground text-right w-44">
@@ -373,8 +381,9 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                     <TableRow
                       v-for="candidate in rows"
                       :key="candidate.id"
-                      class="hover:bg-muted/30 transition-colors"
+                      class="hover:bg-muted/40 transition-colors cursor-pointer"
                       :data-status="status"
+                      @click="handleDetail(candidate)"
                     >
                       <!-- Candidate Name & Evidence -->
                       <TableCell class="py-3">
@@ -421,7 +430,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                       </TableCell>
 
                       <!-- Source -->
-                      <TableCell class="py-3 text-xs text-muted-foreground truncate max-w-[120px]">
+                      <TableCell class="py-3 text-xs text-muted-foreground truncate max-w-[140px]">
                         {{ resourceMap.get(candidate.resource_id) || '课程资料' }}
                       </TableCell>
 
@@ -434,7 +443,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                               variant="outline"
                               class="h-7.5 text-xs text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 gap-1"
                               :disabled="busy === candidate.id || !canReviewCandidate(candidate)"
-                              @click="decide(true, candidate)"
+                              @click.stop="decide(true, candidate)"
                             >
                               <IconCheck class="size-3.5" />
                               <span>通过</span>
@@ -444,7 +453,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                               variant="outline"
                               class="h-7.5 text-xs text-destructive border-destructive/30 hover:bg-destructive/10 gap-1"
                               :disabled="busy === candidate.id"
-                              @click="decide(false, candidate)"
+                              @click.stop="decide(false, candidate)"
                             >
                               <IconX class="size-3.5" />
                               <span>拒绝</span>
@@ -455,7 +464,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                             variant="secondary"
                             class="h-7.5 text-xs gap-1 shadow-2xs"
                             :disabled="busy === candidate.id"
-                            @click="handleDetail(candidate)"
+                            @click.stop="handleDetail(candidate)"
                           >
                             <IconEye class="size-3.5" />
                             <span>详情</span>
@@ -505,50 +514,23 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
               </div>
             </footer>
           </section>
-
-          <!-- Right Column: Detail Inspector (4 or 5 Cols) -->
-          <aside
-            v-if="!isMobileReview"
-            v-smooth-corner
-            class="lg:col-span-5 xl:col-span-4 rounded-2xl border border-border/80 bg-card p-5 shadow-xs sticky top-20"
-            :data-empty="!detailOpen && !editingNode && !editingRelation ? 'true' : undefined"
-            aria-label="候选详情"
-          >
-            <ReviewDetailForm
-              :detail-open="detailOpen"
-              :editing-node="editingNode"
-              :editing-relation="editingRelation"
-              :node-edit="nodeEdit"
-              :node-edit-error="nodeEditError"
-              :node-field-errors="nodeFieldErrors"
-              :relation-edit="relationEdit"
-              :relation-edit-error="relationEditError"
-              :relation-field-errors="relationFieldErrors"
-              :busy="busy"
-              :node-types="nodeTypes"
-              :relation-types="relationTypes"
-              @close="handleCloseDetail"
-              @save-node="saveNode"
-              @save-relation="saveRelation"
-              @update:node-edit="updateNodeEdit"
-              @update:relation-edit="updateRelationEdit"
-            />
-          </aside>
         </div>
 
-        <!-- Mobile Detail Sheet -->
-        <Sheet
-          :open="detailOpen && isMobileReview"
+        <!-- Candidate Detail Dialog -->
+        <Dialog
+          :open="detailOpen"
           @update:open="(open) => !open && handleCloseDetail()"
         >
-          <SheetContent
-            side="right"
-            class="w-full sm:max-w-md p-6"
-          >
-            <SheetHeader class="pb-4 border-b border-border/50">
-              <SheetTitle>候选详情</SheetTitle>
-              <SheetDescription>核对证据并修正字段，保存后写入知识图谱。</SheetDescription>
-            </SheetHeader>
+          <DialogScrollContent class="w-[95vw] sm:max-w-2xl lg:max-w-3xl p-6">
+            <DialogHeader class="pb-3 border-b border-border/50">
+              <DialogTitle class="text-base font-bold flex items-center gap-2">
+                <IconFileDescription class="size-5 text-primary" />
+                <span>候选{{ kind === 'nodes' ? '知识点' : '关系' }}详情</span>
+              </DialogTitle>
+              <DialogDescription class="text-xs text-muted-foreground">
+                核对提取证据并编辑修正字段，保存后写入知识图谱。
+              </DialogDescription>
+            </DialogHeader>
             <div class="mt-4">
               <ReviewDetailForm
                 :detail-open="detailOpen"
@@ -563,7 +545,6 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                 :busy="busy"
                 :node-types="nodeTypes"
                 :relation-types="relationTypes"
-                :show-header="false"
                 @close="handleCloseDetail"
                 @save-node="saveNode"
                 @save-relation="saveRelation"
@@ -571,8 +552,8 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                 @update:relation-edit="updateRelationEdit"
               />
             </div>
-          </SheetContent>
-        </Sheet>
+          </DialogScrollContent>
+        </Dialog>
 
         <!-- Bulk Confirm Sheet -->
         <Sheet
