@@ -4,7 +4,7 @@ import {
   HoverActivate,
   ZoomCanvas,
 } from '@antv/g6/esm/behaviors'
-import { EdgeEvent, NodeEvent } from '@antv/g6/esm/constants'
+import { CanvasEvent, EdgeEvent, NodeEvent } from '@antv/g6/esm/constants'
 import {
   Cubic,
   CubicHorizontal,
