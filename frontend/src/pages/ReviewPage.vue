@@ -49,6 +49,7 @@ const {
   bulkLoading,
   bulkAccept,
   busy,
+  closeDetail,
   course,
   courseId,
   counts,
@@ -98,6 +99,7 @@ function handleDetail(candidate: Parameters<typeof openDetail>[0]) {
 }
 
 function handleCloseDetail() {
+  closeDetail()
   lastDetailTrigger.value = null
 }
 
@@ -545,6 +547,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
                 :busy="busy"
                 :node-types="nodeTypes"
                 :relation-types="relationTypes"
+                :show-header="false"
                 @close="handleCloseDetail"
                 @save-node="saveNode"
                 @save-relation="saveRelation"
