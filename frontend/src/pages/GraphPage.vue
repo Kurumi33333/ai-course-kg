@@ -44,7 +44,7 @@ const error = ref('')
 const detailError = ref('')
 const query = ref('')
 const filterOpen = ref(false)
-const layoutMode = ref<'circular' | 'force'>('circular')
+const layoutMode = ref<'force' | 'antv-dagre' | 'radial' | 'circular'>('force')
 const showEdgeLabels = ref(false)
 const selectedTypes = ref<string[]>([])
 const selectedNode = ref<GraphNode | null>(null)
@@ -65,8 +65,10 @@ const courseOptions = computed(() => courseStore.courses.map((course) => ({
   label: course.name,
 })))
 const layoutOptions = [
-  { value: 'circular', label: '环形布局' },
-  { value: 'force', label: '力导向布局' },
+  { value: 'force', label: '力导向拓扑' },
+  { value: 'antv-dagre', label: '知识层级树' },
+  { value: 'radial', label: '辐射向心' },
+  { value: 'circular', label: '环形星状' },
 ] as const
 const filterLabel = computed(() => selectedTypes.value.length ? `筛选 ${selectedTypes.value.length}` : '筛选')
 const graphLegend = [
@@ -83,6 +85,14 @@ const graphRelationLegend = [
   { label: '相关', color: graphPalette.chapter },
 ] as const
 const nodeTypes = computed(() => graphLegend.map((item) => item.label))
+
+function getNodeCategoryColor(type?: string) {
+  if (type === '算法') return graphPalette.algorithm
+  if (type === '模型') return graphPalette.model
+  if (type === '应用') return graphPalette.application
+  if (type === '章节') return graphPalette.chapter
+  return graphPalette.concept
+}
 const selectedRelated = computed(() => [
   ...(selectedNodeDetail.value?.prerequisites || []),
   ...(selectedNodeDetail.value?.successors || []),
@@ -179,13 +189,20 @@ function changeCourse(value: unknown) {
 }
 
 function changeLayout(value: unknown) {
-  if (value === 'circular' || value === 'force') layoutMode.value = value
+  if (value === 'circular' || value === 'force' || value === 'antv-dagre' || value === 'radial') {
+    layoutMode.value = value
+  }
 }
 
 function toggleType(type: string) {
   selectedTypes.value = selectedTypes.value.includes(type)
     ? selectedTypes.value.filter((item) => item !== type)
     : [...selectedTypes.value, type]
+}
+
+function closeDetail() {
+  selectedNode.value = null
+  selectedNodeDetail.value = null
 }
 
 async function fullscreen() {
@@ -318,7 +335,7 @@ onBeforeUnmount(() => {
                 :model-value="layoutMode"
                 aria-label="图谱布局"
                 :options="layoutOptions"
-                placeholder="力导向布局"
+                placeholder="力导向拓扑"
                 @update:model-value="changeLayout"
               />
             </div>
@@ -502,15 +519,28 @@ onBeforeUnmount(() => {
               aria-label="节点详情"
             >
               <header class="graph-node-detail-header">
-                <div>
-                  <h2>{{ selectedNodeDetail?.name || selectedNode?.label || '选择图谱节点' }}</h2>
+                <div class="graph-detail-header-label">
+                  <AppIcon
+                    name="resource"
+                    :size="15"
+                  />
+                  <span>知识卡片</span>
                 </div>
-                <AppIcon
+                <span
                   v-if="selectedNode"
-                  name="check"
-                  :size="18"
-                  aria-hidden="true"
-                />
+                  class="graph-category-badge"
+                  :style="{
+                    backgroundColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}18`,
+                    color: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type),
+                    borderColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}36`,
+                  }"
+                >
+                  <i
+                    class="graph-badge-dot"
+                    :style="{ backgroundColor: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type) }"
+                  />
+                  {{ selectedNodeDetail?.type || selectedNode?.type || '知识点' }}
+                </span>
               </header>
               <LoadingState
                 v-if="detailLoading"
@@ -525,48 +555,78 @@ onBeforeUnmount(() => {
               <EmptyState
                 v-else-if="!selectedNodeDetail && !selectedNode"
                 icon="relation"
-                title="选择一个节点"
-                description="点击画布节点或使用无障碍节点列表，右侧查看正式节点详情。"
+                title="探索知识图谱"
+                description="点击画布中的任意节点或在下方列表中选择，即可查看知识点的定义、所属章节与拓扑关联。"
               />
               <div
                 v-else
                 class="graph-node-sheet"
               >
                 <div class="graph-node-sheet-heading">
-                  <span class="graph-node-sheet-dot" />
-                  <div>
-                    <h3>{{ selectedNodeDetail?.name || selectedNode?.label }}</h3>
-                    <span>{{ selectedNodeDetail?.type || selectedNode?.type }}</span>
-                  </div>
+                  <h3 class="graph-node-title">{{ selectedNodeDetail?.name || selectedNode?.label }}</h3>
                 </div>
-                <p>{{ selectedNodeDetail?.description || selectedNode?.description || '该知识点暂无补充说明。' }}</p>
+                <div class="graph-node-description-card">
+                  <p>{{ selectedNodeDetail?.description || selectedNode?.description || '该知识点暂无补充说明。' }}</p>
+                </div>
                 <dl class="graph-node-sheet-facts">
-                  <div><dt>章节</dt><dd>{{ selectedNodeDetail?.chapter || selectedNode?.chapter || '暂未归类' }}</dd></div>
-                  <div><dt>关联知识点</dt><dd>{{ selectedRelated.length }}</dd></div>
+                  <div class="graph-fact-card">
+                    <dt>
+                      <AppIcon
+                        name="book"
+                        :size="13"
+                      />
+                      <span>所属章节</span>
+                    </dt>
+                    <dd>{{ selectedNodeDetail?.chapter || selectedNode?.chapter || '暂未归类' }}</dd>
+                  </div>
+                  <div class="graph-fact-card">
+                    <dt>
+                      <AppIcon
+                        name="relation"
+                        :size="13"
+                      />
+                      <span>关联拓扑</span>
+                    </dt>
+                    <dd>{{ selectedRelated.length }} 个节点</dd>
+                  </div>
                 </dl>
                 <div
                   v-if="selectedRelated.length"
                   class="graph-node-related-list"
                 >
-                  <strong class="graph-related-heading">关联节点</strong>
+                  <strong class="graph-related-heading">
+                    <AppIcon
+                      name="relation"
+                      :size="13"
+                    />
+                    关联知识点
+                  </strong>
+                  <div class="graph-related-chips">
+                    <AppActionLink
+                      v-for="related in selectedRelated.slice(0, uiConfig.graphRelatedNodeLimit)"
+                      :key="related.id"
+                      :to="`/nodes/${related.id}`"
+                      :label="`打开关联知识点 ${related.name}`"
+                      icon="next"
+                      variant="secondary"
+                      size="sm"
+                      class="graph-related-chip"
+                    >
+                      {{ related.name }}
+                    </AppActionLink>
+                  </div>
+                </div>
+                <div class="graph-node-action-wrap">
                   <AppActionLink
-                    v-for="related in selectedRelated.slice(0, uiConfig.graphRelatedNodeLimit)"
-                    :key="related.id"
-                    :to="`/nodes/${related.id}`"
-                    :label="`打开关联知识点 ${related.name}`"
-                    icon="next"
+                    v-if="selectedNode"
+                    :to="`/nodes/${selectedNode.node_id}`"
+                    label="查看完整节点详情"
+                    icon="resource"
+                    class="graph-view-full-btn"
                   >
-                    {{ related.name }}
+                    查看完整知识点
                   </AppActionLink>
                 </div>
-                <AppActionLink
-                  v-if="selectedNode"
-                  :to="`/nodes/${selectedNode.node_id}`"
-                  label="查看完整节点详情"
-                  icon="resource"
-                >
-                  查看完整详情
-                </AppActionLink>
               </div>
             </aside>
           </div>

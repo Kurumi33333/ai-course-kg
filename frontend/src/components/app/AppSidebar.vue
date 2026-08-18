@@ -82,7 +82,7 @@ function isActive(key: string) {
   if (key === 'dashboard') return route.path === '/dashboard'
   if (key === 'courses') return route.path === '/courses'
   if (key === 'graph') return route.path.includes('/graph') || route.path.startsWith('/nodes/')
-  if (key === 'resource') return route.path.endsWith('/resources') || route.path.endsWith('/extraction')
+  if (key === 'resource') return route.path.includes('/resources') || route.path.includes('/extraction')
   if (key === 'review') return route.path.includes('/review')
   if (key === 'learning') return route.path.startsWith('/learning-path')
   if (key === 'search') return route.path === '/search'

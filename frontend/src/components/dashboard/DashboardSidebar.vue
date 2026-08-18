@@ -86,6 +86,9 @@ function isActive(to: string) {
   if (to === '/search') return route.path === '/search'
   if (to === '/profile') return route.path === '/profile'
   if (to === '/users') return route.path === '/users'
+  if (to.includes('/graph')) return route.path.includes('/graph') || route.path.startsWith('/nodes/')
+  if (to.includes('/resources')) return route.path.includes('/resources') || route.path.includes('/extraction')
+  if (to.includes('/review')) return route.path.includes('/review')
   return route.path.includes(to.split('/').pop() || '')
 }
 
@@ -200,7 +203,7 @@ function selectCourse(courseId: number) {
                 <RouterLink :to="item.to">
                   <component
                     :is="item.icon"
-                    class="size-4 text-muted-foreground group-data-[active=true]:text-sidebar-accent-foreground"
+                    class="size-4 shrink-0 transition-colors"
                   />
                   <span>{{ item.title }}</span>
                 </RouterLink>
@@ -230,7 +233,7 @@ function selectCourse(courseId: number) {
                 <RouterLink :to="item.to">
                   <component
                     :is="item.icon"
-                    class="size-4 text-muted-foreground group-data-[active=true]:text-sidebar-accent-foreground"
+                    class="size-4 shrink-0 transition-colors"
                   />
                   <span>{{ item.title }}</span>
                 </RouterLink>
@@ -260,7 +263,7 @@ function selectCourse(courseId: number) {
                 <RouterLink :to="item.to">
                   <component
                     :is="item.icon"
-                    class="size-4 text-muted-foreground group-data-[active=true]:text-sidebar-accent-foreground"
+                    class="size-4 shrink-0 transition-colors"
                   />
                   <span>{{ item.title }}</span>
                 </RouterLink>

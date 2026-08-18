@@ -14,7 +14,7 @@
   --task-canvas-padding: 24px;
   --task-rail-width: 350px;
   --task-compact-rail-width: 310px;
-  --task-line: #e4e4e7;
+  --task-line: var(--border, #e4e4e7);
   --task-surface: #ffffff;
   --task-surface-subtle: #fafafa;
   --task-surface-blue: #f4f4f5;
@@ -30,6 +30,13 @@
   --task-search-start-min-height: 360px;
   --task-motion-duration: 180ms;
   --task-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark {
+  --task-line: rgba(255, 255, 255, 0.08);
+  --task-surface: #18181b;
+  --task-surface-subtle: #27272a;
+  --task-surface-blue: #18181b;
 }
 
 /* shadcn-vue Neutral / Zinc task canvas surfaces --------------------------- */
@@ -130,9 +137,16 @@
 
 .app-shell[data-dashboard-01-business] .graph-canvas-shell {
   position: relative;
-  background-color: var(--card, #ffffff);
-  background-image: linear-gradient(var(--border, #e4e4e7) 1px, transparent 1px), linear-gradient(90deg, var(--border, #e4e4e7) 1px, transparent 1px);
-  background-size: var(--kg-graph-grid-size) var(--kg-graph-grid-size);
+  background-color: #f8fafc !important;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.06) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
+}
+.dark .app-shell[data-dashboard-01-business] .graph-canvas-shell {
+  background-color: #0b0b0e !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
 }
 
 .app-shell[data-dashboard-01-business] .graph-command-bar,
@@ -810,9 +824,22 @@
   background: var(--card, #ffffff);
 }
 .app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); }
-.app-shell[data-dashboard-01-business] .graph-canvas-shell { min-height: var(--task-canvas-min-height); background: var(--card, #ffffff); }
+.app-shell[data-dashboard-01-business] .graph-canvas-shell {
+  min-height: var(--task-canvas-min-height);
+  background-color: #f8fafc !important;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.06) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
+}
+.dark .app-shell[data-dashboard-01-business] .graph-canvas-shell {
+  background-color: #0b0b0e !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
+}
 .app-shell[data-dashboard-01-business] .graph-mobile-pan-hint { display: none; }
 .app-shell[data-dashboard-01-business] .graph-node-detail-panel { border: 0 !important; border-left: 1px solid var(--task-line) !important; border-radius: 0 !important; box-shadow: none !important; }
+.dark .app-shell[data-dashboard-01-business] .graph-node-detail-panel { border-left-color: rgba(255, 255, 255, 0.08) !important; }
 .app-shell[data-dashboard-01-business] .graph-node-detail-header { min-height: 82px; padding: 18px 20px; }
 .app-shell[data-dashboard-01-business] .graph-related-heading { display: block; margin-bottom: 8px; font-size: var(--task-caption-size); }
 
@@ -1282,8 +1309,16 @@
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .graph-canvas-shell {
-  background-color: var(--card, #ffffff) !important;
-  background-image: linear-gradient(var(--border, #e4e4e7) 1px, transparent 1px), linear-gradient(90deg, var(--border, #e4e4e7) 1px, transparent 1px) !important;
+  background-color: #f8fafc !important;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.06) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
+}
+.dark .app-shell[data-dashboard-01-business][data-apple-glass-world] .graph-canvas-shell {
+  background-color: #0b0b0e !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-position: 0 0 !important;
 }
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .search-command {
