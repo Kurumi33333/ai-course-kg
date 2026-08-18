@@ -60,8 +60,15 @@ type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 
 function fitGraphView(instance: Graph | null) {
   if (!instance) return
-  instance.fitView()
-  instance.fitCenter()
+  if (typeof instance.fitView === 'function') instance.fitView()
+  if (typeof instance.fitCenter === 'function') instance.fitCenter()
+  if (typeof instance.getZoom === 'function') {
+    const zoom = instance.getZoom()
+    if (zoom < 0.85 && typeof instance.zoomTo === 'function') {
+      instance.zoomTo(0.92)
+      if (typeof instance.fitCenter === 'function') instance.fitCenter()
+    }
+  }
 }
 
 function setAccessibleNodeRef(nodeId: number, value: unknown) {
@@ -127,7 +134,7 @@ function getNodeTheme(type: string, isDarkTheme: boolean) {
       glow: 'rgba(167, 139, 250, 0.5)',
     }
   }
-  if (type === '应用') {
+  if (type === '应用' || type === '工具') {
     return {
       accent: isDarkTheme ? '#fbbf24' : '#d97706',
       fill: isDarkTheme ? 'rgba(245, 158, 11, 0.25)' : 'rgba(245, 158, 11, 0.12)',
@@ -161,6 +168,7 @@ async function renderGraph() {
   const isPreset = props.layoutMode === 'preset'
   const isSoft = props.appearance === 'soft' || props.appearance === 'cluster'
   const viewportWidth = container.value.clientWidth || graphDesign.layoutReferenceWidth
+  const viewportHeight = container.value.clientHeight || 560
   const viewportScale = Math.min(1, Math.max(0.62, viewportWidth / graphDesign.layoutReferenceWidth))
   const viewportPadding = viewportWidth < graphDesign.compactViewportWidth
     ? graphDesign.compactViewportPadding
@@ -168,12 +176,6 @@ async function renderGraph() {
   const circularRadius = Math.max(
     graphDesign.minCircularRadius,
     Math.round(graphDesign.circularRadius * viewportScale),
-  )
-  const forceLinkDistance = Math.round(
-    Math.max(graphDesign.compactForceLinkDistance, graphDesign.forceLinkDistance * viewportScale),
-  )
-  const forceNodeStrength = Math.round(
-    Math.max(graphDesign.compactForceNodeStrength, graphDesign.forceNodeStrength * viewportScale),
   )
   const localGraph = new Graph({
     container: container.value,
@@ -200,10 +202,10 @@ async function renderGraph() {
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
               : isChapter
-                ? 48
+                ? 52
                 : isCentralOrActive
-                  ? 44
-                  : 38,
+                  ? 50
+                  : 44,
             radius: visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius,
             fill: isCentralOrActive
               ? (isDarkTheme ? '#ffffff' : '#18181b')
@@ -215,17 +217,17 @@ async function renderGraph() {
             labelFill: isPreset
               ? (isDarkTheme ? '#18181b' : graphPalette.labelOnColor)
               : (isDarkTheme ? '#ffffff' : '#09090b'),
-            labelFontSize: isPreset ? 13 : isCentralOrActive ? 12 : 11,
-            labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
+            labelFontSize: isPreset ? 13 : isCentralOrActive ? 13 : 12,
+            labelFontWeight: 600,
             labelPlacement: isPreset ? 'center' : 'bottom',
-            labelOffsetY: isPreset ? 0 : 10,
+            labelOffsetY: isPreset ? 0 : 8,
             labelTextAlign: 'center',
             labelTextBaseline: 'middle',
             labelZIndex: 2,
-            labelBackgroundFill: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(15, 15, 19, 0.95)' : 'rgba(255, 255, 255, 0.96)'),
-            labelBackgroundRadius: 6,
-            labelBackgroundPadding: isPreset ? [0, 0, 0, 0] : [3, 8, 3, 8],
-            labelBackgroundStroke: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'),
+            labelBackgroundFill: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(15, 15, 19, 0.94)' : 'rgba(255, 255, 255, 0.96)'),
+            labelBackgroundRadius: 5,
+            labelBackgroundPadding: isPreset ? [0, 0, 0, 0] : [2.5, 7, 2.5, 7],
+            labelBackgroundStroke: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.1)'),
             labelBackgroundLineWidth: 1,
             shadowColor: isCentralOrActive ? categoryTheme.glow : (isDarkTheme ? 'rgba(0, 0, 0, 0.45)' : graphPalette.nodeShadow),
             shadowBlur: isCentralOrActive ? 32 : 12,
@@ -252,11 +254,11 @@ async function renderGraph() {
               ? relationLabel(edge.relation_type)
               : '',
             endArrow: true,
-            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'),
+            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)'),
             lineWidth: selectedEdge
-              ? 2.2
-              : visualEdge.lineWidth || 1,
-            opacity: selectedEdge ? 0.98 : isDarkTheme ? 0.35 : isSoft ? 0.18 : isPreset ? 0.26 : 0.25,
+              ? 2.4
+              : visualEdge.lineWidth || 1.4,
+            opacity: selectedEdge ? 1 : (isDarkTheme ? 0.75 : 0.65),
             labelFill: selectedEdge ? activeColor : (isDarkTheme ? '#94a3b8' : '#64748b'),
             labelFontSize: selectedEdge ? 11 : 10,
             labelFontWeight: selectedEdge ? 700 : 500,
@@ -308,22 +310,23 @@ async function renderGraph() {
             }
             : {
               type: 'd3-force',
+              center: [viewportWidth / 2, viewportHeight / 2],
               link: {
-                distance: Math.round(Math.max(180, (forceLinkDistance || 135) * 1.35)),
-                strength: 0.35,
+                distance: 140,
+                strength: 0.7,
               },
               manyBody: {
-                strength: -1150,
-                distanceMin: 60,
-                distanceMax: 1400,
+                strength: -450,
+                distanceMin: 30,
+                distanceMax: 500,
               },
               collide: {
-                radius: 68,
-                strength: 1,
+                radius: 46,
+                strength: 0.95,
                 iterations: 4,
               },
-              alphaDecay: 0.025,
-              velocityDecay: 0.35,
+              alphaDecay: 0.04,
+              velocityDecay: 0.5,
             },
     }),
     animation: false,
