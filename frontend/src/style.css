@@ -1979,7 +1979,46 @@ a { color: inherit; text-decoration: none; }
 }
 .knowledge-graph-canvas { width: 100%; min-height: var(--kg-graph-default-min-height); overflow: hidden; border: 0; border-radius: 0; background: var(--card); }
 .graph-main-canvas { height: var(--kg-graph-canvas-height) !important; min-height: var(--kg-graph-canvas-height) !important; border: 0 !important; border-radius: 0 !important; background: transparent; }
-.graph-zoom-controls { position: absolute; z-index: 10; top: 16px; right: 16px; display: grid; gap: 4px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); padding: 4px; box-shadow: var(--shadow-sm); backdrop-filter: blur(8px); }
+.graph-zoom-controls {
+  position: absolute;
+  z-index: 10;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 3px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+}
+.graph-zoom-divider {
+  width: 16px;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.6;
+  margin: 1px 0;
+}
+.graph-zoom-controls .app-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.graph-zoom-controls .app-button:hover {
+  background: var(--accent) !important;
+  color: var(--foreground) !important;
+}
+.graph-zoom-controls .app-button:active {
+  transform: scale(0.92) !important;
+}
 .graph-legend { position: absolute; z-index: 10; left: 50%; bottom: calc(var(--kg-graph-legend-bottom, 18px) + 48px); max-width: calc(100% - 120px); display: flex; align-items: center; justify-content: center; gap: 16px; transform: translateX(-50%); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--foreground); padding: 8px 16px; box-shadow: var(--shadow-sm); }
 .graph-legend-group { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .graph-legend-group + .graph-legend-group { border-left: 1px solid var(--border); padding-left: 16px; }

@@ -44,7 +44,7 @@ const error = ref('')
 const detailError = ref('')
 const query = ref('')
 const filterOpen = ref(false)
-const layoutMode = ref<'force' | 'antv-dagre' | 'radial' | 'circular'>('force')
+const layoutMode = ref<'force' | 'antv-dagre' | 'radial' | 'circular'>('antv-dagre')
 const showEdgeLabels = ref(false)
 const selectedTypes = ref<string[]>([])
 const selectedNode = ref<GraphNode | null>(null)
@@ -65,8 +65,8 @@ const courseOptions = computed(() => courseStore.courses.map((course) => ({
   label: course.name,
 })))
 const layoutOptions = [
-  { value: 'force', label: '力导向拓扑' },
-  { value: 'antv-dagre', label: '知识层级树' },
+  { value: 'antv-dagre', label: '知识分层树 (DAG)' },
+  { value: 'force', label: '力导向星云' },
   { value: 'radial', label: '辐射向心' },
   { value: 'circular', label: '环形星状' },
 ] as const
@@ -416,20 +416,29 @@ onBeforeUnmount(() => {
                   class="graph-main-canvas"
                   @node-click="openNode"
                 />
-                <div class="graph-zoom-controls">
+                <div
+                  class="graph-zoom-controls"
+                  role="toolbar"
+                  aria-label="画布缩放控制器"
+                >
                   <AppIconButton
                     icon="zoomIn"
                     label="放大"
+                    variant="ghost"
                     @click="graphRef?.zoomIn()"
                   />
+                  <div class="graph-zoom-divider" />
                   <AppIconButton
                     icon="zoomOut"
                     label="缩小"
+                    variant="ghost"
                     @click="graphRef?.zoomOut()"
                   />
+                  <div class="graph-zoom-divider" />
                   <AppIconButton
                     icon="center"
                     label="居中"
+                    variant="ghost"
                     @click="graphRef?.fitView()"
                   />
                 </div>
