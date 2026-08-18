@@ -43,6 +43,12 @@ import { responsiveAcceptanceTokens, uiConfig } from '../design/tokens'
 
 const isMobileReview = useMediaQuery(`(max-width: ${responsiveAcceptanceTokens.mobileBreakpointPx - 1}px)`)
 
+const statusDescriptionMap: Record<string, string> = {
+  pending: '建议先处理高置信内容，详情中可核对原文证据。',
+  accepted: '已确认并通过的候选内容，支持在此查阅或修改。',
+  rejected: '已拒绝的候选内容，支持在此查阅原因或重新审核。',
+}
+
 const {
   bulkConfirmOpen,
   bulkResult,
@@ -241,16 +247,13 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
             <!-- Command Toolbar -->
             <div class="space-y-3 border-b border-border/50 pb-4">
               <!-- Top Row: Title + Scope Selector -->
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 class="text-base font-bold tracking-tight text-foreground">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-h-[44px]">
+                <div class="space-y-0.5 min-h-[40px] flex flex-col justify-center">
+                  <h2 class="text-base font-bold tracking-tight text-foreground leading-snug">
                     {{ status === 'pending' ? '逐条确认候选内容' : `${statuses.find((item) => item.value === status)?.label}记录` }}
                   </h2>
-                  <p
-                    v-if="status === 'pending'"
-                    class="text-xs text-muted-foreground"
-                  >
-                    建议先处理高置信内容，详情中可核对原文证据。
+                  <p class="text-xs text-muted-foreground leading-normal">
+                    {{ statusDescriptionMap[status] || '建议先处理高置信内容，详情中可核对原文证据。' }}
                   </p>
                 </div>
 
