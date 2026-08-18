@@ -60,8 +60,15 @@ type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 
 function fitGraphView(instance: Graph | null) {
   if (!instance) return
-  if (typeof instance.fitView === 'function') instance.fitView({ padding: 50 })
+  if (typeof instance.fitView === 'function') instance.fitView({ padding: [32, 48, 32, 48] })
   if (typeof instance.fitCenter === 'function') instance.fitCenter()
+  if (typeof instance.getZoom === 'function') {
+    const zoom = instance.getZoom()
+    if (zoom < 0.82 && typeof instance.zoomTo === 'function') {
+      instance.zoomTo(0.88)
+      if (typeof instance.fitCenter === 'function') instance.fitCenter()
+    }
+  }
 }
 
 function setAccessibleNodeRef(nodeId: number, value: unknown) {
@@ -290,8 +297,8 @@ async function renderGraph() {
         const isCentralOrActive = visualNode.central || isHighlighted || isSelected
         const labelText = node.label || '知识点'
         const charLength = [...labelText].length
-        const pillWidth = Math.max(90, Math.min(160, charLength * 13 + 34))
-        const pillHeight = 34
+        const pillWidth = Math.max(96, Math.min(168, charLength * 14 + 36))
+        const pillHeight = 36
         const initPos = initialPositions.get(node.id)
 
         return {
@@ -305,7 +312,7 @@ async function renderGraph() {
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
               : [pillWidth, pillHeight],
-            radius: isPreset ? (visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius) : 17,
+            radius: isPreset ? (visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius) : 18,
             fill: isCentralOrActive
               ? (isDarkTheme ? '#ffffff' : '#18181b')
               : (isDarkTheme ? 'rgba(18, 18, 24, 0.94)' : 'rgba(255, 255, 255, 0.98)'),
@@ -316,7 +323,7 @@ async function renderGraph() {
             labelFill: isCentralOrActive
               ? (isDarkTheme ? '#09090b' : '#ffffff')
               : (isDarkTheme ? '#fafafa' : '#09090b'),
-            labelFontSize: 12,
+            labelFontSize: 13,
             labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
             labelPlacement: 'center',
             labelOffsetY: 0,
@@ -340,22 +347,23 @@ async function renderGraph() {
           && (edge.source === selectedGraphNodeId || edge.target === selectedGraphNodeId),
         )
         const activeColor = edgeColor(edge.relation_type)
+        const isDagre = props.layoutMode === 'antv-dagre' || !props.layoutMode
         return {
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          type: 'line',
+          type: isDagre ? 'cubic-horizontal' : 'line',
           data: edge,
           style: {
             labelText: props.appearance !== 'soft' && (props.showEdgeLabels || selectedEdge)
               ? relationLabel(edge.relation_type)
               : '',
             endArrow: true,
-            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.14)'),
+            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)'),
             lineWidth: selectedEdge
               ? 2.2
               : visualEdge.lineWidth || 1.2,
-            opacity: selectedEdge ? 1 : (isDarkTheme ? 0.7 : 0.6),
+            opacity: selectedEdge ? 1 : (isDarkTheme ? 0.75 : 0.65),
             labelFill: selectedEdge ? activeColor : (isDarkTheme ? '#94a3b8' : '#64748b'),
             labelFontSize: selectedEdge ? 11 : 10,
             labelFontWeight: selectedEdge ? 700 : 500,
@@ -390,22 +398,15 @@ async function renderGraph() {
           nodeSize: [120, 40],
           radius: circularRadius,
         }
-        : props.layoutMode === 'antv-dagre'
+        : props.layoutMode === 'radial'
           ? {
-            type: 'antv-dagre',
-            rankdir: 'TB',
-            nodesep: 48,
-            ranksep: 72,
-            controlPoints: true,
+            type: 'radial',
+            unitRadius: 160,
+            preventOverlap: true,
+            nodeSize: [120, 40],
           }
-          : props.layoutMode === 'radial'
+          : props.layoutMode === 'force'
             ? {
-              type: 'radial',
-              unitRadius: 160,
-              preventOverlap: true,
-              nodeSize: [120, 40],
-            }
-            : {
               type: 'd3-force',
               center: [viewportWidth / 2, viewportHeight / 2],
               link: {
@@ -424,6 +425,14 @@ async function renderGraph() {
               },
               alphaDecay: 0.05,
               velocityDecay: 0.55,
+            }
+            : {
+              type: 'antv-dagre',
+              rankdir: 'LR',
+              nodesep: 28,
+              ranksep: 90,
+              controlPoints: true,
+              nodeSize: [120, 36],
             },
     }),
     animation: false,
