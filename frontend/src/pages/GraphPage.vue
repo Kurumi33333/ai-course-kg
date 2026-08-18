@@ -227,6 +227,7 @@ async function openNode(nodeId: number) {
   selectedNodeDetail.value = null
   detailError.value = ''
   detailLoading.value = true
+  graphRef.value?.focusNode(nodeId)
   try {
     const detail = await graphApi.node(nodeId, { signal: controller.signal })
     if (!isCurrentNodeDetail(version, requestedCourseId, courseVersion) || controller.signal.aborted) return
@@ -239,6 +240,14 @@ async function openNode(nodeId: number) {
       if (isCurrentNodeDetail(version, requestedCourseId, courseVersion)) detailLoading.value = false
     }
     restorePagePosition(pagePosition)
+  }
+}
+
+function handleCanvasClick() {
+  if (selectedNode.value) {
+    selectedNode.value = null
+    selectedNodeDetail.value = null
+    graphRef.value?.fitView()
   }
 }
 
@@ -415,7 +424,54 @@ onBeforeUnmount(() => {
                   :selected-node-id="selectedNode?.node_id"
                   class="graph-main-canvas"
                   @node-click="openNode"
+                  @canvas-click="handleCanvasClick"
                 />
+                <Transition name="fade">
+                  <div
+                    v-if="selectedNode"
+                    class="graph-focus-dock"
+                  >
+                    <div class="graph-focus-dock-info">
+                      <span
+                        class="graph-category-badge"
+                        :style="{
+                          backgroundColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}18`,
+                          color: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type),
+                          borderColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}36`,
+                        }"
+                      >
+                        <i
+                          class="graph-badge-dot"
+                          :style="{ backgroundColor: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type) }"
+                        />
+                        {{ selectedNodeDetail?.type || selectedNode?.type || '知识点' }}
+                      </span>
+                      <strong class="graph-focus-title">{{ selectedNodeDetail?.name || selectedNode?.label }}</strong>
+                      <span
+                        v-if="selectedNodeDetail?.chapter || selectedNode?.chapter"
+                        class="graph-focus-chapter"
+                      >
+                        {{ selectedNodeDetail?.chapter || selectedNode?.chapter }}
+                      </span>
+                    </div>
+                    <div class="graph-focus-dock-actions">
+                      <AppActionLink
+                        :to="`/nodes/${selectedNode.node_id}`"
+                        label="查看完整知识点"
+                        icon="resource"
+                        size="sm"
+                      >
+                        查看完整知识点
+                      </AppActionLink>
+                      <AppIconButton
+                        icon="x"
+                        label="取消聚焦"
+                        variant="ghost"
+                        @click="handleCanvasClick"
+                      />
+                    </div>
+                  </div>
+                </Transition>
                 <div
                   class="graph-zoom-controls"
                   role="toolbar"
@@ -521,123 +577,6 @@ onBeforeUnmount(() => {
                 />
               </template>
             </div>
-            <aside
-              v-smooth-corner
-              class="graph-node-detail-panel"
-              :data-empty="!selectedNode && !selectedNodeDetail && !detailLoading && !detailError ? 'true' : undefined"
-              aria-label="节点详情"
-            >
-              <header class="graph-node-detail-header">
-                <div class="graph-detail-header-label">
-                  <AppIcon
-                    name="resource"
-                    :size="15"
-                  />
-                  <span>知识卡片</span>
-                </div>
-                <span
-                  v-if="selectedNode"
-                  class="graph-category-badge"
-                  :style="{
-                    backgroundColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}18`,
-                    color: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type),
-                    borderColor: `${getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}36`,
-                  }"
-                >
-                  <i
-                    class="graph-badge-dot"
-                    :style="{ backgroundColor: getNodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type) }"
-                  />
-                  {{ selectedNodeDetail?.type || selectedNode?.type || '知识点' }}
-                </span>
-              </header>
-              <LoadingState
-                v-if="detailLoading"
-                label="加载节点详情"
-              />
-              <ErrorState
-                v-else-if="detailError"
-                :message="detailError"
-                show-retry
-                @retry="selectedNode && openNode(selectedNode.node_id)"
-              />
-              <EmptyState
-                v-else-if="!selectedNodeDetail && !selectedNode"
-                icon="relation"
-                title="探索知识图谱"
-                description="点击画布中的任意节点或在下方列表中选择，即可查看知识点的定义、所属章节与拓扑关联。"
-              />
-              <div
-                v-else
-                class="graph-node-sheet"
-              >
-                <div class="graph-node-sheet-heading">
-                  <h3 class="graph-node-title">{{ selectedNodeDetail?.name || selectedNode?.label }}</h3>
-                </div>
-                <div class="graph-node-description-card">
-                  <p>{{ selectedNodeDetail?.description || selectedNode?.description || '该知识点暂无补充说明。' }}</p>
-                </div>
-                <dl class="graph-node-sheet-facts">
-                  <div class="graph-fact-card">
-                    <dt>
-                      <AppIcon
-                        name="book"
-                        :size="13"
-                      />
-                      <span>所属章节</span>
-                    </dt>
-                    <dd>{{ selectedNodeDetail?.chapter || selectedNode?.chapter || '暂未归类' }}</dd>
-                  </div>
-                  <div class="graph-fact-card">
-                    <dt>
-                      <AppIcon
-                        name="relation"
-                        :size="13"
-                      />
-                      <span>关联拓扑</span>
-                    </dt>
-                    <dd>{{ selectedRelated.length }} 个节点</dd>
-                  </div>
-                </dl>
-                <div
-                  v-if="selectedRelated.length"
-                  class="graph-node-related-list"
-                >
-                  <strong class="graph-related-heading">
-                    <AppIcon
-                      name="relation"
-                      :size="13"
-                    />
-                    关联知识点
-                  </strong>
-                  <div class="graph-related-chips">
-                    <AppActionLink
-                      v-for="related in selectedRelated.slice(0, uiConfig.graphRelatedNodeLimit)"
-                      :key="related.id"
-                      :to="`/nodes/${related.id}`"
-                      :label="`打开关联知识点 ${related.name}`"
-                      icon="next"
-                      variant="secondary"
-                      size="sm"
-                      class="graph-related-chip"
-                    >
-                      {{ related.name }}
-                    </AppActionLink>
-                  </div>
-                </div>
-                <div class="graph-node-action-wrap">
-                  <AppActionLink
-                    v-if="selectedNode"
-                    :to="`/nodes/${selectedNode.node_id}`"
-                    label="查看完整节点详情"
-                    icon="resource"
-                    class="graph-view-full-btn"
-                  >
-                    查看完整知识点
-                  </AppActionLink>
-                </div>
-              </div>
-            </aside>
           </div>
         </section>
       </PageContainer>

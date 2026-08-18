@@ -56,4 +56,4 @@ register('transform', 'get-edge-actual-ends', GetEdgeActualEnds)
 register('transform', 'arrange-draw-order', ArrangeDrawOrder)
 register('transform', 'process-parallel-edges', ProcessParallelEdges)
 
-export { EdgeEvent, Graph, NodeEvent }
+export { CanvasEvent, EdgeEvent, Graph, NodeEvent }

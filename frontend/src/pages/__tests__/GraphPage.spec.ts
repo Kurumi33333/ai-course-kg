@@ -18,9 +18,11 @@ vi.mock('../../vendor/g6Runtime', () => {
     async render() {}
     fitView() {}
     fitCenter() {}
+    focusElement() {}
     destroy() {}
   }
   return {
+    CanvasEvent: { CLICK: 'CLICK' },
     EdgeEvent: { CLICK: 'CLICK' },
     Graph: FakeGraph,
     NodeEvent: { CLICK: 'CLICK' },
@@ -87,6 +89,12 @@ describe('GraphPage', () => {
         showEdgeLabels: { type: Boolean, default: undefined },
       },
       emits: ['node-click'],
+      methods: {
+        focusNode() {},
+        fitView() {},
+        zoomIn() {},
+        zoomOut() {},
+      },
       template: '<button type="button" data-testid="graph-node" :data-edge-labels="showEdgeLabels" aria-label="选择知识点：神经网络（概念）" @keydown.enter="$emit(\'node-click\', 1)" @click="$emit(\'node-click\', 1)">选择节点 神经网络</button>',
     })
     const wrapper = mount(GraphPage, {
@@ -111,8 +119,7 @@ describe('GraphPage', () => {
     await wrapper.get('[data-testid="graph-node"]').trigger('keydown', { key: 'Enter' })
     await flushPromises()
     expect(graphApi.node).toHaveBeenCalledWith(1, expect.objectContaining({ signal: expect.any(AbortSignal) }))
-    expect(wrapper.find('[aria-label="节点详情"]').text()).toContain('节点详情')
-    expect(wrapper.text()).toContain('节点详情')
+    expect(wrapper.text()).toContain('查看完整知识点')
   })
 
   it('selects an accessible graph node with Enter and Space', async () => {
@@ -240,6 +247,12 @@ describe('GraphPage', () => {
           MotionPage: { template: '<div><slot /></div>' },
           KnowledgeGraph: {
             emits: ['node-click'],
+            methods: {
+              focusNode() {},
+              fitView() {},
+              zoomIn() {},
+              zoomOut() {},
+            },
             template: '<div><button type="button" data-testid="node-a" @click="$emit(\'node-click\', 1)">节点 A</button><button type="button" data-testid="node-b" @click="$emit(\'node-click\', 2)">节点 B</button></div>',
           },
         },
