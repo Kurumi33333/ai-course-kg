@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
+import { useTheme } from '../../composables/useTheme'
 import { graphDesign, graphPalette } from '../../design/tokens'
 import type { GraphEdge, GraphNode } from '../../types'
 import { EdgeEvent, Graph, NodeEvent } from '../../vendor/g6Runtime'
@@ -9,7 +10,7 @@ const props = withDefaults(defineProps<{
   nodes: GraphNode[]
   edges: GraphEdge[]
   highlightedNodeIds?: number[]
-  layoutMode?: 'circular' | 'force' | 'preset'
+  layoutMode?: 'circular' | 'force' | 'preset' | 'd3-force' | 'antv-dagre' | 'radial'
   appearance?: 'default' | 'soft' | 'cluster'
   showEdgeLabels?: boolean
   interactive?: boolean
@@ -25,13 +26,28 @@ const props = withDefaults(defineProps<{
   selectedNodeId: null,
 })
 const emit = defineEmits<{ nodeClick: [nodeId: number]; edgeClick: [relationId: number] }>()
+const { isDark } = useTheme()
 const container = ref<HTMLDivElement | null>(null)
 const accessibleNodeRefs = new Map<number, HTMLElement>()
 const accessibleNodeIndex = ref(0)
+const showZoomHint = ref(false)
+let zoomHintTimer: ReturnType<typeof setTimeout> | null = null
 let graph: Graph | null = null
 let renderVersion = 0
 let resizeObserver: ResizeObserver | null = null
 let resizeFrame: number | null = null
+
+function onWheel(event: WheelEvent) {
+  if (event.ctrlKey || event.metaKey) {
+    event.preventDefault()
+  } else if (props.interactive) {
+    showZoomHint.value = true
+    if (zoomHintTimer) clearTimeout(zoomHintTimer)
+    zoomHintTimer = setTimeout(() => {
+      showZoomHint.value = false
+    }, 1500)
+  }
+}
 
 type VisualGraphNode = GraphNode & {
   x?: number
@@ -94,6 +110,47 @@ function removeCanvasTabStops() {
   })
 }
 
+function getNodeTheme(type: string, isDarkTheme: boolean) {
+  if (type === '算法') {
+    return {
+      accent: isDarkTheme ? '#34d399' : '#059669',
+      fill: isDarkTheme ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.12)',
+      stroke: isDarkTheme ? '#34d399' : '#10b981',
+      glow: 'rgba(52, 211, 153, 0.5)',
+    }
+  }
+  if (type === '模型') {
+    return {
+      accent: isDarkTheme ? '#a78bfa' : '#7c3aed',
+      fill: isDarkTheme ? 'rgba(139, 92, 246, 0.25)' : 'rgba(139, 92, 246, 0.12)',
+      stroke: isDarkTheme ? '#a78bfa' : '#8b5cf6',
+      glow: 'rgba(167, 139, 250, 0.5)',
+    }
+  }
+  if (type === '应用') {
+    return {
+      accent: isDarkTheme ? '#fbbf24' : '#d97706',
+      fill: isDarkTheme ? 'rgba(245, 158, 11, 0.25)' : 'rgba(245, 158, 11, 0.12)',
+      stroke: isDarkTheme ? '#fbbf24' : '#f59e0b',
+      glow: 'rgba(251, 191, 36, 0.5)',
+    }
+  }
+  if (type === '章节') {
+    return {
+      accent: isDarkTheme ? '#fb7185' : '#e11d48',
+      fill: isDarkTheme ? 'rgba(244, 63, 94, 0.25)' : 'rgba(244, 63, 94, 0.12)',
+      stroke: isDarkTheme ? '#fb7185' : '#f43f5e',
+      glow: 'rgba(251, 113, 133, 0.5)',
+    }
+  }
+  return {
+    accent: isDarkTheme ? '#60a5fa' : '#2563eb',
+    fill: isDarkTheme ? 'rgba(59, 130, 246, 0.25)' : 'rgba(59, 130, 246, 0.12)',
+    stroke: isDarkTheme ? '#60a5fa' : '#3b82f6',
+    glow: 'rgba(96, 165, 250, 0.5)',
+  }
+}
+
 async function renderGraph() {
   const version = ++renderVersion
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -125,6 +182,13 @@ async function renderGraph() {
     data: {
       nodes: props.nodes.map((node) => {
         const visualNode = node as VisualGraphNode
+        const isDarkTheme = isDark.value
+        const isHighlighted = highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`)
+        const isSelected = selectedGraphNodeId === node.id || selectedGraphNodeId === `node-${node.node_id}`
+        const categoryTheme = getNodeTheme(node.type, isDarkTheme)
+        const isCentralOrActive = visualNode.central || isHighlighted || isSelected
+        const isChapter = node.type === '章节'
+
         return {
           id: node.id,
           type: isPreset ? 'rect' : 'circle',
@@ -135,33 +199,48 @@ async function renderGraph() {
             y: visualNode.y,
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
-              : node.type === '章节'
-                ? graphDesign.forceNodeSize
-                : graphDesign.forceNodeSize - 8,
+              : isChapter
+                ? 48
+                : isCentralOrActive
+                  ? 44
+                  : 38,
             radius: visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius,
-            fill: visualNode.central || highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`) ? graphPalette.central : visualNode.color || nodeColor(node.type),
-            stroke: isSoft && !visualNode.central ? graphPalette.softNodeStroke : graphPalette.nodeStroke,
-            lineWidth: isSoft ? 1.2 : isPreset ? 3 : 2,
-            labelFill: isPreset && (!isSoft || visualNode.central) ? graphPalette.labelOnColor : graphPalette.label,
-            labelFontSize: isPreset ? 13 : 10,
-            labelFontWeight: visualNode.central ? 800 : 600,
+            fill: isCentralOrActive
+              ? (isDarkTheme ? '#ffffff' : '#18181b')
+              : visualNode.color || categoryTheme.fill,
+            stroke: isCentralOrActive
+              ? categoryTheme.accent
+              : (isSoft && !visualNode.central ? graphPalette.softNodeStroke : categoryTheme.stroke),
+            lineWidth: isCentralOrActive ? 3.5 : isSoft ? 1.2 : 2,
+            labelFill: isPreset
+              ? (isDarkTheme ? '#18181b' : graphPalette.labelOnColor)
+              : (isDarkTheme ? '#ffffff' : '#09090b'),
+            labelFontSize: isPreset ? 13 : isCentralOrActive ? 12 : 11,
+            labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
             labelPlacement: isPreset ? 'center' : 'bottom',
-            labelOffsetY: isPreset ? 0 : graphDesign.nodeLabelOffset,
+            labelOffsetY: isPreset ? 0 : 10,
             labelTextAlign: 'center',
             labelTextBaseline: 'middle',
             labelZIndex: 2,
-            shadowColor: graphPalette.nodeShadow,
-            shadowBlur: highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`) ? 24 : 12,
-            shadowOffsetY: 3,
+            labelBackgroundFill: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(15, 15, 19, 0.95)' : 'rgba(255, 255, 255, 0.96)'),
+            labelBackgroundRadius: 6,
+            labelBackgroundPadding: isPreset ? [0, 0, 0, 0] : [3, 8, 3, 8],
+            labelBackgroundStroke: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'),
+            labelBackgroundLineWidth: 1,
+            shadowColor: isCentralOrActive ? categoryTheme.glow : (isDarkTheme ? 'rgba(0, 0, 0, 0.45)' : graphPalette.nodeShadow),
+            shadowBlur: isCentralOrActive ? 32 : 12,
+            shadowOffsetY: isCentralOrActive ? 0 : 2,
           },
         }
       }),
       edges: props.edges.map((edge) => {
         const visualEdge = edge as VisualGraphEdge
+        const isDarkTheme = isDark.value
         const selectedEdge = Boolean(
           selectedGraphNodeId
           && (edge.source === selectedGraphNodeId || edge.target === selectedGraphNodeId),
         )
+        const activeColor = edgeColor(edge.relation_type)
         return {
           id: edge.id,
           source: edge.source,
@@ -173,35 +252,79 @@ async function renderGraph() {
               ? relationLabel(edge.relation_type)
               : '',
             endArrow: true,
-            stroke: selectedEdge ? edgeColor(edge.relation_type) : graphPalette.relation,
+            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.08)'),
             lineWidth: selectedEdge
-              ? 2.4
-              : visualEdge.lineWidth || 1.1,
-            opacity: selectedEdge ? 0.94 : isSoft ? 0.18 : isPreset ? 0.26 : 0.32,
-            labelFill: graphPalette.relation,
+              ? 2.2
+              : visualEdge.lineWidth || 1,
+            opacity: selectedEdge ? 0.98 : isDarkTheme ? 0.35 : isSoft ? 0.18 : isPreset ? 0.26 : 0.25,
+            labelFill: selectedEdge ? activeColor : (isDarkTheme ? '#94a3b8' : '#64748b'),
             labelFontSize: selectedEdge ? 11 : 10,
             labelFontWeight: selectedEdge ? 700 : 500,
+            labelBackgroundFill: isDarkTheme ? 'rgba(18, 18, 22, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+            labelBackgroundRadius: 4,
+            labelBackgroundPadding: [2, 6, 2, 6],
+            labelBackgroundStroke: isDarkTheme ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)',
+            labelBackgroundLineWidth: 1,
           },
         }
       }),
     },
-    behaviors: props.interactive ? ['drag-canvas', 'zoom-canvas', 'drag-element', 'hover-activate'] : [],
+    behaviors: props.interactive ? [
+      'drag-canvas',
+      'drag-element',
+      'hover-activate',
+      {
+        key: 'zoom-canvas',
+        type: 'zoom-canvas',
+        enable: (event: unknown) => {
+          const e = event as { ctrlKey?: boolean; metaKey?: boolean; scale?: number; type?: string }
+          return Boolean(e?.ctrlKey || e?.metaKey || e?.scale || e?.type === 'pinch')
+        },
+        preventDefault: false,
+      },
+    ] : [],
     ...(isPreset ? {} : {
       layout: props.layoutMode === 'circular'
         ? {
           type: 'circular',
           preventOverlap: true,
-          nodeSize: graphDesign.forceNodeSize,
+          nodeSize: 72,
           radius: circularRadius,
         }
-        : {
-          type: 'force',
-          preventOverlap: true,
-          nodeSize: graphDesign.forceNodeSize,
-          linkDistance: forceLinkDistance,
-          nodeStrength: forceNodeStrength,
-          edgeStrength: graphDesign.forceEdgeStrength,
-        },
+        : props.layoutMode === 'antv-dagre'
+          ? {
+            type: 'antv-dagre',
+            rankdir: 'TB',
+            nodesep: 56,
+            ranksep: 80,
+            controlPoints: true,
+          }
+          : props.layoutMode === 'radial'
+            ? {
+              type: 'radial',
+              unitRadius: 150,
+              preventOverlap: true,
+              nodeSize: 68,
+            }
+            : {
+              type: 'd3-force',
+              link: {
+                distance: Math.round(Math.max(180, (forceLinkDistance || 135) * 1.35)),
+                strength: 0.35,
+              },
+              manyBody: {
+                strength: -1150,
+                distanceMin: 60,
+                distanceMax: 1400,
+              },
+              collide: {
+                radius: 68,
+                strength: 1,
+                iterations: 4,
+              },
+              alphaDecay: 0.025,
+              velocityDecay: 0.35,
+            },
     }),
     animation: false,
   })
@@ -230,19 +353,16 @@ async function renderGraph() {
   }
 }
 
-function nodeColor(type: string) {
-  if (type === '算法') return graphPalette.algorithm
-  if (type === '模型') return graphPalette.model
-  if (type === '应用') return graphPalette.application
-  if (type === '章节') return graphPalette.chapter
-  return graphPalette.concept
+function nodeColor(type: string, isDarkTheme = false) {
+  const theme = getNodeTheme(type, isDarkTheme)
+  return theme.accent
 }
 
 function edgeColor(type: string) {
-  if (type === '前置关系') return graphPalette.prerequisite
-  if (type === '应用关系') return graphPalette.application
-  if (type === '相关关系') return graphPalette.chapter
-  return graphPalette.relation
+  if (type === '前置关系') return '#3b82f6'
+  if (type === '包含关系') return '#8b5cf6'
+  if (type === '应用关系') return '#f59e0b'
+  return '#10b981'
 }
 
 function relationLabel(type: string) {
@@ -264,7 +384,7 @@ function fitView() {
   fitGraphView(graph)
 }
 
-watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode, props.appearance, props.showEdgeLabels], () => {
+watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode, props.appearance, props.showEdgeLabels, isDark.value], () => {
   accessibleNodeIndex.value = 0
   void renderGraph()
 }, { deep: true })
@@ -283,6 +403,7 @@ onMounted(() => {
     })
     resizeObserver.observe(container.value)
   }
+  container.value?.addEventListener('wheel', onWheel, { passive: false })
   void renderGraph()
 })
 onBeforeUnmount(() => {
@@ -291,6 +412,11 @@ onBeforeUnmount(() => {
   resizeFrame = null
   resizeObserver?.disconnect()
   resizeObserver = null
+  container.value?.removeEventListener('wheel', onWheel)
+  if (zoomHintTimer) {
+    clearTimeout(zoomHintTimer)
+    zoomHintTimer = null
+  }
   graph?.destroy()
 })
 defineExpose({ zoomIn, zoomOut, fitView })
@@ -304,6 +430,15 @@ defineExpose({ zoomIn, zoomOut, fitView })
       aria-label="知识图谱画布"
       aria-describedby="knowledge-graph-help"
     />
+    <Transition name="fade">
+      <div
+        v-if="showZoomHint"
+        class="knowledge-graph-zoom-hint"
+        aria-live="polite"
+      >
+        按住 Ctrl 或 ⌘ 滚轮以缩放图谱
+      </div>
+    </Transition>
     <p
       id="knowledge-graph-help"
       class="sr-only"
@@ -331,7 +466,11 @@ defineExpose({ zoomIn, zoomOut, fitView })
         @keydown="moveAccessibleNode($event, index)"
         @click="selectNode(node)"
       >
-        {{ node.label }}
+        <span
+          class="knowledge-node-chip-dot"
+          :style="{ backgroundColor: getNodeTheme(node.type, isDark).accent }"
+        />
+        <span>{{ node.label }}</span>
       </Button>
     </div>
   </div>

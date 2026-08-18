@@ -7,7 +7,13 @@ import {
 import { EdgeEvent, NodeEvent } from '@antv/g6/esm/constants'
 import { Line } from '@antv/g6/esm/elements/edges'
 import { Circle, Rect } from '@antv/g6/esm/elements/nodes'
-import { CircularLayout, ForceLayout } from '@antv/g6/esm/layouts'
+import {
+  AntVDagreLayout,
+  CircularLayout,
+  D3ForceLayout,
+  ForceLayout,
+  RadialLayout,
+} from '@antv/g6/esm/layouts'
 import { register } from '@antv/g6/esm/registry/register'
 import { Graph } from '@antv/g6/esm/runtime/graph'
 import { light } from '@antv/g6/esm/themes'
@@ -29,6 +35,9 @@ register('behavior', 'hover-activate', HoverActivate)
 register('behavior', 'zoom-canvas', ZoomCanvas)
 register('layout', 'circular', CircularLayout)
 register('layout', 'force', ForceLayout)
+register('layout', 'd3-force', D3ForceLayout)
+register('layout', 'antv-dagre', AntVDagreLayout)
+register('layout', 'radial', RadialLayout)
 register('theme', 'light', light)
 register('transform', 'update-related-edges', UpdateRelatedEdge)
 register('transform', 'collapse-expand-node', CollapseExpandNode)

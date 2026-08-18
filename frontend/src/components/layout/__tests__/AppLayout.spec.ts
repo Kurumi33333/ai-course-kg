@@ -76,6 +76,11 @@ describe('AppLayout', () => {
     expect(wrapper.find('.side-quick-search').exists()).toBe(false)
     expect(wrapper.find('a[href="/courses/1/resources"]').exists()).toBe(true)
     expect(wrapper.find('a[href="/courses/1/review"]').exists()).toBe(true)
+
+    await router.push('/courses')
+    await flushPromises()
+    const coursesLink = wrapper.find('a[href="/courses"]')
+    expect(coursesLink.attributes('data-active')).toBe('true')
     wrapper.unmount()
   })
 
