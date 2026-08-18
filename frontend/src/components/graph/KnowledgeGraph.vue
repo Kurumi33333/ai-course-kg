@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTheme } from '../../composables/useTheme'
 import { graphDesign, graphPalette } from '../../design/tokens'
 import type { GraphEdge, GraphNode } from '../../types'
-import { EdgeEvent, Graph, NodeEvent } from '../../vendor/g6Runtime'
+import { CanvasEvent, EdgeEvent, Graph, NodeEvent } from '../../vendor/g6Runtime'
 
 const props = withDefaults(defineProps<{
   nodes: GraphNode[]
@@ -25,7 +25,11 @@ const props = withDefaults(defineProps<{
   accessibleNodes: true,
   selectedNodeId: null,
 })
-const emit = defineEmits<{ nodeClick: [nodeId: number]; edgeClick: [relationId: number] }>()
+const emit = defineEmits<{
+  nodeClick: [nodeId: number]
+  edgeClick: [relationId: number]
+  canvasClick: []
+}>()
 const { isDark } = useTheme()
 const container = ref<HTMLDivElement | null>(null)
 const accessibleNodeRefs = new Map<number, HTMLElement>()
@@ -60,14 +64,11 @@ type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 
 function fitGraphView(instance: Graph | null) {
   if (!instance) return
-  if (typeof instance.fitView === 'function') instance.fitView({ padding: [32, 48, 32, 48] })
-  if (typeof instance.fitCenter === 'function') instance.fitCenter()
-  if (typeof instance.getZoom === 'function') {
-    const zoom = instance.getZoom()
-    if (zoom < 0.82 && typeof instance.zoomTo === 'function') {
-      instance.zoomTo(0.88)
-      if (typeof instance.fitCenter === 'function') instance.fitCenter()
-    }
+  if (typeof instance.fitView === 'function') {
+    instance.fitView({ padding: [36, 48, 36, 48] })
+  }
+  if (typeof instance.fitCenter === 'function') {
+    instance.fitCenter()
   }
 }
 
@@ -459,6 +460,9 @@ async function renderGraph() {
       const edge = props.edges.find((item) => item.id === id)
       if (edge) emit('edgeClick', edge.relation_id)
     })
+    localGraph.on(CanvasEvent.CLICK, () => {
+      emit('canvasClick')
+    })
   }
 }
 
@@ -491,6 +495,19 @@ function zoomOut() {
 
 function fitView() {
   fitGraphView(graph)
+}
+
+function focusNode(nodeId: number) {
+  if (!graph) return
+  const id = `node-${nodeId}`
+  const g = graph as unknown as {
+    focusElement?: (id: string, options?: unknown) => void
+  }
+  if (typeof g.focusElement === 'function') {
+    g.focusElement(id, {
+      animation: { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    })
+  }
 }
 
 watch(() => [props.nodes, props.edges, props.highlightedNodeIds, props.layoutMode, props.appearance, props.showEdgeLabels, isDark.value], () => {
@@ -528,7 +545,7 @@ onBeforeUnmount(() => {
   }
   graph?.destroy()
 })
-defineExpose({ zoomIn, zoomOut, fitView })
+defineExpose({ zoomIn, zoomOut, fitView, focusNode })
 </script>
 
 <template>

@@ -823,7 +823,7 @@
   border-bottom: 1px solid var(--task-line);
   background: var(--card, #ffffff);
 }
-.app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: minmax(0, 1fr) var(--task-rail-width); }
+.app-shell[data-dashboard-01-business] .graph-workspace-body { grid-template-columns: 1fr; }
 .app-shell[data-dashboard-01-business] .graph-canvas-shell {
   min-height: var(--task-canvas-min-height);
   background-color: #f8fafc !important;
