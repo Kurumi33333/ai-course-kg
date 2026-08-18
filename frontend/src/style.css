@@ -942,6 +942,7 @@
 
 html {
   min-width: 320px;
+  scrollbar-gutter: stable;
   scrollbar-width: none;
   background: var(--kg-background);
 }
@@ -8690,16 +8691,16 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar-corner {
 /* Global Large Title and floating page chrome. */
 
 
-@supports (scrollbar-gutter: stable) {
-  body:has(
-    [data-slot="dialog-content"][data-state="open"],
-    [data-slot="sheet-content"][data-state="open"],
-    [data-slot="sidebar"][data-mobile="true"][data-state="open"],
-    [data-slot="select-content"][data-state="open"]
-  ) {
-    margin-right: 0 !important;
-    padding-right: 0 !important;
-  }
+body[data-scroll-locked],
+body:has(
+  [data-slot="dialog-content"][data-state="open"],
+  [data-slot="sheet-content"][data-state="open"],
+  [data-slot="sidebar"][data-mobile="true"][data-state="open"],
+  [data-slot="select-content"][data-state="open"],
+  [role="dialog"]
+) {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* The registered control surface lets Chrome interpolate its scroll-linked translucency. */
