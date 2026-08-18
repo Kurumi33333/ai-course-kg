@@ -523,7 +523,10 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
           :open="detailOpen"
           @update:open="(open) => !open && handleCloseDetail()"
         >
-          <DialogScrollContent class="w-[95vw] sm:max-w-2xl lg:max-w-3xl p-6">
+          <DialogScrollContent
+            class="w-[95vw] sm:max-w-2xl lg:max-w-3xl p-6"
+            :show-close-button="false"
+          >
             <DialogHeader class="pb-3 border-b border-border/50">
               <DialogTitle class="text-base font-bold flex items-center gap-2">
                 <IconFileDescription class="size-5 text-primary" />
