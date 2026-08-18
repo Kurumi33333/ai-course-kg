@@ -307,8 +307,8 @@ async function renderGraph() {
           data: node,
           style: {
             labelText,
-            x: isPreset ? visualNode.x : (visualNode.x ?? initPos?.x),
-            y: isPreset ? visualNode.y : (visualNode.y ?? initPos?.y),
+            x: isPreset ? visualNode.x : (props.layoutMode === 'force' ? initPos?.x : undefined),
+            y: isPreset ? visualNode.y : (props.layoutMode === 'force' ? initPos?.y : undefined),
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
               : [pillWidth, pillHeight],

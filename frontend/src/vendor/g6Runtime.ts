@@ -5,7 +5,13 @@ import {
   ZoomCanvas,
 } from '@antv/g6/esm/behaviors'
 import { EdgeEvent, NodeEvent } from '@antv/g6/esm/constants'
-import { Line } from '@antv/g6/esm/elements/edges'
+import {
+  Cubic,
+  CubicHorizontal,
+  CubicVertical,
+  Line,
+  Polyline,
+} from '@antv/g6/esm/elements/edges'
 import { Circle, Rect } from '@antv/g6/esm/elements/nodes'
 import {
   AntVDagreLayout,
@@ -29,6 +35,10 @@ import {
 register('node', 'circle', Circle)
 register('node', 'rect', Rect)
 register('edge', 'line', Line)
+register('edge', 'cubic', Cubic)
+register('edge', 'cubic-horizontal', CubicHorizontal)
+register('edge', 'cubic-vertical', CubicVertical)
+register('edge', 'polyline', Polyline)
 register('behavior', 'drag-canvas', DragCanvas)
 register('behavior', 'drag-element', DragElement)
 register('behavior', 'hover-activate', HoverActivate)
