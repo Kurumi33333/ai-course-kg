@@ -151,6 +151,109 @@ function getNodeTheme(type: string, isDarkTheme: boolean) {
   }
 }
 
+function computeSmartInitialLayout(
+  nodes: GraphNode[],
+  edges: GraphEdge[],
+  cx: number,
+  cy: number,
+): Map<string, { x: number; y: number }> {
+  const positions = new Map<string, { x: number; y: number }>()
+  if (!nodes.length) return positions
+
+  const adj = new Map<string, string[]>()
+  nodes.forEach((n) => adj.set(n.id, []))
+  edges.forEach((e) => {
+    adj.get(e.source)?.push(e.target)
+    adj.get(e.target)?.push(e.source)
+  })
+
+  const visited = new Set<string>()
+  const components: string[][] = []
+  nodes.forEach((n) => {
+    if (visited.has(n.id)) return
+    const comp: string[] = []
+    const queue = [n.id]
+    visited.add(n.id)
+    while (queue.length) {
+      const curr = queue.shift()!
+      comp.push(curr)
+      for (const neighbor of adj.get(curr) || []) {
+        if (!visited.has(neighbor)) {
+          visited.add(neighbor)
+          queue.push(neighbor)
+        }
+      }
+    }
+    components.push(comp)
+  })
+
+  components.sort((a, b) => b.length - a.length)
+
+  const mainComp = components[0] || []
+  const rootId = mainComp.find((id) => {
+    const node = nodes.find((n) => n.id === id) as VisualGraphNode | undefined
+    return node?.central || (adj.get(id)?.length || 0) >= 3
+  }) || mainComp[0]
+
+  const levels = new Map<string, number>()
+  levels.set(rootId, 0)
+  const bfsQueue = [rootId]
+  const inMain = new Set(mainComp)
+  while (bfsQueue.length) {
+    const curr = bfsQueue.shift()!
+    const lvl = levels.get(curr)!
+    for (const neighbor of adj.get(curr) || []) {
+      if (inMain.has(neighbor) && !levels.has(neighbor)) {
+        levels.set(neighbor, lvl + 1)
+        bfsQueue.push(neighbor)
+      }
+    }
+  }
+
+  const byLevel = new Map<number, string[]>()
+  mainComp.forEach((id) => {
+    const lvl = levels.get(id) ?? 1
+    if (!byLevel.has(lvl)) byLevel.set(lvl, [])
+    byLevel.get(lvl)!.push(id)
+  })
+
+  positions.set(rootId, { x: cx, y: cy })
+
+  const radiusPerLevel = [0, 135, 230, 315, 390]
+  byLevel.forEach((nodeIds, lvl) => {
+    if (lvl === 0) return
+    const r = radiusPerLevel[Math.min(lvl, radiusPerLevel.length - 1)]
+    const count = nodeIds.length
+    nodeIds.forEach((id, i) => {
+      const angle = (2 * Math.PI * i) / count - Math.PI / 2
+      positions.set(id, {
+        x: cx + r * Math.cos(angle) * 1.18,
+        y: cy + r * Math.sin(angle) * 0.88,
+      })
+    })
+  })
+
+  let satelliteAngle = Math.PI * 0.42
+  for (let c = 1; c < components.length; c++) {
+    const comp = components[c]
+    const satDistance = 250 + (c - 1) * 80
+    const satCenterX = cx + satDistance * Math.cos(satelliteAngle) * 1.12
+    const satCenterY = cy + satDistance * Math.sin(satelliteAngle) * 0.88
+    satelliteAngle += 0.65
+
+    comp.forEach((id, idx) => {
+      const angle = (2 * Math.PI * idx) / comp.length
+      const r = comp.length === 1 ? 0 : 50
+      positions.set(id, {
+        x: satCenterX + r * Math.cos(angle) * 1.1,
+        y: satCenterY + r * Math.sin(angle) * 0.85,
+      })
+    })
+  }
+
+  return positions
+}
+
 async function renderGraph() {
   const version = ++renderVersion
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -170,6 +273,9 @@ async function renderGraph() {
     graphDesign.minCircularRadius,
     Math.round(graphDesign.circularRadius * viewportScale),
   )
+  const initialPositions = isPreset
+    ? new Map<string, { x: number; y: number }>()
+    : computeSmartInitialLayout(props.nodes, props.edges, viewportWidth / 2, viewportHeight / 2)
   const localGraph = new Graph({
     container: container.value,
     autoFit: 'view',
@@ -186,6 +292,7 @@ async function renderGraph() {
         const charLength = [...labelText].length
         const pillWidth = Math.max(90, Math.min(160, charLength * 13 + 34))
         const pillHeight = 34
+        const initPos = initialPositions.get(node.id)
 
         return {
           id: node.id,
@@ -193,8 +300,8 @@ async function renderGraph() {
           data: node,
           style: {
             labelText,
-            x: visualNode.x,
-            y: visualNode.y,
+            x: isPreset ? visualNode.x : (visualNode.x ?? initPos?.x),
+            y: isPreset ? visualNode.y : (visualNode.y ?? initPos?.y),
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
               : [pillWidth, pillHeight],
@@ -303,20 +410,20 @@ async function renderGraph() {
               center: [viewportWidth / 2, viewportHeight / 2],
               link: {
                 distance: 140,
-                strength: 0.65,
+                strength: 0.6,
               },
               manyBody: {
-                strength: -550,
+                strength: -300,
                 distanceMin: 40,
-                distanceMax: 650,
+                distanceMax: 400,
               },
               collide: {
-                radius: 58,
+                radius: 60,
                 strength: 0.95,
                 iterations: 4,
               },
-              alphaDecay: 0.035,
-              velocityDecay: 0.45,
+              alphaDecay: 0.05,
+              velocityDecay: 0.55,
             },
     }),
     animation: false,
