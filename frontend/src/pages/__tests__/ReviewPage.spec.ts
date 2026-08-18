@@ -115,6 +115,11 @@ describe('ReviewPage', () => {
           AppLayout: { template: '<div><slot /></div>' },
           PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
+          Dialog: { props: ['open'], template: '<div v-if="open" data-testid="detail-dialog"><slot /></div>' },
+          DialogScrollContent: { template: '<div><slot /></div>' },
+          DialogHeader: { template: '<header><slot /></header>' },
+          DialogTitle: { template: '<h2><slot /></h2>' },
+          DialogDescription: { template: '<p><slot /></p>' },
           Sheet: { props: ['open'], template: '<div v-if="open"><slot /></div>' },
           SheetContent: { template: '<div><slot /></div>' },
           SheetHeader: { template: '<header><slot /></header>' },
@@ -130,5 +135,11 @@ describe('ReviewPage', () => {
     expect(approveButton).toBeTruthy()
     expect(approveButton?.element.disabled).toBe(true)
     expect(wrapper.text()).toContain('知识点类型不受支持')
+
+    const detailButton = wrapper.findAll('button').find((button) => button.text().trim() === '详情')
+    expect(detailButton).toBeTruthy()
+    await detailButton?.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="detail-dialog"]').exists()).toBe(true)
   })
 })
