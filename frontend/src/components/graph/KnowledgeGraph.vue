@@ -60,15 +60,8 @@ type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 
 function fitGraphView(instance: Graph | null) {
   if (!instance) return
-  if (typeof instance.fitView === 'function') instance.fitView()
+  if (typeof instance.fitView === 'function') instance.fitView({ padding: 50 })
   if (typeof instance.fitCenter === 'function') instance.fitCenter()
-  if (typeof instance.getZoom === 'function') {
-    const zoom = instance.getZoom()
-    if (zoom < 0.85 && typeof instance.zoomTo === 'function') {
-      instance.zoomTo(0.92)
-      if (typeof instance.fitCenter === 'function') instance.fitCenter()
-    }
-  }
 }
 
 function setAccessibleNodeRef(nodeId: number, value: unknown) {
@@ -189,49 +182,46 @@ async function renderGraph() {
         const isSelected = selectedGraphNodeId === node.id || selectedGraphNodeId === `node-${node.node_id}`
         const categoryTheme = getNodeTheme(node.type, isDarkTheme)
         const isCentralOrActive = visualNode.central || isHighlighted || isSelected
-        const isChapter = node.type === '章节'
+        const labelText = node.label || '知识点'
+        const charLength = [...labelText].length
+        const pillWidth = Math.max(90, Math.min(160, charLength * 13 + 34))
+        const pillHeight = 34
 
         return {
           id: node.id,
-          type: isPreset ? 'rect' : 'circle',
+          type: 'rect',
           data: node,
           style: {
-            labelText: node.label,
+            labelText,
             x: visualNode.x,
             y: visualNode.y,
             size: isPreset
               ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
-              : isChapter
-                ? 52
-                : isCentralOrActive
-                  ? 50
-                  : 44,
-            radius: visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius,
+              : [pillWidth, pillHeight],
+            radius: isPreset ? (visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius) : 17,
             fill: isCentralOrActive
               ? (isDarkTheme ? '#ffffff' : '#18181b')
-              : visualNode.color || categoryTheme.fill,
+              : (isDarkTheme ? 'rgba(18, 18, 24, 0.94)' : 'rgba(255, 255, 255, 0.98)'),
             stroke: isCentralOrActive
               ? categoryTheme.accent
               : (isSoft && !visualNode.central ? graphPalette.softNodeStroke : categoryTheme.stroke),
-            lineWidth: isCentralOrActive ? 3.5 : isSoft ? 1.2 : 2,
-            labelFill: isPreset
-              ? (isDarkTheme ? '#18181b' : graphPalette.labelOnColor)
-              : (isDarkTheme ? '#ffffff' : '#09090b'),
-            labelFontSize: isPreset ? 13 : isCentralOrActive ? 13 : 12,
-            labelFontWeight: 600,
-            labelPlacement: isPreset ? 'center' : 'bottom',
-            labelOffsetY: isPreset ? 0 : 8,
+            lineWidth: isCentralOrActive ? 2.5 : 1.5,
+            labelFill: isCentralOrActive
+              ? (isDarkTheme ? '#09090b' : '#ffffff')
+              : (isDarkTheme ? '#fafafa' : '#09090b'),
+            labelFontSize: 12,
+            labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
+            labelPlacement: 'center',
+            labelOffsetY: 0,
             labelTextAlign: 'center',
             labelTextBaseline: 'middle',
-            labelZIndex: 2,
-            labelBackgroundFill: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(15, 15, 19, 0.94)' : 'rgba(255, 255, 255, 0.96)'),
-            labelBackgroundRadius: 5,
-            labelBackgroundPadding: isPreset ? [0, 0, 0, 0] : [2.5, 7, 2.5, 7],
-            labelBackgroundStroke: isPreset ? 'transparent' : (isDarkTheme ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.1)'),
-            labelBackgroundLineWidth: 1,
-            shadowColor: isCentralOrActive ? categoryTheme.glow : (isDarkTheme ? 'rgba(0, 0, 0, 0.45)' : graphPalette.nodeShadow),
-            shadowBlur: isCentralOrActive ? 32 : 12,
-            shadowOffsetY: isCentralOrActive ? 0 : 2,
+            labelZIndex: 3,
+            labelBackgroundFill: 'transparent',
+            labelBackgroundRadius: 0,
+            labelBackgroundPadding: [0, 0, 0, 0],
+            shadowColor: isCentralOrActive ? categoryTheme.glow : (isDarkTheme ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.06)'),
+            shadowBlur: isCentralOrActive ? 24 : 6,
+            shadowOffsetY: 2,
           },
         }
       }),
@@ -254,11 +244,11 @@ async function renderGraph() {
               ? relationLabel(edge.relation_type)
               : '',
             endArrow: true,
-            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)'),
+            stroke: selectedEdge ? activeColor : (isDarkTheme ? 'rgba(255, 255, 255, 0.20)' : 'rgba(0, 0, 0, 0.14)'),
             lineWidth: selectedEdge
-              ? 2.4
-              : visualEdge.lineWidth || 1.4,
-            opacity: selectedEdge ? 1 : (isDarkTheme ? 0.75 : 0.65),
+              ? 2.2
+              : visualEdge.lineWidth || 1.2,
+            opacity: selectedEdge ? 1 : (isDarkTheme ? 0.7 : 0.6),
             labelFill: selectedEdge ? activeColor : (isDarkTheme ? '#94a3b8' : '#64748b'),
             labelFontSize: selectedEdge ? 11 : 10,
             labelFontWeight: selectedEdge ? 700 : 500,
@@ -290,43 +280,43 @@ async function renderGraph() {
         ? {
           type: 'circular',
           preventOverlap: true,
-          nodeSize: 72,
+          nodeSize: [120, 40],
           radius: circularRadius,
         }
         : props.layoutMode === 'antv-dagre'
           ? {
             type: 'antv-dagre',
             rankdir: 'TB',
-            nodesep: 56,
-            ranksep: 80,
+            nodesep: 48,
+            ranksep: 72,
             controlPoints: true,
           }
           : props.layoutMode === 'radial'
             ? {
               type: 'radial',
-              unitRadius: 150,
+              unitRadius: 160,
               preventOverlap: true,
-              nodeSize: 68,
+              nodeSize: [120, 40],
             }
             : {
               type: 'd3-force',
               center: [viewportWidth / 2, viewportHeight / 2],
               link: {
                 distance: 140,
-                strength: 0.7,
+                strength: 0.65,
               },
               manyBody: {
-                strength: -450,
-                distanceMin: 30,
-                distanceMax: 500,
+                strength: -550,
+                distanceMin: 40,
+                distanceMax: 650,
               },
               collide: {
-                radius: 46,
+                radius: 58,
                 strength: 0.95,
                 iterations: 4,
               },
-              alphaDecay: 0.04,
-              velocityDecay: 0.5,
+              alphaDecay: 0.035,
+              velocityDecay: 0.45,
             },
     }),
     animation: false,
