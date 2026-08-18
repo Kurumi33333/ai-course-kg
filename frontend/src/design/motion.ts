@@ -1,6 +1,6 @@
 export const motionTokens = {
   duration: { instant: 0.08, fast: 0.15, normal: 0.22, slow: 0.3, sheetReduced: 0.2 },
-  distance: { pageEnter: 8, float: 4 },
+  distance: { pageEnter: 0, float: 4 },
   spring: {
     buttonPress: { type: 'spring', stiffness: 700, damping: 34, mass: 0.55 },
     buttonRelease: { type: 'spring', stiffness: 520, damping: 32, mass: 0.7 },
@@ -24,8 +24,8 @@ export const motionTokens = {
   },
   page: {
     enter: {
-      from: { opacity: 0, y: 6, filter: 'blur(2px)' },
-      to: { opacity: 1, y: 0, filter: 'blur(0px)' },
+      from: { opacity: 0 },
+      to: { opacity: 1 },
       reducedFrom: { opacity: 0 },
       reducedTo: { opacity: 1 },
     },
