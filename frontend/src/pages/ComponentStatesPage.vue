@@ -11,6 +11,7 @@ import { Checkbox } from '../components/ui/checkbox'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { vSmoothCorner } from '../directives/smoothCorner'
+import MotionPage from '../components/motion/MotionPage.vue'
 
 const activeTab = ref('tab-1')
 const inputValue = ref('')
@@ -37,7 +38,7 @@ const buttonStates = [
 </script>
 
 <template>
-  
+  <MotionPage>
     <PageContainer class="component-states-page">
       <header class="component-states-hero">
         <div>
@@ -427,5 +428,5 @@ const buttonStates = [
     >
       提示已显示
     </div>
-  
+  </MotionPage>
 </template>

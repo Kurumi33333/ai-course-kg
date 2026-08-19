@@ -389,104 +389,103 @@ onBeforeUnmount(() => {
           </nav>
         </div>
       </main>
-    </MotionPage>
 
-    <!-- Create Course Sheet -->
-    <Sheet
-      :open="createOpen"
-      @update:open="createOpen = $event"
-    >
-      <SheetContent
-        side="right"
-        class="w-full sm:max-w-md border-l border-border bg-card p-6"
+      <!-- Create Course Sheet -->
+      <Sheet
+        :open="createOpen"
+        @update:open="createOpen = $event"
       >
-        <SheetHeader class="space-y-1 text-left">
-          <SheetTitle class="text-lg font-bold text-foreground">
-            创建课程空间
-          </SheetTitle>
-          <SheetDescription class="text-xs text-muted-foreground">
-            添加课程基础信息，后续可继续上传资源并自动构建领域知识图谱。
-          </SheetDescription>
-        </SheetHeader>
-        <div class="mt-6">
-          <form
-            class="space-y-4"
-            @submit.prevent="createCourse"
-          >
-            <ErrorState
-              v-if="createError"
-              :message="createError"
-            />
-            <FieldGroup class="space-y-4">
-              <Field class="space-y-1.5">
-                <FieldLabel
-                  for="course-name"
-                  class="text-xs font-semibold text-foreground"
+        <SheetContent
+          side="right"
+          class="w-full sm:max-w-md border-l border-border bg-card p-6"
+        >
+          <SheetHeader class="space-y-1 text-left">
+            <SheetTitle class="text-lg font-bold text-foreground">
+              创建课程空间
+            </SheetTitle>
+            <SheetDescription class="text-xs text-muted-foreground">
+              添加课程基础信息，后续可继续上传资源并自动构建领域知识图谱。
+            </SheetDescription>
+          </SheetHeader>
+          <div class="mt-6">
+            <form
+              class="space-y-4"
+              @submit.prevent="createCourse"
+            >
+              <ErrorState
+                v-if="createError"
+                :message="createError"
+              />
+              <FieldGroup class="space-y-4">
+                <Field class="space-y-1.5">
+                  <FieldLabel
+                    for="course-name"
+                    class="text-xs font-semibold text-foreground"
+                  >
+                    课程名称
+                  </FieldLabel>
+                  <Input
+                    id="course-name"
+                    v-model="name"
+                    class="rounded-xl border-border text-xs"
+                    placeholder="例如：人工智能基础"
+                    required
+                    :aria-invalid="Boolean(nameError)"
+                  />
+                  <FieldError :errors="[nameError]" />
+                </Field>
+                <Field class="space-y-1.5">
+                  <FieldLabel
+                    for="course-code"
+                    class="text-xs font-semibold text-foreground"
+                  >
+                    课程代码
+                  </FieldLabel>
+                  <Input
+                    id="course-code"
+                    v-model="code"
+                    class="rounded-xl border-border text-xs font-mono"
+                    placeholder="例如：AI-101"
+                  />
+                </Field>
+                <Field class="space-y-1.5">
+                  <FieldLabel
+                    for="course-description"
+                    class="text-xs font-semibold text-foreground"
+                  >
+                    课程描述
+                  </FieldLabel>
+                  <Textarea
+                    id="course-description"
+                    v-model="description"
+                    class="rounded-xl border-border text-xs min-h-24 resize-none leading-relaxed"
+                    placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
+                  />
+                </Field>
+              </FieldGroup>
+              <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-border/60">
+                <Button
+                  type="button"
+                  variant="outline"
+                  class="rounded-xl text-xs"
+                  :disabled="saving"
+                  @click="closeCreateSheet"
                 >
-                  课程名称
-                </FieldLabel>
-                <Input
-                  id="course-name"
-                  v-model="name"
-                  class="rounded-xl border-border text-xs"
-                  placeholder="例如：人工智能基础"
-                  required
-                  :aria-invalid="Boolean(nameError)"
-                />
-                <FieldError :errors="[nameError]" />
-              </Field>
-              <Field class="space-y-1.5">
-                <FieldLabel
-                  for="course-code"
-                  class="text-xs font-semibold text-foreground"
+                  取消
+                </Button>
+                <Button
+                  type="submit"
+                  class="rounded-xl text-xs gap-1.5 shadow-xs"
+                  :disabled="saving"
                 >
-                  课程代码
-                </FieldLabel>
-                <Input
-                  id="course-code"
-                  v-model="code"
-                  class="rounded-xl border-border text-xs font-mono"
-                  placeholder="例如：AI-101"
-                />
-              </Field>
-              <Field class="space-y-1.5">
-                <FieldLabel
-                  for="course-description"
-                  class="text-xs font-semibold text-foreground"
-                >
-                  课程描述
-                </FieldLabel>
-                <Textarea
-                  id="course-description"
-                  v-model="description"
-                  class="rounded-xl border-border text-xs min-h-24 resize-none leading-relaxed"
-                  placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
-                />
-              </Field>
-            </FieldGroup>
-            <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-border/60">
-              <Button
-                type="button"
-                variant="outline"
-                class="rounded-xl text-xs"
-                :disabled="saving"
-                @click="closeCreateSheet"
-              >
-                取消
-              </Button>
-              <Button
-                type="submit"
-                class="rounded-xl text-xs gap-1.5 shadow-xs"
-                :disabled="saving"
-              >
-                <IconPlus class="size-3.5" />
-                <span>{{ saving ? '创建中...' : '创建课程' }}</span>
-              </Button>
-            </div>
-          </form>
-        </div>
-      </SheetContent>
-    </Sheet>
-  
+                  <IconPlus class="size-3.5" />
+                  <span>{{ saving ? '创建中...' : '创建课程' }}</span>
+                </Button>
+              </div>
+            </form>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </MotionPage>
 </template>
 
