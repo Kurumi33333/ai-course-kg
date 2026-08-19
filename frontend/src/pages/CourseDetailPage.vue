@@ -399,7 +399,7 @@ onUnmounted(() => {
   
     <MotionPage>
       <main
-        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
+        class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
         :data-section="activeSection"
       >
         <!-- Page Header -->
@@ -512,7 +512,7 @@ onUnmounted(() => {
         <!-- 2-Column Workspace Skeleton (matches Left Resources + Right Extraction) -->
         <div
           v-if="loading"
-          class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"
+          class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"
           aria-label="加载课程详情"
           aria-live="polite"
           aria-busy="true"
@@ -547,7 +547,7 @@ onUnmounted(() => {
 
         <!-- Two Column Main Workspace Grid -->
         <template v-else-if="!loadError">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             <!-- Left Workspace: Course Resources -->
             <section
               v-smooth-corner

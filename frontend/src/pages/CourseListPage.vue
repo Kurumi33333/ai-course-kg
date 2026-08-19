@@ -84,7 +84,7 @@ onMounted(load)
 <template>
   
     <MotionPage>
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
           eyebrow="学习工作台"
           title="学习工作台"

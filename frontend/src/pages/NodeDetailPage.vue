@@ -168,7 +168,7 @@ onMounted(load)
         <!-- Node Detail Skeleton -->
         <div
           v-else-if="loading"
-          class="space-y-6"
+          class="w-full space-y-6"
           aria-label="加载知识点"
           aria-live="polite"
           aria-busy="true"

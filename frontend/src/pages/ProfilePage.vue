@@ -48,7 +48,7 @@ function logout() {
 <template>
   
     <MotionPage>
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
         <PageHeader
           eyebrow="账户与权限"
@@ -64,7 +64,7 @@ function logout() {
         </PageHeader>
 
         <!-- 2-Column Workspace Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <!-- Left Column: User Profile Hero Card (4 or 5 cols) -->
           <aside
             v-smooth-corner

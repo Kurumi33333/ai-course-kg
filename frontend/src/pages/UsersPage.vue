@@ -129,7 +129,7 @@ onMounted(load)
 <template>
   
     <MotionPage>
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
         <PageHeader
           eyebrow="系统治理"
@@ -145,7 +145,7 @@ onMounted(load)
         </PageHeader>
 
         <!-- Metric Stat Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div
             v-smooth-corner
             class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
@@ -194,7 +194,7 @@ onMounted(load)
         <!-- User Workspace Skeleton -->
         <div
           v-if="loading"
-          class="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-4 p-5"
+          class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-4 p-5"
           aria-label="加载系统用户"
           aria-live="polite"
           aria-busy="true"
@@ -216,7 +216,7 @@ onMounted(load)
         <section
           v-else
           v-smooth-corner
-          class="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
+          class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
         >
           <!-- Toolbar Header -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-b border-border/60 bg-card">
