@@ -166,36 +166,33 @@ onMounted(load)
 
 <template>
   <AppLayout>
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      <PageHeader
-        title="工作台"
-        description="掌握课程建设进度与待处理事项"
-      />
-      <Alert
-        v-if="error"
-        variant="destructive"
-      >
-        <AlertTitle>加载 Dashboard 失败</AlertTitle>
-        <AlertDescription class="flex items-center justify-between gap-4">
-          <span>{{ error }}</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            @click="load"
-          >
-            重试
-          </Button>
-        </AlertDescription>
-      </Alert>
+    <MotionPage>
+      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <PageHeader
+          title="工作台"
+          description="掌握课程建设进度与待处理事项"
+        />
+        <Alert
+          v-if="error"
+          variant="destructive"
+        >
+          <AlertTitle>加载 Dashboard 失败</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-4">
+            <span>{{ error }}</span>
+            <Button
+              variant="secondary"
+              size="sm"
+              @click="load"
+            >
+              重试
+            </Button>
+          </AlertDescription>
+        </Alert>
 
-      <DashboardSkeleton v-if="loading" />
+        <DashboardSkeleton v-if="loading" />
 
-      <MotionPage
-        v-else
-        class="space-y-6"
-      >
         <div
-          v-if="currentCourse"
+          v-else-if="currentCourse"
           class="space-y-6"
         >
           <DashboardCourseOverview
@@ -242,14 +239,14 @@ onMounted(load)
             进入课程管理
           </Button>
         </Empty>
-      </MotionPage>
 
-      <DashboardTaskDialog
-        v-if="currentCourse"
-        v-model:open="taskDialogOpen"
-        :course-id="currentCourse.id"
-        @started="handleTaskStarted"
-      />
-    </main>
+        <DashboardTaskDialog
+          v-if="currentCourse"
+          v-model:open="taskDialogOpen"
+          :course-id="currentCourse.id"
+          @started="handleTaskStarted"
+        />
+      </main>
+    </MotionPage>
   </AppLayout>
 </template>
