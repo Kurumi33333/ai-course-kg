@@ -25,6 +25,7 @@ import CourseCard from '../components/course/CourseCard.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/field'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Textarea } from '../components/ui/textarea'
 import { useAuthStore } from '../stores/auth.store'
@@ -194,13 +195,61 @@ onBeforeUnmount(() => {
           @retry="load"
         />
 
-        <LoadingState
+        <!-- Loading Skeleton (matches 4-stats strip + filter row + 6-card course grid) -->
+        <div
           v-if="loading"
-          label="加载课程"
-        />
+          class="space-y-6"
+          aria-label="加载课程列表"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <!-- Stats skeleton -->
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <div
+              v-for="i in 4"
+              :key="i"
+              class="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-2xs"
+            >
+              <div class="space-y-2 flex-1">
+                <Skeleton class="h-3.5 w-16 rounded-md" />
+                <Skeleton class="h-6 w-20 rounded-md" />
+              </div>
+              <Skeleton class="size-9 rounded-lg" />
+            </div>
+          </div>
+
+          <!-- Controls skeleton -->
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1">
+            <Skeleton class="h-9 w-full max-w-sm rounded-lg" />
+            <Skeleton class="h-9 w-40 rounded-lg" />
+          </div>
+
+          <!-- Course Cards Grid skeleton -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              v-for="i in 6"
+              :key="i"
+              class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[220px]"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <Skeleton class="h-5 w-3/4 rounded-lg" />
+                  <Skeleton class="h-3.5 w-1/2 rounded-md" />
+                </div>
+                <Skeleton class="size-10 rounded-xl" />
+              </div>
+              <Skeleton class="h-12 w-full rounded-lg" />
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-border/40">
+                <Skeleton class="h-8 rounded-lg" />
+                <Skeleton class="h-8 rounded-lg" />
+                <Skeleton class="h-8 rounded-lg" />
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div
-          v-if="!loading"
+          v-else
           class="space-y-6"
         >
           <!-- Standalone Stats Strip (Direct, no nested outer wrapper) -->

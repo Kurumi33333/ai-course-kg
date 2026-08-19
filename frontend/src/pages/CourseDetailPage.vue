@@ -15,6 +15,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import { Button } from '../components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
@@ -424,20 +425,30 @@ onUnmounted(() => {
 
         <!-- Top Workflow Pipeline & Metrics Ribbon -->
         <section
-          v-if="pageCourse"
           v-smooth-corner
           class="flex flex-col gap-4 rounded-2xl border border-border/80 bg-card p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between"
         >
           <CourseWorkflowNav
+            v-if="pageCourse"
             class="flex-1"
             :course-id="courseId"
             :active="activeSection"
             :resource-count="resourceTotal"
             :node-count="pageCourse.node_count"
           />
+          <div
+            v-else
+            class="flex-1 flex items-center gap-2"
+          >
+            <Skeleton class="h-8 w-28 rounded-lg" />
+            <Skeleton class="h-8 w-28 rounded-lg" />
+          </div>
 
           <!-- Inline Stats Strip -->
-          <div class="flex items-center gap-4 px-2 py-1 text-xs text-muted-foreground border-t lg:border-t-0 lg:border-l border-border/60 lg:pl-5 shrink-0">
+          <div
+            v-if="pageCourse"
+            class="flex items-center gap-4 px-2 py-1 text-xs text-muted-foreground border-t lg:border-t-0 lg:border-l border-border/60 lg:pl-5 shrink-0"
+          >
             <span class="inline-flex items-center gap-1.5 font-medium">
               <span>资源</span>
               <strong class="font-mono text-foreground font-bold">{{ pageCourse.resource_count }}</strong>
@@ -463,6 +474,12 @@ onUnmounted(() => {
               <strong class="font-mono text-foreground font-bold">{{ taskSummary.total }}</strong>
             </span>
           </div>
+          <div
+            v-else
+            class="flex items-center gap-3 shrink-0"
+          >
+            <Skeleton class="h-4 w-48 rounded-md" />
+          </div>
         </section>
 
         <!-- Error / Loading States -->
@@ -485,10 +502,41 @@ onUnmounted(() => {
           </template>
         </ErrorState>
 
-        <LoadingState
+        <!-- 2-Column Workspace Skeleton (matches Left Resources + Right Extraction) -->
+        <div
           v-if="loading"
-          label="加载课程详情"
-        />
+          class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"
+          aria-label="加载课程详情"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[380px]">
+            <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
+              <Skeleton class="h-5 w-28 rounded-lg" />
+              <Skeleton class="h-6 w-16 rounded-md" />
+            </div>
+            <div class="space-y-2.5">
+              <Skeleton
+                v-for="i in 4"
+                :key="i"
+                class="h-14 w-full rounded-xl"
+              />
+            </div>
+          </div>
+          <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[380px]">
+            <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
+              <Skeleton class="h-5 w-28 rounded-lg" />
+              <Skeleton class="h-6 w-16 rounded-md" />
+            </div>
+            <div class="space-y-2.5">
+              <Skeleton
+                v-for="i in 4"
+                :key="i"
+                class="h-14 w-full rounded-xl"
+              />
+            </div>
+          </div>
+        </div>
 
         <!-- Two Column Main Workspace Grid -->
         <template v-else-if="!loadError">
