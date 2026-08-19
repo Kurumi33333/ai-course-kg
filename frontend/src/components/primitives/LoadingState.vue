@@ -8,9 +8,9 @@ defineProps<{ label?: string }>()
 <template>
   <div
     v-smooth-corner
-    class="flex items-center gap-3 rounded-[var(--kg-radius-lg)] bg-card/70 p-4 text-sm text-muted-foreground"
+    class="w-full min-h-[260px] flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/80 bg-card p-12 text-sm text-muted-foreground shadow-xs"
   >
-    <Spinner />
-    {{ label ?? '加载中' }}
+    <Spinner class="size-6 text-foreground" />
+    <span>{{ label ?? '加载中...' }}</span>
   </div>
 </template>
