@@ -22,6 +22,7 @@ import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import { withMinDelay } from '../lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
@@ -69,7 +70,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const response = await userApi.list(page.value, pageSize)
+    const response = await withMinDelay(userApi.list(page.value, pageSize), 350)
     users.value = response.items
     total.value = response.total
   } catch (err) {
