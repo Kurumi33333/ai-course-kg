@@ -35,7 +35,7 @@ import { vSmoothCorner } from '../directives/smoothCorner'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
-const loading = ref(true)
+const loading = ref(courseStore.courses.length === 0)
 const saving = ref(false)
 const createOpen = ref(false)
 const loadError = ref('')
