@@ -115,7 +115,7 @@ function logout() {
   void router.push('/login')
 }
 
-onMounted(async () => {
+watch(routeCourseId, async (id) => {
   if (courseStore.courseTotal === 0 || courseStore.courses.length < courseStore.courseTotal) {
     try {
       await courseStore.loadAllCourses()
@@ -123,14 +123,14 @@ onMounted(async () => {
       // Page-level states own API error presentation.
     }
   }
-  if (routeCourseId.value > 0 && courseStore.currentCourse?.id !== routeCourseId.value) {
+  if (id > 0 && courseStore.currentCourse?.id !== id) {
     try {
-      await courseStore.loadCourse(routeCourseId.value)
+      await courseStore.loadCourse(id)
     } catch {
       // Page-level states own API error presentation.
     }
   }
-})
+}, { immediate: true })
 </script>
 
 <template>

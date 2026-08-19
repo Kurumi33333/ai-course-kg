@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courseApi, extractionApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import ExtractionTaskList from '../components/course/ExtractionTaskList.vue'
 import ResourceList from '../components/course/ResourceList.vue'
 import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
@@ -210,8 +209,12 @@ async function load() {
   taskPageErrorPage.value = null
   resources.value = []
   tasks.value = []
-  pageCourse.value = null
-  loading.value = true
+  if (pageCourse.value?.id !== requestedCourseId) {
+    pageCourse.value = courseStore.courses.find((c) => c.id === requestedCourseId) || null
+  }
+  if (!pageCourse.value) {
+    loading.value = true
+  }
   loadError.value = ''
   operationError.value = ''
   try {
@@ -391,7 +394,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
@@ -748,6 +751,6 @@ onUnmounted(() => {
         </template>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>
 

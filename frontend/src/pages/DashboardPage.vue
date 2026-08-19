@@ -5,7 +5,6 @@ import { IconFileDescription } from '@tabler/icons-vue'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import AppLayout from '../components/layout/AppLayout.vue'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
@@ -111,7 +110,9 @@ const sectionCards = computed<DashboardMetricItem[]>(() => [
 ])
 
 async function load() {
-  loading.value = true
+  if (!courseStore.currentCourse && courseStore.courses.length === 0) {
+    loading.value = true
+  }
   error.value = ''
   reviewSummary.value = null
   try {
@@ -165,7 +166,7 @@ onMounted(load)
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
@@ -248,5 +249,5 @@ onMounted(load)
         />
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>

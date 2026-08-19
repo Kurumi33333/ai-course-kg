@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { extractionApi, graphApi } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
@@ -83,7 +82,7 @@ onMounted(load)
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
@@ -280,5 +279,5 @@ onMounted(load)
         </div>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>

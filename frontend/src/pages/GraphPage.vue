@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { courseApi, graphApi } from '../api'
 import { errorText } from '../api/client'
 import KnowledgeGraph from '../components/graph/KnowledgeGraph.vue'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -263,7 +262,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <PageContainer class="graph-page-container graph-page-optimized">
         <PageHeader
@@ -586,5 +585,5 @@ onBeforeUnmount(() => {
         </section>
       </PageContainer>
     </MotionPage>
-  </AppLayout>
+  
 </template>
