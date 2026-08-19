@@ -16,6 +16,7 @@ import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Badge } from '../components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { withMinDelay } from '../lib/utils'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { openUrlInNewTab } from '../lib/open-url'
 import type { Course, KnowledgeNode, Resource } from '../types'
@@ -115,7 +116,7 @@ async function load() {
     return
   }
   try {
-    const nodeData = await graphApi.node(nodeId)
+    const nodeData = await withMinDelay(graphApi.node(nodeId), 350)
     if (loadId !== currentLoadId) return
     const [courseData, resourceData] = await Promise.all([
       courseApi.detail(nodeData.course_id),

@@ -21,6 +21,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
 import { graphPalette, uiConfig } from '../design/tokens'
+import { withMinDelay } from '../lib/utils'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNode, GraphResponse, KnowledgeNode } from '../types'
 
@@ -169,7 +170,7 @@ async function load() {
     ])
     if (!allCourses || !isCurrentCourseLoad(version, requestedCourseId) || controller.signal.aborted) return
     courseStore.currentCourse = course
-    const graphResponse = await graphApi.graph(requestedCourseId, { signal: controller.signal })
+    const graphResponse = await withMinDelay(graphApi.graph(requestedCourseId, { signal: controller.signal }), 350)
     if (!isCurrentCourseLoad(version, requestedCourseId) || controller.signal.aborted) return
     graph.value = graphResponse
     selectedTypes.value = []

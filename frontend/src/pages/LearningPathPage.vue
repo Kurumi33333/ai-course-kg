@@ -24,6 +24,7 @@ import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Button } from '../components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { withMinDelay } from '../lib/utils'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
 import { useCourseStore } from '../stores/course.store'
@@ -120,7 +121,7 @@ async function load() {
     courseId.value = resolved.courseId
     selectedNodeId.value = nodeId
     if (!nodeId) return
-    const nextPath = await graphApi.path(nodeId, { signal: controller.signal })
+    const nextPath = await withMinDelay(graphApi.path(nodeId, { signal: controller.signal }), 350)
     if (!isCurrentLoad(generation, controller)) return
     const pathTarget = nextPath.path.at(-1)
     if (nextPath.path.length > 0 && pathTarget?.node_id !== nextPath.target_node_id) {

@@ -25,6 +25,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/fiel
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { withMinDelay } from '../lib/utils'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Textarea } from '../components/ui/textarea'
 import { useAuthStore } from '../stores/auth.store'
@@ -103,7 +104,8 @@ async function load(requestedPage = page.value) {
     signal: controller.signal,
   }
   try {
-    const response = await courseStore.loadCoursePage(requestedPage, options)
+    const fetchPromise = courseStore.loadCoursePage(requestedPage, options)
+    const response = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
     if (version !== loadVersion || controller.signal.aborted || !response) return
     displayCourses.value = response.items
     pageTotal.value = response.total

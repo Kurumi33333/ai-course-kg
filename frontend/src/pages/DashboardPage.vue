@@ -17,6 +17,7 @@ import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { resolveDashboardNextAction } from '../lib/dashboardState'
 import { uiConfig } from '../design/tokens'
+import { withMinDelay } from '../lib/utils'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, ReviewSummary } from '../types'
@@ -125,11 +126,12 @@ async function load() {
       return
     }
 
-    const [graph, taskPage, summary] = await Promise.all([
+    const fetchPromise = Promise.all([
       graphApi.graph(course.id),
       extractionApi.list(course.id, { pageSize: uiConfig.dashboardExtractionPageSize }),
       auth.isAdmin ? reviewApi.summary(course.id) : Promise.resolve(null),
     ])
+    const [graph, taskPage, summary] = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
     featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
     extractionTasks.value = taskPage.items
     reviewSummary.value = summary

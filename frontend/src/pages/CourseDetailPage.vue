@@ -21,6 +21,7 @@ import { useCourseStore } from '../stores/course.store'
 import { openUrlInNewTab } from '../lib/open-url'
 import { uiConfig } from '../design/tokens'
 import { isExtractableResource, resourceUploadAccept } from '../domain/resourceModel'
+import { withMinDelay } from '../lib/utils'
 import type { Course, ExtractionTask, Resource } from '../types'
 
 const route = useRoute()
@@ -218,7 +219,8 @@ async function load() {
   loadError.value = ''
   operationError.value = ''
   try {
-    const course = await courseApi.detail(requestedCourseId)
+    const fetchPromise = courseApi.detail(requestedCourseId)
+    const course = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
     if (!isCurrentGeneration(generation, requestedCourseId)) return
     pageCourse.value = course
     courseStore.currentCourse = course
