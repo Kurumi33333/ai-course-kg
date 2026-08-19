@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppFormField from '../components/primitives/AppFormField.vue'
@@ -38,7 +37,7 @@ const buttonStates = [
 </script>
 
 <template>
-  <AppLayout>
+  
     <PageContainer class="component-states-page">
       <header class="component-states-hero">
         <div>
@@ -428,5 +427,5 @@ const buttonStates = [
     >
       提示已显示
     </div>
-  </AppLayout>
+  
 </template>

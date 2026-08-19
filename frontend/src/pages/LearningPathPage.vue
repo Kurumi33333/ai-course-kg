@@ -14,7 +14,6 @@ import {
 } from '@tabler/icons-vue'
 import { graphApi } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
@@ -181,7 +180,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
@@ -534,6 +533,6 @@ onBeforeUnmount(() => {
         </template>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>
 

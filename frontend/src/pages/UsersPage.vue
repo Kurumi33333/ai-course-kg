@@ -13,7 +13,6 @@ import {
 } from '@tabler/icons-vue'
 import { userApi } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
@@ -127,7 +126,7 @@ onMounted(load)
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
@@ -538,5 +537,5 @@ onMounted(load)
         </Sheet>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>

@@ -14,7 +14,6 @@ import {
 import { courseApi } from '../api'
 import type { PageRequestOptions } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
@@ -94,7 +93,9 @@ async function load(requestedPage = page.value) {
   loadController?.abort()
   const controller = new AbortController()
   loadController = controller
-  loading.value = true
+  if (displayCourses.value.length === 0) {
+    loading.value = true
+  }
   loadError.value = ''
   const options: PageRequestOptions = {
     page: requestedPage,
@@ -165,7 +166,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
@@ -486,6 +487,6 @@ onBeforeUnmount(() => {
         </div>
       </SheetContent>
     </Sheet>
-  </AppLayout>
+  
 </template>
 

@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courseApi, graphApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -142,7 +141,7 @@ onMounted(load)
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <PageContainer
         class="node-page-container"
@@ -364,5 +363,5 @@ onMounted(load)
         </template>
       </PageContainer>
     </MotionPage>
-  </AppLayout>
+  
 </template>

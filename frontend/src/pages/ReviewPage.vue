@@ -9,7 +9,6 @@ import {
   IconSparkles,
   IconX,
 } from '@tabler/icons-vue'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewCandidateList from '../components/review/ReviewCandidateList.vue'
 import ReviewDetailForm from '../components/review/ReviewDetailForm.vue'
@@ -145,7 +144,7 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
 </script>
 
 <template>
-  <AppLayout>
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
@@ -675,6 +674,6 @@ function taskPendingCount(task: { pending_candidate_node_count?: number; pending
         </Sheet>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>
 

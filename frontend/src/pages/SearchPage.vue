@@ -11,7 +11,6 @@ import {
 } from '@tabler/icons-vue'
 import KnowledgeGraph from '../components/graph/KnowledgeGraph.vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
-import AppLayout from '../components/layout/AppLayout.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
@@ -69,7 +68,7 @@ async function handleCourseScope(value: unknown) {
 </script>
 
 <template>
-  <AppLayout :hide-top-search="true">
+  
     <MotionPage>
       <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <!-- Page Header -->
@@ -384,6 +383,6 @@ async function handleCourseScope(value: unknown) {
         </template>
       </main>
     </MotionPage>
-  </AppLayout>
+  
 </template>
 
