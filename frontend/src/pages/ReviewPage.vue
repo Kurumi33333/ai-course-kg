@@ -172,7 +172,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 <template>
   
     <MotionPage>
-      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
         <!-- Page Header -->
         <PageHeader
           :eyebrow="`${course?.name || `课程 #${courseId}`} · ${taskId ? `任务 #${taskId}` : '全部审核任务'}`"
