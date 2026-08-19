@@ -22,6 +22,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import LearningPathSkeleton from '../components/learning/LearningPathSkeleton.vue'
 import { Button } from '../components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { withMinDelay } from '../lib/utils'
@@ -230,33 +231,8 @@ onBeforeUnmount(() => {
           @retry="load"
         />
 
-        <!-- Learning Path Workspace Skeleton -->
-        <div
-          v-if="loading"
-          class="w-full space-y-6"
-          aria-label="加载学习路径"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <div class="rounded-2xl border border-border/80 bg-card p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-2">
-              <Skeleton class="h-5 w-40 rounded-lg" />
-              <Skeleton class="h-3.5 w-64 rounded-md" />
-            </div>
-            <Skeleton class="h-9 w-32 rounded-xl" />
-          </div>
-
-          <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
-            <Skeleton class="h-5 w-32 rounded-lg" />
-            <div class="space-y-3">
-              <Skeleton
-                v-for="i in 4"
-                :key="i"
-                class="h-16 w-full rounded-xl"
-              />
-            </div>
-          </div>
-        </div>
+        <!-- Learning Path Workspace Skeleton (1:1 Companion with loaded workspace) -->
+        <LearningPathSkeleton v-if="loading" />
 
         <EmptyState
           v-else-if="!pathResult || !pathNodes.length"

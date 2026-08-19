@@ -12,6 +12,7 @@ import {
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewCandidateList from '../components/review/ReviewCandidateList.vue'
 import ReviewDetailForm from '../components/review/ReviewDetailForm.vue'
+import ReviewTableSkeleton from '../components/review/ReviewTableSkeleton.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
@@ -369,43 +370,8 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
               </div>
             </div>
 
-            <!-- Loading Skeleton (matches table structure) -->
-            <div
-              v-if="loading"
-              class="space-y-3"
-              aria-label="加载审核列表"
-              aria-live="polite"
-              aria-busy="true"
-            >
-              <div class="hidden md:block rounded-xl border border-border/70 overflow-hidden">
-                <div class="bg-muted/40 p-3.5 border-b border-border/60 flex items-center justify-between">
-                  <Skeleton class="h-4 w-24 rounded-md" />
-                  <Skeleton class="h-4 w-32 rounded-md" />
-                </div>
-                <div class="divide-y divide-border/40 p-2 space-y-2">
-                  <div
-                    v-for="i in 5"
-                    :key="i"
-                    class="flex items-center justify-between p-2.5 gap-4"
-                  >
-                    <div class="space-y-1.5 flex-1">
-                      <Skeleton class="h-4 w-48 rounded-md" />
-                      <Skeleton class="h-3 w-72 rounded-md" />
-                    </div>
-                    <Skeleton class="h-6 w-20 rounded-md" />
-                    <Skeleton class="h-6 w-16 rounded-md" />
-                    <Skeleton class="h-8 w-28 rounded-xl" />
-                  </div>
-                </div>
-              </div>
-              <div class="md:hidden space-y-3">
-                <Skeleton
-                  v-for="i in 4"
-                  :key="i"
-                  class="h-28 w-full rounded-xl"
-                />
-              </div>
-            </div>
+            <!-- Loading Skeleton (1:1 Companion with review table) -->
+            <ReviewTableSkeleton v-if="loading" />
 
             <!-- Empty State -->
             <EmptyState

@@ -6,6 +6,7 @@ import { errorText } from '../api/client'
 import ExtractionTaskList from '../components/course/ExtractionTaskList.vue'
 import ResourceList from '../components/course/ResourceList.vue'
 import CourseWorkflowNav from '../components/course/CourseWorkflowNav.vue'
+import CourseDetailSkeleton from '../components/course/CourseDetailSkeleton.vue'
 import CourseCover from '../components/course/CourseCover.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
@@ -509,41 +510,8 @@ onUnmounted(() => {
           </template>
         </ErrorState>
 
-        <!-- 2-Column Workspace Skeleton (matches Left Resources + Right Extraction) -->
-        <div
-          v-if="loading"
-          class="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-start"
-          aria-label="加载课程详情"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[380px]">
-            <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
-              <Skeleton class="h-5 w-28 rounded-lg" />
-              <Skeleton class="h-6 w-16 rounded-md" />
-            </div>
-            <div class="space-y-2.5">
-              <Skeleton
-                v-for="i in 4"
-                :key="i"
-                class="h-14 w-full rounded-xl"
-              />
-            </div>
-          </div>
-          <div class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[380px]">
-            <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
-              <Skeleton class="h-5 w-28 rounded-lg" />
-              <Skeleton class="h-6 w-16 rounded-md" />
-            </div>
-            <div class="space-y-2.5">
-              <Skeleton
-                v-for="i in 4"
-                :key="i"
-                class="h-14 w-full rounded-xl"
-              />
-            </div>
-          </div>
-        </div>
+        <!-- 2-Column Workspace Skeleton (1:1 Companion with loaded workspace) -->
+        <CourseDetailSkeleton v-if="loading" />
 
         <!-- Two Column Main Workspace Grid -->
         <template v-else-if="!loadError">
