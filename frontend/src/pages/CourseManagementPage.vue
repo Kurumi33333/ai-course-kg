@@ -213,39 +213,59 @@ onBeforeUnmount(() => {
               :key="i"
               class="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-2xs"
             >
-              <div class="space-y-2 flex-1">
+              <div class="space-y-2 flex-1 min-w-0">
                 <Skeleton class="h-3.5 w-16 rounded-md" />
-                <Skeleton class="h-6 w-20 rounded-md" />
+                <Skeleton class="h-6 w-12 rounded-md" />
               </div>
-              <Skeleton class="size-9 rounded-lg" />
+              <Skeleton class="size-9 rounded-lg shrink-0" />
             </div>
           </div>
 
-          <!-- Controls skeleton -->
+          <!-- Controls & Filter Toolbar skeleton -->
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1">
             <Skeleton class="h-9 w-full max-w-sm rounded-lg" />
-            <Skeleton class="h-9 w-40 rounded-lg" />
+            <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
+              <Skeleton class="h-9 w-32 rounded-lg" />
+              <Skeleton class="h-9 w-24 rounded-lg" />
+            </div>
           </div>
 
-          <!-- Course Cards Grid skeleton -->
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Course Cards Grid skeleton (1:1 with CourseCard.vue) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div
               v-for="i in 6"
               :key="i"
-              class="flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4 min-h-[220px]"
+              class="flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs"
             >
-              <div class="flex items-start justify-between gap-3">
-                <div class="space-y-2 flex-1">
-                  <Skeleton class="h-5 w-3/4 rounded-lg" />
-                  <Skeleton class="h-3.5 w-1/2 rounded-md" />
+              <!-- 16:9 Aspect Cover Image Skeleton -->
+              <div class="relative aspect-16/9 w-full overflow-hidden bg-muted/30">
+                <Skeleton class="size-full rounded-none" />
+                <div class="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                  <Skeleton class="h-5 w-20 rounded-full" />
+                  <Skeleton class="h-4 w-16 rounded-full ml-auto" />
                 </div>
-                <Skeleton class="size-10 rounded-xl" />
               </div>
-              <Skeleton class="h-12 w-full rounded-lg" />
-              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-border/40">
-                <Skeleton class="h-8 rounded-lg" />
-                <Skeleton class="h-8 rounded-lg" />
-                <Skeleton class="h-8 rounded-lg" />
+
+              <!-- Card Body Skeleton -->
+              <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
+                <div class="space-y-2.5">
+                  <Skeleton class="h-3 w-24 rounded-md" />
+                  <Skeleton class="h-5 w-3/5 rounded-lg" />
+                  <div class="space-y-1.5 pt-1">
+                    <Skeleton class="h-3.5 w-full rounded-md" />
+                    <Skeleton class="h-3.5 w-4/5 rounded-md" />
+                  </div>
+                </div>
+
+                <!-- Card Footer Skeleton -->
+                <div class="mt-5 border-t border-border/50 pt-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <Skeleton class="h-3.5 w-12 rounded-md" />
+                    <Skeleton class="h-3.5 w-14 rounded-md" />
+                    <Skeleton class="h-3.5 w-12 rounded-md" />
+                  </div>
+                  <Skeleton class="h-4 w-16 rounded-md" />
+                </div>
               </div>
             </div>
           </div>
