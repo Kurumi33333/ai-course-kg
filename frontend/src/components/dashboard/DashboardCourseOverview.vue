@@ -62,7 +62,7 @@ const isEmptyCourse = computed(() => (
 <template>
   <div
     v-smooth-corner
-    class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs"
+    class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs bg-dot-grid-subtle"
   >
     <!-- Header Section: Course Meta & Action Group -->
     <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -99,50 +99,48 @@ const isEmptyCourse = computed(() => (
           class="rounded-xl shadow-xs gap-1.5"
           @click="emit('openTask')"
         >
-          <IconSparkles class="size-4" />
+          <IconFileText class="size-4" />
           <span>{{ actionButtonLabel }}</span>
         </Button>
         <Button
-          v-else
+          v-else-if="props.nextAction.kind === 'link'"
           as-child
           class="rounded-xl shadow-xs gap-1.5"
         >
           <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
+            <IconFileText
+              v-if="props.nextAction.href?.includes('resources')"
+              class="size-4"
+            />
+            <IconSparkles
+              v-else-if="props.nextAction.href?.includes('review')"
+              class="size-4"
+            />
+            <IconNetwork
+              v-else
+              class="size-4"
+            />
             <span>{{ actionButtonLabel }}</span>
-            <IconArrowUpRight class="size-4" />
           </RouterLink>
         </Button>
 
         <Button
-          as-child
           variant="outline"
           class="rounded-xl shadow-2xs gap-1.5"
-        >
-          <RouterLink :to="`/courses/${props.course.id}/graph`">
-            <IconNetwork class="size-4 text-muted-foreground" />
-            <span>查看图谱</span>
-          </RouterLink>
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          class="rounded-xl text-muted-foreground hover:text-foreground"
-          :disabled="props.exportDisabled"
-          title="导出报告"
-          aria-label="导出报告"
+          :disabled="exportDisabled"
           @click="emit('exportReport')"
         >
           <IconDownload class="size-4" />
+          <span>导出报告</span>
         </Button>
       </div>
     </div>
 
     <!-- Metrics Strip -->
     <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
-          <IconFolder class="size-5 text-muted-foreground" />
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-card/80 backdrop-blur-xs p-4 transition-colors hover:bg-muted/30 shadow-2xs">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <IconFolder class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
@@ -154,9 +152,9 @@ const isEmptyCourse = computed(() => (
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
-          <IconSparkles class="size-5 text-muted-foreground" />
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-card/80 backdrop-blur-xs p-4 transition-colors hover:bg-muted/30 shadow-2xs">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
+          <IconSparkles class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
@@ -168,9 +166,9 @@ const isEmptyCourse = computed(() => (
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
-          <IconGitBranch class="size-5 text-muted-foreground" />
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-card/80 backdrop-blur-xs p-4 transition-colors hover:bg-muted/30 shadow-2xs">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <IconGitBranch class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-2xl font-bold tracking-tight text-foreground font-mono">
@@ -182,9 +180,9 @@ const isEmptyCourse = computed(() => (
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-4 transition-colors hover:bg-muted/40">
-        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background text-foreground shadow-2xs">
-          <IconClock class="size-5 text-muted-foreground" />
+      <div class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-card/80 backdrop-blur-xs p-4 transition-colors hover:bg-muted/30 shadow-2xs">
+        <div class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+          <IconClock class="size-5" />
         </div>
         <div class="min-w-0 flex-1">
           <div class="text-sm font-semibold tracking-tight text-foreground truncate font-mono">

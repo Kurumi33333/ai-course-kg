@@ -148,40 +148,40 @@ onMounted(load)
         <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div
             v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground shrink-0">
+            <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
               <IconUsers class="size-5" />
             </div>
             <div class="min-w-0">
               <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
-              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
             </div>
           </div>
 
           <div
             v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground shrink-0">
+            <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
               <IconShieldCheck class="size-5" />
             </div>
             <div class="min-w-0">
               <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
-              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
             </div>
           </div>
 
           <div
             v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs"
+            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
               <IconCheck class="size-5" />
             </div>
             <div class="min-w-0">
               <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
-              <strong class="text-xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
             </div>
           </div>
         </div>

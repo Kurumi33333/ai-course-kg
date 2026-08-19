@@ -232,6 +232,19 @@ async function handleCourseScope(value: unknown) {
             </p>
           </div>
 
+          <div class="flex flex-wrap items-center justify-center gap-2 max-w-md pt-1">
+            <span class="text-xs text-muted-foreground font-medium mr-1">快捷探索：</span>
+            <button
+              v-for="keyword in ['神经网络', '梯度下降', '数据结构', '线性表', '知识抽取']"
+              :key="keyword"
+              type="button"
+              class="px-2.5 py-1 text-xs rounded-lg border border-border/70 bg-muted/40 text-foreground hover:bg-muted hover:border-border transition-colors cursor-pointer"
+              @click="query = keyword; search()"
+            >
+              {{ keyword }}
+            </button>
+          </div>
+
           <div
             v-if="selectedCourseId"
             class="pt-2"

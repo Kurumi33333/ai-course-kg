@@ -89,6 +89,16 @@
   corner-shape: round;
 }
 
+@utility bg-dot-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@utility bg-dot-grid-subtle {
+  background-image: radial-gradient(rgba(120, 120, 130, 0.15) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
 :root {
   /* shadcn-vue official Neutral / Zinc design tokens */
   --background: #ffffff;

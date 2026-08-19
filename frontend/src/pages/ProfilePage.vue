@@ -71,7 +71,7 @@ function logout() {
             class="lg:col-span-4 xl:col-span-4 flex flex-col items-center text-center p-6 rounded-2xl border border-border/80 bg-card shadow-xs space-y-4"
           >
             <!-- Large Squircle Avatar Box -->
-            <div class="flex size-20 items-center justify-center rounded-2xl bg-foreground text-background text-2xl font-bold font-mono shadow-xs border border-border/60">
+            <div class="flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-800 text-white text-2xl font-bold font-mono shadow-md border border-white/20">
               {{ avatarInitial }}
             </div>
 

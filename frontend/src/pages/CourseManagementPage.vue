@@ -71,10 +71,10 @@ const displayTotals = computed(() => displayCourses.value.reduce(
 ))
 
 const stats = computed(() => [
-  { icon: IconBook, label: '课程总数', value: pageTotal.value, note: '全部空间' },
-  { icon: IconFileText, label: '本页课程资源', value: displayTotals.value.resources, note: '资料文件' },
-  { icon: IconSparkles, label: '本页知识点', value: displayTotals.value.nodes, note: '图谱实体' },
-  { icon: IconGitBranch, label: '本页知识关系', value: displayTotals.value.relations, note: '结构关联' },
+  { icon: IconBook, label: '课程总数', value: pageTotal.value, tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20' },
+  { icon: IconFileText, label: '本页课程资源', value: displayTotals.value.resources, tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20' },
+  { icon: IconSparkles, label: '本页知识点', value: displayTotals.value.nodes, tone: 'text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20' },
+  { icon: IconGitBranch, label: '本页知识关系', value: displayTotals.value.relations, tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
 ])
 
 const visibleCourses = computed(() => {
@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
               v-for="item in stats"
               :key="item.label"
               v-smooth-corner
-              class="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-2xs transition-colors hover:border-border"
+              class="flex items-center justify-between gap-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xs transition-all hover:border-border hover:shadow-xs"
             >
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-medium text-muted-foreground truncate">
@@ -291,10 +291,10 @@ onBeforeUnmount(() => {
                   {{ item.value }}
                 </div>
               </div>
-              <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60 text-muted-foreground">
+              <div :class="['flex size-10 shrink-0 items-center justify-center rounded-xl border', item.tone]">
                 <component
                   :is="item.icon"
-                  class="size-4.5"
+                  class="size-5"
                 />
               </div>
             </div>
