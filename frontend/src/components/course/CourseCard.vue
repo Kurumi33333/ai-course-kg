@@ -77,21 +77,18 @@ withDefaults(defineProps<{
         <!-- Card Footer -->
         <div class="mt-5 border-t border-border/50 pt-4">
           <div class="flex items-center justify-between gap-3 text-xs">
-            <div class="flex items-center gap-3 text-muted-foreground font-medium">
-              <span class="inline-flex items-center gap-1">
-                <IconFolder class="size-3.5 text-muted-foreground/70" />
-                <strong class="font-bold text-foreground font-mono">{{ course.resource_count }}</strong>
-                <small class="text-[10px]">资源</small>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/50 border border-border/40 text-muted-foreground font-medium">
+                <IconFolder class="size-3 text-amber-500" />
+                <strong class="font-bold text-foreground font-mono text-[11px]">{{ course.resource_count }}</strong>
               </span>
-              <span class="inline-flex items-center gap-1">
-                <IconSparkles class="size-3.5 text-muted-foreground/70" />
-                <strong class="font-bold text-foreground font-mono">{{ course.node_count }}</strong>
-                <small class="text-[10px]">知识点</small>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/50 border border-border/40 text-muted-foreground font-medium">
+                <IconSparkles class="size-3 text-violet-500" />
+                <strong class="font-bold text-foreground font-mono text-[11px]">{{ course.node_count }}</strong>
               </span>
-              <span class="inline-flex items-center gap-1">
-                <IconGitBranch class="size-3.5 text-muted-foreground/70" />
-                <strong class="font-bold text-foreground font-mono">{{ course.relation_count }}</strong>
-                <small class="text-[10px]">关系</small>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-muted/50 border border-border/40 text-muted-foreground font-medium">
+                <IconGitBranch class="size-3 text-emerald-500" />
+                <strong class="font-bold text-foreground font-mono text-[11px]">{{ course.relation_count }}</strong>
               </span>
             </div>
 

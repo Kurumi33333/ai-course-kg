@@ -480,11 +480,27 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                             aria-hidden="true"
                           >
                             <div
-                              class="h-full bg-foreground rounded-full"
+                              class="h-full rounded-full transition-all"
+                              :class="[
+                                confidencePercent(candidate) >= 85
+                                  ? 'bg-emerald-500'
+                                  : confidencePercent(candidate) >= 70
+                                    ? 'bg-amber-500'
+                                    : 'bg-muted-foreground/60'
+                              ]"
                               :style="{ width: `${confidencePercent(candidate)}%` }"
                             />
                           </div>
-                          <span class="font-mono text-xs font-bold text-foreground">
+                          <span
+                            class="font-mono text-xs font-bold"
+                            :class="[
+                              confidencePercent(candidate) >= 85
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : confidencePercent(candidate) >= 70
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'text-muted-foreground'
+                            ]"
+                          >
                             {{ confidencePercent(candidate) }}%
                           </span>
                         </div>
@@ -508,6 +524,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                             >
                               <IconCheck class="size-3.5" />
                               <span>通过</span>
+                              <kbd class="ml-0.5 px-1 py-0.5 rounded bg-emerald-500/15 text-[9px] font-mono border border-emerald-500/30 hidden lg:inline-block">A</kbd>
                             </Button>
                             <Button
                               size="sm"
@@ -518,6 +535,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                             >
                               <IconX class="size-3.5" />
                               <span>拒绝</span>
+                              <kbd class="ml-0.5 px-1 py-0.5 rounded bg-destructive/15 text-[9px] font-mono border border-destructive/30 hidden lg:inline-block">R</kbd>
                             </Button>
                           </template>
                           <Button

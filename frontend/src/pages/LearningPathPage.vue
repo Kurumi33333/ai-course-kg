@@ -361,37 +361,56 @@ onBeforeUnmount(() => {
                 </span>
               </div>
 
-              <!-- Step Timeline List -->
-              <ol class="path-step-list space-y-2.5">
+              <!-- Step Timeline List with Vertical Connector -->
+              <ol class="path-step-list relative pl-6 space-y-4 before:absolute before:left-3.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-border/60">
                 <li
                   v-for="(step, index) in pathNodes"
                   :key="step.node_id"
-                  class="group"
+                  class="relative group"
                   :class="{ 'is-target': step.node_id === targetNode?.node_id }"
                 >
+                  <!-- Node Ring on the Connector Line -->
+                  <div
+                    class="absolute -left-6 top-4 flex size-4 -translate-x-1/2 items-center justify-center rounded-full bg-background ring-4 ring-background z-10"
+                  >
+                    <div
+                      class="size-2.5 rounded-full transition-transform group-hover:scale-125"
+                      :class="[
+                        step.node_id === targetNode?.node_id
+                          ? 'bg-amber-500 ring-2 ring-amber-500/30 animate-pulse'
+                          : index === 0
+                            ? 'bg-indigo-500 ring-2 ring-indigo-500/30'
+                            : 'bg-muted-foreground/60'
+                      ]"
+                    />
+                  </div>
+
                   <AppCardLink
                     :to="`/nodes/${step.node_id}`"
                     :label="`学习第 ${index + 1} 步：${step.label}`"
-                    class="flex items-start gap-3.5 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs group-hover:bg-muted/20"
+                    class="flex items-start gap-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-xs group-hover:bg-muted/15"
+                    :class="{ 'ring-1 ring-amber-500/30 border-amber-500/40 bg-amber-500/5': step.node_id === targetNode?.node_id }"
                   >
                     <!-- Index Number Pill -->
                     <div
                       class="flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold transition-colors mt-0.5"
                       :class="[
                         step.node_id === targetNode?.node_id
-                          ? 'bg-foreground text-background shadow-xs'
-                          : 'bg-muted text-muted-foreground border border-border/60',
+                          ? 'bg-amber-500 text-black shadow-xs font-bold'
+                          : index === 0
+                            ? 'bg-indigo-500 text-white shadow-xs font-bold'
+                            : 'bg-muted text-muted-foreground border border-border/60',
                       ]"
                     >
                       <span class="path-step-index">{{ index + 1 }}</span>
                     </div>
 
                     <!-- Step Content -->
-                    <div class="min-w-0 flex-1 space-y-1">
+                    <div class="min-w-0 flex-1 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                           <span class="text-[10px] font-mono text-muted-foreground block truncate">
-                            {{ step.chapter || `第 ${index + 1} 步` }}
+                            {{ step.chapter || (index === 0 ? '第一步 · 起点' : `第 ${index + 1} 步`) }}
                           </span>
                           <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                             {{ step.label }}
@@ -399,8 +418,8 @@ onBeforeUnmount(() => {
                         </div>
 
                         <StatusBadge
-                          :value="step.node_id === targetNode?.node_id ? '学习目标' : step.type"
-                          :tone="nodeTone(step)"
+                          :value="step.node_id === targetNode?.node_id ? '最终目标' : step.type"
+                          :tone="step.node_id === targetNode?.node_id ? 'warning' : nodeTone(step)"
                         />
                       </div>
 
@@ -408,9 +427,9 @@ onBeforeUnmount(() => {
                         {{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}
                       </p>
 
-                      <div class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground pt-0.5 transition-colors">
-                        <span class="path-step-open">查看知识点</span>
-                        <IconArrowRight class="size-3" />
+                      <div class="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground group-hover:text-primary pt-0.5 transition-colors">
+                        <span class="path-step-open">进入学习此节点</span>
+                        <IconArrowRight class="size-3 transition-transform group-hover:translate-x-0.5" />
                       </div>
                     </div>
                   </AppCardLink>
