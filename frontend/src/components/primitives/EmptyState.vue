@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import type { HTMLAttributes } from 'vue'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { cn } from '@/lib/utils'
 import AppIcon from './AppIcon.vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description?: string
   icon?: string
+  class?: HTMLAttributes['class']
 }>(), {
   description: '',
   icon: 'search',
@@ -14,7 +17,7 @@ withDefaults(defineProps<{
 
 <template>
   <Empty
-    class="empty-state"
+    :class="cn('empty-state w-full min-h-[260px] flex flex-col items-center justify-center m-auto text-center', props.class)"
     role="status"
     aria-live="polite"
   >
