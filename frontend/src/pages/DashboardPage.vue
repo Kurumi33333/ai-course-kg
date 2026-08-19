@@ -25,7 +25,7 @@ import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNod
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const router = useRouter()
-const loading = ref(true)
+const loading = ref(!courseStore.currentCourse && courseStore.courses.length === 0)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
 const extractionTasks = ref<ExtractionTask[]>([])

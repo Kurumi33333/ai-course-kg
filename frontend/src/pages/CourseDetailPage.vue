@@ -29,13 +29,15 @@ const router = useRouter()
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const courseId = computed(() => Number(route.params.courseId))
-const pageCourse = ref<Course | null>(null)
+const pageCourse = ref<Course | null>(
+  courseStore.courses.find((c) => c.id === Number(route.params.courseId)) || null
+)
 const activeSection = computed(() => (
   route.path.endsWith('/extraction') ? 'extraction' : 'resources'
 ))
 const resources = ref<Resource[]>([])
 const tasks = ref<ExtractionTask[]>([])
-const loading = ref(true)
+const loading = ref(!pageCourse.value)
 const uploading = ref(false)
 const openingResourceId = ref<number | null>(null)
 const extractingId = ref<number | null>(null)
