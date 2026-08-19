@@ -147,7 +147,7 @@ watch(routeCourseId, async (id) => {
       :admin="auth.isAdmin"
       @logout="logout"
     />
-    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background">
+    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background min-w-0 w-full">
       <TopEdgeBlur :active="isScrolled" />
       <DashboardSiteHeader
         :page-title="compactTitle"
@@ -162,7 +162,7 @@ watch(routeCourseId, async (id) => {
         :admin="auth.isAdmin"
         @logout="logout"
       />
-      <div class="app-shell-content flex flex-1 flex-col">
+      <div class="app-shell-content flex flex-1 flex-col min-w-0 w-full">
         <slot />
       </div>
     </SidebarInset>
