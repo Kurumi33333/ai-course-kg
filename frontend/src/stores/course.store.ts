@@ -77,19 +77,35 @@ export const useCourseStore = defineStore('course', () => {
     return response
   }
 
+  const courseCache = ref<Map<number, Course>>(new Map())
+
   async function loadCourse(id: number, options: PageRequestOptions = {}): Promise<Course | null> {
     const version = ++courseRequestVersion
-    currentCourse.value = null
-    const course = await courseApi.detail(id, options)
-    if (version !== courseRequestVersion || options.signal?.aborted) return null
-    currentCourse.value = course
-    return course
+    // SWR: If already in memory cache or current, don't clear to avoid flashing skeleton
+    const cached = courseCache.value.get(id) || (currentCourse.value?.id === id ? currentCourse.value : null)
+    if (cached) {
+      currentCourse.value = cached
+    } else {
+      currentCourse.value = null
+    }
+
+    try {
+      const course = await courseApi.detail(id, options)
+      if (version !== courseRequestVersion || options.signal?.aborted) return null
+      currentCourse.value = course
+      courseCache.value.set(id, course)
+      return course
+    } catch (err) {
+      if (version !== courseRequestVersion || options.signal?.aborted) return null
+      throw err
+    }
   }
 
   return {
     courses,
     courseTotal,
     currentCourse,
+    courseCache,
     coursesByKnowledgeSize,
     featuredCourse,
     loadAllCourses,

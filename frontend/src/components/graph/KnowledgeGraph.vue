@@ -524,6 +524,15 @@ onMounted(() => {
       if (resizeFrame !== null) cancelAnimationFrame(resizeFrame)
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = null
+        if (graph && container.value) {
+          const width = container.value.clientWidth
+          const height = container.value.clientHeight
+          if (width > 0 && height > 0) {
+            graph.changeSize(width, height)
+            fitGraphView(graph)
+            return
+          }
+        }
         void renderGraph()
       })
     })

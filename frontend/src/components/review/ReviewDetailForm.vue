@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { IconCheck, IconFileDescription, IconX } from '@tabler/icons-vue'
 import { Button } from '../ui/button'
-import AppFormField from '../primitives/AppFormField.vue'
+import { Field, FieldLabel } from '../ui/field'
+import { Input } from '../ui/input'
+import { Textarea } from '../ui/textarea'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
 import type { CandidateNodeEdit } from '../../types'
 
@@ -145,46 +147,108 @@ const relationEvidence = computed({
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <AppFormField
-            id="review-node-name"
-            v-model="nodeName"
-            label="名称"
-            required
-            :error="props.nodeFieldErrors.name"
-          />
-          <AppFormField
-            id="review-node-type"
-            v-model="nodeType"
-            label="类型"
-            control="select"
-            :options="props.nodeTypes"
-            required
-            :error="props.nodeFieldErrors.type"
-          />
-          <AppFormField
-            id="review-node-chapter"
-            v-model="nodeChapter"
-            label="章节"
-          />
-          <AppFormField
-            id="review-node-keywords"
-            v-model="nodeKeywords"
-            label="关键词"
-          />
-          <AppFormField
-            id="review-node-description"
-            v-model="nodeDescription"
-            class="sm:col-span-2"
-            label="描述"
-            control="textarea"
-          />
-          <AppFormField
-            id="review-node-evidence"
-            v-model="nodeEvidence"
-            class="sm:col-span-2"
-            label="证据"
-            control="textarea"
-          />
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-node-name"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>名称 <span class="text-destructive">*</span></span>
+              <span
+                v-if="props.nodeFieldErrors.name"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.nodeFieldErrors.name }}</span>
+            </FieldLabel>
+            <Input
+              id="review-node-name"
+              v-model="nodeName"
+              placeholder="输入知识点名称"
+              required
+            />
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-node-type"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>类型 <span class="text-destructive">*</span></span>
+              <span
+                v-if="props.nodeFieldErrors.type"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.nodeFieldErrors.type }}</span>
+            </FieldLabel>
+            <select
+              id="review-node-type"
+              v-model="nodeType"
+              class="w-full h-9 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors duration-150 outline-none focus:border-ring focus:ring-2 focus:ring-ring/40 text-foreground"
+            >
+              <option
+                v-for="opt in props.nodeTypes"
+                :key="opt"
+                :value="opt"
+              >
+                {{ opt }}
+              </option>
+            </select>
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-node-chapter"
+              class="text-xs font-semibold text-foreground"
+            >
+              章节
+            </FieldLabel>
+            <Input
+              id="review-node-chapter"
+              v-model="nodeChapter"
+              placeholder="例如：第一章 绪论"
+            />
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-node-keywords"
+              class="text-xs font-semibold text-foreground"
+            >
+              关键词
+            </FieldLabel>
+            <Input
+              id="review-node-keywords"
+              v-model="nodeKeywords"
+              placeholder="逗号或空格分隔"
+            />
+          </Field>
+
+          <Field class="sm:col-span-2 space-y-1.5">
+            <FieldLabel
+              for="review-node-description"
+              class="text-xs font-semibold text-foreground"
+            >
+              描述
+            </FieldLabel>
+            <Textarea
+              id="review-node-description"
+              v-model="nodeDescription"
+              rows="3"
+              placeholder="输入对知识点的详细解释..."
+            />
+          </Field>
+
+          <Field class="sm:col-span-2 space-y-1.5">
+            <FieldLabel
+              for="review-node-evidence"
+              class="text-xs font-semibold text-foreground"
+            >
+              证据
+            </FieldLabel>
+            <Textarea
+              id="review-node-evidence"
+              v-model="nodeEvidence"
+              rows="2"
+              placeholder="提取自源文档的原文句子..."
+            />
+          </Field>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
@@ -224,47 +288,106 @@ const relationEvidence = computed({
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <AppFormField
-            id="review-relation-source"
-            v-model="relationSource"
-            label="源节点"
-            required
-            :error="props.relationFieldErrors.source_name"
-          />
-          <AppFormField
-            id="review-relation-target"
-            v-model="relationTarget"
-            label="目标节点"
-            required
-            :error="props.relationFieldErrors.target_name"
-          />
-          <AppFormField
-            id="review-relation-type"
-            v-model="relationType"
-            label="关系类型"
-            control="select"
-            :options="props.relationTypes"
-            required
-            :error="props.relationFieldErrors.relation_type"
-          />
-          <AppFormField
-            id="review-relation-confidence"
-            v-model="relationConfidence"
-            label="置信度"
-            type="number"
-            min="0"
-            max="1"
-            step="0.01"
-            help-text="可选，范围为 0 到 1。"
-            :error="props.relationFieldErrors.confidence"
-          />
-          <AppFormField
-            id="review-relation-evidence"
-            v-model="relationEvidence"
-            class="sm:col-span-2"
-            label="证据"
-            control="textarea"
-          />
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-relation-source"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>源节点 <span class="text-destructive">*</span></span>
+              <span
+                v-if="props.relationFieldErrors.source_name"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.relationFieldErrors.source_name }}</span>
+            </FieldLabel>
+            <Input
+              id="review-relation-source"
+              v-model="relationSource"
+              placeholder="起始知识点"
+              required
+            />
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-relation-target"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>目标节点 <span class="text-destructive">*</span></span>
+              <span
+                v-if="props.relationFieldErrors.target_name"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.relationFieldErrors.target_name }}</span>
+            </FieldLabel>
+            <Input
+              id="review-relation-target"
+              v-model="relationTarget"
+              placeholder="指向知识点"
+              required
+            />
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-relation-type"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>关系类型 <span class="text-destructive">*</span></span>
+              <span
+                v-if="props.relationFieldErrors.relation_type"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.relationFieldErrors.relation_type }}</span>
+            </FieldLabel>
+            <select
+              id="review-relation-type"
+              v-model="relationType"
+              class="w-full h-9 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors duration-150 outline-none focus:border-ring focus:ring-2 focus:ring-ring/40 text-foreground"
+            >
+              <option
+                v-for="opt in props.relationTypes"
+                :key="opt"
+                :value="opt"
+              >
+                {{ opt }}
+              </option>
+            </select>
+          </Field>
+
+          <Field class="space-y-1.5">
+            <FieldLabel
+              for="review-relation-confidence"
+              class="text-xs font-semibold text-foreground flex items-center justify-between"
+            >
+              <span>置信度 (0 ~ 1)</span>
+              <span
+                v-if="props.relationFieldErrors.confidence"
+                class="text-[11px] text-destructive font-normal"
+              >{{ props.relationFieldErrors.confidence }}</span>
+            </FieldLabel>
+            <Input
+              id="review-relation-confidence"
+              v-model="relationConfidence"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              placeholder="0.95"
+            />
+          </Field>
+
+          <Field class="sm:col-span-2 space-y-1.5">
+            <FieldLabel
+              for="review-relation-evidence"
+              class="text-xs font-semibold text-foreground"
+            >
+              证据
+            </FieldLabel>
+            <Textarea
+              id="review-relation-evidence"
+              v-model="relationEvidence"
+              rows="2"
+              placeholder="提取自源文档的关系证据..."
+            />
+          </Field>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">

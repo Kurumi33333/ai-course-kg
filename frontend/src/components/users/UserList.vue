@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import AppButton from '../primitives/AppButton.vue'
+import { IconCheck, IconLoader2, IconRefresh, IconX } from '@tabler/icons-vue'
+import { Button } from '../ui/button'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import type { User } from '../../types'
 
@@ -70,26 +71,44 @@ function initials(username: string) {
         </div>
       </dl>
       <div class="users-mobile-actions">
-        <AppButton
-          icon="refresh"
+        <Button
           size="sm"
           variant="secondary"
+          class="rounded-lg h-8 text-xs gap-1.5"
           :disabled="user.id === props.currentUserId"
-          :loading="props.busy === user.id"
           @click="emit('role', user)"
         >
-          {{ user.id === props.currentUserId ? '当前账号' : '变更角色' }}
-        </AppButton>
-        <AppButton
-          :icon="user.is_active ? 'close' : 'check'"
+          <IconRefresh
+            v-if="props.busy !== user.id"
+            class="size-3.5"
+          />
+          <IconLoader2
+            v-else
+            class="size-3.5 animate-spin"
+          />
+          <span>{{ user.id === props.currentUserId ? '当前账号' : '变更角色' }}</span>
+        </Button>
+        <Button
           size="sm"
-          :variant="user.is_active ? 'danger-outline' : 'success-outline'"
+          :variant="user.is_active ? 'destructive' : 'outline'"
+          class="rounded-lg h-8 text-xs gap-1.5"
           :disabled="user.id === props.currentUserId"
-          :loading="props.busy === user.id"
           @click="emit('status', user)"
         >
-          {{ user.id === props.currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}
-        </AppButton>
+          <IconX
+            v-if="props.busy !== user.id && user.is_active"
+            class="size-3.5"
+          />
+          <IconCheck
+            v-else-if="props.busy !== user.id && !user.is_active"
+            class="size-3.5"
+          />
+          <IconLoader2
+            v-else
+            class="size-3.5 animate-spin"
+          />
+          <span>{{ user.id === props.currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
+        </Button>
       </div>
     </li>
   </ul>
