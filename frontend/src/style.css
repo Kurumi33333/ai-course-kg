@@ -416,7 +416,7 @@
   --kg-topbar-context-size: 11px;
   --kg-page-padding-x: 32px;
   --kg-page-padding-y: 8px;
-  --kg-content-max: 1240px;
+  --kg-content-max: 1280px;
   --kg-card-padding: 20px;
   --kg-control-height: 46px;
   --kg-nav-height: 52px;
@@ -673,7 +673,7 @@
   --kg-acceptance-mobile-leading: 1.55;
   --kg-acceptance-sticky-shadow: var(--swiss-shadow-md);
   --kg-dashboard-course-empty-note-gap: 6px;
-  --workspace-content-max: 1180px;
+  --workspace-content-max: 1280px;
   --workspace-page-padding-x: 32px;
   --workspace-page-padding-y: 28px;
   --workspace-page-padding-bottom: 56px;
