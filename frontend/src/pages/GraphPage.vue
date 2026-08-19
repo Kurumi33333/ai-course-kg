@@ -409,6 +409,7 @@ onBeforeUnmount(() => {
                 icon="relation"
                 title="暂无正式图谱"
                 description="先完成候选知识审核，正式知识点和关系会显示在这里。"
+                class="size-full min-h-[520px] flex flex-col items-center justify-center m-auto"
               >
                 <AppActionLink
                   :to="`/courses/${courseId}/extraction`"
