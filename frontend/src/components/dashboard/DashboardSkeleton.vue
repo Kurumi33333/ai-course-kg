@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { Skeleton } from '@/components/ui/skeleton'
+import { vSmoothCorner } from '../../directives/smoothCorner'
 </script>
 
 <template>
   <div
-    class="w-full space-y-6"
+    class="w-full space-y-6 select-none"
     aria-label="加载首页数据"
     aria-live="polite"
     aria-busy="true"
   >
     <span class="sr-only">加载首页数据</span>
 
-    <!-- Hero Card Skeleton (matches DashboardCourseOverview p-6 md:p-8) -->
-    <div class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs space-y-6">
+    <!-- Hero Card Skeleton (1:1 with DashboardCourseOverview) -->
+    <div
+      v-smooth-corner
+      class="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs"
+    >
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div class="space-y-3 min-w-0 flex-1">
           <div class="flex items-center gap-3">
@@ -30,10 +34,28 @@ import { Skeleton } from '@/components/ui/skeleton'
           <Skeleton class="h-9 w-24 rounded-xl" />
         </div>
       </div>
+
+      <!-- Hero Metrics Strip Skeleton (1:1 with DashboardCourseOverview mt-8) -->
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div
+          v-for="i in 4"
+          :key="i"
+          class="flex items-center gap-3.5 rounded-xl border border-border/60 bg-card/80 p-4 shadow-2xs"
+        >
+          <Skeleton class="size-10 rounded-xl shrink-0" />
+          <div class="space-y-1.5 flex-1 min-w-0">
+            <Skeleton class="h-7 w-14 rounded-md" />
+            <Skeleton class="h-3.5 w-16 rounded-md" />
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Workflow Steps Card Skeleton (matches DashboardSectionCards p-6) -->
-    <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
+    <!-- Workflow Steps Card Skeleton (1:1 with DashboardSectionCards) -->
+    <div
+      v-smooth-corner
+      class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5"
+    >
       <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-4">
         <div class="space-y-1.5">
           <Skeleton class="h-5 w-36 rounded-md" />
@@ -57,8 +79,11 @@ import { Skeleton } from '@/components/ui/skeleton'
       </div>
     </div>
 
-    <!-- Activity Table Skeleton (matches DashboardActivityTable p-6) -->
-    <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+    <!-- Activity Table Skeleton (1:1 with DashboardActivityTable) -->
+    <div
+      v-smooth-corner
+      class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4"
+    >
       <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-4">
         <div class="space-y-1.5">
           <Skeleton class="h-5 w-36 rounded-lg" />

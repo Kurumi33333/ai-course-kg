@@ -18,6 +18,7 @@ import MotionPage from '../components/motion/MotionPage.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import UserTableSkeleton from '../components/users/UserTableSkeleton.vue'
 import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
@@ -144,80 +145,62 @@ onMounted(load)
           </template>
         </PageHeader>
 
-        <!-- Metric Stat Cards Grid -->
-        <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div
+        <!-- Loading Skeleton (1:1 Companion with loaded workspace) -->
+        <UserTableSkeleton v-if="loading" />
+
+        <template v-else>
+          <!-- Metric Stat Cards Grid -->
+          <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div
+              v-smooth-corner
+              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
+            >
+              <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+                <IconUsers class="size-5" />
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
+                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
+              </div>
+            </div>
+
+            <div
+              v-smooth-corner
+              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
+            >
+              <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
+                <IconShieldCheck class="size-5" />
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
+                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
+              </div>
+            </div>
+
+            <div
+              v-smooth-corner
+              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
+            >
+              <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                <IconCheck class="size-5" />
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
+                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <ErrorState
+            v-if="error"
+            :message="error"
+          />
+
+          <!-- Main User Workspace Card -->
+          <section
             v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
+            class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
-              <IconUsers class="size-5" />
-            </div>
-            <div class="min-w-0">
-              <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
-              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
-            </div>
-          </div>
-
-          <div
-            v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
-          >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
-              <IconShieldCheck class="size-5" />
-            </div>
-            <div class="min-w-0">
-              <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
-              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
-            </div>
-          </div>
-
-          <div
-            v-smooth-corner
-            class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
-          >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
-              <IconCheck class="size-5" />
-            </div>
-            <div class="min-w-0">
-              <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
-              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
-            </div>
-          </div>
-        </div>
-
-        <ErrorState
-          v-if="error"
-          :message="error"
-        />
-
-        <!-- User Workspace Skeleton -->
-        <div
-          v-if="loading"
-          class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-4 p-5"
-          aria-label="加载系统用户"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
-            <Skeleton class="h-5 w-32 rounded-lg" />
-            <Skeleton class="h-9 w-64 rounded-lg" />
-          </div>
-          <div class="space-y-2.5">
-            <Skeleton
-              v-for="i in 5"
-              :key="i"
-              class="h-12 w-full rounded-xl"
-            />
-          </div>
-        </div>
-
-        <!-- Main User Workspace Card -->
-        <section
-          v-else
-          v-smooth-corner
-          class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
-        >
           <!-- Toolbar Header -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-b border-border/60 bg-card">
             <div class="space-y-0.5">
@@ -419,6 +402,7 @@ onMounted(load)
             </div>
           </div>
         </section>
+      </template>
 
         <!-- Sheet Modal Confirmation -->
         <Sheet

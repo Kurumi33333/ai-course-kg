@@ -13,6 +13,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import NodeDetailSkeleton from '../components/node/NodeDetailSkeleton.vue'
 import { Badge } from '../components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -165,35 +166,8 @@ onMounted(load)
             </Button>
           </template>
         </ErrorState>
-        <!-- Node Detail Skeleton -->
-        <div
-          v-else-if="loading"
-          class="w-full space-y-6"
-          aria-label="加载知识点"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <div class="flex items-center justify-between gap-4">
-            <div class="space-y-2">
-              <Skeleton class="h-6 w-52 rounded-lg" />
-              <Skeleton class="h-4 w-80 rounded-md" />
-            </div>
-            <Skeleton class="h-9 w-32 rounded-xl" />
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4 min-h-[300px]">
-              <Skeleton class="h-5 w-28 rounded-lg" />
-              <Skeleton class="h-4 w-full rounded-md" />
-              <Skeleton class="h-4 w-5/6 rounded-md" />
-            </div>
-            <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4 min-h-[300px]">
-              <Skeleton class="h-5 w-28 rounded-lg" />
-              <Skeleton class="h-10 w-full rounded-xl" />
-              <Skeleton class="h-10 w-full rounded-xl" />
-            </div>
-          </div>
-        </div>
+        <!-- Node Detail Skeleton (1:1 Companion with loaded details) -->
+        <NodeDetailSkeleton v-else-if="loading" />
         <EmptyState
           v-else-if="!node"
           title="知识点不存在"

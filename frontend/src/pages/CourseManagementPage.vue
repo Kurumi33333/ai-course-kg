@@ -21,6 +21,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import AppSelectControl from '../components/primitives/AppSelectControl.vue'
 import CourseCard from '../components/course/CourseCard.vue'
+import CourseCardSkeleton from '../components/course/CourseCardSkeleton.vue'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../components/ui/field'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
@@ -198,26 +199,27 @@ onBeforeUnmount(() => {
           @retry="load"
         />
 
-        <!-- Loading Skeleton (matches 4-stats strip + filter row + 6-card course grid) -->
+        <!-- Loading Skeleton State (1:1 Companion with loaded view) -->
         <div
           v-if="loading"
-          class="w-full space-y-6"
+          class="w-full space-y-6 select-none"
           aria-label="加载课程列表"
           aria-live="polite"
           aria-busy="true"
         >
-          <!-- Stats skeleton -->
+          <!-- Stats skeleton (1:1 with loaded stats strip) -->
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             <div
               v-for="i in 4"
               :key="i"
-              class="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-2xs"
+              v-smooth-corner
+              class="flex items-center justify-between gap-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xs"
             >
               <div class="space-y-2 flex-1 min-w-0">
                 <Skeleton class="h-3.5 w-16 rounded-md" />
-                <Skeleton class="h-6 w-12 rounded-md" />
+                <Skeleton class="h-7 w-12 rounded-md" />
               </div>
-              <Skeleton class="size-9 rounded-lg shrink-0" />
+              <Skeleton class="size-10 rounded-xl shrink-0" />
             </div>
           </div>
 
@@ -230,44 +232,12 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <!-- Course Cards Grid skeleton (1:1 with CourseCard.vue) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div
+          <!-- Course Cards Grid skeleton using CourseCardSkeleton -->
+          <div :class="['grid gap-6', denseGrid ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3']">
+            <CourseCardSkeleton
               v-for="i in 6"
               :key="i"
-              class="flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs"
-            >
-              <!-- 16:9 Aspect Cover Image Skeleton -->
-              <div class="relative aspect-16/9 w-full overflow-hidden bg-muted/30">
-                <Skeleton class="size-full rounded-none" />
-                <div class="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                  <Skeleton class="h-5 w-20 rounded-full" />
-                  <Skeleton class="h-4 w-16 rounded-full ml-auto" />
-                </div>
-              </div>
-
-              <!-- Card Body Skeleton -->
-              <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
-                <div class="space-y-2.5">
-                  <Skeleton class="h-3 w-24 rounded-md" />
-                  <Skeleton class="h-5 w-3/5 rounded-lg" />
-                  <div class="space-y-1.5 pt-1">
-                    <Skeleton class="h-3.5 w-full rounded-md" />
-                    <Skeleton class="h-3.5 w-4/5 rounded-md" />
-                  </div>
-                </div>
-
-                <!-- Card Footer Skeleton -->
-                <div class="mt-5 border-t border-border/50 pt-4 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <Skeleton class="h-3.5 w-12 rounded-md" />
-                    <Skeleton class="h-3.5 w-14 rounded-md" />
-                    <Skeleton class="h-3.5 w-12 rounded-md" />
-                  </div>
-                  <Skeleton class="h-4 w-16 rounded-md" />
-                </div>
-              </div>
-            </div>
+            />
           </div>
         </div>
 
