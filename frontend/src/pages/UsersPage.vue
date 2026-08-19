@@ -22,6 +22,7 @@ import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
@@ -190,10 +191,26 @@ onMounted(load)
           :message="error"
         />
 
-        <LoadingState
+        <!-- User Workspace Skeleton -->
+        <div
           v-if="loading"
-          label="加载系统用户"
-        />
+          class="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-4 p-5"
+          aria-label="加载系统用户"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
+            <Skeleton class="h-5 w-32 rounded-lg" />
+            <Skeleton class="h-9 w-64 rounded-lg" />
+          </div>
+          <div class="space-y-2.5">
+            <Skeleton
+              v-for="i in 5"
+              :key="i"
+              class="h-12 w-full rounded-xl"
+            />
+          </div>
+        </div>
 
         <!-- Main User Workspace Card -->
         <section

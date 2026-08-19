@@ -16,6 +16,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Badge } from '../components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { openUrlInNewTab } from '../lib/open-url'
 import type { Course, KnowledgeNode, Resource } from '../types'
@@ -164,10 +165,35 @@ onMounted(load)
             </AppButton>
           </template>
         </ErrorState>
-        <LoadingState
+        <!-- Node Detail Skeleton -->
+        <div
           v-else-if="loading"
-          label="加载知识点"
-        />
+          class="space-y-6"
+          aria-label="加载知识点"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <div class="space-y-2">
+              <Skeleton class="h-6 w-52 rounded-lg" />
+              <Skeleton class="h-4 w-80 rounded-md" />
+            </div>
+            <Skeleton class="h-9 w-32 rounded-xl" />
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4 min-h-[300px]">
+              <Skeleton class="h-5 w-28 rounded-lg" />
+              <Skeleton class="h-4 w-full rounded-md" />
+              <Skeleton class="h-4 w-5/6 rounded-md" />
+            </div>
+            <div class="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4 min-h-[300px]">
+              <Skeleton class="h-5 w-28 rounded-lg" />
+              <Skeleton class="h-10 w-full rounded-xl" />
+              <Skeleton class="h-10 w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
         <EmptyState
           v-else-if="!node"
           title="知识点不存在"

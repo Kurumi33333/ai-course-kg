@@ -18,6 +18,7 @@ import LoadingState from '../components/primitives/LoadingState.vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { Button } from '../components/ui/button'
 import { Checkbox } from '../components/ui/checkbox'
+import { Spinner } from '@/components/ui/spinner'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover'
 import { graphPalette, uiConfig } from '../design/tokens'
@@ -299,12 +300,8 @@ onBeforeUnmount(() => {
             </AppActionLink>
           </template>
         </ErrorState>
-        <LoadingState
-          v-if="loading"
-          label="加载图谱"
-        />
         <section
-          v-else-if="!error"
+          v-if="!error"
           ref="graphShell"
           v-smooth-corner
           class="graph-workspace"
@@ -396,6 +393,14 @@ onBeforeUnmount(() => {
           </div>
           <div class="graph-workspace-body">
             <div class="graph-canvas-shell">
+              <!-- Loading overlay inside canvas -->
+              <div
+                v-if="loading"
+                class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-card/75 backdrop-blur-xs"
+              >
+                <Spinner class="size-7 text-foreground" />
+                <span class="text-xs text-muted-foreground">加载图谱数据...</span>
+              </div>
               <p class="graph-mobile-pan-hint">
                 横向滑动画布查看完整图谱
               </p>
