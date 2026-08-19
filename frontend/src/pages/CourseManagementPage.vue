@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
 <template>
   
     <MotionPage>
-      <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <PageHeader
           eyebrow="课程空间"
           title="课程管理"
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
         <!-- Loading Skeleton (matches 4-stats strip + filter row + 6-card course grid) -->
         <div
           v-if="loading"
-          class="space-y-6"
+          class="w-full space-y-6"
           aria-label="加载课程列表"
           aria-live="polite"
           aria-busy="true"
@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
 
         <div
           v-else
-          class="space-y-6"
+          class="w-full space-y-6"
         >
           <!-- Standalone Stats Strip (Direct, no nested outer wrapper) -->
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
