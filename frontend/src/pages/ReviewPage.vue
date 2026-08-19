@@ -25,7 +25,7 @@ import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Progress } from '../components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
-import { useMediaQuery } from '@vueuse/core'
+import { useEventListener, useMediaQuery } from '@vueuse/core'
 import { useReviewQueue } from '../composables/useReviewQueue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import {
@@ -141,6 +141,31 @@ function handleTaskSelect(value: unknown) {
 function taskPendingCount(task: { pending_candidate_node_count?: number; pending_candidate_relation_count?: number }) {
   return (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0)
 }
+
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement | null
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
+    return
+  }
+
+  // 'a' or 'A': quick accept candidate
+  if ((event.key === 'a' || event.key === 'A') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c, 'accepted'))
+    if (candidate && canReviewCandidate(candidate, 'accepted') && busy.value !== candidate.id) {
+      event.preventDefault()
+      void decide(candidate, 'accepted')
+    }
+  }
+
+  // 'r' or 'R': quick reject candidate
+  if ((event.key === 'r' || event.key === 'R') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c, 'rejected'))
+    if (candidate && canReviewCandidate(candidate, 'rejected') && busy.value !== candidate.id) {
+      event.preventDefault()
+      void decide(candidate, 'rejected')
+    }
+  }
+})
 </script>
 
 <template>

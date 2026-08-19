@@ -7,7 +7,6 @@ import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
-import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
@@ -15,6 +14,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Badge } from '../components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { withMinDelay } from '../lib/utils'
 import { vSmoothCorner } from '../directives/smoothCorner'
@@ -156,13 +156,13 @@ onMounted(load)
           @retry="load"
         >
           <template #actions>
-            <AppButton
+            <Button
               size="sm"
               variant="secondary"
               @click="router.push('/courses')"
             >
               返回课程管理
-            </AppButton>
+            </Button>
           </template>
         </ErrorState>
         <!-- Node Detail Skeleton -->

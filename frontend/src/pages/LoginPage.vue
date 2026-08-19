@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { IconLoader2, IconLogin } from '@tabler/icons-vue'
 import { errorText } from '../api/client'
 import AuthShell from '../components/layout/AuthShell.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import AppButton from '../components/primitives/AppButton.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import AppTextLink from '../components/primitives/AppTextLink.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
+import { Button } from '../components/ui/button'
 import { Field, FieldLabel } from '../components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../components/ui/input-group'
 import { useAuthStore } from '../stores/auth.store'
@@ -85,14 +86,21 @@ async function submit() {
           v-if="error"
           :message="error"
         />
-        <AppButton
+        <Button
           type="submit"
-          icon="login"
-          size="block"
-          :loading="loading"
+          class="w-full rounded-xl gap-2 font-medium"
+          :disabled="loading"
         >
-          登录
-        </AppButton>
+          <IconLogin
+            v-if="!loading"
+            class="size-4"
+          />
+          <IconLoader2
+            v-else
+            class="size-4 animate-spin"
+          />
+          <span>{{ loading ? '正在登录...' : '登录' }}</span>
+        </Button>
       </form>
       <template #footer>
         <span>还没有账号？</span>
