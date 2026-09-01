@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest'
-import { config } from '@vue/test-utils'
+import { config, enableAutoUnmount } from '@vue/test-utils'
 
 config.global.stubs = {
   RouterLink: {
@@ -37,7 +37,15 @@ if (!HTMLElement.prototype.scrollIntoView) {
   HTMLElement.prototype.scrollIntoView = vi.fn()
 }
 
-afterEach(() => {
-  document.body.style.overflow = ''
-  document.body.innerHTML = ''
+// Use one hook so Teleport anchors still exist when components unmount.
+// Clearing DOM first leaves Vue unable to clean up dialogs and listeners.
+enableAutoUnmount((unmount) => {
+  afterEach(() => {
+    unmount()
+    localStorage.clear()
+    sessionStorage.clear()
+    vi.useRealTimers()
+    document.body.style.overflow = ''
+    document.body.innerHTML = ''
+  })
 })

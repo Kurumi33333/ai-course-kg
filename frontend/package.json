@@ -11,6 +11,8 @@
     "build": "vue-tsc -b && vite build",
     "test": "vitest",
     "test:run": "vitest run",
+    "typecheck": "vue-tsc -b",
+    "test:check": "vue-tsc -b && vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
