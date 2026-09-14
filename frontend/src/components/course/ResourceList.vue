@@ -59,12 +59,12 @@ function resourceAction(fileType: string) {
     <article
       v-for="resource in resources"
       :key="resource.id"
-      class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs"
+      class="workspace-resource-row"
       :title="resource.original_filename"
     >
       <!-- File Info -->
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-foreground">
+        <div class="workspace-resource-icon">
           <component
             :is="resolveIcon(resource.file_type)"
             class="size-5 text-foreground"
@@ -94,7 +94,7 @@ function resourceAction(fileType: string) {
               class="font-sans text-[10px]"
               :class="resource.parse_status === 'parsed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'"
             >
-              {{ resource.parse_status === 'parsed' ? '已解析' : resource.parse_status }}
+              {{ ['parsed', 'completed'].includes(resource.parse_status) ? '已解析' : resource.parse_status }}
             </span>
           </div>
         </div>
@@ -105,7 +105,6 @@ function resourceAction(fileType: string) {
         <Button
           variant="ghost"
           size="sm"
-          class="h-8 rounded-lg text-xs gap-1 text-muted-foreground hover:text-foreground shadow-none"
           :disabled="props.openingId === resource.id"
           :aria-label="`${resourceAction(resource.file_type)}资源 ${resource.original_filename}`"
           @click="$emit('open', resource)"
@@ -117,7 +116,6 @@ function resourceAction(fileType: string) {
         <Button
           variant="secondary"
           size="sm"
-          class="h-8 rounded-lg text-xs gap-1 shadow-2xs"
           :disabled="!isExtractableResource(resource) || props.extractingId === resource.id"
           :aria-busy="props.extractingId === resource.id ? 'true' : undefined"
           @click="$emit('extract', resource)"

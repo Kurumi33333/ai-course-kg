@@ -74,6 +74,9 @@ export const graphPalette = {
 
 
 export const graphDesign = {
+  labelSize: 16,
+  dagNodeGap: 16,
+  dagRankGap: 32,
   canvasMinHeight: 380,
   presetNodeWidth: 126,
   presetNodeHeight: 42,

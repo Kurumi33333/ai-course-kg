@@ -131,7 +131,7 @@ describe('ReviewPage', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('后端不支持的类型')
-    const approveButton = wrapper.findAll('button').find((button) => button.text().trim() === '通过')
+    const approveButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('通过 '))
     expect(approveButton).toBeTruthy()
     expect(approveButton?.element.disabled).toBe(true)
     expect(wrapper.text()).toContain('知识点类型不受支持')
@@ -140,6 +140,7 @@ describe('ReviewPage', () => {
     expect(detailButton).toBeTruthy()
     await detailButton?.trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-testid="detail-dialog"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="候选证据与编辑"]').exists()).toBe(true)
+    expect(wrapper.find('#review-node-name').exists()).toBe(true)
   })
 })

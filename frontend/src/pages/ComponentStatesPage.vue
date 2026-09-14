@@ -101,29 +101,24 @@ const buttonStates = [
             >
               <TabsList
                 aria-label="标签页默认状态"
-                class="component-state-tabs-list"
               >
                 <TabsTrigger
                   value="tab-1"
-                  class="component-state-tabs-trigger"
                 >
                   标签一
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-2"
-                  class="component-state-tabs-trigger"
                 >
                   标签二
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-3"
-                  class="component-state-tabs-trigger"
                 >
                   标签三
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-4"
-                  class="component-state-tabs-trigger"
                 >
                   标签四
                 </TabsTrigger>
@@ -136,29 +131,24 @@ const buttonStates = [
             >
               <TabsList
                 aria-label="标签页按下和焦点状态"
-                class="component-state-tabs-list"
               >
                 <TabsTrigger
                   value="tab-1"
-                  class="component-state-tabs-trigger"
                 >
                   标签一
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-2"
-                  class="component-state-tabs-trigger component-state-focus-tab"
                 >
                   标签二
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-3"
-                  class="component-state-tabs-trigger"
                 >
                   标签三
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-4"
-                  class="component-state-tabs-trigger"
                 >
                   标签四
                 </TabsTrigger>
@@ -171,32 +161,31 @@ const buttonStates = [
             >
               <TabsList
                 aria-label="标签页禁用状态"
-                class="component-state-tabs-list"
               >
                 <TabsTrigger
                   value="tab-1"
-                  class="component-state-tabs-trigger"
+                  
                   disabled
                 >
                   标签一
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-2"
-                  class="component-state-tabs-trigger"
+                  
                   disabled
                 >
                   标签二
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-3"
-                  class="component-state-tabs-trigger"
+                  
                   disabled
                 >
                   标签三
                 </TabsTrigger>
                 <TabsTrigger
                   value="tab-4"
-                  class="component-state-tabs-trigger"
+                  
                   disabled
                 >
                   标签四

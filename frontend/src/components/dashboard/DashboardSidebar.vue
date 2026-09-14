@@ -118,7 +118,7 @@ function selectCourse(courseId: number) {
 
       <!-- Course Switcher -->
       <div class="space-y-1 pt-0.5">
-        <SidebarGroupLabel class="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 h-auto py-0.5">
+        <SidebarGroupLabel>
           当前课程空间
         </SidebarGroupLabel>
         <SidebarMenu>
@@ -127,7 +127,6 @@ function selectCourse(courseId: number) {
               <DropdownMenuTrigger as-child>
                 <SidebarMenuButton
                   size="default"
-                  class="sidebar-course-switcher w-full h-9 rounded-lg border border-sidebar-border bg-background/80 hover:bg-muted px-2 py-1.5 shadow-2xs transition-all duration-150 active:scale-[0.985]"
                 >
                   <div class="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <IconFolder class="size-3.5 text-foreground" />
@@ -185,11 +184,11 @@ function selectCourse(courseId: number) {
     <SidebarContent class="px-2 py-1 space-y-2">
       <!-- 工作区 -->
       <SidebarGroup class="p-0">
-        <SidebarGroupLabel class="px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 h-auto py-0.5">
+        <SidebarGroupLabel>
           工作区
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <SidebarMenu class="space-y-0.5">
+          <SidebarMenu class="gap-1">
             <SidebarMenuItem
               v-for="item in navItems.slice(0, 2)"
               :key="item.title"
@@ -198,7 +197,6 @@ function selectCourse(courseId: number) {
                 as-child
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
-                class="h-8 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 active:scale-[0.985]"
               >
                 <RouterLink :to="item.to">
                   <component
@@ -215,11 +213,11 @@ function selectCourse(courseId: number) {
 
       <!-- 课程建设与图谱 -->
       <SidebarGroup class="p-0">
-        <SidebarGroupLabel class="px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 h-auto py-0.5">
+        <SidebarGroupLabel>
           课程建设与图谱
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <SidebarMenu class="space-y-0.5">
+          <SidebarMenu class="gap-1">
             <SidebarMenuItem
               v-for="item in navItems.slice(2)"
               :key="item.title"
@@ -228,7 +226,6 @@ function selectCourse(courseId: number) {
                 as-child
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
-                class="h-8 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 active:scale-[0.985]"
               >
                 <RouterLink :to="item.to">
                   <component
@@ -245,11 +242,11 @@ function selectCourse(courseId: number) {
 
       <!-- 系统工具 -->
       <SidebarGroup class="p-0">
-        <SidebarGroupLabel class="px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 h-auto py-0.5">
+        <SidebarGroupLabel>
           系统工具
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <SidebarMenu class="space-y-0.5">
+          <SidebarMenu class="gap-1">
             <SidebarMenuItem
               v-for="item in secondaryItems"
               :key="item.title"
@@ -258,7 +255,6 @@ function selectCourse(courseId: number) {
                 as-child
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
-                class="h-8 rounded-lg px-2.5 text-xs font-medium transition-all duration-150 active:scale-[0.985]"
               >
                 <RouterLink :to="item.to">
                   <component
@@ -281,7 +277,6 @@ function selectCourse(courseId: number) {
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="default"
-                class="h-9 rounded-lg px-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground transition-all duration-150 active:scale-[0.985]"
               >
                 <Avatar class="size-7 rounded-full border border-border bg-muted text-muted-foreground text-[11px] font-semibold">
                   <AvatarFallback class="rounded-full">

@@ -65,7 +65,7 @@ type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 function fitGraphView(instance: Graph | null) {
   if (!instance) return
   if (typeof instance.fitView === 'function') {
-    instance.fitView({ padding: [36, 48, 36, 48] })
+    void instance.fitView()
   }
   if (typeof instance.fitCenter === 'function') {
     instance.fitCenter()
@@ -324,7 +324,7 @@ async function renderGraph() {
             labelFill: isCentralOrActive
               ? (isDarkTheme ? '#09090b' : '#ffffff')
               : (isDarkTheme ? '#fafafa' : '#09090b'),
-            labelFontSize: 13,
+            labelFontSize: graphDesign.labelSize,
             labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
             labelPlacement: 'center',
             labelOffsetY: 0,
@@ -430,8 +430,8 @@ async function renderGraph() {
             : {
               type: 'antv-dagre',
               rankdir: 'LR',
-              nodesep: 28,
-              ranksep: 90,
+              nodesep: graphDesign.dagNodeGap,
+              ranksep: graphDesign.dagRankGap,
               controlPoints: true,
               nodeSize: [120, 36],
             },
@@ -466,10 +466,6 @@ async function renderGraph() {
   }
 }
 
-function nodeColor(type: string, isDarkTheme = false) {
-  const theme = getNodeTheme(type, isDarkTheme)
-  return theme.accent
-}
 
 function edgeColor(type: string) {
   if (type === '前置关系') return '#3b82f6'
@@ -528,7 +524,7 @@ onMounted(() => {
           const width = container.value.clientWidth
           const height = container.value.clientHeight
           if (width > 0 && height > 0) {
-            graph.changeSize(width, height)
+            graph.setSize(width, height)
             fitGraphView(graph)
             return
           }

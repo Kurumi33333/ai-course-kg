@@ -38,39 +38,29 @@ watch([bottom, height], ([titleBottom, titleHeight]) => {
 </script>
 
 <template>
-  <header class="page-header page-header-system flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 md:py-6 border-b border-border/40 mb-6">
-    <div class="page-header-main flex items-center gap-3 min-w-0">
+  <header class="workspace-page-header">
+    <div class="workspace-page-heading">
       <div
         v-if="$slots.leading"
-        class="page-header-leading shrink-0"
+        class="workspace-page-leading"
       >
         <slot name="leading" />
       </div>
-      <div class="page-header-copy space-y-1 min-w-0">
-        <div
-          v-if="eyebrow"
-          class="page-header-eyebrow text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          {{ eyebrow }}
-        </div>
+      <div class="workspace-copy">
         <h1
           ref="titleElement"
-          class="page-header-title text-2xl md:text-3xl font-bold tracking-tight text-foreground"
           data-page-large-title
         >
           {{ title }}
         </h1>
-        <p
-          v-if="description"
-          class="page-header-description text-sm text-muted-foreground leading-relaxed"
-        >
+        <p v-if="description">
           {{ description }}
         </p>
       </div>
     </div>
     <div
       v-if="$slots.actions"
-      class="page-header-actions flex items-center gap-2 shrink-0 flex-wrap"
+      class="workspace-actions"
     >
       <slot name="actions" />
     </div>

@@ -21,7 +21,7 @@ vi.stubGlobal('ResizeObserver', class {
 })
 
 describe('DashboardActivityTable tabs', () => {
-  it('keeps the shadcn tabs semantics while moving one motion indicator between triggers', async () => {
+  it('keeps the shadcn tabs semantics while switching the selected panel', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -53,12 +53,10 @@ describe('DashboardActivityTable tabs', () => {
     const triggers = wrapper.findAll('[data-slot="tabs-trigger"]')
     expect(triggers).toHaveLength(2)
     expect(triggers[0].attributes('data-state')).toBe('active')
-    expect(wrapper.findAll('.dashboard-activity-tab-indicator')).toHaveLength(1)
 
     await triggers[1].trigger('mousedown', { button: 0 })
     await flushPromises()
 
-    expect(wrapper.findAll('.dashboard-activity-tab-indicator')).toHaveLength(1)
     expect(triggers[1].attributes('data-state')).toBe('active')
     expect(triggers[0].attributes('data-state')).toBe('inactive')
 
@@ -66,8 +64,8 @@ describe('DashboardActivityTable tabs', () => {
   })
 
   it.each([
-    { canReview: false, label: '查看抽取任务', target: '/courses/1/extraction' },
-    { canReview: true, label: '进入 Review', target: '/courses/1/review/7' },
+    { canReview: false, label: '查看任务', target: '/courses/1/extraction' },
+    { canReview: true, label: '进入审核', target: '/courses/1/review/7' },
   ])('routes a pending candidate action correctly when canReview=$canReview', async ({ canReview, label, target }) => {
     const router = createRouter({
       history: createMemoryHistory(),

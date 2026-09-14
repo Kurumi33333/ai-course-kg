@@ -168,88 +168,85 @@ onMounted(load)
 </script>
 
 <template>
-  
-    <MotionPage>
-      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
-        <PageHeader
-          title="工作台"
-          description="掌握课程建设进度与待处理事项"
-        />
-        <Alert
-          v-if="error"
-          variant="destructive"
-        >
-          <AlertTitle>加载 Dashboard 失败</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-4">
-            <span>{{ error }}</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              @click="load"
-            >
-              重试
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <DashboardSkeleton v-if="loading" />
-
-        <div
-          v-else-if="currentCourse"
-          class="w-full space-y-6"
-        >
-          <DashboardCourseOverview
-            :course="currentCourse"
-            :pending-candidate-count="dashboardPendingCandidateCount"
-            :recent-extraction-status="recentExtractionStatus"
-            :next-action="nextAction"
-            :export-disabled="loading"
-            @open-task="taskDialogOpen = true"
-            @export-report="exportReport"
-          />
-
-          <DashboardSectionCards
-            :items="sectionCards"
-            :extraction-status="recentExtractionStatus"
-          />
-
-          <DashboardActivityTable
-            :nodes="featuredNodes"
-            :tasks="actionableTasks"
-            :course-id="currentCourse.id"
-            :course-node-count="currentCourse.node_count"
-            :course-resource-count="currentCourse.resource_count"
-            :can-review="auth.isAdmin"
-          />
-        </div>
-
-        <Empty
-          v-else
-          class="min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-2xl p-12 text-center"
-        >
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <IconFileDescription class="size-8 text-muted-foreground" />
-            </EmptyMedia>
-            <EmptyTitle>还没有课程</EmptyTitle>
-            <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
-          </EmptyHeader>
+  <MotionPage>
+    <main class="workspace-page">
+      <PageHeader
+        title="工作台"
+      />
+      <Alert
+        v-if="error"
+        variant="destructive"
+      >
+        <AlertTitle>工作台加载失败</AlertTitle>
+        <AlertDescription class="flex items-center justify-between gap-4">
+          <span>{{ error }}</span>
           <Button
+            variant="secondary"
             size="sm"
-            class="rounded-xl shadow-xs"
-            @click="router.push('/courses')"
+            @click="load"
           >
-            进入课程管理
+            重试
           </Button>
-        </Empty>
+        </AlertDescription>
+      </Alert>
 
-        <DashboardTaskDialog
-          v-if="currentCourse"
-          v-model:open="taskDialogOpen"
-          :course-id="currentCourse.id"
-          @started="handleTaskStarted"
+      <DashboardSkeleton v-if="loading" />
+
+      <div
+        v-else-if="currentCourse"
+        class="workspace-stack"
+      >
+        <DashboardCourseOverview
+          :course="currentCourse"
+          :pending-candidate-count="dashboardPendingCandidateCount"
+          :recent-extraction-status="recentExtractionStatus"
+          :next-action="nextAction"
+          :export-disabled="loading"
+          @open-task="taskDialogOpen = true"
+          @export-report="exportReport"
         />
-      </main>
-    </MotionPage>
-  
+
+        <DashboardActivityTable
+          :nodes="featuredNodes"
+          :tasks="actionableTasks"
+          :course-id="currentCourse.id"
+          :course-node-count="currentCourse.node_count"
+          :course-resource-count="currentCourse.resource_count"
+          :can-review="auth.isAdmin"
+        />
+
+        <DashboardSectionCards
+          :items="sectionCards"
+          :extraction-status="recentExtractionStatus"
+        />
+      </div>
+
+      <Empty
+        v-else
+        class="min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-2xl p-12 text-center"
+      >
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <IconFileDescription class="size-8 text-muted-foreground" />
+          </EmptyMedia>
+          <EmptyTitle>还没有课程</EmptyTitle>
+          <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
+        </EmptyHeader>
+        <Button
+          size="sm"
+            
+          @click="router.push('/courses')"
+        >
+          进入课程管理
+        </Button>
+      </Empty>
+
+      <DashboardTaskDialog
+        v-if="currentCourse"
+        v-model:open="taskDialogOpen"
+        :course-id="currentCourse.id"
+        @started="handleTaskStarted"
+      />
+    </main>
+  </MotionPage>
 </template>

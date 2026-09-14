@@ -16,7 +16,6 @@ import ReviewTableSkeleton from '../components/review/ReviewTableSkeleton.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Button } from '../components/ui/button'
 import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from '../components/ui/dialog'
@@ -24,9 +23,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Progress } from '../components/ui/progress'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
-import { useEventListener, useMediaQuery } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import { useReviewQueue } from '../composables/useReviewQueue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import {
@@ -40,9 +38,7 @@ import {
   candidateRelationTypes as relationTypes,
   reviewStatuses as statuses,
 } from '../domain/reviewModel'
-import { responsiveAcceptanceTokens, uiConfig } from '../design/tokens'
-
-const isMobileReview = useMediaQuery(`(max-width: ${responsiveAcceptanceTokens.mobileBreakpointPx - 1}px)`)
+import { uiConfig } from '../design/tokens'
 
 const statusDescriptionMap: Record<string, string> = {
   pending: '建议先处理高置信内容，详情中可核对原文证据。',
@@ -151,19 +147,19 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
   // 'a' or 'A': quick accept candidate
   if ((event.key === 'a' || event.key === 'A') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c, 'accepted'))
-    if (candidate && canReviewCandidate(candidate, 'accepted') && busy.value !== candidate.id) {
+    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c))
+    if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
       event.preventDefault()
-      void decide(candidate, 'accepted')
+      void decide(true, candidate)
     }
   }
 
   // 'r' or 'R': quick reject candidate
   if ((event.key === 'r' || event.key === 'R') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c, 'rejected'))
-    if (candidate && canReviewCandidate(candidate, 'rejected') && busy.value !== candidate.id) {
+    const candidate = editingNode.value || editingRelation.value || rows.value.find((c) => canReviewCandidate(c))
+    if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
       event.preventDefault()
-      void decide(candidate, 'rejected')
+      void decide(false, candidate)
     }
   }
 })
@@ -221,7 +217,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
           <div class="flex-1 max-w-md flex items-center gap-3">
             <Progress
               :model-value="reviewProgress"
-              class="h-2 rounded-full bg-muted flex-1"
+              class="h-1.5 rounded-full bg-muted flex-1"
               :aria-label="`审核进度 ${reviewProgress}%`"
             />
             <span class="font-mono text-xs font-bold text-foreground shrink-0 min-w-[36px] text-right">
@@ -230,14 +226,14 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
           </div>
 
           <!-- Right: Status counters -->
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
               <span>已通过</span>
-              <strong class="font-mono font-bold text-foreground">{{ overallCounts.accepted }}</strong>
+              <strong class="font-mono font-semibold text-foreground">{{ overallCounts.accepted }}</strong>
             </div>
-            <div class="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground font-medium">
+            <div class="flex items-center gap-1.5 rounded-md border border-border/60 bg-muted/50 px-2.5 py-1 text-xs text-muted-foreground font-medium">
               <span>已拒绝</span>
-              <strong class="font-mono font-bold text-foreground">{{ overallCounts.rejected }}</strong>
+              <strong class="font-mono font-semibold text-foreground">{{ overallCounts.rejected }}</strong>
             </div>
           </div>
         </section>
@@ -485,6 +481,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                               size="sm"
                               variant="outline"
                               class="h-7.5 text-xs text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 gap-1"
+                              :aria-label="`通过 ${candidateName(candidate)}`"
                               :disabled="busy === candidate.id || !canReviewCandidate(candidate)"
                               @click.stop="decide(true, candidate)"
                             >
@@ -496,6 +493,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                               size="sm"
                               variant="outline"
                               class="h-7.5 text-xs text-destructive border-destructive/30 hover:bg-destructive/10 gap-1"
+                              :aria-label="`拒绝 ${candidateName(candidate)}`"
                               :disabled="busy === candidate.id"
                               @click.stop="decide(false, candidate)"
                             >
@@ -579,7 +577,10 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                 核对提取证据并编辑修正字段，保存后写入知识图谱。
               </DialogDescription>
             </DialogHeader>
-            <div class="mt-4">
+            <div
+              class="mt-4"
+              aria-label="候选证据与编辑"
+            >
               <ReviewDetailForm
                 :detail-open="detailOpen"
                 :editing-node="editingNode"

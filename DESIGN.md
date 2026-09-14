@@ -28,13 +28,13 @@ typography:
   largeTitle: "clamp(28px, 2.2vw, 36px)"
   compactTitle: "13px"
 rounded:
-  compact: "8px"
-  small: "10px"
-  control: "14px"
-  button: "14px"
-  panel: "19px"
-  floating: "24px"
-  large: "32px"
+  compact: "6px"
+  small: "8px"
+  control: "8px"
+  button: "8px"
+  panel: "12px"
+  floating: "16px"
+  large: "16px"
   pill: "9999px"
 breakpoints:
   mobile: "767px"
@@ -81,12 +81,12 @@ breakpoints:
 
 ## Shape and Spacing
 
-- 默认基准圆角：`--radius: 0.875rem (14px)`。
-- 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现圆润、流动且高级的现代曲率。
-- 按钮与输入控件：12px–14px（`rounded-xl` / `rounded-lg`），拥有饱满平滑的触感；
-- 普通面板与卡片：19px–20px（`rounded-2xl`）；
-- 浮层与对话框：24px–26px（`rounded-2xl` / `rounded-3xl`）；
-- 外层大容器与画布：32px（`rounded-3xl` / `rounded-4xl`）；
+- 默认基准圆角：`--radius: 0.5rem (8px)`。
+- 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现现代紧凑且高级的曲率。
+- 按钮与输入控件：8px（`rounded-md` / `rounded-lg`），对标 Linear 紧凑工具尺度；
+- 普通面板与卡片：12px（`rounded-xl`）；
+- 浮层与对话框：16px（`rounded-2xl`）；
+- 外层大容器与画布：16px–24px；
 - Badge / Tag / 头像 / 药丸按钮：`rounded-full` (9999px / `corner-shape: round`)。
 - 头像、图标指示点保持正圆。
 - 间距严格基于 4px / 8px 律动网格（4, 8, 12, 16, 20, 24, 32, 48px）。
