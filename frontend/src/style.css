@@ -307,12 +307,12 @@
   --kg-apple-radius-large: 24px;
   --kg-apple-radius-pill: 9999px;
   --kg-radius-pill: 9999px;
-  --kg-radius-sm: 10px;
-  --kg-radius-md: 10px;
-  --kg-radius-lg: 12px;
-  --kg-radius-xl: 16px;
-  --kg-radius-2xl: 20px;
-  --kg-icon-tile-radius: 10px;
+  --kg-radius-sm: var(--kg-apple-radius-compact);
+  --kg-radius-md: var(--kg-apple-radius-control);
+  --kg-radius-lg: var(--kg-apple-radius-control);
+  --kg-radius-xl: var(--kg-apple-radius-surface);
+  --kg-radius-2xl: var(--kg-apple-radius-floating);
+  --kg-icon-tile-radius: var(--kg-apple-radius-control);
   --workspace-panel-radius: var(--kg-apple-radius-surface);
   --workspace-control-radius: var(--kg-apple-radius-control);
   --dashboard-card-radius: var(--kg-apple-radius-surface);
@@ -705,9 +705,9 @@
   --kg-acceptance-sticky-shadow: var(--swiss-shadow-md);
   --kg-dashboard-course-empty-note-gap: 6px;
   --workspace-content-max: 1280px;
-  --workspace-page-padding-x: 24px;
-  --workspace-page-padding-y: 20px;
-  --workspace-page-padding-bottom: 40px;
+  --workspace-page-padding-x: 32px;
+  --workspace-page-padding-y: 16px;
+  --workspace-page-padding-bottom: 24px;
   --workspace-section-gap: 16px;
   --workspace-group-gap: 12px;
   --workspace-control-gap: 8px;
@@ -901,64 +901,64 @@
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --popover: #18181b;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
+  --background: #0e141d;
+  --foreground: #f5f7fb;
+  --card: #151c25;
+  --card-foreground: #f5f7fb;
+  --popover: #181f29;
+  --popover-foreground: #f5f7fb;
+  --primary: #f7faff;
+  --primary-foreground: #0d141e;
+  --secondary: #202b3a;
+  --secondary-foreground: #f5f7fb;
+  --muted: #111821;
+  --muted-foreground: #98a6ba;
+  --accent: #202b3a;
+  --accent-foreground: #f5f7fb;
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #d4d4d8;
+  --border: #2a3442;
+  --input: #2a3442;
+  --ring: #bdd6ff;
 
-  --sidebar: #18181b;
-  --sidebar-background: #18181b;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #18181b;
-  --sidebar-accent: #27272a;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #d4d4d8;
+  --sidebar: #0c121b;
+  --sidebar-background: #0c121b;
+  --sidebar-foreground: #f5f7fb;
+  --sidebar-primary: #f7faff;
+  --sidebar-primary-foreground: #0d141e;
+  --sidebar-accent: #202b3a;
+  --sidebar-accent-foreground: #f5f7fb;
+  --sidebar-border: #212b38;
+  --sidebar-ring: #bdd6ff;
 
   --success: #10b981;
   --warning: #f59e0b;
   --info: #3b82f6;
 
-  --chart-1: #fafafa;
-  --chart-2: #a1a1aa;
-  --chart-3: #71717a;
-  --chart-4: #3f3f46;
-  --chart-5: #27272a;
+  --chart-1: #f7faff;
+  --chart-2: #bdd6ff;
+  --chart-3: #98a6ba;
+  --chart-4: #526176;
+  --chart-5: #2a3442;
 
   /* Aliases mapped to Dark Neutral / Zinc primitives */
-  --swiss-ink: #fafafa;
-  --swiss-ink-soft: #e4e4e7;
-  --swiss-ink-muted: #a1a1aa;
-  --swiss-ink-faint: #71717a;
-  --swiss-blue: #fafafa;
-  --swiss-blue-mid: #e4e4e7;
-  --swiss-blue-light: #a1a1aa;
-  --swiss-blue-soft: #27272a;
-  --swiss-blue-wash: #18181b;
-  --swiss-blue-on: #18181b;
-  --swiss-cream: #09090b;
-  --swiss-cream-deep: #18181b;
-  --swiss-paper: #18181b;
-  --swiss-white: #18181b;
-  --swiss-sand: #27272a;
-  --swiss-sand-light: #27272a;
-  --swiss-sand-deep: #3f3f46;
+  --swiss-ink: #f5f7fb;
+  --swiss-ink-soft: #d5e4fa;
+  --swiss-ink-muted: #98a6ba;
+  --swiss-ink-faint: #8292a9;
+  --swiss-blue: #f7faff;
+  --swiss-blue-mid: #d5e4fa;
+  --swiss-blue-light: #a9bad2;
+  --swiss-blue-soft: #2a3442;
+  --swiss-blue-wash: #111821;
+  --swiss-blue-on: #0d141e;
+  --swiss-cream: #0e141d;
+  --swiss-cream-deep: #151c25;
+  --swiss-paper: #151c25;
+  --swiss-white: #151c25;
+  --swiss-sand: #2a3442;
+  --swiss-sand-light: #2a3442;
+  --swiss-sand-deep: #354256;
   --swiss-red: #ef4444;
   --swiss-red-soft: rgba(239, 68, 68, 0.15);
   --swiss-red-on: #fca5a5;
@@ -10175,9 +10175,9 @@ body::after,
   color: #ffffff;
 }
 
-/* Homepage visual parity: scoped to the real dashboard route so the other
-   workbench pages keep their existing density and business presentation. */
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+/* Global workbench visual language. Homepage composition stays route-scoped;
+   these tokens and shell surfaces are shared by every routed page. */
+.app-shell[data-dashboard-01-business] {
   --dashboard-home-background: var(--background);
   --dashboard-home-sidebar: var(--sidebar-background);
   --dashboard-home-header: var(--background);
@@ -10215,8 +10215,8 @@ body::after,
   --app-sidebar-width: var(--dashboard-home-sidebar-width);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-main,
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-shell-content {
+.app-shell[data-dashboard-01-business] .app-main,
+.app-shell[data-dashboard-01-business] .app-shell-content {
   background: var(--dashboard-home-background);
   color: var(--dashboard-home-foreground);
 }
@@ -10226,7 +10226,7 @@ body::after,
   color: var(--dashboard-home-foreground);
 }
 
-.dark .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+.dark .app-shell[data-dashboard-01-business] {
   --dashboard-home-background: #0e141d;
   --dashboard-home-sidebar: #0c121b;
   --dashboard-home-header: #121923;
@@ -10548,7 +10548,7 @@ body::after,
   color: var(--dashboard-home-foreground);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
+.app-shell[data-dashboard-01-business] .workspace-page {
   width: min(calc(100% - (var(--dashboard-home-page-inset-x) * 2)), var(--dashboard-home-content-max));
   max-width: none;
   margin-inline: auto;
@@ -11578,6 +11578,296 @@ body {
 .auth-shell [data-slot='badge'],
 .auth-shell .status-badge {
   font-size: var(--type-caption);
+}
+
+/* Global workbench surface contract. Page-specific selectors may change
+   layout, but every routed surface shares the homepage's canvas, density,
+   border, and radius language. */
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.workspace-page, .page-container) {
+  width: min(100%, var(--workspace-content-max));
+  margin-inline: auto;
+  padding: var(--workspace-page-padding-y) var(--workspace-page-padding-x) var(--workspace-page-padding-bottom);
+  background: transparent;
+  color: var(--foreground);
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page-header {
+  min-height: 0;
+  align-items: flex-start;
+  padding: 0 0 var(--workspace-group-gap);
+  border-bottom: 0;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page-heading,
+.app-shell[data-dashboard-01-business] .workspace-copy {
+  gap: var(--workspace-control-gap);
+}
+
+.app-shell[data-dashboard-01-business] .workspace-copy h1 {
+  color: var(--foreground);
+  font-size: var(--type-workspace-title);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-copy p {
+  color: var(--muted-foreground);
+  font-size: var(--type-title-sm);
+  line-height: 1.45;
+}
+
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.dashboard-header-search, .dashboard-header-search-form) {
+  width: var(--dashboard-home-search-width);
+  max-width: 100%;
+  min-width: 0;
+  height: var(--dashboard-home-search-height);
+  min-height: var(--dashboard-home-search-height);
+  padding-inline: var(--dashboard-home-search-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--workspace-control-radius);
+  background: var(--card);
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search-form {
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-control-gap);
+  overflow: hidden;
+}
+
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search-form [data-top-search-input] {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-inline-start: calc(var(--page-chrome-search-icon-size) + var(--workspace-control-gap));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--foreground);
+  font-size: var(--type-body-sm);
+  line-height: 1;
+}
+
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.dashboard-header-search:hover:not(:disabled), .dashboard-header-search-form:hover) {
+  border-color: var(--border);
+  background: var(--popover);
+}
+
+.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.dashboard-header-search:focus-visible, .dashboard-header-search-form:focus-within) {
+  border-color: var(--ring);
+  background: var(--popover);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 24%, transparent);
+}
+
+.app-shell[data-dashboard-01-business] :is(
+  .workspace-section,
+  .workspace-activity,
+  .workspace-workflow,
+  .workspace-course-card,
+  .course-feature-card,
+  .course-library-card,
+  .dashboard-data-card,
+  .resource-workspace,
+  .extraction-workspace,
+  .review-workspace,
+  .review-detail-panel,
+  .path-workspace,
+  .graph-workspace,
+  .node-panel,
+  .node-stat-card,
+  .node-learning-flow
+) {
+  border: var(--workspace-border-width) solid var(--border);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] :is(.workspace-course-card, .course-feature-card, .course-library-card) {
+  overflow: hidden;
+}
+
+.app-shell[data-dashboard-01-business] .node-learning-flow .node-learning-section {
+  border-color: var(--border);
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .node-learning-flow .node-next-section {
+  background: var(--muted);
+}
+
+/* The homepage shell is the shared application shell now. Keep the
+   homepage-only chrome composition above route-scoped, but use the same
+   sidebar geometry and interactive surfaces on every routed page. */
+.app-shell[data-dashboard-01-business] .dashboard-sidebar {
+  width: var(--dashboard-home-sidebar-width);
+  background: transparent;
+  border-color: var(--dashboard-home-border-soft);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar [data-sidebar="sidebar"] {
+  background: var(--dashboard-home-sidebar);
+  color: var(--dashboard-home-foreground);
+}
+
+.app-shell[data-dashboard-01-business] .app-sidebar-header {
+  padding: 20px 16px 16px;
+  gap: 24px;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-brand {
+  gap: 12px;
+  padding-inline: 6px;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--dashboard-home-control-radius);
+  background: var(--dashboard-home-primary);
+  color: #24569d;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-brand-copy span:first-child {
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-body);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-brand-copy span:last-child {
+  margin-top: 2px;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-switcher {
+  padding-top: 0;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger {
+  min-height: 56px;
+  height: 56px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--dashboard-home-control-radius);
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger:hover {
+  background: var(--dashboard-home-surface-soft);
+}
+
+.app-shell[data-dashboard-01-business] :is(.dashboard-nav-item, .dashboard-account-trigger) {
+  min-height: var(--dashboard-home-sidebar-nav-height);
+  height: var(--dashboard-home-sidebar-nav-height);
+  border-radius: var(--dashboard-home-control-radius);
+  padding-inline: 14px;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-body);
+}
+
+.app-shell[data-dashboard-01-business] :is(.dashboard-nav-item:hover, .dashboard-account-trigger:hover) {
+  color: var(--dashboard-home-foreground);
+  background: var(--dashboard-home-surface-soft);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-nav-item[data-active="true"] {
+  position: relative;
+  color: var(--dashboard-home-foreground);
+  background: var(--dashboard-home-surface-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dashboard-home-accent) 8%, transparent);
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-nav-item[data-active="true"]::before {
+  position: absolute;
+  inset-block: 8px;
+  left: 0;
+  width: 2px;
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--dashboard-home-accent);
+  content: '';
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-sidebar-footer {
+  padding: 12px 16px 16px;
+  border-color: var(--dashboard-home-border-soft);
+}
+
+.app-shell[data-dashboard-01-business] :is(.dashboard-header-actions, .workspace-chrome-actions) {
+  gap: 16px;
+}
+
+.app-shell[data-dashboard-01-business] :is(.dashboard-theme-toggle, .page-chrome-avatar) {
+  width: 40px;
+  height: 40px;
+}
+
+.app-shell[data-dashboard-01-business] .page-chrome-avatar {
+  border-color: transparent;
+  background: var(--dashboard-home-surface-soft);
+  color: var(--dashboard-home-foreground);
+}
+
+.app-shell[data-dashboard-01-business] :is(.workspace-metrics, .dashboard-course-metrics) {
+  border-color: var(--border);
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] :is(.workspace-metrics > div + div, .dashboard-course-metric + .dashboard-course-metric) {
+  border-color: var(--border);
+}
+
+.app-shell[data-dashboard-01-business] :is(.workspace-resource-row, .resource-row, .extraction-task-row, .review-row, .users-row, .node-resource-row) {
+  border-color: var(--border);
+}
+
+.auth-shell {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.auth-stage {
+  border-color: var(--border);
+  border-radius: var(--kg-apple-radius-floating);
+  background: var(--card);
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.workspace-page, .page-container) {
+    padding: var(--workspace-page-padding-y) var(--workspace-page-padding-x) var(--workspace-page-padding-bottom);
+  }
+
+  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search-form {
+    width: var(--page-chrome-search-expanded-width-mobile);
+    max-width: var(--page-chrome-search-expanded-width-mobile);
+  }
+
+  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search {
+    width: var(--dashboard-home-search-height);
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search > :is(span, kbd) {
+    display: none;
+  }
+
+  .app-shell[data-dashboard-01-business] .workspace-copy h1 {
+    font-size: var(--type-heading);
+  }
+
+  .app-shell[data-dashboard-01-business] .workspace-copy p {
+    font-size: var(--type-body);
+  }
+
+  .app-shell[data-dashboard-01-business] :is(.dashboard-header-actions, .workspace-chrome-actions) {
+    gap: var(--workspace-control-gap);
+  }
 }
 
 /* Clip-path fallbacks also clip box-shadow rings; keep keyboard focus visible. */

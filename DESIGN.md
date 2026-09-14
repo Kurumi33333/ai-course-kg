@@ -37,13 +37,13 @@ typography:
   pageTitle: "36px"
   workspaceTitle: "40px"
 rounded:
-  compact: "6px"
-  small: "8px"
+  compact: "8px"
+  small: "10px"
   control: "12px"
   button: "12px"
-  panel: "12px"
-  floating: "16px"
-  large: "20px"
+  panel: "16px"
+  floating: "20px"
+  large: "24px"
   pill: "9999px"
 breakpoints:
   mobile: "767px"
@@ -58,7 +58,7 @@ breakpoints:
 
 系统全面收口至 shadcn-vue 官方默认黑白（Neutral / Zinc）设计体系。以纯白 `#ffffff` 与近黑 `#09090b` 为基调，搭配 Zinc 灰阶 (`#fafafa`, `#f4f4f5`, `#e4e4e7`, `#71717a`, `#18181b`) 构建层级。材质由实色中性表面、细腻 1px 边框（`#e4e4e7`）和克制轻微阴影（`shadow-xs` / `shadow-sm`）表达，彻底移除高饱和度彩晕、重度玻璃拟态及无意义装饰渐变。
 
-当前以 Light 模式为主体系，设计令牌已完全对齐标准 CSS 变量标准规范。
+Light / Dark 双模式共享同一套工作台结构、密度、字体与圆角 Token；首页先行收敛的视觉语言现已作为全局基础。
 
 ## Product Rules
 
@@ -90,7 +90,7 @@ breakpoints:
 
 ## Shape and Spacing
 
-- 默认基准圆角：`--radius: 10px`。
+- 默认基准圆角：控件 12px、面板 16px、浮层 20px、外层工作区 24px。
 - 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现现代紧凑且高级的曲率。
 - 紧凑标签与小型图标容器：8px；
 - 按钮、输入框与选择器：12px（统一共享控件 Token，并由原生或 `figma-squircle` 降级实现连续圆角）；
