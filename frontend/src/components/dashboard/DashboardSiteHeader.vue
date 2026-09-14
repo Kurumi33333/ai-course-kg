@@ -120,7 +120,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </Button>
       <form
         v-else-if="!props.hideTopSearch"
-        class="dashboard-header-search-form page-chrome-search-form relative flex items-center w-full max-w-xs sm:max-w-sm"
+        class="dashboard-header-search-form page-chrome-search-form relative"
         role="search"
         @submit.prevent="submitSearch"
       >
@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <Input
           v-model="searchQuery"
           data-top-search-input
-          class="page-chrome-search-input pl-9 pr-8 h-8 text-xs rounded-[var(--kg-apple-radius-control)] border-border bg-background shadow-xs focus-visible:ring-1 focus-visible:ring-ring"
+          class="page-chrome-search-input"
           type="search"
           autocomplete="off"
           aria-label="输入搜索内容"
