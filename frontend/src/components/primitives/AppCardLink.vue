@@ -23,6 +23,7 @@ const reducedMotion = useReducedMotion()
     <RouterLink
       v-smooth-corner
       class="app-card-link"
+      data-slot="app-card-link"
       :to="to"
       :aria-label="label"
     >

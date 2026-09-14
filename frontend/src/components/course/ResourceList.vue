@@ -55,7 +55,7 @@ function resourceAction(fileType: string) {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div>
     <article
       v-for="resource in resources"
       :key="resource.id"

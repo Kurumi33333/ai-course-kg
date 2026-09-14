@@ -6,7 +6,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
 <template>
   <div
     v-smooth-corner
-    class="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xs select-none"
+    class="flex h-full flex-col justify-between overflow-hidden rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card shadow-2xs select-none"
     aria-hidden="true"
   >
     <!-- Media Cover Skeleton (16:9 100% match) -->
@@ -19,7 +19,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
     </div>
 
     <!-- Card Body Skeleton (p-5 space-y-4 100% match) -->
-    <div class="flex flex-1 flex-col justify-between p-5 space-y-4">
+    <div class="flex flex-1 flex-col justify-between p-4 space-y-4">
       <div class="space-y-2">
         <Skeleton class="h-3 w-24 rounded-md" />
         <Skeleton class="h-6 w-3/5 rounded-lg" />

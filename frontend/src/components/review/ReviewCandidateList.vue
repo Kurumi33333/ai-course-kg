@@ -18,6 +18,7 @@ const props = defineProps<{
   status: ReviewStatus
   busy: number | null
   resourceMap: Map<number, string>
+  selectedIndex?: number
 }>()
 
 const emit = defineEmits<{
@@ -32,9 +33,14 @@ const emit = defineEmits<{
     aria-label="候选审核列表"
   >
     <li
-      v-for="candidate in props.rows"
+      v-for="(candidate, index) in props.rows"
       :key="candidate.id"
-      class="rounded-xl border border-border/70 bg-card p-4 shadow-2xs space-y-3"
+      :aria-selected="props.selectedIndex === index"
+      :data-keyboard-selected="props.selectedIndex === index ? 'true' : undefined"
+      :class="[
+        'rounded-[var(--kg-apple-radius-surface)] border border-border/70 bg-card p-4 shadow-2xs space-y-3',
+        props.selectedIndex === index ? 'bg-muted/70 ring-2 ring-ring/30' : '',
+      ]"
     >
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1 space-y-1">
@@ -114,4 +120,3 @@ const emit = defineEmits<{
     </li>
   </ul>
 </template>
-

@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
   IconArrowUpRight,
+  IconClipboard,
+  IconFileDescription,
 } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -12,15 +14,19 @@ import type { ExtractionTask, GraphNode } from '../../types'
 import { Badge } from '@/components/ui/badge'
 import EmptyState from '../primitives/EmptyState.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
+import { useListKeyboardNavigation } from '../../composables/useListKeyboardNavigation'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   nodes: GraphNode[]
   tasks: ExtractionTask[]
   courseId: number
   courseNodeCount: number
   courseResourceCount: number
   canReview: boolean
-}>()
+  variant?: 'tabs' | 'sidebar'
+}>(), {
+  variant: 'tabs',
+})
 
 const router = useRouter()
 const activeTab = ref<'nodes' | 'tasks'>('nodes')
@@ -63,6 +69,18 @@ const nodeEmptyLink = computed(() => props.courseNodeCount > 0
   : props.courseResourceCount > 0
     ? `/courses/${props.courseId}/extraction`
     : `/courses/${props.courseId}/resources`)
+const hasRecentActivity = computed(() => props.nodes.length > 0 || props.tasks.length > 0)
+
+const activeItems = computed(() => activeTab.value === 'nodes' ? props.nodes : props.tasks)
+const { selectedIndex, reset } = useListKeyboardNavigation({
+  itemCount: computed(() => activeItems.value.length),
+  enabled: computed(() => activeItems.value.length > 0),
+  onOpen(index) {
+    const item = activeItems.value[index]
+    if (!item) return
+    go(activeTab.value === 'nodes' ? `/nodes/${(item as GraphNode).node_id}` : taskAction(item as ExtractionTask))
+  },
+})
 
 watch(
   () => [props.tasks.length, props.nodes.length],
@@ -71,6 +89,7 @@ watch(
   },
   { immediate: true },
 )
+watch(activeTab, () => reset())
 
 function go(path: string) {
   void router.push(path)
@@ -98,6 +117,116 @@ function taskAction(task: ExtractionTask) {
 
 <template>
   <section
+    v-if="props.variant === 'sidebar'"
+    class="dashboard-home-side"
+    aria-label="课程待办与最近动态"
+  >
+    <article class="dashboard-home-side-card">
+      <header class="dashboard-home-side-heading">
+        <h2>待处理任务</h2>
+        <RouterLink
+          v-if="props.tasks.length"
+          class="dashboard-home-side-link"
+          :to="`/courses/${props.courseId}/extraction`"
+        >
+          查看全部<IconArrowUpRight aria-hidden="true" />
+        </RouterLink>
+      </header>
+      <div
+        v-if="props.tasks.length"
+        class="dashboard-home-side-list"
+      >
+        <RouterLink
+          v-for="task in props.tasks.slice(0, 3)"
+          :key="task.id"
+          class="dashboard-home-side-row"
+          :to="taskAction(task)"
+        >
+          <span class="dashboard-home-side-row-icon"><IconClipboard aria-hidden="true" /></span>
+          <span class="dashboard-home-side-row-copy">
+            <strong>抽取任务 #{{ task.id }}</strong>
+            <small>{{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系</small>
+          </span>
+          <StatusBadge
+            :value="taskStatus(task)"
+            :tone="taskStatus(task) === '待审核' ? 'warning' : task.status === 'failed' ? 'danger' : task.status === 'running' ? 'info' : 'muted'"
+          />
+        </RouterLink>
+      </div>
+      <div
+        v-else
+        class="dashboard-home-side-empty"
+      >
+        <IconClipboard aria-hidden="true" />
+        <strong>暂无待处理任务</strong>
+        <p>上传第一份课程资料，这里将显示待审核的抽取结果。</p>
+      </div>
+    </article>
+
+    <article class="dashboard-home-side-card">
+      <header class="dashboard-home-side-heading">
+        <h2>最近动态</h2>
+        <RouterLink
+          v-if="hasRecentActivity"
+          class="dashboard-home-side-link"
+          :to="`/courses/${props.courseId}/graph`"
+        >
+          查看全部<IconArrowUpRight aria-hidden="true" />
+        </RouterLink>
+      </header>
+      <div
+        v-if="hasRecentActivity"
+        class="dashboard-home-side-list"
+      >
+        <RouterLink
+          v-for="node in props.nodes.slice(0, 2)"
+          :key="`node-${node.id}`"
+          class="dashboard-home-side-row"
+          :to="`/nodes/${node.node_id}`"
+        >
+          <span class="dashboard-home-side-row-icon">
+            <IconFileDescription aria-hidden="true" />
+          </span>
+          <span class="dashboard-home-side-row-copy">
+            <strong>{{ node.label }}</strong>
+            <small>{{ node.chapter || '知识图谱节点' }}</small>
+          </span>
+          <IconArrowUpRight
+            class="dashboard-home-side-row-arrow"
+            aria-hidden="true"
+          />
+        </RouterLink>
+        <RouterLink
+          v-for="task in props.tasks.slice(0, 1)"
+          :key="`task-${task.id}`"
+          class="dashboard-home-side-row"
+          :to="taskAction(task)"
+        >
+          <span class="dashboard-home-side-row-icon">
+            <IconClipboard aria-hidden="true" />
+          </span>
+          <span class="dashboard-home-side-row-copy">
+            <strong>抽取任务 #{{ task.id }}</strong>
+            <small>{{ taskStatus(task) }}</small>
+          </span>
+          <IconArrowUpRight
+            class="dashboard-home-side-row-arrow"
+            aria-hidden="true"
+          />
+        </RouterLink>
+      </div>
+      <div
+        v-else
+        class="dashboard-home-side-empty"
+      >
+        <IconFileDescription aria-hidden="true" />
+        <strong>暂无动态</strong>
+        <p>课程资源上传、知识抽取与审核的记录将显示在这里。</p>
+      </div>
+    </article>
+  </section>
+  <section
+    v-else
     class="workspace-activity"
     aria-label="课程动态与知识库"
   >
@@ -131,7 +260,10 @@ function taskAction(task: ExtractionTask) {
         </Button>
       </div>
       <TabsContent value="nodes">
-        <Table v-if="props.nodes.length">
+        <Table
+          v-if="props.nodes.length"
+          class="workspace-data-table"
+        >
           <TableHeader>
             <TableRow>
               <TableHead>知识点</TableHead><TableHead>所属章节</TableHead><TableHead>类型</TableHead><TableHead class="text-right">
@@ -141,8 +273,12 @@ function taskAction(task: ExtractionTask) {
           </TableHeader>
           <TableBody>
             <TableRow
-              v-for="node in props.nodes"
+              v-for="(node, index) in props.nodes"
               :key="node.id"
+              :aria-selected="selectedIndex === index"
+              :data-keyboard-selected="selectedIndex === index ? 'true' : undefined"
+              :tabindex="selectedIndex === index ? 0 : -1"
+              :class="selectedIndex === index ? 'bg-muted/70' : undefined"
             >
               <TableCell>
                 <RouterLink
@@ -189,7 +325,10 @@ function taskAction(task: ExtractionTask) {
         </EmptyState>
       </TabsContent>
       <TabsContent value="tasks">
-        <Table v-if="props.tasks.length">
+        <Table
+          v-if="props.tasks.length"
+          class="workspace-data-table"
+        >
           <TableHeader>
             <TableRow>
               <TableHead>任务</TableHead><TableHead>模式</TableHead><TableHead>状态</TableHead><TableHead>候选内容</TableHead><TableHead class="text-right">
@@ -199,8 +338,12 @@ function taskAction(task: ExtractionTask) {
           </TableHeader>
           <TableBody>
             <TableRow
-              v-for="task in props.tasks"
+              v-for="(task, index) in props.tasks"
               :key="task.id"
+              :aria-selected="selectedIndex === index"
+              :data-keyboard-selected="selectedIndex === index ? 'true' : undefined"
+              :tabindex="selectedIndex === index ? 0 : -1"
+              :class="selectedIndex === index ? 'bg-muted/70' : undefined"
             >
               <TableCell>抽取任务 #{{ task.id }}</TableCell><TableCell>{{ task.mode }}</TableCell>
               <TableCell>

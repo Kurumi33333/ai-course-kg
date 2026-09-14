@@ -74,7 +74,7 @@ function initials(username: string) {
         <Button
           size="sm"
           variant="secondary"
-          class="rounded-lg h-8 text-xs gap-1.5"
+          class="text-xs gap-1.5"
           :disabled="user.id === props.currentUserId"
           @click="emit('role', user)"
         >
@@ -91,7 +91,7 @@ function initials(username: string) {
         <Button
           size="sm"
           :variant="user.is_active ? 'destructive' : 'outline'"
-          class="rounded-lg h-8 text-xs gap-1.5"
+          class="text-xs gap-1.5"
           :disabled="user.id === props.currentUserId"
           @click="emit('status', user)"
         >

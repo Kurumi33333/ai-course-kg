@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
         </section>
 
         <!-- 2-Column Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <!-- Left: Path Steps Timeline (7 or 8 cols) -->
           <section
             v-smooth-corner
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
                       step.node_id === targetNode?.node_id
                         ? 'bg-amber-500 ring-2 ring-amber-500/30 animate-pulse'
                         : index === 0
-                          ? 'bg-indigo-500 ring-2 ring-indigo-500/30'
+                          ? 'bg-foreground ring-2 ring-foreground/30'
                           : 'bg-muted-foreground/60'
                     ]"
                   />
@@ -361,17 +361,17 @@ onBeforeUnmount(() => {
                 <AppCardLink
                   :to="`/nodes/${step.node_id}`"
                   :label="`学习第 ${index + 1} 步：${step.label}`"
-                  class="flex items-start gap-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-xs group-hover:bg-muted/15"
+                  class="flex items-start gap-3.5 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-xs group-hover:bg-muted/15"
                   :class="{ 'ring-1 ring-amber-500/30 border-amber-500/40 bg-amber-500/5': step.node_id === targetNode?.node_id }"
                 >
                   <!-- Index Number Pill -->
                   <div
-                    class="flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold transition-colors mt-0.5"
+                    class="flex size-7 shrink-0 items-center justify-center rounded-[var(--kg-apple-radius-control)] font-mono text-xs font-bold transition-colors mt-0.5"
                     :class="[
                       step.node_id === targetNode?.node_id
                         ? 'bg-amber-500 text-black shadow-xs font-bold'
                         : index === 0
-                          ? 'bg-indigo-500 text-white shadow-xs font-bold'
+                          ? 'bg-foreground text-background shadow-xs font-bold'
                           : 'bg-muted text-muted-foreground border border-border/60',
                     ]"
                   >
@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
               class="workspace-section space-y-3.5"
             >
               <div class="flex items-center gap-3">
-                <div class="flex size-9 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground">
+                <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-foreground">
                   <IconNetwork class="size-4.5" />
                 </div>
                 <div>
@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
                 <li
                   v-for="prerequisite in prerequisiteNodes"
                   :key="prerequisite.node_id"
-                  class="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 p-2.5 text-xs"
+                  class="flex items-center gap-2.5 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/30 p-2.5 text-xs"
                 >
                   <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div class="min-w-0 flex-1">
@@ -450,7 +450,7 @@ onBeforeUnmount(() => {
 
               <p
                 v-else
-                class="text-xs text-muted-foreground p-3 rounded-xl border border-dashed border-border/60 bg-muted/20 text-center"
+                class="text-xs text-muted-foreground p-3 rounded-[var(--kg-apple-radius-control)] border border-dashed border-border/60 bg-muted/20 text-center"
               >
                 无需先修，可直接开始。
               </p>
@@ -472,7 +472,7 @@ onBeforeUnmount(() => {
               class="workspace-section space-y-4"
             >
               <div class="flex items-center gap-3">
-                <div class="flex size-9 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground">
+                <div class="flex size-9 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-foreground">
                   <IconTarget class="size-4.5" />
                 </div>
                 <div class="min-w-0 flex-1">
@@ -485,7 +485,7 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
-              <dl class="rounded-xl border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
+              <dl class="rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
                 <div class="flex justify-between">
                   <dt class="text-muted-foreground">
                     知识类型
@@ -504,7 +504,7 @@ onBeforeUnmount(() => {
                 </div>
               </dl>
 
-              <div class="flex items-start gap-2.5 p-3 rounded-xl border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
+              <div class="flex items-start gap-2.5 p-3 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
                 <IconBulb class="size-4 text-foreground shrink-0 mt-0.5" />
                 <p class="text-[11px]">
                   路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。

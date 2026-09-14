@@ -90,7 +90,7 @@ const relationEvidence = computed({
       v-if="!props.detailOpen"
       class="flex flex-col items-center justify-center py-20 px-4 text-center my-auto space-y-3"
     >
-      <div class="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
+      <div class="flex size-12 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
         <IconFileDescription class="size-6" />
       </div>
       <div class="space-y-1">
@@ -179,8 +179,8 @@ const relationEvidence = computed({
             </FieldLabel>
             <AppSelectControl
               id="review-node-type"
-              aria-label="类型"
               v-model="nodeType"
+              aria-label="类型"
               :options="props.nodeTypes.map(value => ({ value, label: value }))"
             />
           </Field>
@@ -330,8 +330,8 @@ const relationEvidence = computed({
             </FieldLabel>
             <AppSelectControl
               id="review-relation-type"
-              aria-label="关系类型"
               v-model="relationType"
+              aria-label="关系类型"
               :options="props.relationTypes.map(value => ({ value, label: value }))"
             />
           </Field>

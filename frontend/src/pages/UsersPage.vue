@@ -19,6 +19,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import UserTableSkeleton from '../components/users/UserTableSkeleton.vue'
 import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { withMinDelay } from '../lib/utils'
@@ -147,12 +148,12 @@ onMounted(load)
 
       <template v-else>
         <!-- Metric Stat Cards Grid -->
-        <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="users-summary-strip w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div
             v-smooth-corner
             class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+            <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
               <IconUsers class="size-5" />
             </div>
             <div class="min-w-0">
@@ -165,7 +166,7 @@ onMounted(load)
             v-smooth-corner
             class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
+            <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
               <IconShieldCheck class="size-5" />
             </div>
             <div class="min-w-0">
@@ -178,7 +179,7 @@ onMounted(load)
             v-smooth-corner
             class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
           >
-            <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
               <IconCheck class="size-5" />
             </div>
             <div class="min-w-0">
@@ -213,12 +214,12 @@ onMounted(load)
             <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
               <div class="relative flex items-center min-w-[200px] sm:w-64">
                 <IconSearch class="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
-                <input
+                <Input
                   v-model="filterQuery"
                   aria-label="搜索用户"
                   placeholder="搜索用户名或邮箱..."
-                  class="w-full h-9 pl-9 pr-3 text-xs bg-muted/40 rounded-xl border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
-                >
+                  class="w-full h-8 pl-9 pr-3 text-xs bg-muted/40 rounded-[var(--kg-apple-radius-control)] border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
+                />
               </div>
 
               <Select v-model="filterRole">
@@ -246,7 +247,7 @@ onMounted(load)
 
           <!-- Desktop Table -->
           <div class="overflow-x-auto">
-            <Table class="w-full text-xs">
+            <Table class="users-data-table w-full text-xs">
               <TableHeader>
                 <TableRow class="border-b border-border/60 hover:bg-transparent bg-muted/20">
                   <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
@@ -273,9 +274,9 @@ onMounted(load)
                   class="border-b border-border/40 hover:bg-muted/30 transition-colors"
                 >
                   <!-- Column: User Avatar & Info -->
-                  <TableCell class="py-3 px-4">
+                  <TableCell class="py-2 px-3">
                     <div class="flex items-center gap-3">
-                      <div class="flex size-9 items-center justify-center rounded-xl bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
+                      <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
                         {{ initials(user.username) }}
                       </div>
                       <div class="min-w-0 space-y-0.5">
@@ -294,12 +295,12 @@ onMounted(load)
                   </TableCell>
 
                   <!-- Column: Date -->
-                  <TableCell class="py-3 px-4 font-mono text-muted-foreground">
+                  <TableCell class="py-2 px-3 font-mono text-muted-foreground">
                     <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
                   </TableCell>
 
                   <!-- Column: Status -->
-                  <TableCell class="py-3 px-4">
+                  <TableCell class="py-2 px-3">
                     <StatusBadge
                       :value="user.is_active ? '启用' : '停用'"
                       :tone="user.is_active ? 'success' : 'danger'"
@@ -307,7 +308,7 @@ onMounted(load)
                   </TableCell>
 
                   <!-- Column: Role -->
-                  <TableCell class="py-3 px-4">
+                  <TableCell class="py-2 px-3">
                     <StatusBadge
                       :value="user.role === 'admin' ? '管理员' : '学习者'"
                       :tone="user.role === 'admin' ? 'info' : 'muted'"
@@ -315,7 +316,7 @@ onMounted(load)
                   </TableCell>
 
                   <!-- Column: Actions -->
-                  <TableCell class="py-3 px-4 text-right">
+                  <TableCell class="py-2 px-3 text-right">
                     <div class="flex items-center justify-end gap-1.5">
                       <!-- Role Change Action -->
                       <div class="users-role-action inline-flex">
@@ -407,7 +408,7 @@ onMounted(load)
       >
         <SheetContent
           side="right"
-          class="w-full sm:max-w-md p-6 space-y-6"
+          class="w-full sm:max-w-md p-4 space-y-4"
         >
           <SheetHeader class="space-y-1 text-left">
             <SheetTitle class="text-base font-bold text-foreground">
@@ -419,8 +420,8 @@ onMounted(load)
           </SheetHeader>
 
           <div class="space-y-5 text-xs">
-            <div class="flex items-center gap-3 p-3.5 rounded-xl border border-border/60 bg-muted/40">
-              <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0">
+            <div class="flex items-center gap-3 p-3.5 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40">
+              <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-primary text-primary-foreground shrink-0">
                 <IconShield
                   v-if="pendingAction === 'role'"
                   class="size-5"
@@ -446,7 +447,7 @@ onMounted(load)
 
             <dl
               v-if="pendingUser"
-              class="divide-y divide-border/50 rounded-xl border border-border/60 bg-card p-3"
+              class="divide-y divide-border/50 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-card p-3"
             >
               <div class="flex items-center justify-between py-2">
                 <dt class="text-muted-foreground">

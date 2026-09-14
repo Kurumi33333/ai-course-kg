@@ -172,6 +172,7 @@ onMounted(load)
     <main class="workspace-page">
       <PageHeader
         title="工作台"
+        description="管理课程资源，构建知识图谱，探索课程的知识结构。"
       />
       <Alert
         v-if="error"
@@ -194,7 +195,7 @@ onMounted(load)
 
       <div
         v-else-if="currentCourse"
-        class="workspace-stack"
+        class="dashboard-home-content"
       >
         <DashboardCourseOverview
           :course="currentCourse"
@@ -206,24 +207,40 @@ onMounted(load)
           @export-report="exportReport"
         />
 
-        <DashboardActivityTable
-          :nodes="featuredNodes"
-          :tasks="actionableTasks"
-          :course-id="currentCourse.id"
-          :course-node-count="currentCourse.node_count"
-          :course-resource-count="currentCourse.resource_count"
-          :can-review="auth.isAdmin"
-        />
+        <div class="dashboard-home-grid">
+          <DashboardSectionCards
+            :items="sectionCards"
+            :extraction-status="recentExtractionStatus"
+            :next-action="nextAction"
+            :course-id="currentCourse.id"
+            @open-task="taskDialogOpen = true"
+          />
 
-        <DashboardSectionCards
-          :items="sectionCards"
-          :extraction-status="recentExtractionStatus"
-        />
+          <DashboardActivityTable
+            variant="sidebar"
+            :nodes="featuredNodes"
+            :tasks="actionableTasks"
+            :course-id="currentCourse.id"
+            :course-node-count="currentCourse.node_count"
+            :course-resource-count="currentCourse.resource_count"
+            :can-review="auth.isAdmin"
+          />
+        </div>
+
+        <footer class="dashboard-home-footer">
+          <span>课程知识图谱系统</span>
+          <span>Course Graph Studio</span>
+          <span
+            class="dashboard-home-footer-rule"
+            aria-hidden="true"
+          />
+          <span>让知识在结构中生长</span>
+        </footer>
       </div>
 
       <Empty
         v-else
-        class="min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-2xl p-12 text-center"
+        class="dashboard-home-empty min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-[var(--kg-apple-radius-surface)] p-12 text-center"
       >
         <EmptyHeader>
           <EmptyMedia variant="icon">

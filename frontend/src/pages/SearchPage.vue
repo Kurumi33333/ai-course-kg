@@ -80,12 +80,12 @@ async function handleCourseScope(value: unknown) {
       <!-- Spotlight Command Search Bar -->
       <form
         v-smooth-corner
-        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl border border-border/80 bg-card shadow-xs transition-all focus-within:ring-2 focus-within:ring-ring/20 focus-within:border-foreground/40"
+        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-[var(--kg-apple-radius-floating)] border border-border/80 bg-card shadow-xs transition-all focus-within:ring-2 focus-within:ring-ring/20 focus-within:border-foreground/40"
         role="search"
         @submit.prevent="search"
       >
         <!-- Course Selector Badge/Pill -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border/60 bg-muted/40 shrink-0 text-xs">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-[var(--kg-apple-radius-pill)] border border-border/60 bg-muted/40 shrink-0 text-xs">
           <IconBook class="size-4 text-muted-foreground shrink-0" />
           <span class="text-muted-foreground font-medium shrink-0">课程:</span>
           <Select
@@ -216,7 +216,7 @@ async function handleCourseScope(value: unknown) {
         v-smooth-corner
         class="workspace-section flex flex-col items-center justify-center py-20 px-4 text-center space-y-4"
       >
-        <div class="flex size-14 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
+        <div class="flex size-14 items-center justify-center rounded-[var(--kg-apple-radius-floating)] border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
           <IconSearch class="size-7" />
         </div>
 
@@ -280,7 +280,7 @@ async function handleCourseScope(value: unknown) {
         </Tabs>
 
         <!-- 2-Column Search Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <!-- Left: Result List (7 cols) -->
           <section
             v-smooth-corner
@@ -309,7 +309,7 @@ async function handleCourseScope(value: unknown) {
                 :to="`/nodes/${item.node_id}`"
                 :label="`查看知识点：${item.name}`"
               >
-                <article class="flex flex-col rounded-xl border border-border/70 bg-card p-4 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs group-hover:bg-muted/20 space-y-2">
+                <article class="flex flex-col border-b border-border/70 py-3 transition-colors duration-150 group-hover:bg-muted/20 space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <span class="text-[10px] font-mono text-muted-foreground block truncate">
@@ -358,7 +358,7 @@ async function handleCourseScope(value: unknown) {
               </span>
             </div>
 
-            <div class="rounded-xl border border-border/60 overflow-hidden bg-muted/20">
+            <div class="rounded-[var(--kg-apple-radius-floating)] border border-border/60 overflow-hidden bg-muted/20">
               <KnowledgeGraph
                 v-if="miniGraph.nodes.length"
                 :nodes="miniGraph.nodes"

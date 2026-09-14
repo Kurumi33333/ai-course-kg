@@ -408,7 +408,7 @@ onUnmounted(() => {
         :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
       >
         <template #leading>
-          <div class="size-12 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted shadow-2xs">
+          <div class="size-12 shrink-0 overflow-hidden rounded-[var(--kg-apple-radius-control)] border border-border/80 bg-muted shadow-2xs">
             <CourseCover
               v-if="pageCourse"
               class="size-full object-cover"

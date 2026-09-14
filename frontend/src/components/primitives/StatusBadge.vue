@@ -44,6 +44,7 @@ const variant = computed(() => {
 <template>
   <Badge
     :variant="variant"
+    data-slot="status-badge"
     :data-tone="resolvedTone"
   >
     {{ displayValue }}
