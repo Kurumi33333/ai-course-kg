@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   description: '',
   icon: 'search',
+  class: undefined,
 })
 </script>
 

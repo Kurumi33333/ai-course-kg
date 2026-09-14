@@ -200,33 +200,33 @@ onBeforeUnmount(() => {
       <!-- Loading Skeleton State (1:1 Companion with loaded view) -->
       <div
         v-if="loading"
-        class="w-full space-y-6 select-none"
+        class="w-full space-y-4 select-none"
         aria-label="加载课程列表"
         aria-live="polite"
         aria-busy="true"
       >
         <!-- Stats skeleton (1:1 with loaded stats strip) -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div class="workspace-metrics grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <div
             v-for="i in 4"
             :key="i"
             v-smooth-corner
-            class="flex items-center justify-between gap-3.5 rounded-xl border border-border/80 bg-card p-4 shadow-2xs"
+            class="flex items-center justify-between gap-3.5 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-3 shadow-2xs"
           >
             <div class="space-y-2 flex-1 min-w-0">
               <Skeleton class="h-3.5 w-16 rounded-md" />
               <Skeleton class="h-7 w-12 rounded-md" />
             </div>
-            <Skeleton class="size-10 rounded-xl shrink-0" />
+            <Skeleton class="size-8 rounded-[var(--kg-apple-radius-control)] shrink-0" />
           </div>
         </div>
 
         <!-- Controls & Filter Toolbar skeleton -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-1">
-          <Skeleton class="h-9 w-full max-w-sm rounded-lg" />
+          <Skeleton class="h-8 w-full max-w-sm rounded-[var(--kg-apple-radius-control)]" />
           <div class="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
-            <Skeleton class="h-9 w-32 rounded-lg" />
-            <Skeleton class="h-9 w-24 rounded-lg" />
+            <Skeleton class="h-8 w-32 rounded-[var(--kg-apple-radius-control)]" />
+            <Skeleton class="h-8 w-24 rounded-[var(--kg-apple-radius-control)]" />
           </div>
         </div>
 
@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
                   id="course-management-search"
                   v-model="search"
                   type="search"
-                  class="h-9 pl-9 pr-3 rounded-lg border-border/80 bg-background text-xs shadow-2xs hover:border-border transition-colors placeholder:text-muted-foreground/60"
+                  class="h-8 pl-9 pr-3 rounded-[var(--kg-apple-radius-control)] border-border/80 bg-background text-xs shadow-2xs hover:border-border transition-colors placeholder:text-muted-foreground/60"
                   placeholder="搜索课程名称或代码..."
                 />
               </div>
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
         <!-- Pagination Footer -->
         <nav
           v-if="pageCount > 1"
-          class="flex items-center justify-between rounded-xl border border-border/80 bg-card px-4 py-3 shadow-xs text-xs"
+          class="flex items-center justify-between rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card px-4 py-3 shadow-xs text-xs"
           aria-label="课程分页"
         >
           <span class="text-muted-foreground font-medium">第 {{ page }} / {{ pageCount }} 页，共 {{ pageTotal }} 门课程</span>
@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
     >
       <SheetContent
         side="right"
-        class="w-full sm:max-w-md border-l border-border bg-card p-6"
+        class="w-full sm:max-w-md border-l border-border bg-card p-4"
       >
         <SheetHeader class="space-y-1 text-left">
           <SheetTitle class="text-lg font-bold text-foreground">
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
                 <Input
                   id="course-name"
                   v-model="name"
-                  class="rounded-xl border-border text-xs"
+                  class="rounded-[var(--kg-apple-radius-control)] border-border text-xs"
                   placeholder="例如：人工智能基础"
                   required
                   :aria-invalid="Boolean(nameError)"
@@ -418,7 +418,7 @@ onBeforeUnmount(() => {
                 <Input
                   id="course-code"
                   v-model="code"
-                  class="rounded-xl border-border text-xs font-mono"
+                  class="rounded-[var(--kg-apple-radius-control)] border-border text-xs font-mono"
                   placeholder="例如：AI-101"
                 />
               </Field>
@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
                 <Textarea
                   id="course-description"
                   v-model="description"
-                  class="rounded-xl border-border text-xs min-h-24 resize-none leading-relaxed"
+                  class="rounded-[var(--kg-apple-radius-control)] border-border text-xs min-h-24 resize-none leading-relaxed"
                   placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
                 />
               </Field>

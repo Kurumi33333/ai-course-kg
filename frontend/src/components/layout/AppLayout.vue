@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
 import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
+import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
 import { pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
@@ -52,6 +53,7 @@ const { y: scrollY } = useWindowScroll()
 const isScrolled = computed(() => scrollY.value > 0)
 const compactTitle = ref(pageTitle.value)
 const titleCollapsed = ref(false)
+const commandPaletteOpen = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 const chromeStyle = {
   '--page-chrome-height': `${pageChromeDesign.heightPx}px`,
@@ -115,6 +117,16 @@ function logout() {
   void router.push('/login')
 }
 
+function onGlobalKeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    commandPaletteOpen.value = true
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
+
 watch(routeCourseId, async (id) => {
   if (courseStore.courseTotal === 0 || courseStore.courses.length < courseStore.courseTotal) {
     try {
@@ -145,6 +157,7 @@ watch(routeCourseId, async (id) => {
       :courses="courseStore.courses"
       :user="auth.user"
       :admin="auth.isAdmin"
+      :dashboard-mode="isDashboardRoute"
       @logout="logout"
     />
     <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background min-w-0 w-full">
@@ -166,5 +179,9 @@ watch(routeCourseId, async (id) => {
         <slot />
       </div>
     </SidebarInset>
+    <WorkbenchCommandPalette
+      v-model:open="commandPaletteOpen"
+      :current-course-id="currentCourse?.id"
+    />
   </SidebarProvider>
 </template>

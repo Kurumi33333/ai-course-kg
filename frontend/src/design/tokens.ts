@@ -22,6 +22,30 @@ export const uiConfig = {
   sheetMobileMaxHeight: 92,
 } as const
 
+/** Shared geometry contract for the iOS26-like workbench surfaces. */
+export const radiusTokens = {
+  compact: 6,
+  control: 8,
+  panel: 12,
+  floating: 16,
+  workspace: 20,
+  pill: 9999,
+} as const
+
+export const layoutTokens = {
+  headerHeight: 48,
+  sidebarWidth: 240,
+  sidebarNavItemHeight: 30,
+  controlHeight: 32,
+  controlHeightSmall: 28,
+  desktopDataRowMinHeight: 36,
+  desktopDataRowMaxHeight: 40,
+  mobileTouchTargetMinHeight: 40,
+  mobileTouchTargetRecommendedHeight: 44,
+  bodyFontSize: 14,
+  denseDataFontSize: 13,
+} as const
+
 export const statusTone = {
   pending: 'warning',
   running: 'info',
@@ -159,7 +183,7 @@ export const responsiveAcceptanceTokens = {
 } as const
 
 export const pageChromeDesign = {
-  heightPx: 56,
+  heightPx: 48,
   titleActionGapPx: 20,
   titleActionGapMobilePx: 8,
   titleTransitionMs: 180,

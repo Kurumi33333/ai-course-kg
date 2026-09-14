@@ -88,7 +88,7 @@ async function submit() {
         />
         <Button
           type="submit"
-          class="w-full rounded-xl gap-2 font-medium"
+          class="w-full rounded-[var(--kg-apple-radius-control)] gap-2 font-medium"
           :disabled="loading"
         >
           <IconLogin

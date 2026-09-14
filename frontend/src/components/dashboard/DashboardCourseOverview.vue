@@ -2,16 +2,24 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
-  IconArrowUpRight,
+  IconBook2,
   IconClock,
   IconDownload,
-  IconFileText,
+  IconDots,
   IconFolder,
   IconGitBranch,
   IconNetwork,
   IconSparkles,
+  IconUpload,
 } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { Course, DashboardNextAction } from '../../types'
 
@@ -43,12 +51,6 @@ const lastUpdatedLabel = computed(() => {
   }).format(date)
 })
 
-const actionHeading = computed(() => props.nextAction.label === '上传第一份资源'
-  ? '上传课程资源'
-  : props.nextAction.label)
-const actionDescription = computed(() => props.nextAction.label === '上传第一份资源'
-  ? '从 PDF / DOCX / TXT 开始，自动抽取实体与关系，构建知识图谱。'
-  : props.nextAction.description)
 const actionButtonLabel = computed(() => props.nextAction.label === '上传第一份资源'
   ? '上传资源'
   : props.nextAction.label)
@@ -57,70 +59,65 @@ const isEmptyCourse = computed(() => (
   && props.course.node_count === 0
   && props.course.relation_count === 0
 ))
+const actionIcon = computed(() => {
+  if (props.nextAction.href?.includes('resources')) return IconUpload
+  if (props.nextAction.href?.includes('review')) return IconSparkles
+  if (props.nextAction.href?.includes('graph')) return IconNetwork
+  return IconUpload
+})
 </script>
 
 <template>
-  <div
+  <section
     v-smooth-corner
-    class="relative overflow-hidden rounded-xl border border-border/80 bg-card p-5 md:p-6 shadow-2xs bg-dot-grid-subtle"
+    class="dashboard-course-overview"
+    aria-labelledby="dashboard-course-overview-title"
   >
-    <!-- Header Section: Course Meta & Action Group -->
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div class="space-y-2 min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex size-8.5 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <IconSparkles class="size-4.5" />
-          </div>
-          <h2
-            id="dashboard-course-overview-title"
-            class="text-xl md:text-2xl font-bold tracking-tight text-foreground truncate"
-          >
-            {{ props.course.name }}
-          </h2>
-          <span class="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-2.5 py-0.5 text-xs font-mono font-medium text-muted-foreground">
-            {{ props.course.code || '课程空间' }}
-          </span>
-          <span
-            v-if="isEmptyCourse"
-            class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
-          >
-            未初始化
-          </span>
+    <div class="dashboard-course-header">
+      <div class="dashboard-course-identity">
+        <div class="dashboard-course-icon">
+          <IconBook2 aria-hidden="true" />
         </div>
-        <p class="text-xs md:text-sm text-muted-foreground max-w-3xl leading-relaxed">
-          {{ props.course.description || '从课程资料开始，逐步构建可靠、结构化、可追溯的领域知识图谱。' }}
-        </p>
+        <div class="dashboard-course-copy">
+          <div class="dashboard-course-title-row">
+            <h2
+              id="dashboard-course-overview-title"
+              class="dashboard-course-title"
+            >
+              {{ props.course.name }}
+            </h2>
+            <span class="dashboard-course-code">{{ props.course.code || '课程空间' }}</span>
+            <span
+              v-if="isEmptyCourse"
+              class="dashboard-course-status"
+            >未初始化</span>
+          </div>
+          <p class="dashboard-course-description">
+            {{ props.course.description || '理解进程、内存与文件系统。' }}
+          </p>
+        </div>
       </div>
 
-      <!-- Action Group -->
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <div class="dashboard-course-actions">
         <Button
           v-if="props.nextAction.kind === 'task'"
+          class="dashboard-home-primary-action"
           size="sm"
-          class="rounded-lg shadow-2xs gap-1.5"
           @click="emit('openTask')"
         >
-          <IconFileText class="size-3.5" />
+          <IconUpload data-icon="inline-start" />
           <span>{{ actionButtonLabel }}</span>
         </Button>
         <Button
-          v-else-if="props.nextAction.kind === 'link'"
+          v-else
           as-child
+          class="dashboard-home-primary-action"
           size="sm"
-          class="rounded-lg shadow-2xs gap-1.5"
         >
           <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
-            <IconFileText
-              v-if="props.nextAction.href?.includes('resources')"
-              class="size-3.5"
-            />
-            <IconSparkles
-              v-else-if="props.nextAction.href?.includes('review')"
-              class="size-3.5"
-            />
-            <IconNetwork
-              v-else
-              class="size-3.5"
+            <component
+              :is="actionIcon"
+              data-icon="inline-start"
             />
             <span>{{ actionButtonLabel }}</span>
           </RouterLink>
@@ -129,116 +126,93 @@ const isEmptyCourse = computed(() => (
         <Button
           variant="outline"
           size="sm"
-          class="rounded-lg shadow-2xs gap-1.5"
+          class="dashboard-home-secondary-action"
           :disabled="exportDisabled"
           @click="emit('exportReport')"
         >
-          <IconDownload class="size-3.5" />
+          <IconDownload data-icon="inline-start" />
           <span>导出报告</span>
         </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="icon"
+              class="dashboard-home-more-action"
+              aria-label="更多课程操作"
+            >
+              <IconDots aria-hidden="true" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${props.course.id}`">
+                <IconBook2 />
+                课程详情
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${props.course.id}/graph`">
+                <IconNetwork />
+                打开知识图谱
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${props.course.id}/resources`">
+                <IconFolder />
+                管理课程资源
+              </RouterLink>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
 
-    <!-- Metrics Strip -->
-    <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-      <div class="flex items-center gap-3 rounded-lg border border-border/60 bg-card/80 backdrop-blur-xs p-3 transition-colors hover:bg-muted/30 shadow-2xs">
-        <div class="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400">
-          <IconFolder class="size-4.5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xl font-bold tracking-tight text-foreground font-mono">
-            {{ props.course.resource_count }}
-          </div>
-          <div class="text-xs text-muted-foreground font-medium">
-            课程资源
-          </div>
+    <dl class="dashboard-course-metrics">
+      <div class="dashboard-course-metric">
+        <IconFolder
+          class="dashboard-course-metric-icon"
+          aria-hidden="true"
+        />
+        <div class="dashboard-course-metric-copy">
+          <dd>{{ props.course.resource_count }}</dd>
+          <dt>课程资源</dt>
         </div>
       </div>
-
-      <div class="flex items-center gap-3 rounded-lg border border-border/60 bg-card/80 backdrop-blur-xs p-3 transition-colors hover:bg-muted/30 shadow-2xs">
-        <div class="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
-          <IconSparkles class="size-4.5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xl font-bold tracking-tight text-foreground font-mono">
-            {{ props.course.node_count }}
-          </div>
-          <div class="text-xs text-muted-foreground font-medium">
-            知识点
-          </div>
+      <div class="dashboard-course-metric">
+        <IconSparkles
+          class="dashboard-course-metric-icon"
+          aria-hidden="true"
+        />
+        <div class="dashboard-course-metric-copy">
+          <dd>{{ props.course.node_count }}</dd>
+          <dt>知识点</dt>
         </div>
       </div>
-
-      <div class="flex items-center gap-3 rounded-lg border border-border/60 bg-card/80 backdrop-blur-xs p-3 transition-colors hover:bg-muted/30 shadow-2xs">
-        <div class="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-          <IconGitBranch class="size-4.5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xl font-bold tracking-tight text-foreground font-mono">
-            {{ props.course.relation_count }}
-          </div>
-          <div class="text-xs text-muted-foreground font-medium">
-            知识关系
-          </div>
+      <div class="dashboard-course-metric">
+        <IconGitBranch
+          class="dashboard-course-metric-icon"
+          aria-hidden="true"
+        />
+        <div class="dashboard-course-metric-copy">
+          <dd>{{ props.course.relation_count }}</dd>
+          <dt>知识关系</dt>
         </div>
       </div>
-
-      <div class="flex items-center gap-3 rounded-lg border border-border/60 bg-card/80 backdrop-blur-xs p-3 transition-colors hover:bg-muted/30 shadow-2xs">
-        <div class="flex size-8.5 shrink-0 items-center justify-center rounded-lg border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-          <IconClock class="size-4.5" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-semibold tracking-tight text-foreground truncate font-mono">
+      <div class="dashboard-course-metric">
+        <IconClock
+          class="dashboard-course-metric-icon"
+          aria-hidden="true"
+        />
+        <div class="dashboard-course-metric-copy">
+          <dd class="dashboard-course-metric-date">
             {{ lastUpdatedLabel }}
-          </div>
-          <div class="text-xs text-muted-foreground font-medium">
-            最近更新
-          </div>
+          </dd>
+          <dt>最近更新</dt>
         </div>
       </div>
-    </div>
-
-    <!-- Next Action Guide Banner -->
-    <div class="mt-4 flex flex-col gap-3 rounded-lg border border-border/70 bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <IconFileText class="size-4" />
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-foreground uppercase tracking-wider">建议下一步</span>
-            <span class="text-xs text-muted-foreground">·</span>
-            <span class="text-xs font-medium text-foreground truncate">{{ actionHeading }}</span>
-          </div>
-          <p class="text-xs text-muted-foreground truncate">
-            {{ actionDescription }}
-          </p>
-        </div>
-      </div>
-
-      <Button
-        v-if="props.nextAction.kind === 'task'"
-        variant="secondary"
-        size="sm"
-        class="rounded-lg shadow-2xs shrink-0 self-start sm:self-auto gap-1 text-xs"
-        @click="emit('openTask')"
-      >
-        <span>立即执行</span>
-        <IconArrowUpRight class="size-3.5" />
-      </Button>
-      <Button
-        v-else
-        as-child
-        variant="secondary"
-        size="sm"
-        class="rounded-lg shadow-2xs shrink-0 self-start sm:self-auto gap-1 text-xs"
-      >
-        <RouterLink :to="props.nextAction.href || `/courses/${props.course.id}`">
-          <span>前往操作</span>
-          <IconArrowUpRight class="size-3.5" />
-        </RouterLink>
-      </Button>
-    </div>
-  </div>
+    </dl>
+  </section>
 </template>
-

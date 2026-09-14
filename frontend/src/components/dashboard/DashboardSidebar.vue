@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   IconChartBar,
   IconChevronDown,
+  IconCircleDot,
   IconDashboard,
   IconFileDescription,
   IconFolder,
@@ -44,6 +45,7 @@ const props = defineProps<{
   courses: Course[]
   user: User | null
   admin: boolean
+  dashboardMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -106,18 +108,25 @@ function selectCourse(courseId: number) {
   >
     <SidebarHeader class="app-sidebar-header p-3 space-y-2">
       <!-- Brand Header -->
-      <div class="flex items-center gap-2.5 px-1 py-0.5">
-        <div class="flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-xs">
-          <IconInnerShadowTop class="size-4.5" />
+      <div class="dashboard-brand flex items-center gap-2.5 px-1 py-0.5">
+        <div class="dashboard-brand-mark flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-xs">
+          <IconCircleDot
+            v-if="props.dashboardMode"
+            class="size-4.5"
+          />
+          <IconInnerShadowTop
+            v-else
+            class="size-4.5"
+          />
         </div>
-        <div class="grid flex-1 text-left leading-tight min-w-0">
+        <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
           <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
           <span class="truncate text-[10px] text-muted-foreground font-medium">Course Graph Studio</span>
         </div>
       </div>
 
       <!-- Course Switcher -->
-      <div class="space-y-1 pt-0.5">
+      <div class="dashboard-course-switcher space-y-1 pt-0.5">
         <SidebarGroupLabel>
           当前课程空间
         </SidebarGroupLabel>
@@ -127,6 +136,7 @@ function selectCourse(courseId: number) {
               <DropdownMenuTrigger as-child>
                 <SidebarMenuButton
                   size="default"
+                  class="dashboard-course-switcher-trigger"
                 >
                   <div class="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                     <IconFolder class="size-3.5 text-foreground" />
@@ -139,7 +149,7 @@ function selectCourse(courseId: number) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg border border-border bg-popover p-1 shadow-md"
+                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-[var(--kg-apple-radius-floating)] border border-border bg-popover p-1 shadow-md"
                 align="start"
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
@@ -195,6 +205,8 @@ function selectCourse(courseId: number) {
             >
               <SidebarMenuButton
                 as-child
+                size="sm"
+                class="dashboard-nav-item"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
               >
@@ -224,6 +236,8 @@ function selectCourse(courseId: number) {
             >
               <SidebarMenuButton
                 as-child
+                size="sm"
+                class="dashboard-nav-item"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
               >
@@ -253,6 +267,8 @@ function selectCourse(courseId: number) {
             >
               <SidebarMenuButton
                 as-child
+                size="sm"
+                class="dashboard-nav-item"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
               >
@@ -270,13 +286,14 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="sidebar-account-panel border-t border-sidebar-border p-2">
+    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel border-t border-sidebar-border p-2">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="default"
+                class="dashboard-account-trigger"
               >
                 <Avatar class="size-7 rounded-full border border-border bg-muted text-muted-foreground text-[11px] font-semibold">
                   <AvatarFallback class="rounded-full">
@@ -291,7 +308,7 @@ function selectCourse(courseId: number) {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg border border-border bg-popover shadow-md"
+              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-[var(--kg-apple-radius-floating)] border border-border bg-popover shadow-md"
               :side="isMobile ? 'bottom' : 'right'"
               :side-offset="4"
               align="end"

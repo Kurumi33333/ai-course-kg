@@ -40,8 +40,8 @@ const searchQuery = ref('')
 
 function onKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault()
-    openSearch()
+    if (!props.hideTopSearch) openSearch()
+    return
   }
   if (event.key === 'Escape' && searchOpen.value) {
     closeSearch()
@@ -100,12 +100,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </span>
       </div>
     </div>
-    <div class="workspace-chrome-actions flex items-center gap-1.5 sm:gap-2">
+    <div class="dashboard-header-actions workspace-chrome-actions flex items-center gap-1.5 sm:gap-2">
       <Button
         v-if="!props.hideTopSearch && !searchOpen"
         variant="outline"
         size="sm"
-        class="justify-start"
+        class="dashboard-header-search justify-start"
         aria-label="打开搜索输入框"
         @click="openSearch"
       >
@@ -118,7 +118,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </Button>
       <form
         v-else-if="!props.hideTopSearch"
-        class="page-chrome-search-form relative flex items-center w-full max-w-xs sm:max-w-sm"
+        class="dashboard-header-search-form page-chrome-search-form relative flex items-center w-full max-w-xs sm:max-w-sm"
         role="search"
         @submit.prevent="submitSearch"
       >
@@ -129,7 +129,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <Input
           v-model="searchQuery"
           data-top-search-input
-          class="page-chrome-search-input pl-9 pr-8 h-9 text-xs rounded-lg border-border bg-background shadow-xs focus-visible:ring-1 focus-visible:ring-ring"
+          class="page-chrome-search-input pl-9 pr-8 h-8 text-xs rounded-[var(--kg-apple-radius-control)] border-border bg-background shadow-xs focus-visible:ring-1 focus-visible:ring-ring"
           type="search"
           autocomplete="off"
           aria-label="输入搜索内容"
@@ -163,7 +163,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="w-56 rounded-lg border border-border bg-popover shadow-md"
+          class="w-56 rounded-[var(--kg-apple-radius-floating)] border border-border bg-popover shadow-md"
           align="end"
         >
           <DropdownMenuLabel class="p-0 font-normal">

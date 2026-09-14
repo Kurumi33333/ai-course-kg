@@ -79,7 +79,7 @@ watch(
 
 <template>
   <div
-    class="relative size-full overflow-hidden bg-muted flex items-center justify-center"
+    class="relative size-full overflow-hidden rounded-[var(--kg-apple-radius-control)] bg-muted flex items-center justify-center"
     aria-hidden="true"
   >
     <img
@@ -103,4 +103,3 @@ watch(
     </div>
   </div>
 </template>
-

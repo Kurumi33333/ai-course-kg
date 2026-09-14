@@ -37,7 +37,7 @@ function modeLabel(mode: string) {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div>
     <article
       v-for="task in tasks"
       :key="task.id"
@@ -47,7 +47,7 @@ function modeLabel(mode: string) {
       <!-- Task Status & Info -->
       <div class="flex items-center gap-3 min-w-0 flex-1">
         <div
-          class="flex size-9 shrink-0 items-center justify-center rounded-lg border shadow-2xs"
+          class="flex size-8 shrink-0 items-center justify-center rounded-[var(--kg-apple-radius-control)] border shadow-2xs"
           :class="[
             task.status === 'completed'
               ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -138,7 +138,7 @@ function modeLabel(mode: string) {
 
         <span
           v-else
-          class="text-xs text-muted-foreground font-medium px-2 py-1 bg-muted/50 rounded-lg"
+          class="text-xs text-muted-foreground font-medium px-2 py-1 bg-muted/50 rounded-[var(--kg-apple-radius-control)]"
         >
           {{ statusLabel(task.status) }}
         </span>

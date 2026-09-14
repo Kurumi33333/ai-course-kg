@@ -15,7 +15,7 @@ defineProps<{
       class="auth-ambient-light fixed inset-0 pointer-events-none opacity-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-muted/50 via-background to-background"
       aria-hidden="true"
     />
-    <section class="auth-stage relative z-10 grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 rounded-2xl border border-border bg-card shadow-lg overflow-hidden">
+    <section class="auth-stage relative z-10 grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 rounded-[var(--kg-apple-radius-large)] border border-border bg-card shadow-lg overflow-hidden">
       <aside
         class="auth-story flex flex-col justify-between p-8 md:p-10 border-b md:border-b-0 md:border-r border-border bg-muted/40"
         aria-label="产品介绍"

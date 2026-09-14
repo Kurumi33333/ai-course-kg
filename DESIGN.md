@@ -34,7 +34,7 @@ rounded:
   button: "8px"
   panel: "12px"
   floating: "16px"
-  large: "16px"
+  large: "20px"
   pill: "9999px"
 breakpoints:
   mobile: "767px"
@@ -81,15 +81,16 @@ breakpoints:
 
 ## Shape and Spacing
 
-- 默认基准圆角：`--radius: 0.5rem (8px)`。
+- 默认基准圆角：`--radius: 8px`。
 - 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现现代紧凑且高级的曲率。
-- 按钮与输入控件：8px（`rounded-md` / `rounded-lg`），对标 Linear 紧凑工具尺度；
-- 普通面板与卡片：12px（`rounded-xl`）；
-- 浮层与对话框：16px（`rounded-2xl`）；
-- 外层大容器与画布：16px–24px；
+- 按钮、输入框与选择器：8px（统一共享控件 Token）；
+- 普通面板与卡片：12px；
+- 浮层、对话框与 Sheet 外露边：16px；
+- 外层大工作区与画布外框：20px；图谱 canvas 内部保持 full-bleed；
 - Badge / Tag / 头像 / 药丸按钮：`rounded-full` (9999px / `corner-shape: round`)。
 - 头像、图标指示点保持正圆。
 - 间距严格基于 4px / 8px 律动网格（4, 8, 12, 16, 20, 24, 32, 48px）。
+- 工作台基线：Header 48px、Sidebar 240px、导航项 30px；默认按钮 32px、sm 按钮 28px、Input/Select 32px；桌面数据行 36–40px，移动端交互目标至少 40px（推荐 44px）。
 - 复用控件全部走共享 shadcn-vue / AppButton / AppCardLink 体系。
 
 ## Typography
@@ -109,9 +110,9 @@ breakpoints:
 ## Components Specification
 
 ### Buttons and Inputs
-- **Primary Button**：实色 `#18181b` 背景、纯白 `#fafafa` 文字，`rounded-xl`，hover: `#27272a`，按压微缩 `scale(0.985)`。
-- **Secondary / Outline Button**：`#ffffff` 或 `#f4f4f5` 表面，1px `#e4e4e7` 边框，`rounded-xl`，hover: `#e4e4e7` / `#f4f4f5`。
-- **Input / Textarea**：纯白表面、`rounded-xl` (14px) 圆角、1px `#e4e4e7` 边框，focus 时呈现清晰的 `2px #18181b` 焦点环，无位移与跳动。
+- **Primary Button**：实色 `#18181b` 背景、纯白 `#fafafa` 文字，8px 圆角，hover: `#27272a`，按压微缩 `scale(0.985)`。
+- **Secondary / Outline Button**：`#ffffff` 或 `#f4f4f5` 表面，1px `#e4e4e7` 边框，8px 圆角，hover: `#e4e4e7` / `#f4f4f5`。
+- **Input / Textarea**：纯白表面、8px 圆角、1px `#e4e4e7` 边框，focus 时呈现清晰的 `2px #18181b` 焦点环，无位移与跳动。
 - **Status Badges**：克制柔和的浅底深字状态药丸，不使用高饱和度大面积荧光色块。
 
 ### Cards and Workspaces
