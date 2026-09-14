@@ -20,10 +20,10 @@
   --task-surface-blue: #f4f4f5;
   --task-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --task-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --task-title-size: clamp(1.75rem, 2.4vw, 2.25rem);
-  --task-section-title-size: 1.125rem;
-  --task-body-size: 0.875rem;
-  --task-caption-size: 0.75rem;
+  --task-title-size: var(--type-page-title, 36px);
+  --task-section-title-size: var(--type-section-title, 18px);
+  --task-body-size: var(--type-body, 14px);
+  --task-caption-size: var(--type-label, 12px);
   --task-copy-measure: 68ch;
   --task-row-min-height: 72px;
   --task-canvas-min-height: 560px;
@@ -372,8 +372,8 @@
 .inline-metric > div { min-width: 0; display: grid; gap: 1px; }
 .inline-metric strong,
 .inline-metric > div > span { margin: 0; white-space: nowrap; }
-.inline-metric strong { color: var(--foreground, #09090b); font-size: 0.9375rem; font-weight: 700; line-height: 1.2; }
-.inline-metric > div > span { font-size: 0.6875rem; line-height: 1.3; }
+.inline-metric strong { color: var(--foreground, #09090b); font-size: var(--type-body-sm, 13px); font-weight: 700; line-height: 1.2; }
+.inline-metric > div > span { font-size: var(--type-caption, 12px); line-height: 1.3; }
 
 /* Course catalog */
 .app-shell[data-dashboard-01-business] .course-management-stack { gap: var(--task-page-gap); }
@@ -1075,8 +1075,8 @@
 .auth-story-copy p { max-width: 48ch; font-size: 0.9375rem; line-height: 1.75; color: #a1a1aa !important; }
 .auth-feature-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .auth-feature-list li { align-items: flex-start; padding: 0; border: 0; background: transparent; }
-.auth-feature-list strong { color: var(--primary-foreground, #fafafa) !important; font-size: 11px; }
-.auth-feature-list small { color: #a1a1aa !important; font-size: 10px; }
+.auth-feature-list strong { color: var(--primary-foreground, #fafafa) !important; font-size: var(--type-caption, 12px); }
+.auth-feature-list small { color: #a1a1aa !important; font-size: var(--type-overline, 10px); }
 .auth-card {
   align-self: center;
   padding: 34px;

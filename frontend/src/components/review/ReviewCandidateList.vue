@@ -71,7 +71,7 @@ const emit = defineEmits<{
         <summary class="cursor-pointer font-medium text-foreground hover:underline select-none">
           查看原文证据
         </summary>
-        <p class="mt-1.5 p-2 rounded-lg bg-muted/40 text-muted-foreground text-[11px] leading-relaxed border border-border/50">
+        <p class="mt-1.5 p-2 rounded-lg bg-muted/40 text-muted-foreground text-xs leading-relaxed border border-border/50">
           {{ candidateEvidence(candidate) }}
         </p>
       </details>

@@ -24,11 +24,11 @@ export const uiConfig = {
 
 /** Shared geometry contract for the iOS26-like workbench surfaces. */
 export const radiusTokens = {
-  compact: 6,
-  control: 8,
-  panel: 12,
-  floating: 16,
-  workspace: 20,
+  compact: 8,
+  control: 10,
+  panel: 16,
+  floating: 20,
+  workspace: 24,
   pill: 9999,
 } as const
 
@@ -44,6 +44,22 @@ export const layoutTokens = {
   mobileTouchTargetRecommendedHeight: 44,
   bodyFontSize: 14,
   denseDataFontSize: 13,
+} as const
+
+/** Canonical type scale shared by routed pages and reusable controls. */
+export const typographyTokens = {
+  fontFamily: 'Inter, Noto Sans SC, Microsoft YaHei, system-ui, sans-serif',
+  overline: 10,
+  caption: 12,
+  label: 12,
+  bodySmall: 13,
+  body: 14,
+  titleSmall: 16,
+  sectionTitle: 18,
+  title: 20,
+  heading: 24,
+  pageTitle: 36,
+  workspaceTitle: 40,
 } as const
 
 export const statusTone = {

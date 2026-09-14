@@ -526,7 +526,7 @@ onUnmounted(() => {
                   <h2 class="text-base font-bold tracking-tight text-foreground">
                     课程资料
                   </h2>
-                  <span class="rounded-full bg-muted px-2 py-0.2 text-[11px] font-mono font-semibold text-muted-foreground">
+                  <span class="rounded-full bg-muted px-2 py-0.2 text-xs font-mono font-semibold text-muted-foreground">
                     {{ resourceSummary.total }}
                   </span>
                 </div>
@@ -539,15 +539,15 @@ onUnmounted(() => {
                 class="flex items-center gap-2 text-xs font-mono shrink-0"
                 aria-label="资源概览"
               >
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>本页资源:</span>
                   <strong class="text-foreground font-bold">{{ resourceSummary.total }}</strong>
                 </span>
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>可抽取:</span>
                   <strong class="text-foreground font-bold">{{ resourceSummary.ready }}</strong>
                 </span>
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>容量:</span>
                   <strong class="text-foreground font-bold">{{ resourceSummary.size }}</strong>
                 </span>
@@ -629,7 +629,7 @@ onUnmounted(() => {
                   <h2 class="text-base font-bold tracking-tight text-foreground">
                     抽取任务
                   </h2>
-                  <span class="rounded-full bg-muted px-2 py-0.2 text-[11px] font-mono font-semibold text-muted-foreground">
+                  <span class="rounded-full bg-muted px-2 py-0.2 text-xs font-mono font-semibold text-muted-foreground">
                     {{ taskSummary.total }}
                   </span>
                 </div>
@@ -642,15 +642,15 @@ onUnmounted(() => {
                 class="flex items-center gap-2 text-xs font-mono shrink-0"
                 aria-label="任务概览"
               >
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>本页任务:</span>
                   <strong class="text-foreground font-bold">{{ taskSummary.total }}</strong>
                 </span>
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>处理中:</span>
                   <strong class="text-foreground font-bold">{{ taskSummary.running }}</strong>
                 </span>
-                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-[11px] text-muted-foreground">
+                <span class="inline-flex items-center rounded-lg border border-border/60 bg-muted/40 px-2 py-1 gap-1 text-xs text-muted-foreground">
                   <span>已完成:</span>
                   <strong class="text-foreground font-bold">{{ taskSummary.completed }}</strong>
                 </span>

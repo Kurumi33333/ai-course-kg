@@ -121,7 +121,7 @@ function selectCourse(courseId: number) {
         </div>
         <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
           <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
-          <span class="truncate text-[10px] text-muted-foreground font-medium">Course Graph Studio</span>
+                  <span class="truncate text-2xs text-muted-foreground font-medium">Course Graph Studio</span>
         </div>
       </div>
 
@@ -143,7 +143,7 @@ function selectCourse(courseId: number) {
                   </div>
                   <div class="grid min-w-0 flex-1 text-left leading-tight ml-1.5">
                     <span class="truncate font-semibold text-xs text-foreground">{{ props.currentCourse?.name || '选择课程空间' }}</span>
-                    <span class="truncate text-[10px] text-muted-foreground font-mono">{{ props.currentCourse?.code || '点击切换课程' }}</span>
+                    <span class="truncate text-2xs text-muted-foreground font-mono">{{ props.currentCourse?.code || '点击切换课程' }}</span>
                   </div>
                   <IconChevronDown class="ml-auto size-3.5 shrink-0 text-muted-foreground" />
                 </SidebarMenuButton>
@@ -154,7 +154,7 @@ function selectCourse(courseId: number) {
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
               >
-                <DropdownMenuLabel class="px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+                <DropdownMenuLabel class="px-2 py-1 text-xs font-semibold text-muted-foreground">
                   所有课程空间 ({{ props.courses.length }})
                 </DropdownMenuLabel>
                 <DropdownMenuItem
@@ -170,7 +170,7 @@ function selectCourse(courseId: number) {
                   <div class="min-w-0 flex-1 truncate">
                     <span class="font-medium text-foreground">{{ course.name }}</span>
                   </div>
-                  <span class="text-[10px] text-muted-foreground font-mono border border-border/60 bg-muted px-1.5 py-0.2 rounded">{{ course.code || '课程' }}</span>
+                  <span class="text-2xs text-muted-foreground font-mono border border-border/60 bg-muted px-1.5 py-0.2 rounded">{{ course.code || '课程' }}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator class="my-1" />
                 <DropdownMenuItem
@@ -295,14 +295,14 @@ function selectCourse(courseId: number) {
                 size="default"
                 class="dashboard-account-trigger"
               >
-                <Avatar class="size-7 rounded-full border border-border bg-muted text-muted-foreground text-[11px] font-semibold">
+                <Avatar class="size-7 rounded-full border border-border bg-muted text-muted-foreground text-xs font-semibold">
                   <AvatarFallback class="rounded-full">
                     {{ initials }}
                   </AvatarFallback>
                 </Avatar>
                 <div class="grid flex-1 text-left text-xs leading-tight ml-1">
                   <span class="truncate font-medium text-foreground">{{ displayName }}</span>
-                  <span class="truncate text-[10px] text-muted-foreground">{{ accountLine }}</span>
+                  <span class="truncate text-2xs text-muted-foreground">{{ accountLine }}</span>
                 </div>
                 <IconChevronDown class="ml-auto size-3.5 text-muted-foreground" />
               </SidebarMenuButton>
@@ -322,7 +322,7 @@ function selectCourse(courseId: number) {
                   </Avatar>
                   <div class="grid flex-1 text-left text-xs leading-tight">
                     <span class="truncate font-semibold text-foreground">{{ displayName }}</span>
-                    <span class="truncate text-[10px] text-muted-foreground">{{ accountLine }}</span>
+                    <span class="truncate text-2xs text-muted-foreground">{{ accountLine }}</span>
                   </div>
                 </div>
               </DropdownMenuLabel>

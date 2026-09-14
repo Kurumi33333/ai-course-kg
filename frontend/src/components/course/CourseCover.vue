@@ -99,7 +99,7 @@ watch(
       class="flex flex-col items-center justify-center gap-2 text-muted-foreground p-6 text-center"
     >
       <IconBook class="size-8 stroke-[1.5]" />
-      <span class="text-[11px] font-mono font-medium">{{ props.course.code || 'COURSE' }}</span>
+      <span class="text-xs font-mono font-medium">{{ props.course.code || 'COURSE' }}</span>
     </div>
   </div>
 </template>

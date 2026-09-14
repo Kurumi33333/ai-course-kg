@@ -68,6 +68,21 @@ No actionable P0, P1, or P2 findings remain in the final comparison.
 - Browser console after final reload: 2 messages total, 0 errors, 0 warnings.
 - Follow-up after screenshot review: the previous 128px surface ended at the first feature-card boundary, exposing a hard horizontal seam. The edge surface now extends to `184px` total, uses one tokenized mask to fade both tint and backdrop blur, and keeps a pre-warmed 40px blur layer mounted with no opacity transition. At `1725 x 900` and `1024 x 768`, scrolling to approximately `90px` shows the glass in the first rendered frame with no visible bottom seam.
 
+## Latest targeted iteration: course overview split
+
+- Source visual truth: `C:\Users\USER\AppData\Local\Temp\codex-clipboard-98a8b077-50f7-4a3f-996a-53b0483f778e.png`
+- Implementation screenshots: `D:\Code_project\ai-course-kg\output\playwright\dashboard-course-overview-split-1680x944-final.png`, `D:\Code_project\ai-course-kg\output\playwright\dashboard-course-overview-split-1536x840-final.png`, and `D:\Code_project\ai-course-kg\output\playwright\dashboard-course-overview-split-mobile-390x844-final.png`
+- Viewports: source and desktop implementation `1680 x 944` CSS px; compact desktop `1536 x 840`; mobile `390 x 844`; Playwright CSS scale, density 1, no browser chrome.
+- State: authenticated dashboard with live course data. The source is an annotated empty-course reference, so content values/actions differ intentionally; this pass compares the requested geometry and surface treatment.
+
+The course overview now uses a single outer surface with a near 1:1 split: course identity on the left, actions and four minimalist metrics on the right. Metric items have transparent backgrounds and only lightweight dividers. The old inherited 34px primary padding was removed after focused geometry inspection, so the course identity aligns with the outer panel inset. At `1680 x 944` the overview is `1344 x 205`, with left/right tracks `635px / 635px`; all four metric backgrounds compute to transparent. At `1536 x 840`, the compact overview is `1207 x 176` and the document has no vertical or horizontal overflow. At `390 x 844`, the overview stacks and has no horizontal overflow.
+
+### Current comparison history
+
+1. Initial targeted pass moved actions and metrics into a right-side layout and changed the four metrics from a full-width strip to a transparent data band.
+2. Focused comparison found the first ratio too right-heavy and the course identity vertically offset by inherited styles. Fixed the split to `1fr / 1fr`, set the gap to `20px`, top-aligned the left identity, and reset the inherited primary padding to `0`.
+3. Final comparison found no actionable P0/P1/P2 findings. Existing course/build/right-side card surfaces remain intact; no API, route, or business behavior changed.
+
 ## Verification
 
 - `npm.cmd run lint` — passed

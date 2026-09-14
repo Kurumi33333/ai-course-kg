@@ -76,7 +76,7 @@ function modeLabel(mode: string) {
               抽取任务 #{{ task.id }}
             </h4>
             <span
-              class="inline-flex items-center rounded-full px-2 py-0.2 text-[10px] font-medium"
+              class="inline-flex items-center rounded-full px-2 py-0.2 text-2xs font-medium"
               :class="[
                 task.status === 'completed'
                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
@@ -89,12 +89,12 @@ function modeLabel(mode: string) {
             >
               {{ statusLabel(task.status) }}
             </span>
-            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-[10px] font-mono text-muted-foreground">
+            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-2xs font-mono text-muted-foreground">
               {{ modeLabel(task.mode) }}
             </span>
           </div>
 
-          <div class="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <div class="flex items-center gap-3 text-xs text-muted-foreground">
             <span
               v-if="task.status === 'failed' && task.error_message"
               class="text-destructive truncate max-w-xs font-medium"

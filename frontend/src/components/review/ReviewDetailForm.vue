@@ -155,7 +155,7 @@ const relationEvidence = computed({
               <span>名称 <span class="text-destructive">*</span></span>
               <span
                 v-if="props.nodeFieldErrors.name"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.nodeFieldErrors.name }}</span>
             </FieldLabel>
             <Input
@@ -174,7 +174,7 @@ const relationEvidence = computed({
               <span>类型 <span class="text-destructive">*</span></span>
               <span
                 v-if="props.nodeFieldErrors.type"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.nodeFieldErrors.type }}</span>
             </FieldLabel>
             <AppSelectControl
@@ -287,7 +287,7 @@ const relationEvidence = computed({
               <span>源节点 <span class="text-destructive">*</span></span>
               <span
                 v-if="props.relationFieldErrors.source_name"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.relationFieldErrors.source_name }}</span>
             </FieldLabel>
             <Input
@@ -306,7 +306,7 @@ const relationEvidence = computed({
               <span>目标节点 <span class="text-destructive">*</span></span>
               <span
                 v-if="props.relationFieldErrors.target_name"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.relationFieldErrors.target_name }}</span>
             </FieldLabel>
             <Input
@@ -325,7 +325,7 @@ const relationEvidence = computed({
               <span>关系类型 <span class="text-destructive">*</span></span>
               <span
                 v-if="props.relationFieldErrors.relation_type"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.relationFieldErrors.relation_type }}</span>
             </FieldLabel>
             <AppSelectControl
@@ -344,7 +344,7 @@ const relationEvidence = computed({
               <span>置信度 (0 ~ 1)</span>
               <span
                 v-if="props.relationFieldErrors.confidence"
-                class="text-[11px] text-destructive font-normal"
+                class="text-xs text-destructive font-normal"
               >{{ props.relationFieldErrors.confidence }}</span>
             </FieldLabel>
             <Input

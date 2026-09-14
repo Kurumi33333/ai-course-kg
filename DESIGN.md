@@ -25,8 +25,17 @@ colors:
   warning: "#f59e0b"
 typography:
   fontFamily: 'Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif'
-  largeTitle: "clamp(28px, 2.2vw, 36px)"
-  compactTitle: "13px"
+  overline: "10px"
+  caption: "12px"
+  label: "12px"
+  bodySmall: "13px"
+  body: "14px"
+  titleSmall: "16px"
+  sectionTitle: "18px"
+  title: "20px"
+  heading: "24px"
+  pageTitle: "36px"
+  workspaceTitle: "40px"
 rounded:
   compact: "6px"
   small: "8px"
@@ -81,12 +90,13 @@ breakpoints:
 
 ## Shape and Spacing
 
-- 默认基准圆角：`--radius: 8px`。
+- 默认基准圆角：`--radius: 10px`。
 - 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现现代紧凑且高级的曲率。
-- 按钮、输入框与选择器：8px（统一共享控件 Token）；
-- 普通面板与卡片：12px；
-- 浮层、对话框与 Sheet 外露边：16px；
-- 外层大工作区与画布外框：20px；图谱 canvas 内部保持 full-bleed；
+- 紧凑标签与小型图标容器：8px；
+- 按钮、输入框与选择器：10px（统一共享控件 Token）；
+- 普通面板与卡片：16px；
+- 浮层、对话框与 Sheet 外露边：20px；
+- 外层大工作区与画布外框：24px；图谱 canvas 内部保持 full-bleed；
 - Badge / Tag / 头像 / 药丸按钮：`rounded-full` (9999px / `corner-shape: round`)。
 - 头像、图标指示点保持正圆。
 - 间距严格基于 4px / 8px 律动网格（4, 8, 12, 16, 20, 24, 32, 48px）。
@@ -96,7 +106,8 @@ breakpoints:
 ## Typography
 
 - 字体栈：`Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif`；等宽字体：`ui-monospace, "SF Mono", Consolas, monospace`。
-- 字号阶梯：10 / 12 / 14 / 16 / 18 / 20 / 24 / 30 / 36px。
+- 全局字号角色固定为：overline 10px、caption/label 12px、body-small 13px、body 14px、title-small 16px、section-title 18px、title 20px、heading 24px、page-title 36px、workspace-title 40px。
+- 页面正文统一使用 14px；控件文字统一使用 13px；辅助信息不低于 10px，禁止页面内新增任意字号。
 - 字重阶梯：400 (Regular), 500 (Medium), 600 (Semibold), 700 (Bold)。
 - 标题行高 1.15–1.25，正文行高 1.55，字距微紧（`-0.02em` 至 `-0.04em`）。
 
@@ -110,9 +121,9 @@ breakpoints:
 ## Components Specification
 
 ### Buttons and Inputs
-- **Primary Button**：实色 `#18181b` 背景、纯白 `#fafafa` 文字，8px 圆角，hover: `#27272a`，按压微缩 `scale(0.985)`。
-- **Secondary / Outline Button**：`#ffffff` 或 `#f4f4f5` 表面，1px `#e4e4e7` 边框，8px 圆角，hover: `#e4e4e7` / `#f4f4f5`。
-- **Input / Textarea**：纯白表面、8px 圆角、1px `#e4e4e7` 边框，focus 时呈现清晰的 `2px #18181b` 焦点环，无位移与跳动。
+- **Primary Button**：实色 `#18181b` 背景、纯白 `#fafafa` 文字，10px 圆角，hover: `#27272a`，按压微缩 `scale(0.985)`。
+- **Secondary / Outline Button**：`#ffffff` 或 `#f4f4f5` 表面，1px `#e4e4e7` 边框，10px 圆角，hover: `#e4e4e7` / `#f4f4f5`。
+- **Input / Textarea**：纯白表面、10px 圆角、1px `#e4e4e7` 边框，focus 时呈现清晰的 `2px #18181b` 焦点环，无位移与跳动。
 - **Status Badges**：克制柔和的浅底深字状态药丸，不使用高饱和度大面积荧光色块。
 
 ### Cards and Workspaces
