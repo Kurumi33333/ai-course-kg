@@ -3,6 +3,7 @@ import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = withDefaults(defineProps<PrimitiveProps & {
   showOnHover?: boolean
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
     )"
     :as="as"
     :as-child="asChild"
+    v-smooth-corner
   >
     <slot />
   </Primitive>

@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { TabsTrigger, useForwardProps } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = defineProps<TabsTriggerProps & { class?: HTMLAttributes["class"] }>()
 
@@ -20,6 +21,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       props.class,
     )"
     v-bind="forwardedProps"
+    v-smooth-corner
   >
     <slot />
   </TabsTrigger>

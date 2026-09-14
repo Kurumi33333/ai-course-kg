@@ -39,8 +39,8 @@ typography:
 rounded:
   compact: "6px"
   small: "8px"
-  control: "8px"
-  button: "8px"
+  control: "12px"
+  button: "12px"
   panel: "12px"
   floating: "16px"
   large: "20px"
@@ -93,7 +93,7 @@ breakpoints:
 - 默认基准圆角：`--radius: 10px`。
 - 全局启用 **CSS 原生连续超椭圆圆角（`corner-shape: squircle`）**，配合 `vSmoothCorner` (Figma Squircle) 算法降级，呈现现代紧凑且高级的曲率。
 - 紧凑标签与小型图标容器：8px；
-- 按钮、输入框与选择器：10px（统一共享控件 Token）；
+- 按钮、输入框与选择器：12px（统一共享控件 Token，并由原生或 `figma-squircle` 降级实现连续圆角）；
 - 普通面板与卡片：16px；
 - 浮层、对话框与 Sheet 外露边：20px；
 - 外层大工作区与画布外框：24px；图谱 canvas 内部保持 full-bleed；

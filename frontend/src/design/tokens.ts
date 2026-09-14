@@ -25,7 +25,7 @@ export const uiConfig = {
 /** Shared geometry contract for the iOS26-like workbench surfaces. */
 export const radiusTokens = {
   compact: 8,
-  control: 10,
+  control: 12,
   panel: 16,
   floating: 20,
   workspace: 24,

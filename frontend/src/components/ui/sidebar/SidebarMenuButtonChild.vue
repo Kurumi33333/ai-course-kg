@@ -5,6 +5,7 @@ import type { SidebarMenuButtonVariants } from "."
 import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { sidebarMenuButtonVariants } from "."
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 export interface SidebarMenuButtonProps extends PrimitiveProps {
   variant?: SidebarMenuButtonVariants["variant"]
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
     :as="as"
     :as-child="asChild"
     v-bind="$attrs"
+    v-smooth-corner
   >
     <slot />
   </Primitive>

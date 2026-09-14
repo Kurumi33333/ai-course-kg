@@ -3,6 +3,7 @@ import type { PrimitiveProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = withDefaults(defineProps<PrimitiveProps & {
   size?: "sm" | "md"
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
       'group-data-[collapsible=icon]:hidden',
       props.class,
     )"
+    v-smooth-corner
   >
     <slot />
   </Primitive>

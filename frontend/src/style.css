@@ -300,7 +300,7 @@
   --kg-control-transition: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --kg-apple-radius-compact: 8px;
   --kg-apple-radius-small: 10px;
-  --kg-apple-radius-control: 10px;
+  --kg-apple-radius-control: 12px;
   --kg-apple-radius-large-control: 12px;
   --kg-apple-radius-surface: 16px;
   --kg-apple-radius-floating: 20px;
@@ -11424,6 +11424,13 @@ body {
 .auth-shell [data-slot='badge'],
 .auth-shell .status-badge {
   font-size: var(--type-caption);
+}
+
+/* Clip-path fallbacks also clip box-shadow rings; keep keyboard focus visible. */
+[data-squircle-mode='figma-clip-path']:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ring) 70%, transparent);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 @media (max-width: 767px) {
