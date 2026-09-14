@@ -10,6 +10,7 @@ import {
   useForwardProps,
 } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = defineProps<SelectItemProps & { class?: HTMLAttributes["class"] }>()
 
@@ -28,6 +29,7 @@ const forwardedProps = useForwardProps(delegatedProps)
         props.class,
       )
     "
+    v-smooth-corner
   >
     <span class="absolute right-2 flex size-3.5 items-center justify-center">
       <SelectItemIndicator>

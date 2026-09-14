@@ -6,6 +6,7 @@ import { reactiveOmit } from "@vueuse/core"
 import { Toggle, useForwardPropsEmits } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { toggleVariants } from "."
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = withDefaults(defineProps<ToggleProps & {
   class?: HTMLAttributes["class"]
@@ -29,6 +30,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     data-slot="toggle"
     v-bind="forwarded"
     :class="cn(toggleVariants({ variant, size }), props.class)"
+    v-smooth-corner
   >
     <slot v-bind="slotProps" />
   </Toggle>

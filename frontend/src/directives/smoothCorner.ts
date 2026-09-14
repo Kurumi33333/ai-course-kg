@@ -56,7 +56,10 @@ function supportsNativeCornerShape() {
 function supportsClipPathPath() {
   return typeof CSS !== 'undefined'
     && typeof CSS.supports === 'function'
-    && CSS.supports('clip-path', "path('M 0 0')")
+    && (
+      CSS.supports('clip-path', 'path("M 0 0")')
+      || CSS.supports('clip-path', "path('M 0 0')")
+    )
 }
 
 function restoreInlineProperty(element: HTMLElement, property: string, value: string) {
@@ -86,12 +89,6 @@ function clearReadyState(element: SmoothCornerElement, mode?: string) {
 function isPillOrCircle(width: number, height: number, radii: number[]) {
   const pillRadius = Math.min(width, height) / 2
   return radii.every((radius) => radius >= pillRadius - smoothCornerDesign.pillTolerancePx)
-}
-
-function shouldPreserveStandardRadius(element: SmoothCornerElement, computedStyle: CSSStyleDeclaration) {
-  const isInteractive = element.matches('a, button, input, textarea, select, [role="button"], [tabindex]')
-  const hasExternalShadow = computedStyle.boxShadow !== '' && computedStyle.boxShadow !== 'none'
-  return isInteractive || hasExternalShadow
 }
 
 function updatePath(element: SmoothCornerElement) {
@@ -127,7 +124,10 @@ function updatePath(element: SmoothCornerElement) {
   }
 
   restoreCornerShape(element, state)
-  if (!supportsClipPathPath() || shouldPreserveStandardRadius(element, computedStyle)) {
+  // Keep the fallback active for interactive elements too. Otherwise
+  // Chromium browsers render buttons as ordinary rounded rectangles when
+  // native corner-shape is unavailable.
+  if (!supportsClipPathPath()) {
     restoreClipPath(element, state)
     clearReadyState(element, 'radius-fallback')
     return

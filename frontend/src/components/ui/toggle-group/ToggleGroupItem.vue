@@ -7,6 +7,7 @@ import { ToggleGroupItem, useForwardProps } from "reka-ui"
 import { inject } from "vue"
 import { cn } from "@/lib/utils"
 import { toggleVariants } from "@/components/ui/toggle"
+import { vSmoothCorner } from "@/directives/smoothCorner"
 
 type ToggleGroupVariants = VariantProps<typeof toggleVariants> & {
   spacing?: number
@@ -40,6 +41,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       'w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10',
       'data-[spacing=0]:rounded-none data-[spacing=0]:shadow-none data-[spacing=0]:first:rounded-l-md data-[spacing=0]:last:rounded-r-md data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l',
       props.class)"
+    v-smooth-corner
   >
     <slot v-bind="slotProps" />
   </ToggleGroupItem>
