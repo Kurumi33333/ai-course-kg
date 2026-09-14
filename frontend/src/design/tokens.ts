@@ -230,6 +230,12 @@ export const pageChromeDesign = {
   edgeBlurReducedSolidStop: 100,
 } as const
 
+export const edgeBlurDesign = {
+  heightPx: 72,
+  blurStrengthsPx: [1, 2, 4, 8, 16, 32, 64],
+  gradientTintStrength: 18,
+} as const
+
 export const smoothCornerDesign = {
   nativeShape: 'squircle',
   cornerSmoothing: 0.55,

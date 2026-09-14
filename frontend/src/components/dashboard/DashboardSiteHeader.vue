@@ -28,6 +28,7 @@ const props = defineProps<{
   initials: string
   admin: boolean
   hideTopSearch?: boolean
+  dashboardRoute?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -78,7 +79,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <header
+  <component
+    :is="props.dashboardRoute ? 'div' : 'header'"
     class="workspace-chrome"
     data-page-chrome
     :data-scrolled="props.isScrolled"
@@ -201,5 +203,5 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
-  </header>
+  </component>
 </template>

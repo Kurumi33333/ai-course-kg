@@ -8,7 +8,7 @@ import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
 import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
-import { pageChromeDesign } from '../../design/tokens'
+import { edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
 import { pageChromeKey } from './pageChrome'
@@ -83,6 +83,8 @@ const chromeStyle = {
   '--page-edge-fallback-strength': `${pageChromeDesign.edgeBlurFallbackStrength}%`,
   '--page-edge-blur-mask': 'none',
   '--page-edge-reduced-solid-stop': `${pageChromeDesign.edgeBlurReducedSolidStop}%`,
+  '--dashboard-home-header-edge-height': `${edgeBlurDesign.heightPx}px`,
+  '--dashboard-home-edge-gradient-tint-strength': `${edgeBlurDesign.gradientTintStrength}%`,
 } as CSSProperties
 
 provide(pageChromeKey, {
@@ -169,6 +171,7 @@ watch(routeCourseId, async (id) => {
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"
+        :dashboard-route="isDashboardRoute"
         :display-name="displayName"
         :account-line="accountLine"
         :initials="initials"
