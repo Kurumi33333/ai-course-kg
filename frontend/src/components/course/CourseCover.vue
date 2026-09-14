@@ -7,20 +7,29 @@ const props = defineProps<{ course: Course }>()
 const imageFailed = ref(false)
 
 const fallbackByCode: Record<string, string> = {
-  'UIQA-AI': '/images/course-ai-foundations.jpg',
-  'UIQA-DS': '/images/course-data-structures.jpg',
-  'UIQA-ML': '/images/course-machine-learning.jpg',
-  'UIQA-NET': '/images/course-computer-networks.jpg',
-  'UIQA-DB': '/images/course-database-principles.jpg',
-  'UIQA-OS': '/images/course-operating-systems.jpg',
+  'UIQA-AI': '/images/course-ai-foundations-v2.png',
+  'UIQA-DS': '/images/course-data-structures-v2.png',
+  'UIQA-ML': '/images/course-machine-learning-v2.png',
+  'UIQA-NET': '/images/course-computer-networks-v2.png',
+  'UIQA-DB': '/images/course-database-principles-v2.png',
+  'UIQA-OS': '/images/course-operating-systems-v2.png',
 }
+
+const genericDefaultCovers = new Set([
+  '/images/course-ai-foundations.jpg',
+  '/images/course-data-structures.jpg',
+  '/images/course-machine-learning.jpg',
+  '/images/course-computer-networks.jpg',
+  '/images/course-database-principles.jpg',
+  '/images/course-operating-systems.jpg',
+])
 
 function resolveCover(course: Course): string {
   const url = course.cover_url || ''
   const code = (course.code || '').toUpperCase()
   const name = (course.name || '').toLowerCase()
 
-  const isOldGenericDefault = (url === '/images/course-ai-foundations.jpg' || url === '/images/course-data-structures.jpg')
+  const isOldGenericDefault = genericDefaultCovers.has(url)
     && code !== 'UIQA-AI' && code !== 'UIQA-DS'
 
   if (url && !isOldGenericDefault) {
@@ -32,25 +41,25 @@ function resolveCover(course: Course): string {
   }
 
   if (code.includes('AI') || name.includes('人工智') || name.includes('ai')) {
-    return '/images/course-ai-foundations.jpg'
+    return '/images/course-ai-foundations-v2.png'
   }
   if (code.includes('DS') || name.includes('数据结构')) {
-    return '/images/course-data-structures.jpg'
+    return '/images/course-data-structures-v2.png'
   }
   if (code.includes('ML') || name.includes('机器学')) {
-    return '/images/course-machine-learning.jpg'
+    return '/images/course-machine-learning-v2.png'
   }
   if (code.includes('NET') || name.includes('网络')) {
-    return '/images/course-computer-networks.jpg'
+    return '/images/course-computer-networks-v2.png'
   }
   if (code.includes('DB') || name.includes('数据库')) {
-    return '/images/course-database-principles.jpg'
+    return '/images/course-database-principles-v2.png'
   }
   if (code.includes('OS') || name.includes('操作')) {
-    return '/images/course-operating-systems.jpg'
+    return '/images/course-operating-systems-v2.png'
   }
 
-  return '/images/course-ai-foundations.jpg'
+  return '/images/course-ai-foundations-v2.png'
 }
 
 const fallbackSrc = computed(() => resolveCover(props.course))

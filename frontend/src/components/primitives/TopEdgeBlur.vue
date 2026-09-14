@@ -24,7 +24,6 @@ function filterStyle(strength: number) {
         class="top-edge-blur-filter"
         :style="filterStyle(strength)"
       />
-      <span class="top-edge-blur-gradient" />
     </div>
   </div>
 </template>

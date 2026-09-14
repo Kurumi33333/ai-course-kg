@@ -84,7 +84,6 @@ const chromeStyle = {
   '--page-edge-blur-mask': 'none',
   '--page-edge-reduced-solid-stop': `${pageChromeDesign.edgeBlurReducedSolidStop}%`,
   '--dashboard-home-header-edge-height': `${edgeBlurDesign.heightPx}px`,
-  '--dashboard-home-edge-gradient-tint-strength': `${edgeBlurDesign.gradientTintStrength}%`,
 } as CSSProperties
 
 provide(pageChromeKey, {
