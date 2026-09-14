@@ -1,5 +1,12 @@
 <script setup lang="ts">
+import type { CSSProperties } from 'vue'
+import { edgeBlurDesign } from '../../design/tokens'
+
 defineProps<{ active: boolean }>()
+
+function filterStyle(strength: number) {
+  return { '--top-edge-blur-strength': `${strength}px` } as CSSProperties
+}
 </script>
 
 <template>
@@ -10,6 +17,14 @@ defineProps<{ active: boolean }>()
     :class="active ? 'opacity-100' : 'opacity-0'"
     aria-hidden="true"
   >
-    <span class="top-edge-blur-layer block h-3 w-full bg-linear-to-b from-background/80 to-transparent backdrop-blur-xs" />
+    <div class="top-edge-blur-layer">
+      <span
+        v-for="strength in edgeBlurDesign.blurStrengthsPx"
+        :key="strength"
+        class="top-edge-blur-filter"
+        :style="filterStyle(strength)"
+      />
+      <span class="top-edge-blur-gradient" />
+    </div>
   </div>
 </template>
