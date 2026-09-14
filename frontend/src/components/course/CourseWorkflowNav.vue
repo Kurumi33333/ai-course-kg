@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Button } from '@/components/ui/button'
 import { RouterLink } from 'vue-router'
 import {
-  IconArrowRight,
-  IconCheck,
   IconFileText,
   IconNetwork,
   IconSparkles,
@@ -49,60 +48,24 @@ const steps = computed(() => [
 
 <template>
   <nav
-    class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5"
+    class="workspace-actions"
     aria-label="课程建设流程"
   >
-    <template
-      v-for="(step, idx) in steps"
+    <Button
+      v-for="step in steps"
       :key="step.key"
+      as-child
+      :variant="active === step.key ? 'secondary' : 'ghost'"
     >
       <RouterLink
         :to="step.to"
-        class="group flex flex-1 items-center gap-3 rounded-xl border p-2.5 transition-all duration-150"
-        :class="[
-          active === step.key
-            ? 'border-foreground bg-foreground text-background shadow-xs'
-            : 'border-border/60 bg-card hover:bg-muted/50 text-foreground',
-        ]"
+        :aria-current="active === step.key ? 'page' : undefined"
       >
-        <div
-          class="flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold transition-colors"
-          :class="[
-            active === step.key
-              ? 'bg-background/20 text-background'
-              : step.complete
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                : 'bg-muted text-muted-foreground',
-          ]"
-        >
-          <IconCheck
-            v-if="step.complete && active !== step.key"
-            class="size-3.5 stroke-[2.5]"
-          />
-          <span v-else>{{ step.index }}</span>
-        </div>
-
-        <div class="min-w-0 flex-1">
-          <div
-            class="text-xs font-bold leading-none truncate"
-            :class="active === step.key ? 'text-background' : 'text-foreground'"
-          >
-            {{ step.label }}
-          </div>
-          <div
-            class="text-[10px] mt-1 truncate"
-            :class="active === step.key ? 'text-background/70' : 'text-muted-foreground'"
-          >
-            {{ step.description }}
-          </div>
-        </div>
+        <component
+          :is="step.icon"
+          data-icon="inline-start"
+        />{{ step.label }}
       </RouterLink>
-
-      <IconArrowRight
-        v-if="idx < steps.length - 1"
-        class="hidden sm:block size-4 shrink-0 text-muted-foreground/40"
-      />
-    </template>
+    </Button>
   </nav>
 </template>
-

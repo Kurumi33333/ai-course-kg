@@ -292,13 +292,13 @@
   --kg-radius-xl: calc(var(--radius) * 1.35);
   --kg-radius-2xl: calc(var(--radius) * 1.75);
   --kg-icon-tile-radius: calc(var(--radius) * 0.7);
-  --workspace-panel-radius: calc(var(--radius) * 1.75);
+  --workspace-panel-radius: calc(var(--radius) * 1.5);
   --workspace-control-radius: var(--radius);
-  --dashboard-card-radius: calc(var(--radius) * 1.35);
+  --dashboard-card-radius: calc(var(--radius) * 1.5);
   --dashboard-control-radius: var(--radius);
-  --dashboard-command-radius: calc(var(--radius) * 1.35);
-  --task-canvas-radius: calc(var(--radius) * 2.25);
-  --task-panel-radius: calc(var(--radius) * 1.35);
+  --dashboard-command-radius: calc(var(--radius) * 1.5);
+  --task-canvas-radius: calc(var(--radius) * 1.5);
+  --task-panel-radius: calc(var(--radius) * 1.5);
   --task-control-radius: var(--radius);
   --task-surface: var(--card);
   --task-surface-subtle: var(--muted);
@@ -684,17 +684,17 @@
   --kg-acceptance-sticky-shadow: var(--swiss-shadow-md);
   --kg-dashboard-course-empty-note-gap: 6px;
   --workspace-content-max: 1280px;
-  --workspace-page-padding-x: 32px;
-  --workspace-page-padding-y: 28px;
-  --workspace-page-padding-bottom: 56px;
-  --workspace-section-gap: 24px;
-  --workspace-group-gap: 16px;
-  --workspace-control-gap: 10px;
-  --workspace-title-size: 28px;
-  --workspace-title-mobile-size: 24px;
-  --workspace-section-title-size: 18px;
+  --workspace-page-padding-x: 24px;
+  --workspace-page-padding-y: 20px;
+  --workspace-page-padding-bottom: 40px;
+  --workspace-section-gap: 16px;
+  --workspace-group-gap: 12px;
+  --workspace-control-gap: 8px;
+  --workspace-title-size: 22px;
+  --workspace-title-mobile-size: 18px;
+  --workspace-section-title-size: 15px;
   --workspace-body-size: 13px;
-  --workspace-caption-size: 11px;
+  --workspace-caption-size: 12px;
   --workspace-copy-max: 68ch;
   --workspace-border-width: 1px;
   --workspace-table-min-width: 720px;
@@ -706,41 +706,41 @@
   --workspace-soft-surface: var(--swiss-paper);
   --workspace-hover-surface: var(--swiss-blue-wash);
   --dashboard-command-grid: minmax(0, 1.36fr) minmax(20rem, 0.64fr);
-  --dashboard-command-primary-padding: 1.75rem 2rem 1.5rem;
-  --dashboard-command-action-padding: 1.75rem;
-  --dashboard-command-flow-padding: 1.25rem 2rem 1.375rem;
+  --dashboard-command-primary-padding: 1.25rem 1.5rem 1.25rem;
+  --dashboard-command-action-padding: 1.25rem;
+  --dashboard-command-flow-padding: 1rem 1.5rem 1rem;
   --dashboard-command-flow-grid: 13rem minmax(0, 1fr);
-  --dashboard-command-top-min-height: 14.5rem;
-  --dashboard-command-tablet-action-min-height: 12.5rem;
-  --dashboard-course-title-size: 2rem;
-  --dashboard-course-title-line-gap: 0.75rem;
-  --dashboard-course-copy-gap: 0.5rem;
+  --dashboard-command-top-min-height: 11rem;
+  --dashboard-command-tablet-action-min-height: 10rem;
+  --dashboard-course-title-size: 1.5rem;
+  --dashboard-course-title-line-gap: 0.5rem;
+  --dashboard-course-copy-gap: 0.375rem;
   --dashboard-course-description-measure: 42rem;
-  --dashboard-course-metrics-gap: 0.625rem;
-  --dashboard-course-metric-icon-size: 2.375rem;
+  --dashboard-course-metrics-gap: 0.5rem;
+  --dashboard-course-metric-icon-size: 2rem;
   --dashboard-course-metric-icon-radius: var(--kg-apple-radius-small);
   --dashboard-course-action-copy-measure: 18rem;
-  --dashboard-course-action-illustration-width: 10.5rem;
-  --dashboard-course-action-button-width: 9.5rem;
-  --dashboard-course-action-button-margin: 1.25rem;
-  --dashboard-section-gap: 1.25rem;
-  --dashboard-workflow-heading-gap: 0.375rem;
-  --dashboard-workflow-step-gap: 0.75rem;
+  --dashboard-course-action-illustration-width: 9rem;
+  --dashboard-course-action-button-width: 8.5rem;
+  --dashboard-course-action-button-margin: 1rem;
+  --dashboard-section-gap: 1rem;
+  --dashboard-workflow-heading-gap: 0.25rem;
+  --dashboard-workflow-step-gap: 0.5rem;
   --dashboard-workflow-copy-gap: 0.25rem;
-  --dashboard-activity-min-height-compact: 18rem;
-  --dashboard-activity-scroll-min-height-compact: 10.5rem;
-  --dashboard-activity-tab-count-size: 1.375rem;
+  --dashboard-activity-min-height-compact: 16rem;
+  --dashboard-activity-scroll-min-height-compact: 9.5rem;
+  --dashboard-activity-tab-count-size: 1.25rem;
   --dashboard-activity-tab-count-gap: 0.375rem;
-  --dashboard-page-header-padding-top: 2rem;
-  --dashboard-page-header-padding-bottom: 0.875rem;
-  --dashboard-page-header-margin-bottom: 0.5rem;
-  --dashboard-page-content-padding-top: 1.5rem;
+  --dashboard-page-header-padding-top: 1.25rem;
+  --dashboard-page-header-padding-bottom: 0.5rem;
+  --dashboard-page-header-margin-bottom: 0.375rem;
+  --dashboard-page-content-padding-top: 1rem;
   --dashboard-workbench-background: var(--swiss-cream);
   --dashboard-action-surface: var(--swiss-blue-wash);
-  --dashboard-mobile-section-padding: 1.25rem;
+  --dashboard-mobile-section-padding: 1rem;
   --dashboard-mobile-command-top-min-height: 0rem;
-  --dashboard-mobile-action-min-height: 11.5rem;
-  --dashboard-mobile-illustration-width: 8.5rem;
+  --dashboard-mobile-action-min-height: 10rem;
+  --dashboard-mobile-illustration-width: 7.5rem;
   --sidebar-width-mobile: min(15rem, 88vw);
   --app-sidebar-width: 15rem;
   --app-sidebar-width-icon: 3rem;
@@ -748,11 +748,11 @@
   --header-height: 3rem;
   --shell-mark-size: 1.75rem;
   --section-card-icon-size: 2rem;
-  --dashboard-row-icon-size: 2rem;
+  --dashboard-row-icon-size: 1.75rem;
   --review-table-min-width: 48rem;
-  --review-table-head-height: 2.5rem;
-  --review-table-cell-padding: 0.75rem;
-  --review-table-row-min-height: 5.75rem;
+  --review-table-head-height: 2rem;
+  --review-table-cell-padding: 0.5rem 0.75rem;
+  --review-table-row-min-height: 3.25rem;
   --review-table-candidate-min-width: 14rem;
   --review-table-candidate-max-width: 30rem;
   --review-table-confidence-min-width: 8rem;
@@ -760,7 +760,7 @@
   --review-table-source-max-width: 11rem;
   --review-table-tight-gap: 0.375rem;
   --review-table-gap: 0.5rem;
-  --review-table-confidence-height: 0.375rem;
+  --review-table-confidence-height: 0.25rem;
   --path-progress-min-height: 5rem;
   --path-progress-mark-size: 2.75rem;
   --path-progress-gap: 1rem;
@@ -9588,13 +9588,13 @@ body::after,
 }
 
 [data-slot="table-row"] {
-  transition: background-color 120ms ease;
+  transition: background-color 80ms ease;
 }
 [data-slot="table-row"]:hover {
-  background-color: var(--accent);
+  background-color: var(--muted);
 }
 .dark [data-slot="table-row"]:hover {
-  background-color: rgba(255, 255, 255, 0.04);
+  background-color: rgba(255, 255, 255, 0.05);
 }
 [data-slot="table-row"][data-state="selected"],
 [data-slot="table-row"][aria-selected="true"] {

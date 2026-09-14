@@ -17,7 +17,7 @@ const delegatedProps = reactiveOmit(props, "class")
     data-slot="tabs-list"
     v-bind="delegatedProps"
     :class="cn(
-      'bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-xl p-1 border border-border/40',
+      'workspace-tabs-list',
       props.class,
     )"
   >

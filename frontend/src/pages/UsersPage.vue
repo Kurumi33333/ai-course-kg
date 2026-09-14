@@ -16,13 +16,11 @@ import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import UserTableSkeleton from '../components/users/UserTableSkeleton.vue'
 import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
-import { Skeleton } from '@/components/ui/skeleton'
 import { withMinDelay } from '../lib/utils'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { vSmoothCorner } from '../directives/smoothCorner'
@@ -128,79 +126,78 @@ onMounted(load)
 </script>
 
 <template>
-  
-    <MotionPage>
-      <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
-        <!-- Page Header -->
-        <PageHeader
-          eyebrow="系统治理"
-          title="用户管理"
-          description="查看系统账号状态，并谨慎分配学习者与管理员权限。"
-        >
-          <template #actions>
-            <StatusBadge
-              value="仅管理员可访问"
-              tone="info"
-            />
-          </template>
-        </PageHeader>
+  <MotionPage>
+    <main class="workspace-page">
+      <!-- Page Header -->
+      <PageHeader
+        eyebrow="系统治理"
+        title="用户管理"
+        description="查看系统账号状态，并谨慎分配学习者与管理员权限。"
+      >
+        <template #actions>
+          <StatusBadge
+            value="仅管理员可访问"
+            tone="info"
+          />
+        </template>
+      </PageHeader>
 
-        <!-- Loading Skeleton (1:1 Companion with loaded workspace) -->
-        <UserTableSkeleton v-if="loading" />
+      <!-- Loading Skeleton (1:1 Companion with loaded workspace) -->
+      <UserTableSkeleton v-if="loading" />
 
-        <template v-else>
-          <!-- Metric Stat Cards Grid -->
-          <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div
-              v-smooth-corner
-              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
-            >
-              <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
-                <IconUsers class="size-5" />
-              </div>
-              <div class="min-w-0">
-                <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
-                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
-              </div>
+      <template v-else>
+        <!-- Metric Stat Cards Grid -->
+        <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            v-smooth-corner
+            class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
+          >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+              <IconUsers class="size-5" />
             </div>
-
-            <div
-              v-smooth-corner
-              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
-            >
-              <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
-                <IconShieldCheck class="size-5" />
-              </div>
-              <div class="min-w-0">
-                <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
-                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
-              </div>
-            </div>
-
-            <div
-              v-smooth-corner
-              class="flex items-center gap-3.5 p-4 rounded-2xl border border-border/80 bg-card shadow-xs transition-all hover:border-border hover:shadow-xs"
-            >
-              <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
-                <IconCheck class="size-5" />
-              </div>
-              <div class="min-w-0">
-                <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
-                <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
-              </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">全部账号</span>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ total }}</strong>
             </div>
           </div>
 
-          <ErrorState
-            v-if="error"
-            :message="error"
-          />
-
-          <!-- Main User Workspace Card -->
-          <section
+          <div
             v-smooth-corner
-            class="w-full rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden space-y-0"
+            class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
           >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
+              <IconShieldCheck class="size-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">本页管理员</span>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ adminCount }}</strong>
+            </div>
+          </div>
+
+          <div
+            v-smooth-corner
+            class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
+          >
+            <div class="flex size-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <IconCheck class="size-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="text-xs text-muted-foreground font-medium block">本页启用</span>
+              <strong class="text-2xl font-bold font-mono tracking-tight text-foreground">{{ activeCount }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <ErrorState
+          v-if="error"
+          :message="error"
+        />
+
+        <!-- Main User Workspace Card -->
+        <section
+          v-smooth-corner
+          class="workspace-section w-full overflow-hidden space-y-0"
+        >
           <!-- Toolbar Header -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 border-b border-border/60 bg-card">
             <div class="space-y-0.5">
@@ -227,7 +224,6 @@ onMounted(load)
               <Select v-model="filterRole">
                 <SelectTrigger
                   aria-label="筛选用户角色"
-                  class="h-9 w-28 text-xs rounded-xl border border-border/70 bg-muted/40 shadow-none focus:ring-0 text-foreground"
                 >
                   <SelectValue placeholder="全部角色" />
                 </SelectTrigger>
@@ -326,7 +322,7 @@ onMounted(load)
                         <Button
                           variant="outline"
                           size="xs"
-                          class="rounded-lg h-7 px-2.5 text-xs gap-1 shadow-none"
+                          
                           :disabled="user.id === auth.user?.id"
                           :aria-label="user.id === auth.user?.id ? '当前账号' : '变更角色'"
                           @click="requestRoleChange(user)"
@@ -341,7 +337,7 @@ onMounted(load)
                         <Button
                           variant="outline"
                           size="xs"
-                          class="rounded-lg h-7 px-2.5 text-xs gap-1 shadow-none"
+                          
                           :class="user.is_active ? 'text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30' : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/30'"
                           :disabled="user.id === auth.user?.id"
                           :aria-label="user.id === auth.user?.id ? '不可操作' : user.is_active ? '停用' : '启用'"
@@ -382,7 +378,7 @@ onMounted(load)
               <Button
                 variant="outline"
                 size="sm"
-                class="rounded-xl h-8 px-3 text-xs gap-1 shadow-2xs"
+                
                 :disabled="page <= 1"
                 @click="changePage(page - 1)"
               >
@@ -392,7 +388,7 @@ onMounted(load)
               <Button
                 variant="outline"
                 size="sm"
-                class="rounded-xl h-8 px-3 text-xs gap-1 shadow-2xs"
+                
                 :disabled="page >= pageCount"
                 @click="changePage(page + 1)"
               >
@@ -404,123 +400,122 @@ onMounted(load)
         </section>
       </template>
 
-        <!-- Sheet Modal Confirmation -->
-        <Sheet
-          :open="Boolean(pendingUser)"
-          @update:open="pendingUser = $event ? pendingUser : null"
+      <!-- Sheet Modal Confirmation -->
+      <Sheet
+        :open="Boolean(pendingUser)"
+        @update:open="pendingUser = $event ? pendingUser : null"
+      >
+        <SheetContent
+          side="right"
+          class="w-full sm:max-w-md p-6 space-y-6"
         >
-          <SheetContent
-            side="right"
-            class="w-full sm:max-w-md p-6 space-y-6"
-          >
-            <SheetHeader class="space-y-1 text-left">
-              <SheetTitle class="text-base font-bold text-foreground">
-                {{ confirmationTitle }}
-              </SheetTitle>
-              <SheetDescription class="text-xs text-muted-foreground">
-                {{ confirmationDescription }}
-              </SheetDescription>
-            </SheetHeader>
+          <SheetHeader class="space-y-1 text-left">
+            <SheetTitle class="text-base font-bold text-foreground">
+              {{ confirmationTitle }}
+            </SheetTitle>
+            <SheetDescription class="text-xs text-muted-foreground">
+              {{ confirmationDescription }}
+            </SheetDescription>
+          </SheetHeader>
 
-            <div class="space-y-5 text-xs">
-              <div class="flex items-center gap-3 p-3.5 rounded-xl border border-border/60 bg-muted/40">
-                <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0">
-                  <IconShield
-                    v-if="pendingAction === 'role'"
-                    class="size-5"
-                  />
-                  <IconBan
-                    v-else-if="pendingUser?.is_active"
-                    class="size-5"
-                  />
-                  <IconCheck
-                    v-else
-                    class="size-5"
-                  />
-                </div>
-                <div class="space-y-0.5">
-                  <h3 class="font-bold text-foreground">
-                    {{ pendingAction === 'role' ? '权限将在确认后立即生效' : '账号状态将在确认后立即生效' }}
-                  </h3>
-                  <p class="text-muted-foreground leading-relaxed">
-                    {{ pendingAction === 'role' ? '管理员可以管理课程、知识图谱、抽取审核和系统用户。' : '停用后该账号将无法继续登录系统；可在此处重新启用。' }}
-                  </p>
-                </div>
+          <div class="space-y-5 text-xs">
+            <div class="flex items-center gap-3 p-3.5 rounded-xl border border-border/60 bg-muted/40">
+              <div class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0">
+                <IconShield
+                  v-if="pendingAction === 'role'"
+                  class="size-5"
+                />
+                <IconBan
+                  v-else-if="pendingUser?.is_active"
+                  class="size-5"
+                />
+                <IconCheck
+                  v-else
+                  class="size-5"
+                />
               </div>
-
-              <dl
-                v-if="pendingUser"
-                class="divide-y divide-border/50 rounded-xl border border-border/60 bg-card p-3"
-              >
-                <div class="flex items-center justify-between py-2">
-                  <dt class="text-muted-foreground">
-                    用户
-                  </dt>
-                  <dd class="font-semibold text-foreground">
-                    {{ pendingUser.username }}
-                  </dd>
-                </div>
-                <template v-if="pendingAction === 'role'">
-                  <div class="flex items-center justify-between py-2">
-                    <dt class="text-muted-foreground">
-                      当前角色
-                    </dt>
-                    <dd class="font-semibold text-foreground">
-                      {{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}
-                    </dd>
-                  </div>
-                  <div class="flex items-center justify-between py-2">
-                    <dt class="text-muted-foreground">
-                      变更为
-                    </dt>
-                    <dd class="font-bold text-primary">
-                      {{ nextRoleLabel }}
-                    </dd>
-                  </div>
-                </template>
-                <template v-else>
-                  <div class="flex items-center justify-between py-2">
-                    <dt class="text-muted-foreground">
-                      当前状态
-                    </dt>
-                    <dd class="font-semibold text-foreground">
-                      {{ pendingUser.is_active ? '启用' : '停用' }}
-                    </dd>
-                  </div>
-                  <div class="flex items-center justify-between py-2">
-                    <dt class="text-muted-foreground">
-                      变更为
-                    </dt>
-                    <dd class="font-bold text-destructive">
-                      {{ nextStatusLabel }}
-                    </dd>
-                  </div>
-                </template>
-              </dl>
-
-              <div class="flex items-center justify-end gap-2 pt-2">
-                <Button
-                  variant="outline"
-                  size="default"
-                  class="rounded-xl h-9 px-4 text-xs"
-                  @click="pendingUser = null"
-                >
-                  取消
-                </Button>
-                <Button
-                  :variant="pendingAction === 'status' && pendingUser?.is_active ? 'destructive' : 'default'"
-                  size="default"
-                  class="rounded-xl h-9 px-4 text-xs gap-1.5"
-                  :disabled="busy === pendingUser?.id"
-                  @click="confirmPendingAction"
-                >
-                  <span>确认{{ pendingAction === 'role' ? '变更' : nextStatusLabel }}</span>
-                </Button>
+              <div class="space-y-0.5">
+                <h3 class="font-bold text-foreground">
+                  {{ pendingAction === 'role' ? '权限将在确认后立即生效' : '账号状态将在确认后立即生效' }}
+                </h3>
+                <p class="text-muted-foreground leading-relaxed">
+                  {{ pendingAction === 'role' ? '管理员可以管理课程、知识图谱、抽取审核和系统用户。' : '停用后该账号将无法继续登录系统；可在此处重新启用。' }}
+                </p>
               </div>
             </div>
-          </SheetContent>
-        </Sheet>
-      </main>
-    </MotionPage>
-  
+
+            <dl
+              v-if="pendingUser"
+              class="divide-y divide-border/50 rounded-xl border border-border/60 bg-card p-3"
+            >
+              <div class="flex items-center justify-between py-2">
+                <dt class="text-muted-foreground">
+                  用户
+                </dt>
+                <dd class="font-semibold text-foreground">
+                  {{ pendingUser.username }}
+                </dd>
+              </div>
+              <template v-if="pendingAction === 'role'">
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-muted-foreground">
+                    当前角色
+                  </dt>
+                  <dd class="font-semibold text-foreground">
+                    {{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-muted-foreground">
+                    变更为
+                  </dt>
+                  <dd class="font-bold text-primary">
+                    {{ nextRoleLabel }}
+                  </dd>
+                </div>
+              </template>
+              <template v-else>
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-muted-foreground">
+                    当前状态
+                  </dt>
+                  <dd class="font-semibold text-foreground">
+                    {{ pendingUser.is_active ? '启用' : '停用' }}
+                  </dd>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                  <dt class="text-muted-foreground">
+                    变更为
+                  </dt>
+                  <dd class="font-bold text-destructive">
+                    {{ nextStatusLabel }}
+                  </dd>
+                </div>
+              </template>
+            </dl>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                size="default"
+                  
+                @click="pendingUser = null"
+              >
+                取消
+              </Button>
+              <Button
+                :variant="pendingAction === 'status' && pendingUser?.is_active ? 'destructive' : 'default'"
+                size="default"
+                  
+                :disabled="busy === pendingUser?.id"
+                @click="confirmPendingAction"
+              >
+                <span>确认{{ pendingAction === 'role' ? '变更' : nextStatusLabel }}</span>
+              </Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </main>
+  </MotionPage>
 </template>

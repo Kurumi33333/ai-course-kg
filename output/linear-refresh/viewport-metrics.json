@@ -1,0 +1,121 @@
+[
+  {
+    "name": "dashboard-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "工作台",
+    "width": 1440
+  },
+  {
+    "name": "courses-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "课程管理",
+    "width": 1440
+  },
+  {
+    "name": "resources-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "人工智能基础",
+    "width": 1440
+  },
+  {
+    "name": "search-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "智能搜索",
+    "width": 1440
+  },
+  {
+    "name": "search-results-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "智能搜索",
+    "width": 1440
+  },
+  {
+    "name": "node-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "智能搜索",
+    "width": 1440
+  },
+  {
+    "name": "learning-path-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "掌握人工智能",
+    "width": 1440
+  },
+  {
+    "name": "courses-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "课程管理",
+    "width": 1440
+  },
+  {
+    "name": "courses-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "课程管理",
+    "width": 390
+  },
+  {
+    "name": "review-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "审核候选知识",
+    "width": 390
+  },
+  {
+    "name": "review-mobile-detail",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "审核候选知识",
+    "width": 390
+  },
+  {
+    "name": "dashboard-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "工作台",
+    "width": 390
+  },
+  {
+    "name": "resources-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "人工智能基础",
+    "width": 390
+  },
+  {
+    "name": "graph-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "知识图谱",
+    "width": 390
+  },
+  {
+    "name": "graph-desktop",
+    "scrollWidth": 1430,
+    "theme": "",
+    "title": "知识图谱",
+    "width": 1440
+  },
+  {
+    "name": "dashboard-dark",
+    "scrollWidth": 1430,
+    "theme": "dark",
+    "title": "工作台",
+    "width": 1440
+  },
+  {
+    "name": "resources-mobile",
+    "scrollWidth": 390,
+    "theme": "",
+    "title": "人工智能基础",
+    "width": 390
+  }
+]

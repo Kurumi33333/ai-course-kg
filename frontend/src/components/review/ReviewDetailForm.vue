@@ -4,6 +4,7 @@ import { IconCheck, IconFileDescription, IconX } from '@tabler/icons-vue'
 import { Button } from '../ui/button'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
+import AppSelectControl from '../primitives/AppSelectControl.vue'
 import { Textarea } from '../ui/textarea'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
 import type { CandidateNodeEdit } from '../../types'
@@ -45,7 +46,7 @@ const nodeType = computed({
   set: (value: string | number | null | undefined) => emit('update:nodeEdit', { type: String(value ?? '') }),
 })
 const nodeChapter = computed({
-  get: () => props.nodeEdit.chapter,
+  get: () => props.nodeEdit.chapter ?? '',
   set: (value: string | number | null | undefined) => emit('update:nodeEdit', { chapter: value == null ? null : String(value) }),
 })
 const nodeKeywords = computed({
@@ -53,11 +54,11 @@ const nodeKeywords = computed({
   set: (value: string | number | null | undefined) => emit('update:nodeEdit', { keywordsText: String(value ?? '') }),
 })
 const nodeDescription = computed({
-  get: () => props.nodeEdit.description,
+  get: () => props.nodeEdit.description ?? '',
   set: (value: string | number | null | undefined) => emit('update:nodeEdit', { description: value == null ? null : String(value) }),
 })
 const nodeEvidence = computed({
-  get: () => props.nodeEdit.evidence_text,
+  get: () => props.nodeEdit.evidence_text ?? '',
   set: (value: string | number | null | undefined) => emit('update:nodeEdit', { evidence_text: value == null ? null : String(value) }),
 })
 const relationSource = computed({
@@ -73,11 +74,11 @@ const relationType = computed({
   set: (value: string | number | null | undefined) => emit('update:relationEdit', { relation_type: String(value ?? '') }),
 })
 const relationConfidence = computed({
-  get: () => props.relationEdit.confidence,
+  get: () => props.relationEdit.confidence ?? '',
   set: (value: string | number | null | undefined) => emit('update:relationEdit', { confidence: value == null || value === '' ? null : Number(value) }),
 })
 const relationEvidence = computed({
-  get: () => props.relationEdit.evidence_text,
+  get: () => props.relationEdit.evidence_text ?? '',
   set: (value: string | number | null | undefined) => emit('update:relationEdit', { evidence_text: value == null ? null : String(value) }),
 })
 </script>
@@ -124,7 +125,6 @@ const relationEvidence = computed({
         <Button
           variant="ghost"
           size="icon"
-          class="size-8 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
           aria-label="关闭候选详情"
           @click="emit('close')"
         >
@@ -177,19 +177,12 @@ const relationEvidence = computed({
                 class="text-[11px] text-destructive font-normal"
               >{{ props.nodeFieldErrors.type }}</span>
             </FieldLabel>
-            <select
+            <AppSelectControl
               id="review-node-type"
+              aria-label="类型"
               v-model="nodeType"
-              class="w-full h-9 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors duration-150 outline-none focus:border-ring focus:ring-2 focus:ring-ring/40 text-foreground"
-            >
-              <option
-                v-for="opt in props.nodeTypes"
-                :key="opt"
-                :value="opt"
-              >
-                {{ opt }}
-              </option>
-            </select>
+              :options="props.nodeTypes.map(value => ({ value, label: value }))"
+            />
           </Field>
 
           <Field class="space-y-1.5">
@@ -256,7 +249,6 @@ const relationEvidence = computed({
             type="button"
             variant="secondary"
             size="sm"
-            class="rounded-lg h-8 text-xs"
             @click="emit('close')"
           >
             取消
@@ -264,7 +256,6 @@ const relationEvidence = computed({
           <Button
             type="submit"
             size="sm"
-            class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
             :disabled="props.busy === props.editingNode.id"
           >
             <IconCheck class="size-3.5" />
@@ -337,19 +328,12 @@ const relationEvidence = computed({
                 class="text-[11px] text-destructive font-normal"
               >{{ props.relationFieldErrors.relation_type }}</span>
             </FieldLabel>
-            <select
+            <AppSelectControl
               id="review-relation-type"
+              aria-label="关系类型"
               v-model="relationType"
-              class="w-full h-9 rounded-xl border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors duration-150 outline-none focus:border-ring focus:ring-2 focus:ring-ring/40 text-foreground"
-            >
-              <option
-                v-for="opt in props.relationTypes"
-                :key="opt"
-                :value="opt"
-              >
-                {{ opt }}
-              </option>
-            </select>
+              :options="props.relationTypes.map(value => ({ value, label: value }))"
+            />
           </Field>
 
           <Field class="space-y-1.5">
@@ -395,7 +379,6 @@ const relationEvidence = computed({
             type="button"
             variant="secondary"
             size="sm"
-            class="rounded-lg h-8 text-xs"
             @click="emit('close')"
           >
             取消
@@ -403,7 +386,6 @@ const relationEvidence = computed({
           <Button
             type="submit"
             size="sm"
-            class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
             :disabled="props.busy === props.editingRelation.id"
           >
             <IconCheck class="size-3.5" />

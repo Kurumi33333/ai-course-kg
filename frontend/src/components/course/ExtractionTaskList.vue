@@ -41,7 +41,7 @@ function modeLabel(mode: string) {
     <article
       v-for="task in tasks"
       :key="task.id"
-      class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 shadow-2xs transition-all duration-150 hover:border-border hover:shadow-xs"
+      class="workspace-resource-row"
       :title="task.error_message || `抽取任务 #${task.id}`"
     >
       <!-- Task Status & Info -->
@@ -115,7 +115,6 @@ function modeLabel(mode: string) {
         <Button
           v-if="task.status === 'completed'"
           size="sm"
-          class="h-8 rounded-lg text-xs gap-1 shadow-2xs"
           @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
         >
           <span>进入 Review</span>
@@ -126,7 +125,6 @@ function modeLabel(mode: string) {
           v-else-if="task.status === 'failed'"
           variant="destructive"
           size="sm"
-          class="h-8 rounded-lg text-xs gap-1 shadow-2xs"
           :disabled="props.retryingId === task.id"
           :aria-busy="props.retryingId === task.id ? 'true' : undefined"
           @click="emit('retry', task)"
