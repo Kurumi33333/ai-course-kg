@@ -15,6 +15,7 @@ const reducedMotion = useReducedMotion()
 
 <template>
   <motion.div
+    v-smooth-corner
     class="app-card-link-shell"
     :while-hover="reducedMotion ? {} : motionTokens.hover.card"
     :while-tap="reducedMotion ? {} : motionTokens.press.card"

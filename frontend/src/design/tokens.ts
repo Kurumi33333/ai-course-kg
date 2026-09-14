@@ -231,9 +231,8 @@ export const pageChromeDesign = {
 } as const
 
 export const edgeBlurDesign = {
-  heightPx: 72,
+  heightPx: 112,
   blurStrengthsPx: [1, 2, 4, 8, 16, 32, 64],
-  gradientTintStrength: 18,
 } as const
 
 export const smoothCornerDesign = {
