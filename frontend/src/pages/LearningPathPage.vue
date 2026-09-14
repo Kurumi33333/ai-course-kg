@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
                 <div class="font-mono text-foreground font-bold leading-none">
                   {{ pathNodes.length }} 步
                 </div>
-                <div class="text-[10px] text-muted-foreground mt-0.5">
+                <div class="text-2xs text-muted-foreground mt-0.5">
                   推荐顺序
                 </div>
               </div>
@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
                 <div class="font-mono text-foreground font-bold leading-none">
                   {{ prerequisiteCount }} 个
                 </div>
-                <div class="text-[10px] text-muted-foreground mt-0.5">
+                <div class="text-2xs text-muted-foreground mt-0.5">
                   前置知识点
                 </div>
               </div>
@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
                 <div class="font-mono text-foreground font-bold leading-none">
                   {{ chapterCount }} 章
                 </div>
-                <div class="text-[10px] text-muted-foreground mt-0.5">
+                <div class="text-2xs text-muted-foreground mt-0.5">
                   涉及范围
                 </div>
               </div>
@@ -305,7 +305,7 @@ onBeforeUnmount(() => {
                 <div class="font-mono text-foreground font-bold leading-none">
                   {{ targetNode?.type || '—' }}
                 </div>
-                <div class="text-[10px] text-muted-foreground mt-0.5">
+                <div class="text-2xs text-muted-foreground mt-0.5">
                   目标类型
                 </div>
               </div>
@@ -329,7 +329,7 @@ onBeforeUnmount(() => {
                   点击任一步查看知识详情与关联资料
                 </p>
               </div>
-              <span class="text-[11px] font-mono text-muted-foreground">
+              <span class="text-xs font-mono text-muted-foreground">
                 共 {{ pathNodes.length }} 个节点
               </span>
             </div>
@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
                   <div class="min-w-0 flex-1 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                       <div class="min-w-0">
-                        <span class="text-[10px] font-mono text-muted-foreground block truncate">
+                        <span class="text-2xs font-mono text-muted-foreground block truncate">
                           {{ step.chapter || (index === 0 ? '第一步 · 起点' : `第 ${index + 1} 步`) }}
                         </span>
                         <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
@@ -400,7 +400,7 @@ onBeforeUnmount(() => {
                       {{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}
                     </p>
 
-                    <div class="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground group-hover:text-primary pt-0.5 transition-colors">
+                    <div class="flex items-center gap-1 text-xs font-semibold text-muted-foreground group-hover:text-primary pt-0.5 transition-colors">
                       <span class="path-step-open">进入学习此节点</span>
                       <IconArrowRight class="size-3 transition-transform group-hover:translate-x-0.5" />
                     </div>
@@ -425,7 +425,7 @@ onBeforeUnmount(() => {
                   <h2 class="text-sm font-bold text-foreground">
                     开始前先掌握
                   </h2>
-                  <p class="text-[11px] text-muted-foreground">
+                  <p class="text-xs text-muted-foreground">
                     建议优先掌握的前置知识
                   </p>
                 </div>
@@ -443,7 +443,7 @@ onBeforeUnmount(() => {
                   <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <div class="min-w-0 flex-1">
                     <strong class="font-semibold text-foreground block truncate">{{ prerequisite.label }}</strong>
-                    <small class="text-[10px] text-muted-foreground block truncate">{{ prerequisite.type }} · {{ prerequisite.chapter || '正式图谱节点' }}</small>
+                    <small class="text-2xs text-muted-foreground block truncate">{{ prerequisite.type }} · {{ prerequisite.chapter || '正式图谱节点' }}</small>
                   </div>
                 </li>
               </ul>
@@ -479,7 +479,7 @@ onBeforeUnmount(() => {
                   <h2 class="text-sm font-bold text-foreground truncate">
                     {{ targetNode?.label }}
                   </h2>
-                  <p class="text-[11px] text-muted-foreground truncate">
+                  <p class="text-xs text-muted-foreground truncate">
                     {{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}
                   </p>
                 </div>
@@ -506,7 +506,7 @@ onBeforeUnmount(() => {
 
               <div class="flex items-start gap-2.5 p-3 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
                 <IconBulb class="size-4 text-foreground shrink-0 mt-0.5" />
-                <p class="text-[11px]">
+                <p class="text-xs">
                   路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。
                 </p>
               </div>

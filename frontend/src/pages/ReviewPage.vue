@@ -366,7 +366,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                     <span>{{ s.label }}</span>
                     <span
                       v-if="counts[s.value]"
-                      class="text-[10px] font-mono px-1 rounded-full bg-muted-foreground/20 text-foreground"
+                      class="text-2xs font-mono px-1 rounded-full bg-muted-foreground/20 text-foreground"
                     >
                       {{ counts[s.value] }}
                     </span>
@@ -430,12 +430,12 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                         <strong class="text-xs font-semibold text-foreground block">
                           {{ candidateName(candidate) }}
                         </strong>
-                        <p class="text-[11px] text-muted-foreground line-clamp-1">
+                        <p class="text-xs text-muted-foreground line-clamp-1">
                           {{ candidateEvidence(candidate) }}
                         </p>
                         <p
                           v-if="!canReviewCandidate(candidate)"
-                          class="text-[11px] text-destructive font-medium"
+                          class="text-xs text-destructive font-medium"
                         >
                           {{ candidateValidationMessage(candidate) }}
                         </p>
@@ -503,7 +503,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                           >
                             <IconCheck class="size-3.5" />
                             <span>通过</span>
-                            <kbd class="ml-0.5 px-1 py-0.5 rounded bg-emerald-500/15 text-[9px] font-mono border border-emerald-500/30 hidden lg:inline-block">A</kbd>
+                            <kbd class="ml-0.5 px-1 py-0.5 rounded bg-emerald-500/15 text-2xs font-mono border border-emerald-500/30 hidden lg:inline-block">A</kbd>
                           </Button>
                           <Button
                             size="sm"
@@ -515,7 +515,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                           >
                             <IconX class="size-3.5" />
                             <span>拒绝</span>
-                            <kbd class="ml-0.5 px-1 py-0.5 rounded bg-destructive/15 text-[9px] font-mono border border-destructive/30 hidden lg:inline-block">R</kbd>
+                            <kbd class="ml-0.5 px-1 py-0.5 rounded bg-destructive/15 text-2xs font-mono border border-destructive/30 hidden lg:inline-block">R</kbd>
                           </Button>
                         </template>
                         <Button

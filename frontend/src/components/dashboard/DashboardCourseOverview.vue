@@ -73,7 +73,7 @@ const actionIcon = computed(() => {
     class="dashboard-course-overview"
     aria-labelledby="dashboard-course-overview-title"
   >
-    <div class="dashboard-course-header">
+    <div class="dashboard-course-primary">
       <div class="dashboard-course-identity">
         <div class="dashboard-course-icon">
           <IconBook2 aria-hidden="true" />
@@ -97,7 +97,9 @@ const actionIcon = computed(() => {
           </p>
         </div>
       </div>
+    </div>
 
+    <div class="dashboard-course-side">
       <div class="dashboard-course-actions">
         <Button
           v-if="props.nextAction.kind === 'task'"
@@ -168,51 +170,51 @@ const actionIcon = computed(() => {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </div>
 
-    <dl class="dashboard-course-metrics">
-      <div class="dashboard-course-metric">
-        <IconFolder
-          class="dashboard-course-metric-icon"
-          aria-hidden="true"
-        />
-        <div class="dashboard-course-metric-copy">
-          <dd>{{ props.course.resource_count }}</dd>
-          <dt>课程资源</dt>
+      <dl class="dashboard-course-metrics">
+        <div class="dashboard-course-metric">
+          <IconFolder
+            class="dashboard-course-metric-icon"
+            aria-hidden="true"
+          />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.resource_count }}</dd>
+            <dt>课程资源</dt>
+          </div>
         </div>
-      </div>
-      <div class="dashboard-course-metric">
-        <IconSparkles
-          class="dashboard-course-metric-icon"
-          aria-hidden="true"
-        />
-        <div class="dashboard-course-metric-copy">
-          <dd>{{ props.course.node_count }}</dd>
-          <dt>知识点</dt>
+        <div class="dashboard-course-metric">
+          <IconSparkles
+            class="dashboard-course-metric-icon"
+            aria-hidden="true"
+          />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.node_count }}</dd>
+            <dt>知识点</dt>
+          </div>
         </div>
-      </div>
-      <div class="dashboard-course-metric">
-        <IconGitBranch
-          class="dashboard-course-metric-icon"
-          aria-hidden="true"
-        />
-        <div class="dashboard-course-metric-copy">
-          <dd>{{ props.course.relation_count }}</dd>
-          <dt>知识关系</dt>
+        <div class="dashboard-course-metric">
+          <IconGitBranch
+            class="dashboard-course-metric-icon"
+            aria-hidden="true"
+          />
+          <div class="dashboard-course-metric-copy">
+            <dd>{{ props.course.relation_count }}</dd>
+            <dt>知识关系</dt>
+          </div>
         </div>
-      </div>
-      <div class="dashboard-course-metric">
-        <IconClock
-          class="dashboard-course-metric-icon"
-          aria-hidden="true"
-        />
-        <div class="dashboard-course-metric-copy">
-          <dd class="dashboard-course-metric-date">
-            {{ lastUpdatedLabel }}
-          </dd>
-          <dt>最近更新</dt>
+        <div class="dashboard-course-metric">
+          <IconClock
+            class="dashboard-course-metric-icon"
+            aria-hidden="true"
+          />
+          <div class="dashboard-course-metric-copy">
+            <dd class="dashboard-course-metric-date">
+              {{ lastUpdatedLabel }}
+            </dd>
+            <dt>最近更新</dt>
+          </div>
         </div>
-      </div>
-    </dl>
+      </dl>
+    </div>
   </section>
 </template>

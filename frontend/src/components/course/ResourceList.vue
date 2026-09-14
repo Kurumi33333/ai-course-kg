@@ -76,12 +76,12 @@ function resourceAction(fileType: string) {
             <h4 class="truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
               {{ resource.original_filename }}
             </h4>
-            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-[10px] font-mono uppercase text-muted-foreground">
+            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-2xs font-mono uppercase text-muted-foreground">
               {{ resource.file_type }}
             </span>
           </div>
 
-          <div class="flex items-center gap-3 text-[11px] text-muted-foreground font-mono">
+          <div class="flex items-center gap-3 text-xs text-muted-foreground font-mono">
             <span>{{ fileSize(resource.file_size) }}</span>
             <span class="text-border">·</span>
             <span>{{ uploadedAt(resource.created_at) }} 上传</span>
@@ -91,7 +91,7 @@ function resourceAction(fileType: string) {
             >·</span>
             <span
               v-if="resource.parse_status"
-              class="font-sans text-[10px]"
+              class="font-sans text-2xs"
               :class="resource.parse_status === 'parsed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'"
             >
               {{ ['parsed', 'completed'].includes(resource.parse_status) ? '已解析' : resource.parse_status }}

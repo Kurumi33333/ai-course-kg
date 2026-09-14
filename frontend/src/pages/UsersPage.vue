@@ -284,7 +284,7 @@ onMounted(load)
                           <strong class="font-semibold text-sm text-foreground truncate">{{ user.username }}</strong>
                           <span
                             v-if="user.id === auth.user?.id"
-                            class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+                            class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary"
                           >
                             当前账号
                           </span>

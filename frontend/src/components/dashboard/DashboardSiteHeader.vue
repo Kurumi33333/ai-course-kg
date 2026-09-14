@@ -114,7 +114,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           data-icon="inline-start"
         />
         <span class="hidden sm:inline truncate min-w-0 flex-1 text-left text-xs">搜索知识点…</span>
-        <kbd class="ml-auto hidden shrink-0 rounded border border-border/80 bg-background px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground shadow-2xs sm:inline-flex items-center">Ctrl K</kbd>
+            <kbd class="ml-auto hidden shrink-0 rounded border border-border/80 bg-background px-1.5 py-0.5 text-2xs font-mono font-medium text-muted-foreground shadow-2xs sm:inline-flex items-center">Ctrl K</kbd>
       </Button>
       <form
         v-else-if="!props.hideTopSearch"

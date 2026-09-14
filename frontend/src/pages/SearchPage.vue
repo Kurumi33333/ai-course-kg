@@ -312,7 +312,7 @@ async function handleCourseScope(value: unknown) {
                 <article class="flex flex-col border-b border-border/70 py-3 transition-colors duration-150 group-hover:bg-muted/20 space-y-2">
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
-                      <span class="text-[10px] font-mono text-muted-foreground block truncate">
+                      <span class="text-2xs font-mono text-muted-foreground block truncate">
                         {{ item.chapter || currentCourse?.name || '课程知识预览' }}
                       </span>
                       <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
@@ -330,7 +330,7 @@ async function handleCourseScope(value: unknown) {
                     {{ nodeMap.get(item.node_id)?.description || '查看该知识点的详细说明、关联关系和学习资源。' }}
                   </p>
 
-                  <div class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground pt-0.5 transition-colors">
+                  <div class="flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-foreground pt-0.5 transition-colors">
                     <span>打开知识点</span>
                     <IconArrowRight class="size-3" />
                   </div>
