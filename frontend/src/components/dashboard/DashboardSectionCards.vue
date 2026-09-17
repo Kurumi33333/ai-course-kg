@@ -70,7 +70,7 @@ function openPrimaryAction() {
   >
     <div class="dashboard-home-build-copy">
       <p class="dashboard-home-build-kicker">
-        Build Your First Graph
+        构建第一张知识图谱
       </p>
       <h2 id="dashboard-home-build-title">
         从课程资料开始，构建知识图谱

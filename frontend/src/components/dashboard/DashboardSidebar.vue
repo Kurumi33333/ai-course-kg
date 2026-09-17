@@ -121,7 +121,7 @@ function selectCourse(courseId: number) {
         </div>
         <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
           <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
-                  <span class="truncate text-2xs text-muted-foreground font-medium">Course Graph Studio</span>
+                  <span class="truncate text-2xs text-muted-foreground font-medium">知识建设工作台</span>
         </div>
       </div>
 

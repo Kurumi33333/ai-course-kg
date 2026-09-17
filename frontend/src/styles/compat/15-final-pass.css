@@ -1,0 +1,273 @@
+/* Impeccable distill pass: one quiet workbench, with hierarchy carried by
+   spacing and grouping instead of repeated cards and decorative elevation. */
+.app-shell[data-dashboard-01-business] {
+  --workspace-section-gap: 14px;
+  --workspace-group-gap: 10px;
+  --workspace-panel-padding: 14px;
+  --dashboard-home-page-inset-y: 12px;
+  --dashboard-home-panel-min-height: 420px;
+  --dashboard-home-side-card-min-height: 192px;
+  --dashboard-home-build-visual-min-height: 260px;
+}
+
+.dark .app-shell[data-dashboard-01-business] {
+  --dashboard-home-background: #09090b;
+  --dashboard-home-sidebar: #0c0c0f;
+  --dashboard-home-header: #09090b;
+  --dashboard-home-surface: #111113;
+  --dashboard-home-surface-strong: #18181b;
+  --dashboard-home-surface-soft: #18181b;
+  --dashboard-home-border: #27272a;
+  --dashboard-home-border-soft: #1f1f22;
+  --dashboard-home-foreground: #fafafa;
+  --dashboard-home-muted: #a1a1aa;
+  --dashboard-home-accent: #d4d4d8;
+  --dashboard-home-primary: #fafafa;
+  --dashboard-home-primary-foreground: #09090b;
+  --background: var(--dashboard-home-background);
+  --foreground: var(--dashboard-home-foreground);
+  --card: var(--dashboard-home-surface);
+  --card-foreground: var(--dashboard-home-foreground);
+  --popover: var(--dashboard-home-surface-strong);
+  --popover-foreground: var(--dashboard-home-foreground);
+  --primary: var(--dashboard-home-primary);
+  --primary-foreground: var(--dashboard-home-primary-foreground);
+  --muted: var(--dashboard-home-surface-soft);
+  --muted-foreground: var(--dashboard-home-muted);
+  --accent: #27272a;
+  --accent-foreground: var(--dashboard-home-foreground);
+  --border: var(--dashboard-home-border);
+  --input: var(--dashboard-home-border);
+  --ring: var(--dashboard-home-accent);
+  --sidebar-background: var(--dashboard-home-sidebar);
+  --sidebar-foreground: var(--dashboard-home-foreground);
+  --sidebar-primary: var(--dashboard-home-primary);
+  --sidebar-primary-foreground: var(--dashboard-home-primary-foreground);
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: var(--dashboard-home-foreground);
+  --sidebar-border: var(--dashboard-home-border-soft);
+  --sidebar-ring: var(--dashboard-home-accent);
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page,
+.app-shell[data-dashboard-01-business] .page-container {
+  gap: var(--workspace-section-gap);
+}
+
+/* Keep the home route on the same centered content frame as every other
+   routed page. The previous home-only max width made its usable canvas wider
+   on large viewports, so the visual left/right inset drifted from inner pages. */
+.app-shell[data-dashboard-01-business] {
+  --dashboard-home-page-inset-x: max(
+    var(--workspace-page-padding-x),
+    calc((100vw - var(--app-sidebar-width) - var(--workspace-content-max)) / 2 + var(--workspace-page-padding-x))
+  );
+}
+
+.app-shell[data-dashboard-01-business] :is(.workspace-page, .page-container) {
+  box-sizing: border-box;
+  width: min(100%, var(--workspace-content-max));
+  max-width: none;
+  padding-inline: var(--workspace-page-padding-x);
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page-header {
+  padding-bottom: 0;
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-copy h1 {
+  font-size: 38px;
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(
+  .dashboard-course-overview,
+  .dashboard-home-build,
+  .dashboard-home-side-card
+) {
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-icon {
+  border-color: var(--dashboard-home-border);
+  background: var(--dashboard-home-surface-soft);
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(
+  .dashboard-home-secondary-action,
+  .dashboard-home-more-action
+) {
+  background: var(--dashboard-home-surface-soft);
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-kicker {
+  display: none;
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-step-index {
+  border-color: var(--dashboard-home-border);
+  background: var(--dashboard-home-surface-soft);
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-step-connector {
+  background: var(--dashboard-home-border);
+}
+
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps {
+  margin-top: 18px;
+}
+
+.app-shell[data-dashboard-01-business] .course-management-quick-actions {
+  gap: 0;
+  overflow: hidden;
+  border: var(--workspace-border-width) solid var(--border);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--card);
+}
+
+.app-shell[data-dashboard-01-business] .course-management-quick-action {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .course-management-quick-action + .course-management-quick-action {
+  border-left: var(--workspace-border-width) solid var(--border);
+}
+
+.app-shell[data-dashboard-01-business] :is(
+  .course-management-featured,
+  .course-management-course-card,
+  .course-management-quick-actions,
+  .workspace-section,
+  .workspace-activity,
+  .workspace-workflow,
+  .resource-workspace,
+  .extraction-workspace,
+  .review-workspace,
+  .review-detail-panel,
+  .path-workspace,
+  .graph-workspace,
+  .node-panel,
+  .node-learning-flow,
+  .profile-account-panel,
+  .users-workspace
+) {
+  box-shadow: none;
+}
+
+/* Review keeps every decision available, but removes the extra frame around
+   the command queue and table so the candidate becomes the visual unit. */
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section {
+  gap: var(--workspace-section-gap);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table {
+  border-top: var(--workspace-border-width) solid var(--border);
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table + * {
+  border-top: 0;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) :is([data-slot="tabs-list"], [data-slot="tabs-trigger"]) {
+  border-radius: 0;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) [data-slot="tabs-list"] {
+  background: transparent;
+  padding-inline: 0;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) [data-slot="tabs-trigger"] {
+  background: transparent;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section > div.hidden.md\:block {
+  border: 0;
+  border-radius: 0;
+}
+
+.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table [data-slot="table-head"] {
+  background: var(--muted);
+}
+
+/* Search is a command surface, not a card containing a second card. */
+.app-shell[data-dashboard-01-business] form[role="search"] {
+  border: 0;
+  border-bottom: var(--workspace-border-width) solid var(--border);
+  border-radius: 0;
+  padding: 0 0 var(--workspace-group-gap);
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] form[role="search"] > div:first-child {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.app-shell[data-dashboard-01-business] .graph-workspace {
+  border-radius: var(--workspace-panel-radius);
+}
+
+.app-shell[data-dashboard-01-business] .users-summary-strip {
+  gap: 0;
+  border-block: var(--workspace-border-width) solid var(--border);
+}
+
+.app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: var(--workspace-panel-padding);
+}
+
+.app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section + .workspace-section {
+  border-left: var(--workspace-border-width) solid var(--border);
+}
+
+@media (max-width: 767px) {
+  .app-shell[data-dashboard-01-business] {
+    --workspace-section-gap: 12px;
+    --workspace-group-gap: 8px;
+    --workspace-panel-padding: 12px;
+    --dashboard-home-page-inset-y: 10px;
+    --dashboard-home-build-visual-min-height: 184px;
+  }
+
+  .app-shell[data-dashboard-01-business] :is(.workspace-page, .page-container) {
+    gap: var(--workspace-section-gap);
+  }
+
+  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-copy h1 {
+    font-size: var(--type-heading);
+  }
+
+  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build {
+    padding: 18px 16px 16px;
+  }
+
+  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-visual {
+    order: 0;
+    min-height: var(--dashboard-home-build-visual-min-height);
+  }
+
+  .app-shell[data-dashboard-01-business] .course-management-quick-action + .course-management-quick-action,
+  .app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section + .workspace-section {
+    border-top: var(--workspace-border-width) solid var(--border);
+    border-left: 0;
+  }
+
+  .app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section {
+    gap: var(--workspace-group-gap);
+  }
+}
+
+

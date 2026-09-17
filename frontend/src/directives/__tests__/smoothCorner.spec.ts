@@ -73,7 +73,11 @@ describe('vSmoothCorner', () => {
 
   it('preserves border radius for interactive fallback elements instead of clipping shadows', async () => {
     vi.stubGlobal('CSS', {
-      supports: (property: string) => property === 'clip-path',
+      supports: (property: string, value?: string) => (
+        property === 'clip-path'
+        && value !== 'path("M 0 0")'
+        && value !== "path('M 0 0')"
+      ),
     })
 
     const wrapper = mountSurface({

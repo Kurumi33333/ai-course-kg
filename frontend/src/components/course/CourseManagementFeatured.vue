@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+import {
+  IconArrowRight,
+  IconChevronRight,
+} from '@tabler/icons-vue'
+import { vSmoothCorner } from '../../directives/smoothCorner'
+import type { Course } from '../../types'
+import type { CourseMetric } from '../../composables/useCourseManagementWorkspace'
+import CourseCover from './CourseCover.vue'
+import { Button } from '../ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
+
+defineProps<{
+  course: Course
+  artSrc: string
+  isEmpty: boolean
+  metrics: CourseMetric[]
+}>()
+
+defineEmits<{
+  export: []
+}>()
+</script>
+
+<template>
+  <section
+    v-smooth-corner
+    class="course-management-featured"
+    aria-labelledby="course-management-featured-title"
+  >
+    <div class="course-management-featured-main">
+      <div class="course-management-featured-identity">
+        <CourseCover
+          :course="course"
+          class="course-management-featured-cover"
+        />
+        <div class="course-management-featured-copy">
+          <span class="course-management-featured-eyebrow">当前课程</span>
+          <div class="course-management-featured-title-row">
+            <h2 id="course-management-featured-title">
+              {{ course.name }}
+            </h2>
+            <span class="course-management-course-code">{{ course.code || '课程空间' }}</span>
+            <span
+              v-if="isEmpty"
+              class="course-management-course-status"
+            >未初始化</span>
+          </div>
+          <p>{{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}</p>
+        </div>
+      </div>
+
+      <div class="course-management-featured-actions">
+        <Button
+          as-child
+          size="sm"
+        >
+          <RouterLink :to="`/courses/${course.id}`">
+            <span>继续课程</span>
+            <IconArrowRight class="size-4" />
+          </RouterLink>
+        </Button>
+        <Button
+          as-child
+          size="sm"
+          variant="outline"
+        >
+          <RouterLink :to="`/courses/${course.id}/graph`">
+            查看图谱
+          </RouterLink>
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="更多课程操作"
+            >
+              <IconChevronRight class="size-4 rotate-90" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${course.id}`">
+                课程详情
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${course.id}/resources`">
+                管理课程资源
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem @select="$emit('export')">
+              导出报告
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+
+    <div
+      class="course-management-featured-art"
+      aria-hidden="true"
+    >
+      <img
+        :src="artSrc"
+        alt=""
+      >
+      <div class="course-management-featured-art-copy">
+        <span>{{ (course.name || 'COURSE').toUpperCase() }}</span>
+        <small>课程知识图谱</small>
+      </div>
+    </div>
+
+    <dl class="course-management-featured-metrics">
+      <div
+        v-for="metric in metrics"
+        :key="metric.label"
+      >
+        <component
+          :is="metric.icon"
+          aria-hidden="true"
+        />
+        <dd>{{ metric.value }}</dd>
+        <dt>{{ metric.label }}</dt>
+      </div>
+    </dl>
+  </section>
+</template>

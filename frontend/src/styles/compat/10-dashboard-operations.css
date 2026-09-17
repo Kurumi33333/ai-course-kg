@@ -1,0 +1,441 @@
+/* Dashboard course operations strip: identity, one action, workflow, then activity. */
+.dashboard-reference-page {
+  width: 100%;
+  max-width: var(--dashboard-workbench-max-width);
+  margin-inline: auto;
+  background: var(--background);
+}
+
+.dashboard-workbench-grid {
+  display: grid;
+  min-width: 0;
+  gap: var(--dashboard-workbench-gap);
+}
+
+.dashboard-course-focus {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--dashboard-course-heading-gap);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dashboard-course-heading {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dashboard-course-heading-gap);
+}
+
+.dashboard-course-focus-copy {
+  min-width: 0;
+  max-width: var(--dashboard-focus-copy-max-width);
+  display: grid;
+  gap: var(--dashboard-course-copy-gap);
+  padding: 0;
+}
+
+.dashboard-course-focus-code {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  font-size: var(--dashboard-context-size);
+  font-weight: var(--swiss-weight-medium);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-course-focus-title {
+  max-width: var(--dashboard-focus-copy-max-width);
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--dashboard-course-title-size);
+  line-height: 1.2;
+  font-weight: var(--swiss-weight-bold);
+  letter-spacing: -0.03em;
+}
+
+.dashboard-course-focus-description {
+  max-width: var(--dashboard-focus-copy-max-width);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-body-size);
+  line-height: var(--dashboard-body-line-height);
+}
+
+.dashboard-course-action {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--dashboard-course-action-gap);
+  border: var(--dashboard-border-width) solid var(--border);
+  border-radius: var(--dashboard-card-radius);
+  padding: var(--dashboard-course-action-padding);
+  background: var(--dashboard-soft-surface);
+}
+
+.dashboard-course-action[data-tone="primary"],
+.dashboard-course-action[data-tone="info"] {
+  background: var(--dashboard-primary-soft);
+}
+
+.dashboard-course-action[data-tone="success"] {
+  background: var(--dashboard-success-soft);
+}
+
+.dashboard-course-action[data-tone="warning"] {
+  background: var(--dashboard-warning-soft);
+}
+
+.dashboard-course-action-copy {
+  min-width: 0;
+  display: grid;
+  gap: var(--dashboard-control-gap);
+}
+
+.dashboard-course-action-copy h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--dashboard-section-title-size);
+  line-height: 1.25;
+  font-weight: var(--swiss-weight-medium);
+  letter-spacing: var(--dashboard-section-title-tracking);
+}
+
+.dashboard-course-action-copy p {
+  max-width: var(--dashboard-focus-copy-max-width);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-context-size);
+  line-height: var(--dashboard-body-line-height);
+}
+
+.dashboard-course-focus-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dashboard-focus-meta-gap);
+  margin: 0;
+  padding: 0;
+}
+
+.dashboard-course-focus-meta div {
+  min-width: 0;
+  display: grid;
+  gap: var(--dashboard-control-gap);
+}
+
+.dashboard-course-focus-meta dt {
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-focus-meta-label-size);
+}
+
+.dashboard-course-focus-meta dd {
+  max-width: 13rem;
+  overflow: hidden;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--dashboard-focus-meta-value-size);
+  font-weight: var(--swiss-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-course-focus-action {
+  margin-top: 0;
+  border-color: transparent;
+  border-radius: var(--dashboard-control-radius);
+  background: var(--primary);
+  box-shadow: none;
+}
+
+.dashboard-course-focus-action:hover,
+.dashboard-course-focus-action:active {
+  background: var(--primary);
+  opacity: var(--dashboard-interaction-hover-opacity);
+  transform: none;
+}
+
+.dashboard-workflow {
+  min-width: 0;
+  display: grid;
+  gap: var(--dashboard-page-gap);
+}
+
+.dashboard-workflow-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--dashboard-course-heading-gap);
+}
+
+.dashboard-workflow-header h2,
+.dashboard-activity-header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--dashboard-section-title-size);
+  line-height: 1.25;
+  font-weight: var(--swiss-weight-medium);
+  letter-spacing: var(--dashboard-section-title-tracking);
+}
+
+.dashboard-workflow-header p {
+  max-width: var(--dashboard-focus-copy-max-width);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-context-size);
+  line-height: var(--dashboard-body-line-height);
+  text-align: right;
+}
+
+.dashboard-workflow-list {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-block: var(--dashboard-border-width) solid var(--border);
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-workflow-step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--dashboard-workflow-step-gap);
+  padding: var(--dashboard-workflow-step-padding);
+}
+
+.dashboard-workflow-step + .dashboard-workflow-step {
+  border-left: var(--dashboard-border-width) solid var(--border);
+}
+
+.dashboard-workflow-index {
+  width: var(--dashboard-workflow-index-size);
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-context-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--dashboard-metric-icon-size);
+}
+
+.dashboard-workflow-icon {
+  display: grid;
+  place-items: center;
+  width: var(--dashboard-metric-icon-size);
+  height: var(--dashboard-metric-icon-size);
+  color: var(--primary);
+}
+
+.dashboard-workflow-copy {
+  min-width: 0;
+  display: grid;
+  gap: var(--dashboard-control-gap);
+}
+
+.dashboard-workflow-copy > span,
+.dashboard-workflow-copy small {
+  color: var(--muted-foreground);
+  font-size: var(--dashboard-context-size);
+  line-height: 1.35;
+}
+
+.dashboard-workflow-copy strong {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--dashboard-workflow-value-size);
+  line-height: 1.2;
+  font-weight: var(--swiss-weight-bold);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-activity-section {
+  min-width: 0;
+  display: grid;
+  gap: var(--dashboard-page-gap);
+}
+
+.dashboard-activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dashboard-page-gap);
+}
+
+.dashboard-activity-tabs {
+  min-width: 0;
+  padding: 0;
+}
+
+.dashboard-activity-tabs [data-slot="tabs-list"] {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--dashboard-control-gap);
+  background: var(--dashboard-soft-surface);
+}
+
+.dashboard-activity-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.dashboard-activity-table {
+  min-width: var(--dashboard-table-min-width);
+}
+
+.dashboard-activity-table [data-slot="table-head"] {
+  height: var(--dashboard-table-head-height);
+  color: var(--muted-foreground);
+  background: transparent;
+  font-size: var(--dashboard-context-size);
+  font-weight: var(--swiss-weight-medium);
+}
+
+.dashboard-activity-table [data-slot="table-cell"] {
+  height: var(--dashboard-table-cell-height);
+  padding-inline: var(--dashboard-table-cell-padding);
+  color: var(--foreground);
+  font-size: var(--dashboard-body-size);
+}
+
+.dashboard-activity-empty {
+  min-height: var(--dashboard-activity-empty-min-height);
+  border: 0;
+  border-top: var(--dashboard-border-width) solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard-reference-page .dashboard-skeleton {
+  display: block;
+}
+
+.dashboard-skeleton-workbench {
+  display: grid;
+  min-width: 0;
+  gap: var(--dashboard-workbench-gap);
+}
+
+.dashboard-skeleton-course {
+  min-height: var(--dashboard-skeleton-course-min-height);
+  border-radius: var(--dashboard-card-radius);
+}
+
+.dashboard-skeleton-workflow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--dashboard-page-gap);
+}
+
+.dashboard-skeleton-step {
+  min-height: var(--dashboard-skeleton-step-min-height);
+  border-radius: var(--dashboard-control-radius);
+}
+
+.dashboard-skeleton-activity {
+  min-height: var(--dashboard-skeleton-activity-min-height);
+  border-radius: var(--dashboard-card-radius);
+}
+
+@media (max-width: 1023px) {
+  .dashboard-reference-page {
+    max-width: none;
+  }
+
+  .dashboard-course-action {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dashboard-course-focus-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .dashboard-workflow-list,
+  .dashboard-skeleton-workflow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-workflow-step:nth-child(3) {
+    border-left: 0;
+  }
+
+  .dashboard-workflow-step:nth-child(n + 3) {
+    border-top: var(--dashboard-border-width) solid var(--border);
+  }
+}
+
+@media (max-width: 767px) {
+  .dashboard-workbench-grid,
+  .dashboard-skeleton-workbench {
+    gap: var(--dashboard-course-heading-gap);
+  }
+
+  .dashboard-course-heading,
+  .dashboard-workflow-header,
+  .dashboard-activity-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-workflow-header {
+    gap: var(--dashboard-workflow-heading-gap);
+  }
+
+  .dashboard-course-focus-title {
+    font-size: var(--dashboard-course-title-mobile-size);
+  }
+
+  .dashboard-course-action {
+    grid-template-columns: 1fr;
+    padding: var(--dashboard-focus-mobile-padding);
+  }
+
+  .dashboard-course-focus-meta {
+    grid-column: auto;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: var(--dashboard-page-gap);
+  }
+
+  .dashboard-course-focus-action {
+    width: 100%;
+  }
+
+  .dashboard-workflow-header p {
+    text-align: left;
+  }
+
+  .dashboard-workflow-list,
+  .dashboard-skeleton-workflow {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-workflow-step + .dashboard-workflow-step {
+    border-top: var(--dashboard-border-width) solid var(--border);
+    border-left: 0;
+  }
+
+  .dashboard-activity-tabs [data-slot="tabs-list"] {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+

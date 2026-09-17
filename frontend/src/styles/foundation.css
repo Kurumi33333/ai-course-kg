@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --text-2xs: var(--type-overline);
+  --text-xs: var(--type-label);
+  --text-sm: var(--type-body);
+  --text-base: var(--type-title-sm);
+  --text-lg: var(--type-section-title);
+  --text-xl: var(--type-title);
+  --text-2xl: var(--type-heading);
+  --text-3xl: var(--type-page-title);
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 24px;
+  --radius-full: 9999px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+
+/* Universal Continuous Squircle Corners (CSS Corner Shaping Level 1) */
+@supports (corner-shape: squircle) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+  }
+
+  /* Browser fallback: excluded controls must keep round corners when squircle is active. */
+  :where(
+    [data-squircle-mode="excluded"],
+    [data-slot="avatar"],
+    [data-slot="badge"],
+    [data-slot="progress"],
+    [data-slot="progress-indicator"],
+    [data-slot="tabs-indicator"],
+    [data-slot="scroll-area-thumb"],
+    .rounded-full,
+    [class*="rounded-full"],
+    .app-avatar-link,
+    .users-avatar,
+    .course-feature-open
+  ) {
+    corner-shape: round !important;
+  }
+}
+
+@utility squircle {
+  corner-shape: squircle;
+}
+
+@utility squircle-round {
+  corner-shape: round;
+}
+
+@utility bg-dot-grid {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@utility bg-dot-grid-subtle {
+  background-image: radial-gradient(rgba(120, 120, 130, 0.15) 1px, transparent 1px);
+  background-size: 18px 18px;
+}

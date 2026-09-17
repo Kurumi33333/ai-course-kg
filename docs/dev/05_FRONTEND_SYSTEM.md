@@ -17,7 +17,7 @@ src/
     user/{UserRoleTable.vue}
     ui/
   design/{tokens.ts,motion.ts,theme.ts}
-  pages/{LoginPage.vue,RegisterPage.vue,CourseListPage.vue,CourseDetailPage.vue,GraphPage.vue,ReviewPage.vue,UsersPage.vue}
+  pages/{LoginPage.vue,RegisterPage.vue,DashboardPage.vue,CourseManagementPage.vue,CourseDetailPage.vue,GraphPage.vue,ReviewPage.vue,LearningPathPage.vue,SearchPage.vue,NodeDetailPage.vue,ProfilePage.vue,UsersPage.vue}
   router/index.ts
   stores/{auth.store.ts,course.store.ts}
   types/{auth.ts,user.ts,course.ts,resource.ts,extraction.ts,knowledge.ts,graph.ts,search.ts}
