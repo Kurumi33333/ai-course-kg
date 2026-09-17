@@ -1,0 +1,15 @@
+
+/* Accessibility exception: user reduced-motion preference overrides component motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-topbar { background: var(--kg-background);   }
+  .app-sheet-panel { background: white;   }
+}
+
+@media (prefers-contrast: more) {
+  .app-topbar { background: var(--kg-background); box-shadow: 0 1px 0 var(--kg-border-strong); }
+  .auth-card, .app-field-control, .dashboard-panel, .dashboard-knowledge-panel, .course-summary-row, .app-metric-strip, .course-feature-card, .course-library-card, .app-sheet-panel, .graph-workspace, .resource-workspace, .extraction-workspace, .review-progress-panel, .review-workspace, .node-stat-card, .node-panel, .node-learning-flow, .path-meta-strip, .path-workspace, .path-guide-panel, .search-command, .search-start-state, .search-results-panel, .search-graph-panel, .first-use-guide, .profile-identity-card, .profile-detail-panel, .profile-permission-panel, .profile-session-panel, .profile-account-panel, .users-stat-card, .users-summary-strip, .users-workspace { border-color: var(--kg-border-strong); }
+}

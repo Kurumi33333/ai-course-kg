@@ -229,7 +229,7 @@ onMounted(load)
 
         <footer class="dashboard-home-footer">
           <span>课程知识图谱系统</span>
-          <span>Course Graph Studio</span>
+          <span>知识建设工作台</span>
           <span
             class="dashboard-home-footer-rule"
             aria-hidden="true"

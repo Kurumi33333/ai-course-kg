@@ -1,0 +1,36 @@
+/*
+ * Single global style entrypoint.
+ * The import order mirrors the former task-canvases.css -> style.css cascade.
+ * compat modules are temporary and must not receive new rules.
+ */
+@import "./compat/task-tokens.css";
+@import "./compat/task-surfaces.css";
+@import "./foundation.css";
+@import "./tokens.css";
+@import "./primitives.css";
+@import "./auth.css";
+@import "./shell.css";
+@import "./domains/dashboard.css";
+@import "./domains/courses.css";
+@import "./domains/review.css";
+@import "./domains/node.css";
+@import "./domains/search.css";
+@import "./domains/learning-path.css";
+@import "./domains/graph.css";
+@import "./shared/accessibility.css";
+@import "./shared/interaction.css";
+@import "./compat/01-compositions.css";
+@import "./compat/02-shell-and-domain-tweaks.css";
+@import "./compat/03-dashboard-parity.css";
+@import "./compat/04-workspace-system.css";
+@import "./compat/05-controls-and-dashboard.css";
+@import "./compat/06-application-system.css";
+@import "./compat/07-reference-and-workbench.css";
+@import "./compat/08-dashboard-reference.css";
+@import "./compat/09-course-workspace.css";
+@import "./compat/10-dashboard-operations.css";
+@import "./compat/11-routed-pages.css";
+@import "./compat/12-home-and-chrome.css";
+@import "./compat/13-workbench-contract.css";
+@import "./compat/14-home-edge-course.css";
+@import "./compat/15-final-pass.css";

@@ -1,0 +1,365 @@
+.graph-page-container { max-width: none; padding-top: var(--kg-page-padding-y); padding-bottom: var(--kg-graph-section-gap); }
+.graph-page-hero { min-height: var(--kg-graph-hero-min-height); display: flex; align-items: center; justify-content: space-between; gap: var(--kg-graph-section-gap); }
+.graph-page-heading h1 { margin: 5px 0 0; font-size: clamp(28px, 3vw, 36px); line-height: 1.08; font-weight: var(--swiss-weight-bold); letter-spacing: -0.035em; }
+.graph-page-heading p { margin: 9px 0 0; color: var(--kg-muted-foreground); font-size: 13px; line-height: 1.55; }
+.graph-page-summary { display: flex; align-items: center; gap: 26px; border-left: 1px solid var(--kg-border); padding-left: 26px; }
+.graph-page-summary > span { display: grid; gap: 3px; }
+.graph-page-summary strong { font-size: 24px; line-height: 1; letter-spacing: -0.025em; }
+.graph-page-summary small { color: var(--kg-muted-foreground); font-size: 11px; white-space: nowrap; }
+.graph-workspace { border: 1px solid var(--border); border-radius: var(--kg-graph-workspace-radius); background: var(--card); box-shadow: none; }
+.graph-command-bar {
+  min-height: var(--page-chrome-height);
+  display: grid;
+  grid-template-columns: 210px minmax(180px, 1fr) auto auto auto auto auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.graph-course-select, .graph-search { min-width: 0; height: var(--kg-graph-toolbar-height); display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); padding: 0 12px; }
+.graph-layout-select { min-width: 176px; height: var(--kg-graph-toolbar-height); display: flex; align-items: center; gap: 0; border: 0; border-radius: 0; background: transparent; padding: 0; }
+.graph-course-select > svg:first-child { color: var(--foreground); }
+.graph-course-select > span { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.graph-course-select small { color: var(--muted-foreground); font-size: 9px; line-height: 1; }
+.graph-course-select select, .graph-search input, .graph-layout-select select { min-width: 0; flex: 1; border: 0; outline: 0; appearance: none; background: transparent; color: var(--foreground); font-size: 12px; }
+.graph-search { background: var(--background); }
+.graph-search > svg { color: var(--muted-foreground); }
+.graph-search > small { color: var(--foreground); font-size: 10px; white-space: nowrap; }
+.graph-canvas-shell {
+  position: relative;
+  min-height: var(--kg-graph-canvas-height);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--card);
+}
+.knowledge-graph-canvas { width: 100%; min-height: var(--kg-graph-default-min-height); overflow: hidden; border: 0; border-radius: 0; background: var(--card); }
+/* G6/utility boundary: canvas and fullscreen sizing must win over generated dimensions. */
+.graph-main-canvas { height: var(--kg-graph-canvas-height) !important; min-height: var(--kg-graph-canvas-height) !important; border: 0 !important; border-radius: 0 !important; background: transparent; }
+.graph-zoom-controls {
+  position: absolute;
+  z-index: 10;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--card);
+  padding: 3px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+}
+.graph-zoom-divider {
+  width: 16px;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.6;
+  margin: 1px 0;
+}
+/* G6/utility boundary: graph controls own the visual reset and active state. */
+.graph-zoom-controls .app-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.graph-zoom-controls .app-button:hover {
+  background: var(--accent) !important;
+  color: var(--foreground) !important;
+}
+.graph-zoom-controls .app-button:active {
+  transform: scale(0.92) !important;
+}
+.graph-legend { position: absolute; z-index: 10; left: 50%; bottom: calc(var(--kg-graph-legend-bottom, 18px) + 48px); max-width: calc(100% - 120px); display: flex; align-items: center; justify-content: center; gap: 16px; transform: translateX(-50%); border: 1px solid var(--border); border-radius: var(--kg-apple-radius-surface); background: var(--popover); color: var(--foreground); padding: 8px 16px; box-shadow: var(--shadow-sm); }
+.graph-legend-group { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.graph-legend-group + .graph-legend-group { border-left: 1px solid var(--border); padding-left: 16px; }
+.graph-legend-group > strong { color: var(--foreground); font-size: 10px; font-weight: var(--swiss-weight-bold); }
+.graph-legend span { display: flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: 10px; white-space: nowrap; }
+.graph-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.graph-legend i.graph-legend-line { width: 16px; height: 0; border-top: 2px solid; border-radius: 0; }
+/* G6/utility boundary: mini-map dimensions are fixed by the graph workspace contract. */
+.graph-mini-map { position: absolute; z-index: 10; left: 16px; bottom: 64px; width: var(--kg-graph-mini-map-width); height: var(--kg-graph-mini-map-height) !important; min-height: var(--kg-graph-mini-map-height) !important; overflow: hidden; border: 1px solid var(--border); border-radius: var(--kg-apple-radius-surface); background: var(--popover); box-shadow: var(--shadow-sm); pointer-events: none; }
+.graph-mini-map-canvas { width: 100%; height: 100% !important; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; }
+/* Fullscreen boundary: browser fullscreen sizing must win over responsive canvas rules. */
+.graph-workspace:fullscreen { border-radius: 0; background: var(--background); }
+.graph-workspace:fullscreen .graph-canvas-shell, .graph-workspace:fullscreen .graph-main-canvas { height: calc(100vh - 75px) !important; min-height: calc(100vh - 75px) !important; }
+
+@media (max-width: 1279px) {
+  :root {
+    --kg-sidebar-width: var(--kg-sidebar-rail-width);
+    --kg-page-padding-x: 24px;
+    --kg-course-feature-cover-width: 220px;
+    --kg-course-grid-columns: repeat(2, minmax(0, 1fr));
+  }
+  .side-logo { justify-content: center; padding: 0; }
+  .side-logo-text, .side-nav-link span, .side-user-copy, .side-user-card > svg, .side-nav-section-header { display: none; }
+  .side-nav { padding-inline: 12px; }
+  .side-nav-link { justify-content: center; padding: 0; }
+  .side-account-wrap { left: 12px; right: 12px; }
+  .side-user-card { justify-content: center; padding: 8px; }
+  .side-user-card .app-avatar { width: 44px; height: 44px; flex: 0 0 44px; }
+  .path-meta-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .path-meta-strip > div:nth-child(3) { border-left: 0; }
+  .path-meta-strip > div:nth-child(n + 3) { border-top: 1px solid var(--kg-border); }
+  .graph-command-bar { grid-template-columns: 1fr 1fr auto auto auto; }
+  .graph-search { grid-column: span 2; }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --kg-sidebar-width: 0px;
+    --kg-page-padding-x: 20px;
+    --kg-topbar-height: 78px;
+    --kg-search-graph-height: 460px;
+  }
+  .app-sidebar { width: min(300px, 86vw); transform: translateX(-105%); transition: transform 220ms ease; box-shadow: var(--kg-shadow-floating); }
+  .app-sidebar.is-open { transform: translateX(0); }
+  .side-logo { justify-content: flex-start; padding: 0 22px; }
+  .side-logo-text, .side-nav-link span, .side-user-card > svg { display: initial; }
+  .side-user-copy { display: grid; }
+  .side-nav-section-header { display: flex; }
+  .side-nav-section-header small { flex: 1; text-align: right; }
+  .side-nav { padding-inline: 16px; }
+  .side-nav-link { justify-content: flex-start; padding: 0 18px; }
+  .side-account-wrap { left: 16px; right: 16px; }
+  .side-user-card { justify-content: flex-start; }
+  .mobile-menu-button { display: inline-flex; }
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 25; width: 100%; border: 0; background: var(--kg-sheet-scrim);  }
+  .app-topbar { justify-content: space-between; }
+  .top-search { flex: 1; width: auto; max-width: 520px; }
+  .auth-story { padding: var(--kg-auth-card-padding); }
+  .auth-story-copy h1 { font-size: 38px; }
+  .auth-feature-list { grid-template-columns: 1fr; }
+  .auth-feature-list li:nth-child(n + 2) { display: none; }
+  .app-metric-strip, .dashboard-skeleton-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-metric-item:nth-child(3) { border-left: 0; }
+  .app-metric-item:nth-child(n + 3) { border-top: 1px solid var(--kg-border); }
+  .dashboard-workspace-grid, .dashboard-skeleton-workspace { grid-template-columns: 1fr; }
+  .first-use-guide ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .first-use-guide li { border-top: 1px solid var(--kg-border); }
+  .first-use-guide li:nth-child(-n + 2) { border-top: 0; }
+  .first-use-guide li:nth-child(odd) { border-left: 0; }
+  .course-management-hero { align-items: flex-start; flex-direction: column; }
+  .course-feature-card { grid-template-columns: minmax(0, 1fr) auto; }
+  .course-feature-card > img { display: none; }
+  .course-feature-cover { display: block; grid-column: 1 / -1; width: 100%; height: var(--kg-course-mobile-feature-cover-height); min-height: 0; }
+  .course-feature-copy { grid-column: 1 / -1; }
+  .course-detail-hero { align-items: flex-start; }
+  .course-workflow-nav { grid-template-columns: 1fr; }
+  .resource-workspace-header { align-items: flex-start; flex-direction: column; }
+  .resource-summary { width: 100%; }
+  .resource-summary > span { flex: 1; }
+  .review-list-head { display: none; }
+  .review-progress-panel { grid-template-columns: minmax(180px, 1fr) minmax(220px, var(--kg-review-progress-bar-width)); }
+  .review-progress-counts { grid-column: 1 / -1; }
+  .review-progress-counts > div:first-child { border-left: 0; padding-left: 0; }
+  .review-row {
+    grid-template-columns: var(--kg-review-row-compact-columns);
+    grid-template-areas:
+      "candidate candidate candidate actions"
+      "type source confidence actions";
+  }
+  .review-source { white-space: normal; }
+  .node-detail-hero { flex-wrap: wrap; }
+  .node-hero-actions { width: 100%; }
+  .node-overview-grid { grid-template-columns: 1fr; }
+  .search-page-hero { align-items: flex-start; flex-direction: column; padding-bottom: 14px; }
+  .search-course-context { width: 100%; border-left: 0; padding-left: 0; }
+  .search-workspace { grid-template-columns: 1fr; }
+  .profile-workspace { grid-template-columns: 1fr; }
+  .profile-account-sections { grid-template-columns: 1fr; }
+  .profile-settings-section + .profile-settings-section { border-left: 0; border-top: 1px solid var(--kg-border); }
+  .profile-identity-card { display: grid; grid-template-columns: var(--kg-profile-avatar-size) minmax(0, 1fr); column-gap: 22px; text-align: left; }
+  .profile-identity-card > img { grid-column: 1; grid-row: 1 / 4; }
+  .profile-role-label { grid-column: 2; grid-row: 1; justify-self: start; align-self: end; margin-top: 0; }
+  .profile-identity-card h2 { grid-column: 2; grid-row: 2; }
+  .profile-identity-card > p { grid-column: 2; grid-row: 3; }
+  .profile-identity-status { grid-column: 1 / -1; grid-row: 4; text-align: center; }
+  .path-hero { align-items: flex-start; flex-direction: column; }
+  .path-workspace-grid { grid-template-columns: 1fr; }
+  .path-support { grid-template-columns: 1fr; }
+  .graph-page-hero { align-items: flex-start; }
+  .graph-command-bar { grid-template-columns: minmax(220px, 0.9fr) minmax(260px, 1.1fr) auto auto auto; }
+  .graph-layout-select { display: none; }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --kg-page-padding-x: 16px;
+    --kg-page-padding-y: 10px;
+    --kg-card-padding: 16px;
+    --kg-dashboard-header-min-height: 80px;
+    --kg-dashboard-metric-icon-size: 32px;
+    --kg-dashboard-course-cover-size: 72px;
+    --kg-dashboard-course-row-min-height: 94px;
+    --kg-dashboard-panel-padding: 16px;
+    --kg-dashboard-metric-item-gap: 10px;
+    --kg-dashboard-metric-value-size: 22px;
+    --kg-dashboard-course-row-gap: 10px;
+    --kg-dashboard-course-metrics-gap: 12px;
+    --kg-course-feature-gap: 12px;
+    --kg-course-feature-padding: 16px;
+    --kg-course-feature-stat-gap: 18px;
+    --kg-resource-header-padding: 16px;
+    --kg-resource-row-padding: 14px 0;
+    --kg-resource-row-gap: 12px;
+    --kg-resource-file-icon-size: 38px;
+    --kg-extraction-status-size: 42px;
+    --kg-extraction-row-gap: 12px;
+    --kg-users-row-padding: 14px 16px;
+    --kg-review-row-padding: 14px 16px;
+    --kg-node-hero-icon-size: 58px;
+    --kg-node-stat-columns: 1fr;
+    --kg-node-overview-columns: 1fr;
+    --kg-node-panel-padding: 16px;
+    --kg-node-relation-columns: repeat(2, minmax(0, 1fr));
+    --kg-node-flow-index-size: 36px;
+    --kg-node-flow-padding: 16px;
+    --kg-auth-page-padding: var(--kg-auth-mobile-padding);
+    --kg-auth-layout-columns: 1fr;
+    --kg-auth-card-padding: 24px;
+    --kg-auth-story-padding: 8px 4px;
+    --kg-search-graph-height: 380px;
+  }
+  .app-topbar { gap: 10px; padding-top: 10px; }
+  .topbar-context { display: none; }
+  .auth-shell { place-items: start center; }
+  .auth-stage { min-height: 0; gap: var(--kg-auth-section-gap); }
+  .auth-story { gap: var(--kg-auth-section-gap); }
+  .auth-story-copy, .auth-feature-list { display: none; }
+  .auth-card { width: 100%; align-self: start; }
+  .auth-card-header h2 { font-size: 26px; }
+  .top-search span { display: none; }
+  .top-search { justify-content: center; flex: 0 0 46px; padding: 0; }
+  .app-avatar-link { width: 40px; height: 40px; }
+  .topbar-actions .app-avatar-link { flex-basis: 40px; }
+  .dashboard-header { align-items: flex-start; padding-top: 4px; }
+  .first-use-guide > header { align-items: flex-start; flex-direction: column; padding: 20px; }
+  .first-use-guide ol { grid-template-columns: 1fr; }
+  .first-use-guide li, .first-use-guide li:nth-child(-n + 2) { border-top: 1px solid var(--kg-border); border-left: 0; }
+  .dashboard-heading h1 { font-size: 24px; }
+  .dashboard-heading h1 { max-width: var(--kg-dashboard-mobile-title-max-width); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dashboard-heading p { font-size: 13px; }
+  .course-management-heading,
+  .course-detail-heading,
+  .graph-page-heading,
+  .search-page-heading,
+  .profile-page-heading,
+  .path-heading { width: 100%; min-width: 0; }
+  .course-summary-heading small, .course-summary-open { display: none; }
+  .course-summary-row { grid-template-columns: var(--kg-dashboard-course-cover-size) minmax(0, 1fr); }
+  .course-management-hero { padding-top: 4px; }
+  .course-management-heading h1 { font-size: 24px; }
+  .course-management-heading p { font-size: 13px; }
+  .course-library-grid { grid-template-columns: 1fr; }
+  .course-feature-card { min-height: 0; }
+  .course-feature-copy > strong { font-size: 24px; }
+  .course-feature-open { display: none; }
+  .course-detail-hero { flex-direction: column; padding-block: 4px 14px; }
+  :root { --kg-course-detail-cover-size: 58px; --kg-course-detail-cover-gap: 12px; --kg-course-library-cover-height: 84px; --kg-course-mobile-feature-cover-height: 116px; }
+  .course-workflow-step .app-card-link { min-height: var(--kg-workflow-step-mobile-min-height); }
+  .course-detail-heading h1 { font-size: 24px; }
+  .course-detail-actions { width: 100%; justify-content: space-between; }
+  .resource-workspace, .extraction-workspace { min-height: 0; }
+  .resource-summary > span { min-width: 0; border-left: 0; border-right: 1px solid var(--kg-border); padding: 0 10px 0 0; }
+  .resource-summary > span + span { padding-left: 10px; }
+  .resource-summary > span:last-child { border-right: 0; }
+  .resource-row { grid-template-columns: var(--kg-resource-file-icon-size) minmax(0, 1fr); }
+  .resource-row-meta { grid-column: 2; grid-row: 2; text-align: left; }
+  .resource-row > :last-child { grid-column: 2; justify-self: start; }
+  .extraction-task-row { grid-template-columns: var(--kg-extraction-status-size) minmax(0, 1fr); }
+  .extraction-task-copy > small { white-space: normal; }
+  .extraction-task-row > :last-child { grid-column: 2; justify-self: start; }
+  .app-sheet-header { padding: var(--kg-sheet-mobile-padding); }
+  .app-sheet-content { padding: 0 var(--kg-sheet-mobile-padding) var(--kg-sheet-mobile-padding); }
+  .review-page-hero { align-items: flex-start; flex-direction: column; justify-content: center; }
+  .review-progress-panel { grid-template-columns: 1fr; }
+  .review-progress-counts { grid-column: auto; }
+  .review-command-bar { align-items: flex-start; flex-direction: column; padding-inline: var(--kg-page-padding-x); }
+  .review-kind-tabs { width: 100%; align-self: auto; gap: var(--kg-review-section-gap); }
+  .review-status-tabs { gap: var(--kg-review-section-gap); padding-inline: var(--kg-page-padding-x); }
+  .review-row {
+    grid-template-columns: var(--kg-review-row-mobile-columns);
+    grid-template-areas:
+      "candidate candidate"
+      "type confidence"
+      "source source"
+      "actions actions";
+  }
+  .review-confidence { width: 100%; }
+  .review-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .review-pagination { align-items: flex-start; flex-direction: column; padding-inline: var(--kg-page-padding-x); }
+  .review-page-buttons { width: 100%; justify-content: flex-start; }
+  .review-form { grid-template-columns: 1fr; }
+  .review-form .span-2 { grid-column: auto; }
+  .node-detail-hero { align-items: flex-start; flex-direction: column; flex-wrap: nowrap; }
+  .node-hero-copy > div { align-items: flex-start; flex-direction: column; }
+  .node-hero-meta { flex-direction: row !important; flex-wrap: wrap; }
+  .node-hero-actions { flex-wrap: wrap; }
+  .node-tabs { gap: 26px; overflow-x: auto; }
+  .node-panel-heading { min-height: 0; }
+  .node-learning-section { gap: 12px; }
+  .node-relation-grid { grid-template-columns: 1fr; }
+  .search-page-heading h1 { font-size: 24px; }
+  .search-command { padding-left: 14px; }
+  .search-command input { font-size: 14px; }
+  .search-tabs { gap: 24px; overflow-x: auto; }
+  .search-panel-header { padding-inline: 16px; }
+  .search-result-content { min-height: 0; padding: 16px; }
+  .profile-page-hero { align-items: flex-start; }
+  .profile-page-heading h1 { font-size: 24px; }
+  .profile-account-identity { grid-template-columns: 56px minmax(0, 1fr); padding: 18px; }
+  .profile-account-identity > .app-avatar { width: 56px; height: 56px; flex-basis: 56px; }
+  .profile-account-status { grid-column: 1 / -1; }
+  .profile-identity-card { padding: 22px; }
+  .profile-detail-list > div { grid-template-columns: 86px minmax(0, 1fr); }
+  .profile-permission-panel { grid-template-columns: auto minmax(0, 1fr); }
+  .profile-admin-link { grid-column: 2; justify-self: start; }
+  .profile-session-panel { align-items: flex-start; flex-direction: column; }
+  .users-page-hero { align-items: flex-start; }
+  .users-page-heading h1 { font-size: 24px; }
+  .users-summary-strip { grid-template-columns: 1fr; }
+  .users-summary-strip > div + div { border-left: 0; border-top: 1px solid var(--kg-border); }
+  .users-stat-grid { grid-template-columns: 1fr; gap: 12px; }
+  .users-stat-card { min-height: 84px; }
+  .users-command-bar { display: flex; align-items: stretch; flex-wrap: wrap; padding: 16px; }
+  .users-command-bar > div { width: 100%; }
+  .users-search-field { width: 100%; }
+  .users-list-head { display: none; }
+  .users-row { grid-template-columns: var(--kg-users-avatar-size) minmax(0, 1fr) auto; gap: 8px 12px; }
+  .users-avatar { grid-column: 1; grid-row: 1 / 4; align-self: start; }
+  .users-identity { grid-column: 2 / 4; grid-row: 1; }
+  .users-row > time { grid-column: 2; grid-row: 2; }
+  .users-row > :nth-child(4) { grid-column: 3; grid-row: 2; }
+  .users-row > :nth-child(5) { grid-column: 2; grid-row: 3; justify-self: start; }
+  .users-row > :nth-child(6) { grid-column: 3; grid-row: 3; }
+  .users-pagination { align-items: flex-start; flex-direction: column; padding-inline: 16px; }
+
+  .graph-page-hero { align-items: flex-start; flex-direction: column; padding-block: 8px 16px; }
+  .graph-page-heading h1 { font-size: 24px; }
+  .graph-page-summary { width: 100%; border-left: 0; padding-left: 0; }
+  .graph-command-bar { display: flex; flex-wrap: wrap; }
+  .graph-course-select, .graph-search { width: 100%; flex: 1 1 100%; }
+  .graph-layout-select { display: flex; flex: 1; }
+  .graph-command-bar [data-slot="button"],
+  .graph-command-bar [data-slot="input"],
+  .graph-command-bar [data-slot="input-group"] {
+    min-height: var(--kg-review-mobile-touch-height);
+  }
+  .graph-canvas-shell, .graph-main-canvas { min-height: 620px !important; height: 620px !important; }
+  .knowledge-graph-accessible-node {
+    min-height: var(--kg-review-mobile-touch-height);
+    height: var(--kg-review-mobile-touch-height);
+  }
+  .graph-legend { left: 14px; right: 74px; bottom: var(--kg-graph-legend-bottom); max-width: none; gap: 12px; transform: none; overflow-x: auto; justify-content: flex-start; }
+  .graph-mini-map { display: none; }
+}

@@ -1,0 +1,16 @@
+.search-page-container { padding-top: var(--kg-page-padding-y); padding-bottom: var(--kg-search-section-gap); }
+.search-page-hero { min-height: var(--kg-search-hero-min-height); display: flex; align-items: center; justify-content: space-between; gap: var(--kg-search-section-gap); }
+.search-page-heading { min-width: 0; }
+.search-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--kg-primary); font-size: 12px; font-weight: var(--swiss-weight-bold); letter-spacing: 0.06em; }
+.search-page-heading h1 { margin: 0; font-size: clamp(28px, 3vw, 36px); line-height: 1.08; font-weight: var(--swiss-weight-bold); letter-spacing: -0.035em; }
+.search-page-heading p { margin: 9px 0 0; color: var(--kg-muted-foreground); font-size: 13px; line-height: 1.55; }
+
+
+.search-graph-panel { display: flex; flex-direction: column; }
+/* G6 boundary: the embedded search graph owns a fixed-height canvas. */
+.search-mini-graph { width: 100%; height: var(--kg-search-graph-height) !important; min-height: var(--kg-search-graph-height) !important; flex: none; border: 0; border-radius: 0; }
+.search-graph-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--kg-border); padding: 14px 18px; }
+
+
+
+

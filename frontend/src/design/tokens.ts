@@ -34,7 +34,7 @@ export const radiusTokens = {
 
 export const layoutTokens = {
   headerHeight: 48,
-  sidebarWidth: 240,
+  sidebarWidth: 176,
   sidebarNavItemHeight: 30,
   controlHeight: 32,
   controlHeightSmall: 28,
@@ -110,6 +110,114 @@ export const graphPalette = {
   optimizationSoft: '#f4f4f5',
   nodeShadow: 'rgba(0, 0, 0, 0.08)',
   canvas: '#ffffff',
+  nodeThemes: {
+    concept: {
+      light: {
+        accent: '#2563eb',
+        fill: 'rgba(59, 130, 246, 0.12)',
+        stroke: '#3b82f6',
+        glow: 'rgba(96, 165, 250, 0.5)',
+      },
+      dark: {
+        accent: '#60a5fa',
+        fill: 'rgba(59, 130, 246, 0.25)',
+        stroke: '#60a5fa',
+        glow: 'rgba(96, 165, 250, 0.5)',
+      },
+    },
+    algorithm: {
+      light: {
+        accent: '#059669',
+        fill: 'rgba(16, 185, 129, 0.12)',
+        stroke: '#10b981',
+        glow: 'rgba(52, 211, 153, 0.5)',
+      },
+      dark: {
+        accent: '#34d399',
+        fill: 'rgba(16, 185, 129, 0.25)',
+        stroke: '#34d399',
+        glow: 'rgba(52, 211, 153, 0.5)',
+      },
+    },
+    model: {
+      light: {
+        accent: '#7c3aed',
+        fill: 'rgba(139, 92, 246, 0.12)',
+        stroke: '#8b5cf6',
+        glow: 'rgba(167, 139, 250, 0.5)',
+      },
+      dark: {
+        accent: '#a78bfa',
+        fill: 'rgba(139, 92, 246, 0.25)',
+        stroke: '#a78bfa',
+        glow: 'rgba(167, 139, 250, 0.5)',
+      },
+    },
+    application: {
+      light: {
+        accent: '#d97706',
+        fill: 'rgba(245, 158, 11, 0.12)',
+        stroke: '#f59e0b',
+        glow: 'rgba(251, 191, 36, 0.5)',
+      },
+      dark: {
+        accent: '#fbbf24',
+        fill: 'rgba(245, 158, 11, 0.25)',
+        stroke: '#fbbf24',
+        glow: 'rgba(251, 191, 36, 0.5)',
+      },
+    },
+    chapter: {
+      light: {
+        accent: '#e11d48',
+        fill: 'rgba(244, 63, 94, 0.12)',
+        stroke: '#f43f5e',
+        glow: 'rgba(251, 113, 133, 0.5)',
+      },
+      dark: {
+        accent: '#fb7185',
+        fill: 'rgba(244, 63, 94, 0.25)',
+        stroke: '#fb7185',
+        glow: 'rgba(251, 113, 133, 0.5)',
+      },
+    },
+  },
+  nodeState: {
+    light: {
+      activeFill: '#18181b',
+      surfaceFill: 'rgba(255, 255, 255, 0.98)',
+      activeLabelFill: '#ffffff',
+      labelFill: '#09090b',
+      inactiveShadow: 'rgba(0, 0, 0, 0.06)',
+      activeShadowBlur: 24,
+      inactiveShadowBlur: 6,
+      shadowOffsetY: 2,
+    },
+    dark: {
+      activeFill: '#ffffff',
+      surfaceFill: 'rgba(18, 18, 24, 0.94)',
+      activeLabelFill: '#09090b',
+      labelFill: '#fafafa',
+      inactiveShadow: 'rgba(0, 0, 0, 0.35)',
+      activeShadowBlur: 24,
+      inactiveShadowBlur: 6,
+      shadowOffsetY: 2,
+    },
+  },
+  edgeState: {
+    light: {
+      mutedStroke: 'rgba(0, 0, 0, 0.16)',
+      labelFill: '#64748b',
+      backgroundFill: 'rgba(255, 255, 255, 0.96)',
+      backgroundStroke: 'rgba(0, 0, 0, 0.06)',
+    },
+    dark: {
+      mutedStroke: 'rgba(255, 255, 255, 0.22)',
+      labelFill: '#94a3b8',
+      backgroundFill: 'rgba(18, 18, 22, 0.96)',
+      backgroundStroke: 'rgba(255, 255, 255, 0.1)',
+    },
+  },
 } as const
 
 
@@ -231,7 +339,7 @@ export const pageChromeDesign = {
 } as const
 
 export const edgeBlurDesign = {
-  heightPx: 112,
+  heightPx: 72,
   blurStrengthsPx: [1, 2, 4, 8, 16, 32, 64],
 } as const
 
