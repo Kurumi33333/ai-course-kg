@@ -34,7 +34,7 @@ const { filterState } = useCommand()
       v-model="filterState.search"
       data-slot="command-input"
       auto-focus
-      :class="cn('placeholder:text-muted-foreground flex h-8 w-full rounded-[var(--kg-apple-radius-control)] bg-transparent py-2 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50', props.class)"
+      :class="cn('placeholder:text-muted-foreground flex h-8 w-full rounded-(--kg-apple-radius-control) bg-transparent py-2 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50', props.class)"
       v-smooth-corner
     />
   </div>

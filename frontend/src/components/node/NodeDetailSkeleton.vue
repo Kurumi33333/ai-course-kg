@@ -18,8 +18,8 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
         <Skeleton class="h-4 w-96 rounded-md" />
       </div>
       <div class="flex items-center gap-2.5 shrink-0">
-        <Skeleton class="h-8 w-28 rounded-[var(--kg-apple-radius-control)]" />
-        <Skeleton class="h-8 w-28 rounded-[var(--kg-apple-radius-control)]" />
+        <Skeleton class="h-8 w-28 rounded-(--kg-apple-radius-control)" />
+        <Skeleton class="h-8 w-28 rounded-(--kg-apple-radius-control)" />
       </div>
     </div>
 
@@ -27,7 +27,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       <div
         v-smooth-corner
-        class="lg:col-span-2 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs space-y-4"
+        class="lg:col-span-2 rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
       >
         <div class="space-y-2">
           <Skeleton class="h-5 w-24 rounded-md" />
@@ -42,7 +42,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
             <div
               v-for="i in 4"
               :key="i"
-              class="p-3 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/20 space-y-1.5"
+              class="p-3 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/20 space-y-1.5"
             >
               <Skeleton class="h-4 w-28 rounded-md" />
               <Skeleton class="h-3.5 w-20 rounded-md" />
@@ -53,7 +53,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
 
       <div
         v-smooth-corner
-        class="rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs space-y-4"
+        class="rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
       >
         <div class="space-y-3">
           <Skeleton class="h-5 w-28 rounded-md" />
@@ -61,7 +61,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
             <Skeleton
               v-for="i in 3"
               :key="i"
-              class="h-10 w-full rounded-[var(--kg-apple-radius-control)]"
+              class="h-10 w-full rounded-(--kg-apple-radius-control)"
             />
           </div>
         </div>

@@ -19,7 +19,7 @@ defineProps<{
       v-smooth-corner
       class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
     >
-      <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
+      <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted text-muted-foreground shrink-0">
         <IconUsers class="size-5" />
       </div>
       <div class="min-w-0">
@@ -32,7 +32,7 @@ defineProps<{
       v-smooth-corner
       class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
     >
-      <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
+      <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted text-muted-foreground shrink-0">
         <IconShieldCheck class="size-5" />
       </div>
       <div class="min-w-0">
@@ -45,7 +45,7 @@ defineProps<{
       v-smooth-corner
       class="workspace-section flex items-center gap-3.5 transition-all hover:border-border hover:shadow-xs"
     >
-      <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted text-muted-foreground shrink-0">
+      <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted text-muted-foreground shrink-0">
         <IconCheck class="size-5" />
       </div>
       <div class="min-w-0">

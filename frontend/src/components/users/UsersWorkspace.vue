@@ -62,7 +62,7 @@ function updateFilterRole(value: unknown) {
             :model-value="filterQuery"
             aria-label="搜索用户"
             placeholder="搜索用户名或邮箱..."
-            class="w-full h-8 pl-9 pr-3 text-xs bg-muted/40 rounded-[var(--kg-apple-radius-control)] border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
+            class="w-full h-8 pl-9 pr-3 text-xs bg-muted/40 rounded-(--kg-apple-radius-control) border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
             @update:model-value="updateFilterQuery"
           />
         </div>

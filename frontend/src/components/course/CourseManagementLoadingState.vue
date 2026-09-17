@@ -15,7 +15,7 @@ defineProps<{
     aria-busy="true"
   >
     <div class="course-management-hero-skeleton">
-      <Skeleton class="size-14 rounded-[var(--kg-apple-radius-control)]" />
+      <Skeleton class="size-14 rounded-(--kg-apple-radius-control)" />
       <div class="flex-1 space-y-3">
         <Skeleton class="h-3 w-20 rounded-md" />
         <Skeleton class="h-7 w-48 rounded-md" />
@@ -33,7 +33,7 @@ defineProps<{
     <div class="course-management-library-skeleton">
       <div class="flex items-center justify-between">
         <Skeleton class="h-5 w-24 rounded-md" />
-        <Skeleton class="h-8 w-56 rounded-[var(--kg-apple-radius-control)]" />
+        <Skeleton class="h-8 w-56 rounded-(--kg-apple-radius-control)" />
       </div>
       <div :class="['grid gap-3', denseGrid ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3']">
         <CourseCardSkeleton

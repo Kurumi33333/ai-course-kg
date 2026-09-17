@@ -189,7 +189,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
       <div
         v-if="bulkResult"
-        class="flex items-center gap-2 p-3.5 rounded-[var(--kg-apple-radius-control)] border border-emerald-500/20 bg-emerald-500/10 text-xs text-foreground"
+        class="flex items-center gap-2 p-3.5 rounded-(--kg-apple-radius-control) border border-emerald-500/20 bg-emerald-500/10 text-xs text-foreground"
         role="status"
       >
         <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -210,7 +210,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
       <section
         v-smooth-corner
-        class="w-full flex flex-col rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs space-y-4"
+        class="w-full flex flex-col rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
       >
         <ReviewCommandBar
           :kind="kind"

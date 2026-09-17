@@ -58,11 +58,11 @@ function nodeTone(node: GraphNode, targetNodeId?: number | null) {
         <AppCardLink
           :to="`/nodes/${step.node_id}`"
           :label="`学习第 ${index + 1} 步：${step.label}`"
-          class="flex items-start gap-3.5 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-xs group-hover:bg-muted/15"
+          class="flex items-start gap-3.5 rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-xs group-hover:bg-muted/15"
           :class="{ 'ring-1 ring-amber-500/30 border-amber-500/40 bg-amber-500/5': step.node_id === targetNodeId }"
         >
           <div
-            class="flex size-7 shrink-0 items-center justify-center rounded-[var(--kg-apple-radius-control)] font-mono text-xs font-bold transition-colors mt-0.5"
+            class="flex size-7 shrink-0 items-center justify-center rounded-(--kg-apple-radius-control) font-mono text-xs font-bold transition-colors mt-0.5"
             :class="[
               step.node_id === targetNodeId
                 ? 'bg-amber-500 text-black shadow-xs font-bold'

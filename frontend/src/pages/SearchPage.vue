@@ -80,7 +80,7 @@ async function handleCourseScope(value: unknown) {
       <!-- Spotlight Command Search Bar -->
       <form
         v-smooth-corner
-        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-[var(--kg-apple-radius-floating)] border border-border/80 bg-card shadow-xs transition-all focus-within:ring-2 focus-within:ring-ring/20 focus-within:border-foreground/40"
+        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-(--kg-apple-radius-floating) border border-border/80 bg-card shadow-xs transition-all focus-within:ring-2 focus-within:ring-ring/20 focus-within:border-foreground/40"
         role="search"
         @submit.prevent="search"
       >
@@ -216,7 +216,7 @@ async function handleCourseScope(value: unknown) {
         v-smooth-corner
         class="workspace-section flex flex-col items-center justify-center py-20 px-4 text-center space-y-4"
       >
-        <div class="flex size-14 items-center justify-center rounded-[var(--kg-apple-radius-floating)] border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
+        <div class="flex size-14 items-center justify-center rounded-(--kg-apple-radius-floating) border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
           <IconSearch class="size-7" />
         </div>
 
@@ -358,7 +358,7 @@ async function handleCourseScope(value: unknown) {
               </span>
             </div>
 
-            <div class="rounded-[var(--kg-apple-radius-floating)] border border-border/60 overflow-hidden bg-muted/20">
+            <div class="rounded-(--kg-apple-radius-floating) border border-border/60 overflow-hidden bg-muted/20">
               <KnowledgeGraph
                 v-if="miniGraph.nodes.length"
                 :nodes="miniGraph.nodes"

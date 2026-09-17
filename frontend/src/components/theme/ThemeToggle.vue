@@ -23,7 +23,7 @@ const { isDark, mode, setMode } = useTheme()
       <Button
         variant="ghost"
         size="icon"
-        class="dashboard-theme-toggle size-8 rounded-[var(--kg-apple-radius-control)] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+        class="dashboard-theme-toggle size-8 rounded-(--kg-apple-radius-control) text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
         aria-label="切换界面主题模式"
       >
         <!-- Icon based on actual active dark mode -->
@@ -41,7 +41,7 @@ const { isDark, mode, setMode } = useTheme()
 
     <DropdownMenuContent
       align="end"
-      class="w-36 rounded-[var(--kg-apple-radius-floating)] border border-border bg-popover shadow-md"
+      class="w-36 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
     >
       <DropdownMenuItem
         class="flex items-center justify-between text-xs cursor-pointer rounded-[var(--kg-apple-radius-compact)]"
