@@ -30,8 +30,8 @@ const emit = defineEmits<{
         <SheetDescription>{{ `置信度达到 ${Math.round(minimumConfidence * 100)}% 的候选将写入知识图谱` }}</SheetDescription>
       </SheetHeader>
       <div class="mt-6 space-y-5">
-        <div class="flex items-center gap-3 p-4 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/30">
-          <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-foreground text-background">
+        <div class="flex items-center gap-3 p-4 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30">
+          <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-foreground text-background">
             <IconSparkles class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
@@ -44,7 +44,7 @@ const emit = defineEmits<{
           </div>
         </div>
 
-        <dl class="rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-card p-4 space-y-2 text-xs">
+        <dl class="rounded-(--kg-apple-radius-control) border border-border/60 bg-card p-4 space-y-2 text-xs">
           <div class="flex justify-between">
             <dt class="text-muted-foreground">
               处理范围

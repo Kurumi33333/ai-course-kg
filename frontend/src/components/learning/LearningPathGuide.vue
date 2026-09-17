@@ -29,7 +29,7 @@ defineEmits<{
       class="workspace-section space-y-3.5"
     >
       <div class="flex items-center gap-3">
-        <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-foreground">
+        <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-foreground">
           <IconNetwork class="size-4.5" />
         </div>
         <div>
@@ -49,7 +49,7 @@ defineEmits<{
         <li
           v-for="prerequisite in prerequisiteNodes"
           :key="prerequisite.node_id"
-          class="flex items-center gap-2.5 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/30 p-2.5 text-xs"
+          class="flex items-center gap-2.5 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30 p-2.5 text-xs"
         >
           <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <div class="min-w-0 flex-1">
@@ -61,7 +61,7 @@ defineEmits<{
 
       <p
         v-else
-        class="text-xs text-muted-foreground p-3 rounded-[var(--kg-apple-radius-control)] border border-dashed border-border/60 bg-muted/20 text-center"
+        class="text-xs text-muted-foreground p-3 rounded-(--kg-apple-radius-control) border border-dashed border-border/60 bg-muted/20 text-center"
       >
         无需先修，可直接开始。
       </p>
@@ -82,7 +82,7 @@ defineEmits<{
       class="workspace-section space-y-4"
     >
       <div class="flex items-center gap-3">
-        <div class="flex size-9 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-foreground">
+        <div class="flex size-9 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-foreground">
           <IconTarget class="size-4.5" />
         </div>
         <div class="min-w-0 flex-1">
@@ -95,7 +95,7 @@ defineEmits<{
         </div>
       </div>
 
-      <dl class="rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
+      <dl class="rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
         <div class="flex justify-between">
           <dt class="text-muted-foreground">
             知识类型
@@ -114,7 +114,7 @@ defineEmits<{
         </div>
       </dl>
 
-      <div class="flex items-start gap-2.5 p-3 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
+      <div class="flex items-start gap-2.5 p-3 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
         <IconBulb class="size-4 text-foreground shrink-0 mt-0.5" />
         <p class="text-xs">
           路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。

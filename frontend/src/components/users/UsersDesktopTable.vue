@@ -58,7 +58,7 @@ function initials(username: string) {
         >
           <TableCell class="py-2 px-3">
             <div class="flex items-center gap-3">
-              <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
+              <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
                 {{ initials(user.username) }}
               </div>
               <div class="min-w-0 space-y-0.5">

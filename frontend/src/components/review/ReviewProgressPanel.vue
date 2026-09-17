@@ -15,7 +15,7 @@ defineProps<{
 <template>
   <section
     v-smooth-corner
-    class="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs"
+    class="flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs"
     aria-label="当前审核进度"
   >
     <div class="space-y-1 min-w-[180px]">

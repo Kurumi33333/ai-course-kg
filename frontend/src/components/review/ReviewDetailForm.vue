@@ -90,7 +90,7 @@ const relationEvidence = computed({
       v-if="!props.detailOpen"
       class="flex flex-col items-center justify-center py-20 px-4 text-center my-auto space-y-3"
     >
-      <div class="flex size-12 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
+      <div class="flex size-12 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
         <IconFileDescription class="size-6" />
       </div>
       <div class="space-y-1">

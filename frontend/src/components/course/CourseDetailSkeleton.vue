@@ -13,14 +13,14 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
     <!-- Left Workspace Skeleton (Resources) -->
     <div
       v-smooth-corner
-      class="flex flex-col rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs space-y-4 min-h-[380px]"
+      class="flex flex-col rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4 min-h-[380px]"
     >
       <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
         <div class="space-y-1">
           <Skeleton class="h-5 w-28 rounded-lg" />
           <Skeleton class="h-3.5 w-48 rounded-md" />
         </div>
-        <Skeleton class="h-8 w-24 rounded-[var(--kg-apple-radius-control)]" />
+        <Skeleton class="h-8 w-24 rounded-(--kg-apple-radius-control)" />
       </div>
       <div class="space-y-2.5">
         <div
@@ -29,7 +29,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
           class="flex min-h-10 items-center justify-between px-3 py-2 border-b border-border/60 bg-transparent"
         >
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <Skeleton class="size-8 rounded-[var(--kg-apple-radius-control)] shrink-0" />
+            <Skeleton class="size-8 rounded-(--kg-apple-radius-control) shrink-0" />
             <div class="space-y-1.5 flex-1 min-w-0">
               <Skeleton class="h-4 w-40 rounded-md" />
               <Skeleton class="h-3 w-24 rounded-md" />
@@ -43,14 +43,14 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
     <!-- Right Workspace Skeleton (Extraction) -->
     <div
       v-smooth-corner
-      class="flex flex-col rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs space-y-4 min-h-[380px]"
+      class="flex flex-col rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4 min-h-[380px]"
     >
       <div class="flex items-center justify-between border-b border-border/50 pb-3.5">
         <div class="space-y-1">
           <Skeleton class="h-5 w-28 rounded-lg" />
           <Skeleton class="h-3.5 w-48 rounded-md" />
         </div>
-        <Skeleton class="h-8 w-24 rounded-[var(--kg-apple-radius-control)]" />
+        <Skeleton class="h-8 w-24 rounded-(--kg-apple-radius-control)" />
       </div>
       <div class="space-y-2.5">
         <div
@@ -59,7 +59,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
           class="flex min-h-10 items-center justify-between px-3 py-2 border-b border-border/60 bg-transparent"
         >
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <Skeleton class="size-8 rounded-[var(--kg-apple-radius-control)] shrink-0" />
+            <Skeleton class="size-8 rounded-(--kg-apple-radius-control) shrink-0" />
             <div class="space-y-1.5 flex-1 min-w-0">
               <Skeleton class="h-4 w-36 rounded-md" />
               <Skeleton class="h-3 w-28 rounded-md" />

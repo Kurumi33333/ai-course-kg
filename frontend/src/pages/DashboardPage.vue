@@ -240,7 +240,7 @@ onMounted(load)
 
       <Empty
         v-else
-        class="dashboard-home-empty min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-[var(--kg-apple-radius-surface)] p-12 text-center"
+        class="dashboard-home-empty min-h-64 border border-dashed border-border/80 bg-muted/20 rounded-(--kg-apple-radius-surface) p-12 text-center"
       >
         <EmptyHeader>
           <EmptyMedia variant="icon">

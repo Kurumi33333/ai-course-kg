@@ -38,7 +38,7 @@ const emit = defineEmits<{
       :aria-selected="props.selectedIndex === index"
       :data-keyboard-selected="props.selectedIndex === index ? 'true' : undefined"
       :class="[
-        'rounded-[var(--kg-apple-radius-surface)] border border-border/70 bg-card p-4 shadow-2xs space-y-3',
+        'rounded-(--kg-apple-radius-surface) border border-border/70 bg-card p-4 shadow-2xs space-y-3',
         props.selectedIndex === index ? 'bg-muted/70 ring-2 ring-ring/30' : '',
       ]"
     >

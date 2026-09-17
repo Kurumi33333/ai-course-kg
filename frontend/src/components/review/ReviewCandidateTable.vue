@@ -39,7 +39,7 @@ function handleDecide(accepted: boolean, candidate: ReviewCandidate) {
 
 <template>
   <template v-if="rows.length">
-    <div class="hidden md:block rounded-[var(--kg-apple-radius-surface)] border border-border/70 overflow-hidden">
+    <div class="hidden md:block rounded-(--kg-apple-radius-surface) border border-border/70 overflow-hidden">
       <Table class="review-table workspace-data-table">
         <TableHeader class="bg-muted/40">
           <TableRow class="hover:bg-transparent">

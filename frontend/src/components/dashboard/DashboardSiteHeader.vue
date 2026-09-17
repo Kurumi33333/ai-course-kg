@@ -165,7 +165,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="w-56 rounded-[var(--kg-apple-radius-floating)] border border-border bg-popover shadow-md"
+          class="w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
           align="end"
         >
           <DropdownMenuLabel class="p-0 font-normal">

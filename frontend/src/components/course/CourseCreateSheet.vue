@@ -83,7 +83,7 @@ function updateDescription(event: string | number) {
               <Input
                 id="course-name"
                 :model-value="name"
-                class="rounded-[var(--kg-apple-radius-control)] border-border text-xs"
+                class="rounded-(--kg-apple-radius-control) border-border text-xs"
                 placeholder="例如：人工智能基础"
                 required
                 :aria-invalid="Boolean(nameError)"
@@ -101,7 +101,7 @@ function updateDescription(event: string | number) {
               <Input
                 id="course-code"
                 :model-value="code"
-                class="rounded-[var(--kg-apple-radius-control)] border-border text-xs font-mono"
+                class="rounded-(--kg-apple-radius-control) border-border text-xs font-mono"
                 placeholder="例如：AI-101"
                 @update:model-value="updateCode"
               />
@@ -116,7 +116,7 @@ function updateDescription(event: string | number) {
               <Textarea
                 id="course-description"
                 :model-value="description"
-                class="rounded-[var(--kg-apple-radius-control)] border-border text-xs min-h-24 resize-none leading-relaxed"
+                class="rounded-(--kg-apple-radius-control) border-border text-xs min-h-24 resize-none leading-relaxed"
                 placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
                 @update:model-value="updateDescription"
               />

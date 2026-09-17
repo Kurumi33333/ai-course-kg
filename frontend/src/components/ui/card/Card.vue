@@ -14,7 +14,7 @@ const props = defineProps<{
     data-slot="card"
     :class="
       cn(
-        'bg-card text-card-foreground flex flex-col gap-4 rounded-[var(--kg-apple-radius-surface)] border border-border py-4 shadow-xs transition-colors duration-150',
+        'bg-card text-card-foreground flex flex-col gap-4 rounded-(--kg-apple-radius-surface) border border-border py-4 shadow-xs transition-colors duration-150',
         props.class,
       )
     "

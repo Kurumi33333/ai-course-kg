@@ -88,7 +88,7 @@ function logout() {
           </div>
 
           <!-- Status Indicator Ribbon -->
-          <div class="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 py-2 px-3 rounded-[var(--kg-apple-radius-surface)] bg-emerald-500/10 border border-emerald-500/20 w-full">
+          <div class="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 py-2 px-3 rounded-(--kg-apple-radius-surface) bg-emerald-500/10 border border-emerald-500/20 w-full">
             <IconCheck class="size-3.5" />
             <span>{{ statusLabel }}</span>
           </div>
@@ -115,7 +115,7 @@ function logout() {
                   系统基础用户信息与绑定信息
                 </p>
               </div>
-              <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-muted-foreground">
+              <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-muted-foreground">
                 <IconUser class="size-4.5" />
               </div>
             </div>
@@ -170,7 +170,7 @@ function logout() {
                   自定义界面深浅色主题模式与系统同步偏好
                 </p>
               </div>
-              <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-muted-foreground">
+              <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-muted-foreground">
                 <IconSun
                   v-if="!isDark"
                   class="size-4.5"
@@ -208,7 +208,7 @@ function logout() {
           >
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="flex size-9 items-center justify-center rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40 text-foreground">
+                <div class="flex size-9 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-foreground">
                   <IconShield class="size-4.5" />
                 </div>
                 <div>
@@ -237,7 +237,7 @@ function logout() {
           <!-- Section 4: Session & Logout -->
           <footer
             v-smooth-corner
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[var(--kg-apple-radius-surface)] border border-border/80 bg-card p-4 shadow-xs"
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs"
           >
             <div class="space-y-0.5">
               <h2 class="text-sm font-bold text-foreground">

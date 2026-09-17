@@ -50,8 +50,8 @@ function updateOpen(value: boolean) {
       </SheetHeader>
 
       <div class="space-y-5 text-xs">
-        <div class="flex items-center gap-3 p-3.5 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-muted/40">
-          <div class="flex size-8 items-center justify-center rounded-[var(--kg-apple-radius-control)] bg-primary text-primary-foreground shrink-0">
+        <div class="flex items-center gap-3 p-3.5 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40">
+          <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-primary text-primary-foreground shrink-0">
             <IconShield
               v-if="pendingAction === 'role'"
               class="size-5"
@@ -77,7 +77,7 @@ function updateOpen(value: boolean) {
 
         <dl
           v-if="pendingUser"
-          class="divide-y divide-border/50 rounded-[var(--kg-apple-radius-control)] border border-border/60 bg-card p-3"
+          class="divide-y divide-border/50 rounded-(--kg-apple-radius-control) border border-border/60 bg-card p-3"
         >
           <div class="flex items-center justify-between py-2">
             <dt class="text-muted-foreground">
