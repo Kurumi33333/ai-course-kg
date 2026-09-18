@@ -34,3 +34,6 @@
 @import "./compat/13-workbench-contract.css";
 @import "./compat/14-home-edge-course.css";
 @import "./compat/15-final-pass.css";
+@import "./domains/workbench-theme.css";
+@import "./domains/course-detail-reference.css";
+@import "./domains/course-management-layout.css";

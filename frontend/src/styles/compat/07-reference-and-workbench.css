@@ -3,29 +3,24 @@
    from the business application while it is being compared. */
 
 
-html:has([data-reference-dashboard-01]),
-html:has([data-dashboard-01-business]) {
+html:has([data-reference-dashboard-01]) {
   background: transparent;
   scrollbar-width: thin;
   scrollbar-color: var(--kg-scrollbar-thumb) var(--kg-scrollbar-track);
 }
 
-html:has([data-reference-dashboard-01])::-webkit-scrollbar,
-html:has([data-dashboard-01-business])::-webkit-scrollbar {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar {
   display: block;
   width: var(--kg-scrollbar-width);
   height: var(--kg-scrollbar-width);
 }
 
 html:has([data-reference-dashboard-01])::-webkit-scrollbar-track,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-track,
-html:has([data-reference-dashboard-01])::-webkit-scrollbar-track-piece,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-track-piece {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-track-piece {
   background: var(--kg-scrollbar-track);
 }
 
-html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-thumb {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb {
   min-height: var(--kg-scrollbar-thumb-min-size);
   border: var(--kg-scrollbar-thumb-inset) solid transparent;
   border-radius: var(--kg-scrollbar-radius);
@@ -33,32 +28,38 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar-thumb {
   background-clip: padding-box;
 }
 
-html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb:hover,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-thumb:hover {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb:hover {
   background: var(--kg-scrollbar-thumb-hover);
   background-clip: padding-box;
 }
 
-html:has([data-reference-dashboard-01])::-webkit-scrollbar-button,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-button {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 
-html:has([data-reference-dashboard-01])::-webkit-scrollbar-corner,
-html:has([data-dashboard-01-business])::-webkit-scrollbar-corner {
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-corner {
   background: var(--kg-scrollbar-track);
 }
 
+html:has([data-dashboard-01-business]) {
+  background: transparent;
+  scrollbar-width: none;
+}
+
+html:has([data-dashboard-01-business])::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 @media (max-width: 767px) {
-  html:has([data-reference-dashboard-01]),
-  html:has([data-dashboard-01-business]) {
+  html:has([data-reference-dashboard-01]) {
     scrollbar-width: none;
   }
 
-  html:has([data-reference-dashboard-01])::-webkit-scrollbar,
-  html:has([data-dashboard-01-business])::-webkit-scrollbar {
+  html:has([data-reference-dashboard-01])::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;

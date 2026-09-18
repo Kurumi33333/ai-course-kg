@@ -60,10 +60,11 @@ function retryUpload() {
 <template>
   <MotionPage>
     <main
-      class="workspace-page"
+      class="workspace-page course-detail-reference-page"
       :data-section="activeSection"
     >
       <PageHeader
+        class="course-detail-reference-header"
         :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
         :title="pageCourse?.name || '课程详情'"
         :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
@@ -91,6 +92,7 @@ function retryUpload() {
       </PageHeader>
 
       <CourseDetailWorkflowBar
+        class="course-detail-reference-toolbar"
         :course="pageCourse"
         :course-id="courseId"
         :active-section="activeSection"
@@ -122,6 +124,7 @@ function retryUpload() {
       <template v-else-if="!loadError">
         <div class="workspace-stack">
           <CourseResourceWorkspace
+            class="course-detail-reference-workspace course-detail-resource-workspace"
             :resources="resources"
             :summary="resourceSummary"
             :extracting-id="extractingId"
@@ -132,7 +135,12 @@ function retryUpload() {
             :page-count="resourcePageCount"
             :total="resourceTotal"
             :loading="resourceLoading"
+            :is-admin="isAdmin"
+            :upload-accept="resourceUploadAccept"
+            :selected-file-name="selectedFile?.name"
+            :uploading="uploading"
             @retry-upload="retryUpload"
+            @select-file="upload"
             @retry-page="retryResourcePage"
             @change-page="changeResourcePage"
             @extract="extract"
@@ -140,6 +148,7 @@ function retryUpload() {
           />
 
           <CourseExtractionWorkspace
+            class="course-detail-reference-workspace course-detail-extraction-workspace"
             :tasks="tasks"
             :summary="taskSummary"
             :operation-error="operationError"

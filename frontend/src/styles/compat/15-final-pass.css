@@ -11,19 +11,19 @@
 }
 
 .dark .app-shell[data-dashboard-01-business] {
-  --dashboard-home-background: #09090b;
-  --dashboard-home-sidebar: #0c0c0f;
-  --dashboard-home-header: #09090b;
-  --dashboard-home-surface: #111113;
-  --dashboard-home-surface-strong: #18181b;
-  --dashboard-home-surface-soft: #18181b;
-  --dashboard-home-border: #27272a;
-  --dashboard-home-border-soft: #1f1f22;
-  --dashboard-home-foreground: #fafafa;
-  --dashboard-home-muted: #a1a1aa;
-  --dashboard-home-accent: #d4d4d8;
-  --dashboard-home-primary: #fafafa;
-  --dashboard-home-primary-foreground: #09090b;
+  --dashboard-home-background: var(--kg-workbench-background);
+  --dashboard-home-sidebar: var(--kg-workbench-sidebar);
+  --dashboard-home-header: var(--kg-workbench-header);
+  --dashboard-home-surface: var(--kg-workbench-surface);
+  --dashboard-home-surface-strong: var(--kg-workbench-surface-strong);
+  --dashboard-home-surface-soft: var(--kg-workbench-surface-soft);
+  --dashboard-home-border: var(--kg-workbench-border);
+  --dashboard-home-border-soft: var(--kg-workbench-border-soft);
+  --dashboard-home-foreground: var(--kg-workbench-foreground);
+  --dashboard-home-muted: var(--kg-workbench-muted);
+  --dashboard-home-accent: var(--kg-workbench-accent);
+  --dashboard-home-primary: var(--kg-workbench-primary);
+  --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
   --background: var(--dashboard-home-background);
   --foreground: var(--dashboard-home-foreground);
   --card: var(--dashboard-home-surface);
@@ -34,7 +34,7 @@
   --primary-foreground: var(--dashboard-home-primary-foreground);
   --muted: var(--dashboard-home-surface-soft);
   --muted-foreground: var(--dashboard-home-muted);
-  --accent: #27272a;
+  --accent: var(--kg-workbench-surface-soft);
   --accent-foreground: var(--dashboard-home-foreground);
   --border: var(--dashboard-home-border);
   --input: var(--dashboard-home-border);
@@ -43,7 +43,7 @@
   --sidebar-foreground: var(--dashboard-home-foreground);
   --sidebar-primary: var(--dashboard-home-primary);
   --sidebar-primary-foreground: var(--dashboard-home-primary-foreground);
-  --sidebar-accent: #27272a;
+  --sidebar-accent: var(--kg-workbench-surface-soft);
   --sidebar-accent-foreground: var(--dashboard-home-foreground);
   --sidebar-border: var(--dashboard-home-border-soft);
   --sidebar-ring: var(--dashboard-home-accent);
@@ -269,4 +269,3 @@
     gap: var(--workspace-group-gap);
   }
 }
-

@@ -8,10 +8,12 @@ const props = withDefaults(defineProps<{
   title: string
   description?: string
   icon?: string
+  image?: string
   class?: HTMLAttributes['class']
 }>(), {
   description: '',
   icon: 'search',
+  image: undefined,
   class: undefined,
 })
 </script>
@@ -24,7 +26,17 @@ const props = withDefaults(defineProps<{
   >
     <EmptyHeader>
       <EmptyMedia variant="icon">
-        <AppIcon :name="icon" />
+        <img
+          v-if="props.image"
+          class="empty-state-image"
+          :src="props.image"
+          alt=""
+          aria-hidden="true"
+        >
+        <AppIcon
+          v-else
+          :name="icon"
+        />
       </EmptyMedia>
       <EmptyTitle>{{ title }}</EmptyTitle>
       <EmptyDescription v-if="description">

@@ -16,6 +16,7 @@ import {
   IconUsers,
 } from '@tabler/icons-vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import CourseCover from '../course/CourseCover.vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -121,7 +122,7 @@ function selectCourse(courseId: number) {
         </div>
         <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
           <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
-                  <span class="truncate text-2xs text-muted-foreground font-medium">知识建设工作台</span>
+          <span class="truncate text-2xs text-muted-foreground font-medium">知识建设工作台</span>
         </div>
       </div>
 
@@ -138,8 +139,16 @@ function selectCourse(courseId: number) {
                   size="default"
                   class="dashboard-course-switcher-trigger"
                 >
-                  <div class="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <IconFolder class="size-3.5 text-foreground" />
+                  <div class="dashboard-course-cover">
+                    <CourseCover
+                      v-if="props.currentCourse"
+                      :course="props.currentCourse"
+                      class="object-cover"
+                    />
+                    <IconFolder
+                      v-else
+                      class="size-4 text-muted-foreground"
+                    />
                   </div>
                   <div class="grid min-w-0 flex-1 text-left leading-tight ml-1.5">
                     <span class="truncate font-semibold text-xs text-foreground">{{ props.currentCourse?.name || '选择课程空间' }}</span>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconPlus } from '@tabler/icons-vue'
-import { Button } from '../components/ui/button'
+import { LiquidButton } from '../components/ui/liquid-button'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
@@ -8,7 +8,6 @@ import CourseCreateSheet from '../components/course/CourseCreateSheet.vue'
 import CourseManagementFeatured from '../components/course/CourseManagementFeatured.vue'
 import CourseManagementLibrary from '../components/course/CourseManagementLibrary.vue'
 import CourseManagementLoadingState from '../components/course/CourseManagementLoadingState.vue'
-import CourseManagementQuickActions from '../components/course/CourseManagementQuickActions.vue'
 import { useCourseManagementWorkspace } from '../composables/useCourseManagementWorkspace'
 
 const {
@@ -60,14 +59,14 @@ const {
           v-if="isAdmin"
           #actions
         >
-          <Button
+          <LiquidButton
             size="sm"
-            class="rounded-(--kg-apple-radius-pill) px-4 font-medium"
+            class="font-medium px-4"
             @click="openCreateSheet"
           >
             <IconPlus class="size-4" />
             <span>创建课程</span>
-          </Button>
+          </LiquidButton>
         </template>
       </PageHeader>
 
@@ -93,11 +92,6 @@ const {
           :art-src="featuredArtSrc"
           :is-empty="featuredCourseIsEmpty"
           :metrics="featuredMetrics"
-          @export="exportReport"
-        />
-
-        <CourseManagementQuickActions
-          v-if="featuredCourse"
           :actions="quickActions"
           :exporting="exporting"
           @export="exportReport"

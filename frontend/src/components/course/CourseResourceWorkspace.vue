@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Button } from '../ui/button'
 import { vSmoothCorner } from '../../directives/smoothCorner'
+import AppFilePicker from '../primitives/AppFilePicker.vue'
+import AppIcon from '../primitives/AppIcon.vue'
 import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import ResourceList from './ResourceList.vue'
@@ -12,7 +14,7 @@ type ResourceSummary = {
   size: string
 }
 
-defineProps<{
+const props = withDefaults(defineProps<{
   resources: Resource[]
   summary: ResourceSummary
   extractingId: number | null
@@ -23,10 +25,20 @@ defineProps<{
   pageCount: number
   total: number
   loading: boolean
-}>()
+  isAdmin?: boolean
+  uploadAccept?: string
+  selectedFileName?: string
+  uploading?: boolean
+}>(), {
+  isAdmin: false,
+  uploadAccept: '',
+  selectedFileName: undefined,
+  uploading: false,
+})
 
 const emit = defineEmits<{
   'retry-upload': []
+  'select-file': [file: File]
   'retry-page': []
   'change-page': [page: number]
   extract: [resource: Resource]
@@ -42,6 +54,15 @@ const emit = defineEmits<{
     <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-3.5">
       <div class="space-y-0.5">
         <div class="flex items-center gap-2">
+          <span
+            class="course-detail-section-icon"
+            aria-hidden="true"
+          >
+            <AppIcon
+              name="resource"
+              :size="20"
+            />
+          </span>
           <h2 class="text-base font-bold tracking-tight text-foreground">
             课程资料
           </h2>
@@ -90,7 +111,17 @@ const emit = defineEmits<{
       v-if="!resources.length && !pageError"
       title="暂无资源"
       description="上传课程资料后，可继续解析并抽取知识。"
-    />
+      image="/images/course-resources-empty-v2.png"
+    >
+      <AppFilePicker
+        v-if="props.isAdmin && props.uploadAccept"
+        :accept="props.uploadAccept"
+        label="上传资源"
+        :selected-file-name="props.selectedFileName"
+        :loading="props.uploading"
+        @select="emit('select-file', $event)"
+      />
+    </EmptyState>
 
     <ResourceList
       v-else-if="resources.length"
