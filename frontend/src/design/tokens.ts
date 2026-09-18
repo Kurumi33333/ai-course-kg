@@ -34,7 +34,7 @@ export const radiusTokens = {
 
 export const layoutTokens = {
   headerHeight: 48,
-  sidebarWidth: 176,
+  sidebarWidth: 208,
   sidebarNavItemHeight: 30,
   controlHeight: 32,
   controlHeightSmall: 28,

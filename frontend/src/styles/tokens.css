@@ -336,7 +336,7 @@
   --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
 
   /* Preserved layout and route tokens, deduplicated from the legacy layers. */
-  --kg-layout-sidebar-width: 176px;
+  --kg-layout-sidebar-width: 208px;
   --sidebar-width: var(--kg-layout-sidebar-width);
   --sidebar-width-icon: 56px;
   --kg-sidebar-width-icon: 56px;

@@ -23,7 +23,7 @@
   --dashboard-home-panel-radius: var(--workspace-panel-radius);
   --dashboard-home-control-radius: var(--workspace-control-radius);
   --dashboard-home-search-width: 326px;
-  --dashboard-home-search-height: 40px;
+  --dashboard-home-search-height: 32px;
   --dashboard-home-search-padding: 12px;
   --dashboard-home-sidebar-nav-height: 44px;
   --dashboard-home-panel-min-height: 468px;
@@ -102,9 +102,11 @@
 
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading {
   position: fixed;
-  top: calc((var(--dashboard-home-header-height) - var(--layout-control-height)) / 2);
+  top: 0;
+  height: var(--dashboard-home-header-height);
   left: calc(var(--app-sidebar-width) + var(--dashboard-home-page-inset-x));
   display: flex;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -114,8 +116,11 @@
 
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
   position: fixed;
-  top: calc((var(--dashboard-home-header-height) - var(--layout-control-height)) / 2);
+  top: 0;
+  height: var(--dashboard-home-header-height);
   right: var(--dashboard-home-page-inset-x);
+  display: flex;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -128,7 +133,7 @@
   min-height: var(--dashboard-home-search-height);
   padding-inline: var(--dashboard-home-search-padding);
   border: 1px solid var(--dashboard-home-border);
-  border-radius: var(--dashboard-home-control-radius);
+  border-radius: var(--kg-apple-radius-pill);
   background: var(--dashboard-home-surface);
   box-shadow: none;
   color: var(--dashboard-home-foreground);
@@ -144,6 +149,10 @@
   align-items: center;
   gap: var(--workspace-control-gap);
   overflow: hidden;
+}
+
+.app-shell[data-dashboard-01-business] .dashboard-header-search-form:has(.search-field-header) {
+  padding-inline: 0;
 }
 
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-input,
@@ -1194,20 +1203,8 @@ body {
 
 .app-shell label,
 .app-shell th,
-.app-shell button,
-.app-shell input,
-.app-shell textarea,
-.app-shell select,
-.app-shell [role='button'],
-.app-shell [data-slot='button'],
 .auth-shell label,
-.auth-shell th,
-.auth-shell button,
-.auth-shell input,
-.auth-shell textarea,
-.auth-shell select,
-.auth-shell [role='button'],
-.auth-shell [data-slot='button'] {
+.auth-shell th {
   font-size: var(--type-body-sm);
 }
 
@@ -1268,7 +1265,7 @@ body {
   min-height: var(--dashboard-home-search-height);
   padding-inline: var(--dashboard-home-search-padding);
   border: 1px solid var(--border);
-  border-radius: var(--workspace-control-radius);
+  border-radius: var(--kg-apple-radius-pill);
   background: var(--card);
   box-shadow: none;
   color: var(--foreground);

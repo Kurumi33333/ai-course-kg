@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 import {
   IconArrowRight,
-  IconChevronRight,
+  IconDots,
 } from '@tabler/icons-vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { Course } from '../../types'
@@ -51,7 +51,10 @@ defineEmits<{
             <span
               v-if="isEmpty"
               class="course-management-course-status"
-            >未初始化</span>
+            >
+              <span class="status-dot" aria-hidden="true" />
+              未初始化
+            </span>
           </div>
           <p>{{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}</p>
         </div>
@@ -61,6 +64,7 @@ defineEmits<{
         <Button
           as-child
           size="sm"
+          class="rounded-(--kg-apple-radius-pill) px-4 font-medium"
         >
           <RouterLink :to="`/courses/${course.id}`">
             <span>继续课程</span>
@@ -71,6 +75,7 @@ defineEmits<{
           as-child
           size="sm"
           variant="outline"
+          class="rounded-(--kg-apple-radius-pill) px-4"
         >
           <RouterLink :to="`/courses/${course.id}/graph`">
             查看图谱
@@ -81,9 +86,10 @@ defineEmits<{
             <Button
               variant="outline"
               size="icon"
+              class="rounded-full size-7"
               aria-label="更多课程操作"
             >
-              <IconChevronRight class="size-4 rotate-90" />
+              <IconDots class="size-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">

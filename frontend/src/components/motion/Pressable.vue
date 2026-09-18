@@ -9,7 +9,7 @@ const reducedMotion = useReducedMotion()
 
 <template>
   <motion.div
-    class="inline-flex"
+    class="inline-flex items-center justify-center align-middle aria-disabled:pointer-events-none"
     :disabled="disabled ? '' : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :while-tap="disabled || reducedMotion ? {} : motionTokens.press[mode ?? 'button']"

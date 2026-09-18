@@ -197,7 +197,7 @@
 }
 
 /* Search is a command surface, not a card containing a second card. */
-.app-shell[data-dashboard-01-business] form[role="search"] {
+.app-shell[data-dashboard-01-business] .workspace-page form[role="search"] {
   border: 0;
   border-bottom: var(--workspace-border-width) solid var(--border);
   border-radius: 0;
@@ -206,7 +206,7 @@
   box-shadow: none;
 }
 
-.app-shell[data-dashboard-01-business] form[role="search"] > div:first-child {
+.app-shell[data-dashboard-01-business] .workspace-page form[role="search"] > div:first-child {
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -269,5 +269,4 @@
     gap: var(--workspace-group-gap);
   }
 }
-
 
