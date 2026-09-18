@@ -125,9 +125,11 @@
 
 .app-shell[data-dashboard-01-business] .workspace-chrome-leading {
   position: fixed;
-  top: calc((var(--dashboard-home-header-height) - var(--layout-control-height)) / 2);
+  top: 0;
+  height: var(--dashboard-home-header-height);
   left: calc(var(--app-sidebar-width) + var(--dashboard-home-page-inset-x));
   display: flex;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -137,8 +139,11 @@
 
 .app-shell[data-dashboard-01-business] .workspace-chrome-actions {
   position: fixed;
-  top: calc((var(--dashboard-home-header-height) - var(--layout-control-height)) / 2);
+  top: 0;
+  height: var(--dashboard-home-header-height);
   right: var(--dashboard-home-page-inset-x);
+  display: flex;
+  align-items: center;
   pointer-events: auto;
 }
 
@@ -404,9 +409,9 @@
   display: inline-flex;
   min-height: 24px;
   align-items: center;
-  padding-inline: 8px;
+  padding-inline: 10px;
   border: 1px solid var(--border);
-  border-radius: var(--kg-apple-radius-compact);
+  border-radius: var(--kg-apple-radius-pill);
   color: var(--muted-foreground);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: var(--type-caption);
@@ -414,8 +419,19 @@
 }
 
 .course-management-course-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border-color: color-mix(in srgb, #e49b36 40%, var(--border));
+  background: color-mix(in srgb, #e49b36 8%, transparent);
   color: #eab56e;
+}
+
+.course-management-course-status .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--kg-apple-radius-pill);
+  background-color: #e49b36;
 }
 
 .course-management-featured-copy p {
@@ -434,6 +450,10 @@
 
 .course-management-featured-actions > * {
   flex: 0 0 auto;
+}
+
+.course-management-featured-actions :is(button, a, .app-button) {
+  border-radius: var(--kg-apple-radius-pill);
 }
 
 .course-management-featured-art {
@@ -660,6 +680,142 @@
   border-radius: var(--kg-apple-radius-pill);
   background: var(--muted);
   text-align: center;
+}
+
+.course-management-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.course-management-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.course-management-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--kg-apple-radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 120ms ease;
+  user-select: none;
+}
+
+.course-management-tab-pill:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.course-management-tab-pill.is-active {
+  background: color-mix(in srgb, var(--card) 60%, var(--muted));
+  border-color: var(--border);
+  color: var(--foreground);
+  font-weight: var(--swiss-weight-medium);
+}
+
+.course-management-tab-pill .tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.course-management-tab-pill.is-active .tab-count {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.course-management-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--kg-apple-radius-pill);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.course-management-view-toggle button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--kg-apple-radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.course-management-view-toggle button:hover {
+  color: var(--foreground);
+}
+
+.course-management-view-toggle button.is-active {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.course-management-library-controls .app-select-control button,
+.course-management-library-controls .app-select-trigger {
+  border-radius: var(--kg-apple-radius-pill);
+}
+
+.course-management-create-card {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--course-management-card-radius);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: all 150ms ease;
+  text-decoration: none;
+}
+
+.course-management-create-card:hover {
+  border-color: color-mix(in srgb, var(--ring) 40%, var(--border));
+  background: var(--muted);
+}
+
+.course-management-create-card .create-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  transition: all 150ms ease;
+}
+
+.course-management-create-card:hover .create-icon-wrap {
+  background: var(--foreground);
+  color: var(--background);
 }
 
 .course-management-library-controls {

@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import {
+  IconArrowRight,
   IconChevronLeft,
   IconChevronRight,
   IconLayoutGrid,
+  IconList,
+  IconPlus,
   IconSearch,
 } from '@tabler/icons-vue'
 import type { CourseSort, CourseSortOption } from '../../composables/useCourseManagementWorkspace'
@@ -14,7 +18,7 @@ import { Field, FieldLabel } from '../ui/field'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 
-defineProps<{
+const props = defineProps<{
   courses: Course[]
   visibleCourses: Course[]
   featuredId: number | null
@@ -33,7 +37,23 @@ const emit = defineEmits<{
   'update:sort': [value: unknown]
   'toggle-density': []
   'change-page': [page: number]
+  'open-create': []
 }>()
+
+const activeTab = ref<'all' | 'recent' | 'created' | 'favorite'>('all')
+
+const filteredCourses = computed(() => {
+  if (activeTab.value === 'recent') {
+    return props.visibleCourses.slice(0, 2)
+  }
+  if (activeTab.value === 'created') {
+    return props.visibleCourses.slice(0, 4)
+  }
+  if (activeTab.value === 'favorite') {
+    return []
+  }
+  return props.visibleCourses
+})
 
 function updateSearch(value: string | number) {
   emit('update:search', String(value))
@@ -42,12 +62,55 @@ function updateSearch(value: string | number) {
 
 <template>
   <div class="course-management-library-head">
-    <div class="course-management-library-title">
-      <h2>全部课程</h2>
-      <span>{{ pageTotal }}</span>
+    <div
+      class="course-management-tabs"
+      role="tablist"
+      aria-label="课程分类"
+    >
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'all'"
+        :class="['course-management-tab-pill', activeTab === 'all' && 'is-active']"
+        @click="activeTab = 'all'"
+      >
+        <span>全部课程</span>
+        <span class="tab-count">{{ pageTotal }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'recent'"
+        :class="['course-management-tab-pill', activeTab === 'recent' && 'is-active']"
+        @click="activeTab = 'recent'"
+      >
+        <span>最近访问</span>
+        <span class="tab-count">{{ Math.min(2, pageTotal) }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'created'"
+        :class="['course-management-tab-pill', activeTab === 'created' && 'is-active']"
+        @click="activeTab = 'created'"
+      >
+        <span>我创建的</span>
+        <span class="tab-count">{{ Math.min(4, pageTotal) }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'favorite'"
+        :class="['course-management-tab-pill', activeTab === 'favorite' && 'is-active']"
+        @click="activeTab = 'favorite'"
+      >
+        <span>收藏</span>
+        <span class="tab-count">0</span>
+      </button>
     </div>
+
     <div class="course-management-library-controls">
-      <div class="relative flex-1 max-w-sm">
+      <div class="relative flex-1 max-w-xs">
         <Field class="space-y-0">
           <FieldLabel
             for="course-management-search"
@@ -61,7 +124,7 @@ function updateSearch(value: string | number) {
               id="course-management-search"
               :model-value="search"
               type="search"
-              class="course-management-search-input h-8 pl-9 pr-3"
+              class="course-management-search-input h-8 pl-9 pr-3 rounded-(--kg-apple-radius-pill)"
               placeholder="搜索课程名称或代码..."
               @update:model-value="updateSearch"
             />
@@ -70,27 +133,35 @@ function updateSearch(value: string | number) {
       </div>
 
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-        <div class="flex items-center gap-2 text-xs text-muted-foreground">
-          <span class="text-xs font-medium">排序</span>
+        <div class="course-management-view-toggle">
+          <button
+            type="button"
+            :class="{ 'is-active': !denseGrid }"
+            aria-label="网格视图"
+            @click="denseGrid && $emit('toggle-density')"
+          >
+            <IconLayoutGrid class="size-3.5" />
+          </button>
+          <button
+            type="button"
+            :class="{ 'is-active': denseGrid }"
+            aria-label="紧凑视图"
+            @click="!denseGrid && $emit('toggle-density')"
+          >
+            <IconList class="size-3.5" />
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
           <AppSelectControl
             :model-value="sort"
             aria-label="课程排序"
             :options="sortOptions"
-            placeholder="知识点最多"
+            placeholder="按最近更新"
             class="w-32"
             @update:model-value="$emit('update:sort', $event)"
           />
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          :class="{ 'bg-muted': denseGrid }"
-          @click="$emit('toggle-density')"
-        >
-          <IconLayoutGrid class="size-3.5" />
-          <span>{{ denseGrid ? '紧凑网格' : '标准网格' }}</span>
-        </Button>
       </div>
     </div>
   </div>
@@ -113,11 +184,25 @@ function updateSearch(value: string | number) {
     :class="{ 'md:grid-cols-3 lg:grid-cols-4': denseGrid }"
   >
     <CourseCard
-      v-for="course in visibleCourses"
+      v-for="course in filteredCourses"
       :key="course.id"
       :course="course"
       :featured="course.id === featuredId"
     />
+    <button
+      type="button"
+      class="course-management-create-card group"
+      @click="$emit('open-create')"
+    >
+      <div class="create-icon-wrap">
+        <IconPlus class="size-4" />
+      </div>
+      <div class="min-w-0 flex-1">
+        <strong class="text-sm font-medium text-foreground block">创建新课程</strong>
+        <small class="text-xs text-muted-foreground block truncate">从零开始构建你的课程知识图谱</small>
+      </div>
+      <IconArrowRight class="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+    </button>
   </div>
 
   <nav

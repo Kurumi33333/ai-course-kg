@@ -15,7 +15,8 @@ const fallbackByCode: Record<string, string> = {
   'UIQA-OS': '/images/course-operating-systems-v2.png',
 }
 
-const genericDefaultCovers = new Set([
+// Keep the retired paths as migration markers for courses persisted with the old assets.
+const retiredDefaultCovers = new Set([
   '/images/course-ai-foundations.jpg',
   '/images/course-data-structures.jpg',
   '/images/course-machine-learning.jpg',
@@ -24,15 +25,16 @@ const genericDefaultCovers = new Set([
   '/images/course-operating-systems.jpg',
 ])
 
+const generatedCoverPaths = new Set(Object.values(fallbackByCode))
+
 function resolveCover(course: Course): string {
   const url = course.cover_url || ''
   const code = (course.code || '').toUpperCase()
   const name = (course.name || '').toLowerCase()
 
-  const isOldGenericDefault = genericDefaultCovers.has(url)
-    && code !== 'UIQA-AI' && code !== 'UIQA-DS'
+  const isBundledCover = retiredDefaultCovers.has(url) || generatedCoverPaths.has(url)
 
-  if (url && !isOldGenericDefault) {
+  if (url && !isBundledCover) {
     return url
   }
 

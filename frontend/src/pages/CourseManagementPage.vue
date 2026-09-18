@@ -62,6 +62,7 @@ const {
         >
           <Button
             size="sm"
+            class="rounded-(--kg-apple-radius-pill) px-4 font-medium"
             @click="openCreateSheet"
           >
             <IconPlus class="size-4" />
@@ -118,6 +119,7 @@ const {
           @update:sort="changeSort"
           @toggle-density="denseGrid = !denseGrid"
           @change-page="changePage"
+          @open-create="openCreateSheet"
         />
       </div>
     </main>

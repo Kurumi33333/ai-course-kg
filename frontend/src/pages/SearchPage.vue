@@ -85,7 +85,7 @@ async function handleCourseScope(value: unknown) {
         @submit.prevent="search"
       >
         <!-- Course Selector Badge/Pill -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-[var(--kg-apple-radius-pill)] border border-border/60 bg-muted/40 shrink-0 text-xs">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-(--kg-apple-radius-pill) border border-border/60 bg-muted/40 shrink-0 text-xs">
           <IconBook class="size-4 text-muted-foreground shrink-0" />
           <span class="text-muted-foreground font-medium shrink-0">课程:</span>
           <Select

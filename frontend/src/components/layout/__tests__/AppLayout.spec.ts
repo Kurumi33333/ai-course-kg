@@ -140,12 +140,12 @@ describe('AppLayout', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/dashboard')
-    expect(wrapper.find('[data-top-search-input]').exists()).toBe(true)
+    expect(wrapper.find('[data-search-field-input]').exists()).toBe(true)
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
-    expect(wrapper.find('[data-top-search-input]').exists()).toBe(false)
+    expect(wrapper.find('[data-search-field-input]').exists()).toBe(false)
     wrapper.unmount()
   })
 
@@ -162,10 +162,10 @@ describe('AppLayout', () => {
 
     await wrapper.get('[aria-label="打开搜索输入框"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-top-search-input]').exists()).toBe(true)
+    expect(wrapper.find('[data-search-field-input]').exists()).toBe(true)
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
-    await wrapper.get('[data-top-search-input]').setValue('神经网络')
+    await wrapper.get('[data-search-field-input]').setValue('神经网络')
     await wrapper.get('.page-chrome-search-form').trigger('submit')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/search')

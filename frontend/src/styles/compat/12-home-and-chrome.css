@@ -710,7 +710,7 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
 }
 
 button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
-  transform: scale(0.975);
+  transform: scale(0.985);
 }
 
 .dashboard-workflow-step, .dashboard-command-center, .graph-node-detail-panel {
@@ -923,8 +923,7 @@ body::after,
 
 .page-chrome-trigger:active,
 .page-chrome-action:active,
-.page-chrome-search:active,
-.page-chrome-search-form:active {
+.page-chrome-search:active {
   transform: scale(0.985);
 }
 
