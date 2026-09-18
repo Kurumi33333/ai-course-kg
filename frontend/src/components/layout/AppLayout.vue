@@ -6,6 +6,7 @@ import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
 import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
+import OverlayScrollbar from './OverlayScrollbar.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
 import { edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
@@ -185,5 +186,6 @@ watch(routeCourseId, async (id) => {
       v-model:open="commandPaletteOpen"
       :current-course-id="currentCourse?.id"
     />
+    <OverlayScrollbar />
   </SidebarProvider>
 </template>

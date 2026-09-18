@@ -23,13 +23,6 @@ defineProps<{
       </div>
       <Skeleton class="hidden h-28 w-56 rounded-[var(--kg-apple-radius-panel)] lg:block" />
     </div>
-    <div class="course-management-quick-skeleton">
-      <Skeleton
-        v-for="i in 4"
-        :key="i"
-        class="h-16 rounded-[var(--kg-apple-radius-panel)]"
-      />
-    </div>
     <div class="course-management-library-skeleton">
       <div class="flex items-center justify-between">
         <Skeleton class="h-5 w-24 rounded-md" />

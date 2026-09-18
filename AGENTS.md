@@ -12,6 +12,7 @@
 - 全局字体、字号、间距和圆角走 Token，禁止页面漂移和新增散落魔法数字。
 - 圆角：compact 6px、control 8px、panel 12px、overlay 16px、workspace 20px、pill 9999px。
 - 形状分工：卡片/面板走 `corner-shape: squircle`（保留 `vSmoothCorner` 降级）；胶囊（Pill）与正圆严禁 squircle（防端点压扁失真），必须强制 `corner-shape: round`；禁止在 Button 等 size 变体中硬编码覆盖圆角。
+- 边界系统：业务卡片、Hero 分区和独立操作胶囊统一使用 2px 的低对比 Token 边界；禁止新增高亮纯色 1px 硬边框。主视觉与信息区接壤时优先使用左到右的 alpha `mask-image` 渐变消除硬切。
 - 禁止硬矩形交互控件、黑色强边框、容器套娃和新增 `!important`。
 - 页面背景连续透明；卡片保留自身 surface；滚动条只显示 thumb，不显示轨道。
 - 应用壳层全局统一：Header 48px、Sidebar 176px、导航项 32px；顶部操作滚动时固定悬浮。

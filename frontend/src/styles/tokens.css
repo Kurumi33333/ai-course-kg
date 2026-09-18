@@ -1,5 +1,22 @@
 :root {
   /* shadcn-vue official Neutral / Zinc design tokens */
+  /* Canonical blue-black workbench palette. Dark mode overrides these values
+     below; keeping the names here lets shell and routed domains consume one
+     semantic color source instead of introducing page-local hex values. */
+  --kg-workbench-background: #ffffff;
+  --kg-workbench-sidebar: #fafafa;
+  --kg-workbench-header: #ffffff;
+  --kg-workbench-surface: #ffffff;
+  --kg-workbench-surface-strong: #ffffff;
+  --kg-workbench-surface-soft: #f4f4f5;
+  --kg-workbench-border: #d6d8dc;
+  --kg-workbench-border-soft: #e8e9ec;
+  --kg-workbench-foreground: #09090b;
+  --kg-workbench-muted: #71717a;
+  --kg-workbench-accent: #56718f;
+  --kg-workbench-primary: #496b91;
+  --kg-workbench-primary-foreground: #ffffff;
+
   --background: #ffffff;
   --foreground: #09090b;
   --card: #ffffff;
@@ -814,6 +831,22 @@
 }
 
 .dark {
+  /* Near-black surfaces and quiet slate-blue accents keep hierarchy tactile
+     without turning every boundary into a highlighted state. */
+  --kg-workbench-background: #07090d;
+  --kg-workbench-sidebar: #0a0d12;
+  --kg-workbench-header: #090c11;
+  --kg-workbench-surface: #0e1218;
+  --kg-workbench-surface-strong: #131820;
+  --kg-workbench-surface-soft: #171d25;
+  --kg-workbench-border: #363a40;
+  --kg-workbench-border-soft: #24282e;
+  --kg-workbench-foreground: #e5e7eb;
+  --kg-workbench-muted: #90969e;
+  --kg-workbench-accent: #697985;
+  --kg-workbench-primary: #526a80;
+  --kg-workbench-primary-foreground: #f2f4f6;
+
   --background: #0e141d;
   --foreground: #f5f7fb;
   --card: #151c25;

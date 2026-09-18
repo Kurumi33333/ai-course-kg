@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '../ui/button'
 import { vSmoothCorner } from '../../directives/smoothCorner'
+import AppIcon from '../primitives/AppIcon.vue'
 import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import ExtractionTaskList from './ExtractionTaskList.vue'
@@ -39,6 +40,15 @@ const emit = defineEmits<{
     <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 pb-3.5">
       <div class="space-y-0.5">
         <div class="flex items-center gap-2">
+          <span
+            class="course-detail-section-icon"
+            aria-hidden="true"
+          >
+            <AppIcon
+              name="extraction"
+              :size="20"
+            />
+          </span>
           <h2 class="text-base font-bold tracking-tight text-foreground">
             抽取任务
           </h2>
@@ -85,6 +95,7 @@ const emit = defineEmits<{
       v-if="!tasks.length && !pageError"
       title="暂无抽取任务"
       description="从课程资源发起智能抽取后，任务会显示在这里。"
+      image="/images/course-extraction-empty-v2.png"
     />
 
     <ExtractionTaskList

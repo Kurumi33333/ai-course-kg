@@ -1,0 +1,257 @@
+/* Compact featured course composition: summary on the left, the cover in the
+   middle, and a dedicated equal-height action rail on the right. */
+.course-management-reference-page {
+  --course-management-hero-min-height: 282px;
+  --course-management-quick-min-height: 44px;
+  --course-management-action-max-width: 380px;
+  --course-management-card-height: 120px;
+  --course-management-border-width: 2px;
+  --course-management-border-color: color-mix(in srgb, var(--kg-workbench-border-soft) 88%, var(--background));
+}
+
+.course-management-reference-page .course-management-course-grid {
+  grid-auto-rows: var(--course-management-card-height);
+  align-items: stretch;
+}
+
+.course-management-reference-page .course-management-course-grid > :is(
+  .workspace-course-link,
+  .course-management-create-card,
+  .course-management-course-card-skeleton
+) {
+  min-height: 0;
+  height: 100%;
+}
+
+.course-management-reference-page .course-management-course-card {
+  min-height: 0;
+  height: 100%;
+}
+
+.course-management-reference-page .course-management-course-cover {
+  min-height: 0;
+  height: 100%;
+}
+
+.app-shell[data-dashboard-01-business] .course-management-reference-page .course-management-featured {
+  grid-template-columns: minmax(340px, 0.95fr) minmax(280px, 0.8fr) minmax(360px, 0.95fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: var(--course-management-hero-min-height);
+  column-gap: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.course-management-reference-page .course-management-featured-main {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: space-between;
+  gap: var(--workspace-group-gap);
+  padding: 20px 22px 18px;
+  grid-column: 1;
+  grid-row: 1;
+  border: var(--course-management-border-width) solid var(--course-management-border-color);
+  border-right: 0;
+  border-radius: var(--course-management-hero-radius) 0 0 var(--course-management-hero-radius);
+  background: var(--card);
+}
+
+.course-management-reference-page .course-management-featured-identity {
+  align-items: center;
+}
+
+.course-management-reference-page .course-management-featured-actions {
+  align-self: end;
+}
+
+.course-management-reference-page .course-management-featured-metrics {
+  grid-column: auto;
+  grid-row: auto;
+  padding: 0;
+}
+
+.course-management-reference-page .course-management-featured-art {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  grid-column: 2;
+  grid-row: 1;
+  border: var(--course-management-border-width) solid var(--course-management-border-color);
+  border-left: 0;
+  border-radius: 0 var(--course-management-hero-radius) var(--course-management-hero-radius) 0;
+  background: var(--card);
+}
+
+.course-management-reference-page .course-management-featured-art img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  object-fit: cover;
+  opacity: 0.86;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 24%) 16%,
+    rgb(0 0 0 / 68%) 30%,
+    #000 48%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 24%) 16%,
+    rgb(0 0 0 / 68%) 30%,
+    #000 48%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.course-management-reference-page .course-management-featured-art::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      var(--card) 0%,
+      color-mix(in srgb, var(--card) 60%, transparent) 10%,
+      color-mix(in srgb, var(--card) 24%, transparent) 26%,
+      transparent 50%
+    ),
+    linear-gradient(180deg, rgb(9 12 17 / 10%), transparent 35%, rgb(9 12 17 / 22%));
+  content: '';
+  pointer-events: none;
+}
+
+.course-management-reference-page .course-management-featured-art::after {
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 12%), rgb(0 0 0 / 66%));
+  z-index: 2;
+}
+
+.course-management-reference-page .course-management-featured-art-copy {
+  top: 16px;
+  right: 18px;
+  bottom: auto;
+  z-index: 3;
+}
+
+.course-management-reference-page .course-management-featured-action-rail {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  grid-column: 3;
+  grid-row: 1;
+  margin-left: 16px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-actions {
+  width: min(100%, var(--course-management-action-max-width));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-action,
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-action + .course-management-quick-action {
+  min-height: 0;
+  height: auto;
+  align-self: stretch;
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  gap: 9px;
+  padding: 8px 18px 8px 12px;
+  border: var(--course-management-border-width) solid var(--course-management-border-color);
+  border-radius: var(--kg-apple-radius-pill);
+  background: color-mix(in srgb, var(--card) 94%, var(--muted));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 2%),
+    0 0 22px -13px color-mix(in srgb, var(--kg-workbench-primary) 72%, transparent),
+    0 10px 20px -18px rgb(0 0 0 / 90%);
+  transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-action:hover {
+  border-color: var(--course-management-border-color);
+  background: color-mix(in srgb, var(--card) 86%, var(--muted));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--kg-workbench-primary) 18%, transparent),
+    0 0 26px -10px color-mix(in srgb, var(--kg-workbench-primary) 82%, transparent),
+    0 10px 20px -16px rgb(0 0 0 / 92%);
+  transform: translateY(-1px);
+}
+
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-action .app-card-link {
+  grid-template-columns: 28px minmax(0, 1fr) 14px;
+  gap: 9px;
+}
+
+.course-management-reference-page .course-management-featured-action-rail .course-management-quick-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+@media (max-width: 1023px) {
+  .course-management-reference-page .course-management-featured {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(240px, 0.7fr) minmax(300px, 1fr);
+  }
+
+  .course-management-reference-page .course-management-featured-action-rail {
+    margin-left: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .course-management-reference-page .course-management-featured {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .course-management-reference-page .course-management-featured-main {
+    padding: 16px;
+    border-right: var(--course-management-border-width) solid var(--course-management-border-color);
+    border-bottom: 0;
+    border-radius: var(--course-management-hero-radius) var(--course-management-hero-radius) 0 0;
+  }
+
+  .course-management-reference-page .course-management-featured-art {
+    order: 0;
+    min-height: 220px;
+    border-top: 0;
+    border-right: var(--course-management-border-width) solid var(--course-management-border-color);
+    border-bottom: var(--course-management-border-width) solid var(--course-management-border-color);
+    border-left: var(--course-management-border-width) solid var(--course-management-border-color);
+    border-radius: 0 0 var(--course-management-hero-radius) var(--course-management-hero-radius);
+  }
+
+  .course-management-reference-page .course-management-featured-metrics {
+    padding: 0;
+  }
+
+  .course-management-reference-page .course-management-featured-action-rail {
+    min-height: 0;
+    margin-top: 16px;
+    margin-left: 0;
+  }
+
+  .course-management-reference-page .course-management-featured-art-copy {
+    display: none;
+  }
+}

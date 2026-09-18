@@ -2,6 +2,7 @@
 import { IconPlus } from '@tabler/icons-vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Button } from '../ui/button'
+import { LiquidButton } from '../ui/liquid-button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
@@ -131,13 +132,13 @@ function updateDescription(event: string | number) {
             >
               取消
             </Button>
-            <Button
+            <LiquidButton
               type="submit"
               :disabled="saving"
             >
               <IconPlus class="size-3.5" />
               <span>{{ saving ? '创建中...' : '创建课程' }}</span>
-            </Button>
+            </LiquidButton>
           </div>
         </form>
       </div>

@@ -6,8 +6,9 @@ import {
 } from '@tabler/icons-vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import type { Course } from '../../types'
-import type { CourseMetric } from '../../composables/useCourseManagementWorkspace'
+import type { CourseMetric, CourseQuickAction } from '../../composables/useCourseManagementWorkspace'
 import CourseCover from './CourseCover.vue'
+import CourseManagementQuickActions from './CourseManagementQuickActions.vue'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -22,6 +23,8 @@ defineProps<{
   artSrc: string
   isEmpty: boolean
   metrics: CourseMetric[]
+  actions: CourseQuickAction[]
+  exporting: boolean
 }>()
 
 defineEmits<{
@@ -52,7 +55,10 @@ defineEmits<{
               v-if="isEmpty"
               class="course-management-course-status"
             >
-              <span class="status-dot" aria-hidden="true" />
+              <span
+                class="status-dot"
+                aria-hidden="true"
+              />
               未初始化
             </span>
           </div>
@@ -110,11 +116,25 @@ defineEmits<{
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <dl class="course-management-featured-metrics">
+        <div
+          v-for="metric in metrics"
+          :key="metric.label"
+        >
+          <component
+            :is="metric.icon"
+            aria-hidden="true"
+          />
+          <dd>{{ metric.value }}</dd>
+          <dt>{{ metric.label }}</dt>
+        </div>
+      </dl>
     </div>
 
-    <div
+    <aside
       class="course-management-featured-art"
-      aria-hidden="true"
+      aria-label="当前课程封面"
     >
       <img
         :src="artSrc"
@@ -124,20 +144,17 @@ defineEmits<{
         <span>{{ (course.name || 'COURSE').toUpperCase() }}</span>
         <small>课程知识图谱</small>
       </div>
-    </div>
+    </aside>
 
-    <dl class="course-management-featured-metrics">
-      <div
-        v-for="metric in metrics"
-        :key="metric.label"
-      >
-        <component
-          :is="metric.icon"
-          aria-hidden="true"
-        />
-        <dd>{{ metric.value }}</dd>
-        <dt>{{ metric.label }}</dt>
-      </div>
-    </dl>
+    <aside
+      class="course-management-featured-action-rail"
+      aria-label="课程快捷操作"
+    >
+      <CourseManagementQuickActions
+        :actions="actions"
+        :exporting="exporting"
+        @export="$emit('export')"
+      />
+    </aside>
   </section>
 </template>

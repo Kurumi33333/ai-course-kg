@@ -75,12 +75,12 @@ export const statusTone = {
 } as const
 
 export const semanticColors = {
-  ink: '#09090b',
-  blue: '#18181b',
-  cream: '#ffffff',
-  paper: '#ffffff',
-  violet: '#18181b',
-  violetSoftSurface: '#f4f4f5',
+  ink: '#06080c',
+  blue: '#536b82',
+  cream: '#e5e7eb',
+  paper: '#0d1117',
+  violet: '#77728f',
+  violetSoftSurface: '#1a1b21',
 } as const
 
 export const graphPalette = {
@@ -194,10 +194,10 @@ export const graphPalette = {
       shadowOffsetY: 2,
     },
     dark: {
-      activeFill: '#ffffff',
-      surfaceFill: 'rgba(18, 18, 24, 0.94)',
-      activeLabelFill: '#09090b',
-      labelFill: '#fafafa',
+      activeFill: '#536b82',
+      surfaceFill: 'rgba(13, 17, 23, 0.97)',
+      activeLabelFill: '#f4f6f8',
+      labelFill: '#e5e7eb',
       inactiveShadow: 'rgba(0, 0, 0, 0.35)',
       activeShadowBlur: 24,
       inactiveShadowBlur: 6,
@@ -214,8 +214,8 @@ export const graphPalette = {
     dark: {
       mutedStroke: 'rgba(255, 255, 255, 0.22)',
       labelFill: '#94a3b8',
-      backgroundFill: 'rgba(18, 18, 22, 0.96)',
-      backgroundStroke: 'rgba(255, 255, 255, 0.1)',
+      backgroundFill: 'rgba(13, 17, 23, 0.97)',
+      backgroundStroke: 'rgba(142, 151, 163, 0.18)',
     },
   },
 } as const

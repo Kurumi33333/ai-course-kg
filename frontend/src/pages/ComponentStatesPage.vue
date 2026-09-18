@@ -10,6 +10,7 @@ import StatusBadge from '../components/primitives/StatusBadge.vue'
 import { Checkbox } from '../components/ui/checkbox'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
+import { LiquidButton } from '../components/ui/liquid-button'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import MotionPage from '../components/motion/MotionPage.vue'
 
@@ -86,6 +87,50 @@ const buttonStates = [
             </template>
           </div>
           <small class="component-state-note">默认、悬停、按下、焦点、加载、禁用、错误和选中状态共用同一套 AppButton 语义。</small>
+        </section>
+
+        <section
+          v-smooth-corner
+          class="component-state-panel"
+        >
+          <h2>1.1 液态玻璃按钮 Liquid Glass Buttons</h2>
+          <p class="component-state-note mb-3">
+            iOS 26 质感液态玻璃胶囊按钮：基于 @wxperia/liquid-glass-vue，保留 shadcn-vue 语义与尺寸体系，支持边缘折射、物理液态响应、无障碍与主题自适应。
+          </p>
+          <div class="flex flex-wrap items-center gap-4 p-5 rounded-2xl bg-muted/30 border border-border/50">
+            <!-- 默认胶囊 -->
+            <LiquidButton>
+              液态胶囊按钮
+            </LiquidButton>
+
+            <!-- 官方 Logout 灵感按钮 -->
+            <LiquidButton>
+              <AppIcon name="logout" :size="16" />
+              <span>退出登录</span>
+            </LiquidButton>
+
+            <!-- 探索/AI 重点按钮 -->
+            <LiquidButton size="lg">
+              <AppIcon name="sparkles" :size="18" />
+              <span>AI 深度探索</span>
+            </LiquidButton>
+
+            <!-- 图标正圆按钮 -->
+            <LiquidButton size="icon" :corner-radius="999">
+              <AppIcon name="refresh" :size="16" />
+            </LiquidButton>
+
+            <!-- 小尺寸按钮 -->
+            <LiquidButton size="sm">
+              小尺寸 SM
+            </LiquidButton>
+
+            <!-- 禁用状态 -->
+            <LiquidButton disabled>
+              禁用状态
+            </LiquidButton>
+          </div>
+          <small class="component-state-note mt-3">鼠标移入与拖动时触发边缘折射与物理形变拉伸，点击触发 Apple 物理回弹触感。</small>
         </section>
 
         <section
