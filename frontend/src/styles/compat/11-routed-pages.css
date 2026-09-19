@@ -244,9 +244,9 @@
 }
 
 .workspace-course-cover {
-  width: 112px;
-  min-height: 112px;
-  flex: 0 0 112px;
+  width: 100px;
+  min-height: 100px;
+  flex: 0 0 100px;
   overflow: hidden;
   border-radius: var(--kg-apple-radius-control);
 }
@@ -277,14 +277,15 @@
 
 .workspace-title-row h3 {
   margin: 0;
-  font-size: 15px;
+  color: var(--foreground);
+  font-size: var(--type-body);
   font-weight: var(--swiss-weight-semibold);
 }
 
 .workspace-course-copy p {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--type-body-sm);
   line-height: 1.45;
 }
 
@@ -304,7 +305,7 @@
 
 .workspace-context-line {
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 
 .workspace-context-line svg {

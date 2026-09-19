@@ -6,6 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { GlassContainer, GlassMode, type FragmentShaderType } from '@wxperia/liquid-glass-vue'
 import { cn } from '@/lib/utils'
+import { useTheme } from '@/composables/useTheme'
 
 export interface LiquidButtonProps extends /* @vue-ignore */ PrimitiveProps {
   type?: 'button' | 'submit' | 'reset'
@@ -44,12 +45,28 @@ const props = withDefaults(defineProps<LiquidButtonProps>(), {
   cornerRadius: 999,
   mode: GlassMode.shader,
   effect: 'liquidGlass',
-  overLight: false,
+  overLight: undefined,
 })
 
 const emit = defineEmits<{
   (e: 'click', event: MouseEvent): void
 }>()
+
+const { isDark } = useTheme()
+
+const resolvedOverLight = computed(() => {
+  if (typeof props.overLight === 'boolean') {
+    return props.overLight
+  }
+  return !isDark.value
+})
+
+const resolvedVariant = computed<ButtonVariants['variant']>(() => {
+  if (props.variant === 'default') {
+    return 'ghost'
+  }
+  return props.variant
+})
 
 const rootRef = ref<HTMLDivElement>()
 const isHovered = ref(false)
@@ -186,7 +203,7 @@ function handleClick(event: MouseEvent) {
       padding="0"
       :mode="computedMode"
       :effect="effect"
-      :over-light="overLight"
+      :over-light="resolvedOverLight"
       :glass-size="elementSize"
       :mouse-offset="mouseOffset"
     >
@@ -194,7 +211,7 @@ function handleClick(event: MouseEvent) {
         :type="type"
         :as="as"
         :as-child="asChild"
-        :variant="variant"
+        :variant="resolvedVariant"
         :size="size"
         shape="pill"
         :disabled="disabled"
@@ -247,6 +264,9 @@ function handleClick(event: MouseEvent) {
 <style scoped>
 .liquid-button-root {
   vertical-align: middle;
+  border-radius: 9999px;
+  corner-shape: round;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .liquid-button-root :deep(.glass) {
@@ -259,7 +279,16 @@ function handleClick(event: MouseEvent) {
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
-  text-shadow: none;
+  text-shadow: none !important;
+}
+
+.liquid-button-root :deep(.liquid-inner-button) {
+  color: var(--foreground);
+}
+
+.liquid-button-root :deep(.liquid-inner-button),
+.liquid-button-root :deep(.liquid-inner-button *) {
+  text-shadow: none !important;
 }
 
 .liquid-specular-screen,

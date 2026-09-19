@@ -6,43 +6,53 @@
  */
 .dark .app-shell[data-dashboard-01-business] {
   --workspace-border-width: 2px;
-  --dashboard-home-background: var(--kg-workbench-background);
-  --dashboard-home-sidebar: var(--kg-workbench-sidebar);
-  --dashboard-home-header: var(--kg-workbench-header);
-  --dashboard-home-surface: var(--kg-workbench-surface);
-  --dashboard-home-surface-strong: var(--kg-workbench-surface-strong);
-  --dashboard-home-surface-soft: var(--kg-workbench-surface-soft);
-  --dashboard-home-border: var(--kg-workbench-border);
-  --dashboard-home-border-soft: var(--kg-workbench-border-soft);
-  --dashboard-home-foreground: var(--kg-workbench-foreground);
-  --dashboard-home-muted: var(--kg-workbench-muted);
-  --dashboard-home-accent: var(--kg-workbench-accent);
-  --dashboard-home-primary: var(--kg-workbench-primary);
-  --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
+  --dashboard-home-background: #0c1520;
+  --dashboard-home-sidebar: #0f161f;
+  --dashboard-home-header: #0a1119;
+  --dashboard-home-surface: rgb(20 37 57 / 70%);
+  --dashboard-home-surface-strong: #142238;
+  --dashboard-home-surface-soft: rgb(131 166 207 / 12%);
+  --dashboard-home-border: rgb(152 182 221 / 17%);
+  --dashboard-home-border-soft: rgb(152 182 221 / 12%);
+  --dashboard-home-foreground: #f5f8ff;
+  --dashboard-home-muted: #9aaec7;
+  --dashboard-home-accent: #66adff;
+  --dashboard-home-primary: #2f82ff;
+  --dashboard-home-primary-foreground: #ffffff;
 
-  --background: var(--kg-workbench-background);
-  --foreground: var(--kg-workbench-foreground);
-  --card: var(--kg-workbench-surface);
-  --card-foreground: var(--kg-workbench-foreground);
-  --popover: var(--kg-workbench-surface-strong);
-  --popover-foreground: var(--kg-workbench-foreground);
-  --primary: var(--kg-workbench-primary);
-  --primary-foreground: var(--kg-workbench-primary-foreground);
-  --muted: var(--kg-workbench-surface-soft);
-  --muted-foreground: var(--kg-workbench-muted);
-  --accent: var(--kg-workbench-surface-soft);
-  --accent-foreground: var(--kg-workbench-foreground);
-  --border: var(--kg-workbench-border);
-  --input: var(--kg-workbench-border);
-  --ring: var(--kg-workbench-accent);
-  --sidebar-background: var(--kg-workbench-sidebar);
-  --sidebar-foreground: var(--kg-workbench-foreground);
-  --sidebar-primary: var(--kg-workbench-primary);
-  --sidebar-primary-foreground: var(--kg-workbench-primary-foreground);
-  --sidebar-accent: var(--kg-workbench-surface-soft);
-  --sidebar-accent-foreground: var(--kg-workbench-foreground);
-  --sidebar-border: var(--kg-workbench-border-soft);
-  --sidebar-ring: var(--kg-workbench-accent);
+  --background: #0c1520;
+  --foreground: #f5f8ff;
+  --card: rgb(20 37 57 / 70%);
+  --card-foreground: #f5f8ff;
+  --popover: #142238;
+  --popover-foreground: #f5f8ff;
+  --primary: #2f82ff;
+  --primary-foreground: #ffffff;
+  --muted: rgb(131 166 207 / 12%);
+  --muted-foreground: #9aaec7;
+  --accent: #66adff;
+  --accent-foreground: #f5f8ff;
+  --border: rgb(152 182 221 / 17%);
+  --input: rgb(152 182 221 / 17%);
+  --ring: #66adff;
+  --sidebar: #0f161f;
+  --sidebar-background: #0f161f;
+  --sidebar-foreground: #f5f8ff;
+  --sidebar-primary: #2f82ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgb(131 166 207 / 12%);
+  --sidebar-accent-foreground: #f5f8ff;
+  --sidebar-border: rgb(152 182 221 / 12%);
+  --sidebar-ring: #66adff;
+}
+
+.dark .app-shell[data-dashboard-01-business] .app-main,
+.dark .app-shell[data-dashboard-01-business] .app-main-flat,
+.dark .app-shell[data-dashboard-01-business] .app-shell-content {
+  background:
+    radial-gradient(circle at 78% 18%, rgb(41 89 143 / 12%), transparent 29rem),
+    linear-gradient(116deg, #09111b 0%, #0c1520 44%, #0e1621 72%, #0f1a26 100%);
+  color: #f5f8ff;
 }
 
 .dark .app-shell[data-dashboard-01-business] .dashboard-sidebar,

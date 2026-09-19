@@ -87,12 +87,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     :data-title-collapsed="props.titleCollapsed"
     :data-search-open="searchOpen"
   >
-    <div class="workspace-chrome-leading flex items-center gap-2.5 min-w-0">
+    <div
+      class="workspace-chrome-leading flex items-center gap-2.5 min-w-0"
+      :class="{ 'dashboard-home-leading': props.dashboardRoute }"
+    >
       <SidebarTrigger
-        
         aria-label="打开或收起导航"
       />
-      <div class="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-medium text-muted-foreground">
+      <div
+        v-if="!props.dashboardRoute"
+        class="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-medium text-muted-foreground"
+      >
         <span class="hover:text-foreground transition-colors truncate">控制台</span>
         <span class="text-muted-foreground/60">/</span>
         <span

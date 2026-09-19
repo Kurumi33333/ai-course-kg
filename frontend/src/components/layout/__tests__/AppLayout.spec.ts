@@ -112,7 +112,7 @@ describe('AppLayout', () => {
   it('uses the registered large title as the compact center title', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
-    await router.push('/dashboard')
+    await router.push('/courses')
     await router.isReady()
     const wrapper = mount(AppLayout, {
       global: { plugins: [createPinia(), router] },
@@ -129,7 +129,7 @@ describe('AppLayout', () => {
   it('opens the inline search input from Ctrl/Meta+K without changing route', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
-    await router.push('/dashboard')
+    await router.push('/courses')
     await router.isReady()
     const wrapper = mount(AppLayout, {
       global: { plugins: [createPinia(), router] },
@@ -139,7 +139,7 @@ describe('AppLayout', () => {
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/dashboard')
+    expect(router.currentRoute.value.path).toBe('/courses')
     expect(wrapper.find('[data-search-field-input]').exists()).toBe(true)
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
@@ -152,7 +152,7 @@ describe('AppLayout', () => {
   it('opens inline search and submits the query to the search page', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
-    await router.push('/dashboard')
+    await router.push('/courses')
     await router.isReady()
     const wrapper = mount(AppLayout, {
       global: { plugins: [createPinia(), router] },

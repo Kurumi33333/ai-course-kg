@@ -11,6 +11,7 @@ import type { Course } from '../../types'
 import AppCardLink from '../primitives/AppCardLink.vue'
 import CourseCover from './CourseCover.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
+import { statusTone } from '@/design/tokens'
 withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: false })
 </script>
 <template>
@@ -44,13 +45,14 @@ withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: 
         <span class="course-management-course-code-line">{{ course.code || '课程空间' }}</span>
         <p>{{ course.description || '上传资料，开始建设课程知识图谱。' }}</p>
         <div class="workspace-context-line">
-          <span
+          <Badge
             v-if="course.resource_count === 0 && course.node_count === 0 && course.relation_count === 0"
-            class="course-management-course-status text-[11px] h-5 py-0 px-2"
+            :variant="statusTone.pending"
+            class="h-[22px] px-2 font-normal"
           >
-            <span class="status-dot" aria-hidden="true" />
+            <span class="size-1.5 rounded-full bg-current opacity-80 mr-1.5" aria-hidden="true" />
             未初始化
-          </span>
+          </Badge>
           <span class="course-card-stats inline-flex items-center gap-2 text-muted-foreground text-xs">
             <span class="inline-flex items-center gap-0.5"><IconFileText class="size-3" /> {{ course.resource_count }}</span>
             <span class="inline-flex items-center gap-0.5"><IconSparkles class="size-3" /> {{ course.node_count }}</span>

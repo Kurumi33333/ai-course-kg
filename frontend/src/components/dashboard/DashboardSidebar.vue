@@ -4,11 +4,10 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   IconChartBar,
   IconChevronDown,
-  IconCircleDot,
-  IconDashboard,
+  IconTopologyStar3,
   IconFileDescription,
+  IconHomeFilled,
   IconFolder,
-  IconInnerShadowTop,
   IconListDetails,
   IconSearch,
   IconSettings,
@@ -63,7 +62,7 @@ const initials = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const currentCourseId = computed(() => Number(route.params.courseId) || props.currentCourse?.id || props.courses[0]?.id)
 
 const navItems = computed(() => [
-  { title: '概览', to: '/dashboard', icon: IconDashboard },
+  { title: '概览', to: '/dashboard', icon: IconHomeFilled },
   { title: '课程管理', to: '/courses', icon: IconListDetails },
   { title: '知识图谱', to: currentCourseRoute('/graph'), icon: IconChartBar },
   { title: '资源与抽取', to: currentCourseRoute('/resources'), icon: IconFolder },
@@ -111,14 +110,7 @@ function selectCourse(courseId: number) {
       <!-- Brand Header -->
       <div class="dashboard-brand flex items-center gap-2.5 px-1 py-0.5">
         <div class="dashboard-brand-mark flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-xs">
-          <IconCircleDot
-            v-if="props.dashboardMode"
-            class="size-4.5"
-          />
-          <IconInnerShadowTop
-            v-else
-            class="size-4.5"
-          />
+          <IconTopologyStar3 class="size-4.5" />
         </div>
         <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
           <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
@@ -202,7 +194,7 @@ function selectCourse(courseId: number) {
 
     <SidebarContent class="px-2 py-1 space-y-2">
       <!-- 工作区 -->
-      <SidebarGroup class="p-0">
+      <SidebarGroup class="dashboard-sidebar-group dashboard-workspace-group p-0">
         <SidebarGroupLabel>
           工作区
         </SidebarGroupLabel>
@@ -233,7 +225,7 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
 
       <!-- 课程建设与图谱 -->
-      <SidebarGroup class="p-0">
+      <SidebarGroup class="dashboard-sidebar-group dashboard-knowledge-group p-0">
         <SidebarGroupLabel>
           课程建设与图谱
         </SidebarGroupLabel>
@@ -264,7 +256,7 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
 
       <!-- 系统工具 -->
-      <SidebarGroup class="p-0">
+      <SidebarGroup class="dashboard-sidebar-group dashboard-tools-group p-0">
         <SidebarGroupLabel>
           系统工具
         </SidebarGroupLabel>

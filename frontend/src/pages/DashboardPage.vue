@@ -10,7 +10,7 @@ import DashboardCourseOverview from '../components/dashboard/DashboardCourseOver
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
 import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue'
-import PageHeader from '../components/app/PageHeader.vue'
+import DashboardWelcome from '../components/dashboard/DashboardWelcome.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import { extractionApi, graphApi, reviewApi } from '../api'
 import { errorText } from '../api/client'
@@ -170,10 +170,8 @@ onMounted(load)
 <template>
   <MotionPage>
     <main class="workspace-page">
-      <PageHeader
-        title="工作台"
-        description="管理课程资源，构建知识图谱，探索课程的知识结构。"
-      />
+      <span data-page-large-title class="sr-only">工作台</span>
+      <DashboardWelcome :username="auth.user?.username || '同学'" />
       <Alert
         v-if="error"
         variant="destructive"
@@ -212,8 +210,6 @@ onMounted(load)
             :items="sectionCards"
             :extraction-status="recentExtractionStatus"
             :next-action="nextAction"
-            :course-id="currentCourse.id"
-            @open-task="taskDialogOpen = true"
           />
 
           <DashboardActivityTable
@@ -226,16 +222,6 @@ onMounted(load)
             :can-review="auth.isAdmin"
           />
         </div>
-
-        <footer class="dashboard-home-footer">
-          <span>课程知识图谱系统</span>
-          <span>知识建设工作台</span>
-          <span
-            class="dashboard-home-footer-rule"
-            aria-hidden="true"
-          />
-          <span>让知识在结构中生长</span>
-        </footer>
       </div>
 
       <Empty

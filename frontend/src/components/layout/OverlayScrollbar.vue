@@ -104,9 +104,10 @@ onMounted(() => {
   sync()
   window.addEventListener('scroll', scheduleSync, { passive: true })
   window.addEventListener('resize', scheduleSync)
-  window.visualViewport?.addEventListener('resize', scheduleSync)
-  resizeObserver = new ResizeObserver(scheduleSync)
-  resizeObserver.observe(document.documentElement)
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(scheduleSync)
+    resizeObserver.observe(document.documentElement)
+  }
 })
 
 onBeforeUnmount(() => {
