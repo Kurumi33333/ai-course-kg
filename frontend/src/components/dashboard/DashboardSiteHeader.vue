@@ -147,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           type="button"
           variant="ghost"
           size="icon"
-          
+          class="page-chrome-search-clear"
           aria-label="关闭搜索输入框"
           @click="closeSearch"
         >
