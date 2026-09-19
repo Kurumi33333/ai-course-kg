@@ -6,6 +6,9 @@
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
   --dashboard-home-search-width: 389px;
+  --dashboard-home-search-height: var(--dashboard-home-header-control-size);
+  --dashboard-home-search-padding: var(--dashboard-home-search-inset);
+  --page-chrome-search-icon-size: var(--dashboard-home-search-icon-size);
   --dashboard-home-page-inset-x: 48px;
   --dashboard-home-page-top: 64px;
   --dashboard-home-rail-width: clamp(320px, 24vw, 380px);
@@ -1857,6 +1860,210 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
     padding: 16px 0 0;
     border-top: 1px solid rgb(145 177 217 / 17%);
     border-left: 0;
+  }
+}
+
+/* The closed search button and the open search form are two render branches
+ * of one control. Keep their shell geometry and state treatment identical so
+ * opening the control changes only its content, not its position or scale. */
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search, .dashboard-header-search-form) {
+  width: var(--dashboard-home-search-width);
+  max-width: 100%;
+  min-width: 0;
+  height: var(--dashboard-home-search-height);
+  min-height: var(--dashboard-home-search-height);
+  padding-inline: var(--dashboard-home-search-padding);
+  border: 1px solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--dashboard-home-surface);
+  box-shadow: none;
+  color: var(--dashboard-home-foreground);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form {
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-control-gap);
+  overflow: hidden;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-icon {
+  left: var(--dashboard-home-search-padding);
+  width: var(--dashboard-home-search-icon-size);
+  height: var(--dashboard-home-search-icon-size);
+  color: var(--dashboard-home-muted);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input]) {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-inline-start: calc(var(--dashboard-home-search-icon-size) + var(--swiss-space-1));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--dashboard-home-foreground);
+  font-size: var(--dashboard-home-search-text-size);
+  font-weight: var(--swiss-weight-normal);
+  line-height: var(--dashboard-home-search-text-leading);
+  letter-spacing: normal;
+  transform: translateY(var(--dashboard-home-search-input-y-offset));
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search > span {
+  line-height: var(--dashboard-home-search-text-leading);
+  letter-spacing: normal;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input])::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input])::placeholder {
+  color: var(--dashboard-home-muted);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search, .dashboard-header-search-form):hover:not(:disabled) {
+  border-color: var(--dashboard-home-border-soft);
+  background: var(--dashboard-home-surface-strong);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search:focus-visible, .dashboard-header-search-form:focus-within) {
+  border-color: var(--dashboard-home-accent);
+  background: var(--dashboard-home-surface-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dashboard-home-accent) 24%, transparent);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search:active {
+  transform: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-clear {
+  flex: 0 0 auto;
+  width: var(--page-chrome-control-size);
+  min-width: var(--page-chrome-control-size);
+  height: var(--page-chrome-control-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 1023px) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+    --dashboard-home-search-padding: var(--page-chrome-inset-mobile);
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
+    left: var(--page-chrome-inset-mobile);
+    right: var(--page-chrome-inset-mobile);
+    justify-content: flex-end;
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
+    width: 44px;
+    min-width: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form {
+    width: var(--page-chrome-search-expanded-width-mobile);
+    flex: 0 0 var(--page-chrome-search-expanded-width-mobile);
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-clear {
+    width: var(--page-chrome-control-size);
+    min-width: var(--page-chrome-control-size);
+  }
+}
+
+/* Stateful process map: one focal step, quieter completion, and a clear
+ * upcoming state keep the workflow expressive without turning every step
+ * into an equal-weight card. */
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li {
+  isolation: isolate;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li::before {
+  position: absolute;
+  inset: 18px -14px;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  content: '';
+  pointer-events: none;
+  transition: inset 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-active="true"] {
+  opacity: 1;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-active="true"]::before {
+  inset: 8px -14px;
+  border-color: var(--dashboard-home-step-active-border);
+  background: var(--dashboard-home-step-active-surface);
+  box-shadow: 0 12px 28px var(--dashboard-home-step-active-shadow);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-active="true"] .dashboard-home-build-step-track {
+  border-color: var(--dashboard-home-accent);
+  background: var(--dashboard-home-step-active-surface);
+  box-shadow: 0 0 0 4px var(--dashboard-home-step-active-surface), 0 10px 22px var(--dashboard-home-step-active-shadow);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-active="true"] .dashboard-home-build-step-copy strong {
+  color: var(--dashboard-home-step-active-text);
+  font-weight: 700;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-complete="true"] {
+  opacity: 0.92;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-complete="true"] .dashboard-home-build-step-track {
+  border-color: var(--dashboard-home-step-complete-border);
+  background: var(--dashboard-home-step-complete-surface);
+  box-shadow: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-complete="true"] .dashboard-home-build-step-icon {
+  color: var(--dashboard-home-step-complete-icon);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-complete="true"] .dashboard-home-build-step-copy strong {
+  color: var(--dashboard-home-step-complete-text);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li:not([data-active="true"]):not([data-complete="true"]) {
+  opacity: 0.66;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li:not([data-active="true"]):not([data-complete="true"]) .dashboard-home-build-step-track {
+  border-color: var(--dashboard-home-step-upcoming-border);
+  background: transparent;
+  box-shadow: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li:not([data-active="true"]):not([data-complete="true"]) .dashboard-home-build-step-icon {
+  color: var(--dashboard-home-step-upcoming-icon);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li:not([data-active="true"]):not([data-complete="true"]) .dashboard-home-build-step-copy strong {
+  color: var(--dashboard-home-step-upcoming-text);
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-steps li[data-active="true"]::before {
+    inset: 0 -14px;
   }
 }
 

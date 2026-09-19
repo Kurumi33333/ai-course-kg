@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  IconCheck,
   IconCube,
   IconFileDescription,
   IconSearch,
@@ -67,10 +68,11 @@ const steps = computed(() => [
           :key="step.label"
           :data-active="index + 1 === activeStep"
           :data-complete="index + 1 < activeStep"
+          :aria-current="index + 1 === activeStep ? 'step' : undefined"
         >
           <span class="dashboard-home-build-step-track">
             <component
-              :is="step.icon"
+              :is="index + 1 < activeStep ? IconCheck : step.icon"
               class="dashboard-home-build-step-icon"
               aria-hidden="true"
             />
