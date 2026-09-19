@@ -9,7 +9,7 @@ import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
 import OverlayScrollbar from './OverlayScrollbar.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
-import { edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
+import { dashboardHomeDesign, edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
 import { pageChromeKey } from './pageChrome'
@@ -57,6 +57,10 @@ const titleCollapsed = ref(false)
 const commandPaletteOpen = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 const chromeStyle = {
+  '--dashboard-home-sidebar-width': `${dashboardHomeDesign.sidebarWidth}px`,
+  '--dashboard-home-header-control-top': `${dashboardHomeDesign.headerControlTop}px`,
+  '--dashboard-home-header-control-size': `${dashboardHomeDesign.headerControlSize}px`,
+  '--dashboard-home-upload-canvas-width': `${dashboardHomeDesign.uploadIllustrationCanvasWidth}px`,
   '--page-chrome-height': `${pageChromeDesign.heightPx}px`,
   '--page-chrome-title-action-gap': `${pageChromeDesign.titleActionGapPx}px`,
   '--page-chrome-title-action-gap-mobile': `${pageChromeDesign.titleActionGapMobilePx}px`,
@@ -121,6 +125,7 @@ function logout() {
 
 function onGlobalKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if (!props.hideTopSearch) return
     event.preventDefault()
     commandPaletteOpen.value = true
   }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconPlus } from '@tabler/icons-vue'
-import { LiquidButton } from '../components/ui/liquid-button'
+import { Button } from '../components/ui/button'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
@@ -54,19 +54,20 @@ const {
         eyebrow="课程空间"
         title="你好，继续构建你的知识图谱 ✨"
         description="管理课程内容，探索知识的结构，让学习更有深度。"
+        class="course-page-header"
       >
         <template
           v-if="isAdmin"
           #actions
         >
-          <LiquidButton
-            size="sm"
-            class="font-medium px-4"
+          <Button
+            variant="default"
+            class="h-8 px-4 font-medium rounded-full [corner-shape:round] bg-[#2f82ff] hover:bg-[#2f82ff]/90 shadow-[0_0_16px_-4px_rgba(47,130,255,0.4)]"
             @click="openCreateSheet"
           >
-            <IconPlus class="size-4" />
+            <IconPlus class="size-4 mr-1" />
             <span>创建课程</span>
-          </LiquidButton>
+          </Button>
         </template>
       </PageHeader>
 

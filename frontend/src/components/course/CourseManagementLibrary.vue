@@ -63,7 +63,7 @@ function updateSearch(value: string | number) {
 <template>
   <div class="course-management-library-head">
     <div
-      class="course-management-tabs"
+      class="course-management-tabs flex items-center p-0.5 bg-card/85 backdrop-blur-md border border-border/50 rounded-full"
       role="tablist"
       aria-label="课程分类"
     >
@@ -71,7 +71,7 @@ function updateSearch(value: string | number) {
         type="button"
         role="tab"
         :aria-selected="activeTab === 'all'"
-        :class="['course-management-tab-pill', activeTab === 'all' && 'is-active']"
+        :class="['course-management-tab-pill px-3 py-1.5 rounded-full text-xs font-medium transition-colors', activeTab === 'all' ? 'bg-primary/10 text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50']"
         @click="activeTab = 'all'"
       >
         <span>全部课程</span>
@@ -81,7 +81,7 @@ function updateSearch(value: string | number) {
         type="button"
         role="tab"
         :aria-selected="activeTab === 'recent'"
-        :class="['course-management-tab-pill', activeTab === 'recent' && 'is-active']"
+        :class="['course-management-tab-pill px-3 py-1.5 rounded-full text-xs font-medium transition-colors', activeTab === 'recent' ? 'bg-primary/10 text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50']"
         @click="activeTab = 'recent'"
       >
         <span>最近访问</span>
@@ -91,7 +91,7 @@ function updateSearch(value: string | number) {
         type="button"
         role="tab"
         :aria-selected="activeTab === 'created'"
-        :class="['course-management-tab-pill', activeTab === 'created' && 'is-active']"
+        :class="['course-management-tab-pill px-3 py-1.5 rounded-full text-xs font-medium transition-colors', activeTab === 'created' ? 'bg-primary/10 text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50']"
         @click="activeTab = 'created'"
       >
         <span>我创建的</span>
@@ -101,7 +101,7 @@ function updateSearch(value: string | number) {
         type="button"
         role="tab"
         :aria-selected="activeTab === 'favorite'"
-        :class="['course-management-tab-pill', activeTab === 'favorite' && 'is-active']"
+        :class="['course-management-tab-pill px-3 py-1.5 rounded-full text-xs font-medium transition-colors', activeTab === 'favorite' ? 'bg-primary/10 text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50']"
         @click="activeTab = 'favorite'"
       >
         <span>收藏</span>
@@ -124,7 +124,7 @@ function updateSearch(value: string | number) {
               id="course-management-search"
               :model-value="search"
               type="search"
-              class="course-management-search-input h-8 pl-9 pr-3 rounded-(--kg-apple-radius-pill)"
+              class="course-management-search-input h-8 pl-9 pr-3 rounded-full bg-card/85 backdrop-blur-md border-border/50 text-foreground shadow-sm placeholder:text-muted-foreground/50 transition-colors focus-visible:bg-card focus-visible:border-primary/50"
               placeholder="搜索课程名称或代码..."
               @update:model-value="updateSearch"
             />
@@ -133,10 +133,10 @@ function updateSearch(value: string | number) {
       </div>
 
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-        <div class="course-management-view-toggle">
+        <div class="course-management-view-toggle bg-card/85 backdrop-blur-md rounded-full border border-border/50 p-0.5 flex">
           <button
             type="button"
-            :class="{ 'is-active': !denseGrid }"
+            :class="['p-1.5 rounded-full transition-colors', { 'bg-muted text-foreground': !denseGrid, 'text-muted-foreground hover:text-foreground': denseGrid }]"
             aria-label="网格视图"
             @click="denseGrid && $emit('toggle-density')"
           >
@@ -144,7 +144,7 @@ function updateSearch(value: string | number) {
           </button>
           <button
             type="button"
-            :class="{ 'is-active': denseGrid }"
+            :class="['p-1.5 rounded-full transition-colors', { 'bg-muted text-foreground': denseGrid, 'text-muted-foreground hover:text-foreground': !denseGrid }]"
             aria-label="紧凑视图"
             @click="!denseGrid && $emit('toggle-density')"
           >
@@ -158,7 +158,7 @@ function updateSearch(value: string | number) {
             aria-label="课程排序"
             :options="sortOptions"
             placeholder="按最近更新"
-            class="w-32"
+            class="w-32 h-8"
             @update:model-value="$emit('update:sort', $event)"
           />
         </div>

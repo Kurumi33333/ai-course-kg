@@ -3,21 +3,21 @@
   /* Canonical blue-black workbench palette. Dark mode overrides these values
      below; keeping the names here lets shell and routed domains consume one
      semantic color source instead of introducing page-local hex values. */
-  --kg-workbench-background: #ffffff;
-  --kg-workbench-sidebar: #fafafa;
-  --kg-workbench-header: #ffffff;
+  --kg-workbench-background: #f8f9fa;
+  --kg-workbench-sidebar: #f4f5f7;
+  --kg-workbench-header: #f8f9fa;
   --kg-workbench-surface: #ffffff;
   --kg-workbench-surface-strong: #ffffff;
-  --kg-workbench-surface-soft: #f4f4f5;
-  --kg-workbench-border: #d6d8dc;
-  --kg-workbench-border-soft: #e8e9ec;
+  --kg-workbench-surface-soft: #f1f3f5;
+  --kg-workbench-border: #e2e4e8;
+  --kg-workbench-border-soft: #ebedf0;
   --kg-workbench-foreground: #09090b;
-  --kg-workbench-muted: #71717a;
+  --kg-workbench-muted: #52525b;
   --kg-workbench-accent: #56718f;
   --kg-workbench-primary: #496b91;
   --kg-workbench-primary-foreground: #ffffff;
 
-  --background: #ffffff;
+  --background: #f8f9fa;
   --foreground: #09090b;
   --card: #ffffff;
   --card-foreground: #09090b;
@@ -27,9 +27,9 @@
   --primary-foreground: #fafafa;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
+  --muted: #f1f3f5;
+  --muted-foreground: #52525b;
+  --accent: #f1f3f5;
   --accent-foreground: #18181b;
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
@@ -38,14 +38,14 @@
   --ring: #18181b;
   --radius: 10px;
 
-  --sidebar: #fafafa;
-  --sidebar-background: #fafafa;
+  --sidebar: #f4f5f7;
+  --sidebar-background: #f4f5f7;
   --sidebar-foreground: #18181b;
   --sidebar-primary: #18181b;
   --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #f4f4f5;
+  --sidebar-accent: #e9ecef;
   --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #e4e4e7;
+  --sidebar-border: #e4e6eb;
   --sidebar-ring: #18181b;
 
   --success: #10b981;
@@ -61,7 +61,7 @@
   /* Aliases mapped to Neutral / Zinc primitives for seamless legacy compatibility */
   --swiss-ink: #09090b;
   --swiss-ink-soft: #27272a;
-  --swiss-ink-muted: #71717a;
+  --swiss-ink-muted: #52525b;
   --swiss-ink-faint: #a1a1aa;
   --swiss-blue: #18181b;
   --swiss-blue-mid: #27272a;
@@ -353,7 +353,7 @@
   --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
 
   /* Preserved layout and route tokens, deduplicated from the legacy layers. */
-  --kg-layout-sidebar-width: 208px;
+  --kg-layout-sidebar-width: 176px;
   --sidebar-width: var(--kg-layout-sidebar-width);
   --sidebar-width-icon: 56px;
   --kg-sidebar-width-icon: 56px;
@@ -919,4 +919,116 @@
   --swiss-amber: #f59e0b;
   --swiss-amber-soft: rgba(245, 158, 11, 0.15);
   --swiss-amber-on: #fcd34d;
+}
+
+/* Shared glass material palette; homepage reference uses these semantic
+   surfaces without changing the global shell or other route palettes. */
+:root {
+  --kg-material-scene: #edf1f7;
+  --kg-material-panel-top: rgb(255 255 255 / 94%);
+  --kg-material-panel-bottom: rgb(239 244 251 / 92%);
+  --kg-material-tile-top: #f1f5fa;
+  --kg-material-tile-bottom: #e7edf5;
+  --kg-material-edge: rgb(104 122 148 / 18%);
+  --kg-material-foreground: #202c3e;
+  --kg-material-muted: #62738a;
+  --kg-material-faint: #7d8ca1;
+  --kg-material-blue: #4a82c9;
+  --kg-material-green: #399477;
+  --kg-material-violet: #8c6bc5;
+  --kg-material-amber: #b0793f;
+  --kg-material-action-top: #89b5f6;
+  --kg-material-action-bottom: #5489d6;
+  --kg-material-action-foreground: #ffffff;
+  --kg-material-inverse: #edf4ff;
+  --kg-material-inverse-foreground: #33475f;
+  --kg-material-blue-halo: rgb(110 160 235 / 24%);
+  --kg-material-artwork-opacity: 0.15;
+  --kg-dashboard-overview-height: clamp(160px, 18vw, 208px);
+  --kg-dashboard-guide-height: clamp(258px, 29vw, 340px);
+  --kg-dashboard-illustration-width: 38%;
+  --kg-dashboard-hero-height: 127px;
+  --kg-dashboard-illustration-scale: 1.18;
+  --kg-dashboard-panel-radius: 12px;
+  --kg-dashboard-tile-radius: 8px;
+  --kg-dashboard-content-inset-start: 24px;
+  --kg-dashboard-content-inset-end: 16px;
+  --kg-dashboard-artwork-fade-width: 58%;
+  --kg-dashboard-option2-radius: 16px;
+  --kg-dashboard-option2-control-radius: 8px;
+  /* Keep the overview rail and the lower utility rail on one shared column. */
+  --kg-dashboard-option2-side-width: clamp(310px, 26%, 380px);
+  --kg-dashboard-option2-rail-width: var(--kg-dashboard-option2-side-width);
+  --kg-dashboard-option2-content-inset: clamp(24px, 2.6vw, 44px);
+  --kg-dashboard-option2-welcome-height: auto;
+  --kg-dashboard-option2-welcome-top: 0px;
+  --kg-dashboard-option2-overview-height: clamp(250px, 29vh, 330px);
+  --kg-dashboard-option2-workflow-height: clamp(370px, 49vh, 540px);
+  --kg-dashboard-option2-course-icon-size: 58px;
+  --kg-dashboard-option2-step-track-size: 62px;
+  --kg-dashboard-option2-art-opacity: 0.22;
+  --kg-dashboard-option2-mobile-welcome-height: auto;
+  --type-display-sm: 28px;
+
+  /* Dashboard homepage reference geometry and semantic palette. */
+  --dashboard-home-background: #f2f6fb;
+  --dashboard-home-sidebar: #e8eef6;
+  --dashboard-home-header: #f2f6fb;
+  --dashboard-home-foreground: #14243a;
+  --dashboard-home-muted: #52657c;
+  --dashboard-home-faint: #71839a;
+  --dashboard-home-accent: #2563eb;
+  --dashboard-home-primary: #2d7ff9;
+  --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-surface: rgb(255 255 255 / 72%);
+  --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
+  --dashboard-home-border-soft: rgb(21 61 106 / 16%);
+  --dashboard-home-warning: #b87b16;
+  --dashboard-home-sidebar-width: 176px;
+  --dashboard-home-page-top: 90px;
+  --dashboard-home-page-inset-x: 56px;
+  --dashboard-home-column-gap: 54px;
+  --dashboard-home-rail-width: 400px;
+  --dashboard-home-search-width: 389px;
+  --dashboard-home-header-control-top: 17px;
+  --dashboard-home-header-control-size: 40px;
+  --dashboard-home-upload-canvas-width: 486px;
+  --dashboard-home-welcome-title-size: clamp(28px, 2.8vw, 42px);
+  --dashboard-home-welcome-description-size: 16px;
+  --dashboard-home-section-gap: 28px;
+  --dashboard-home-overview-min-height: clamp(224px, 26vh, 292px);
+  --dashboard-home-step-track-size: 56px;
+  --dashboard-home-side-row-height: 56px;
+}
+
+.dark {
+  --kg-material-scene: #090f17;
+  --kg-material-panel-top: rgb(34 44 58 / 90%);
+  --kg-material-panel-bottom: rgb(17 24 34 / 94%);
+  --kg-material-tile-top: #242e3b;
+  --kg-material-tile-bottom: #1b222d;
+  --kg-material-edge: rgb(153 170 191 / 13%);
+  --kg-material-foreground: #e8edf5;
+  --kg-material-muted: #a0adbf;
+  --kg-material-faint: #738399;
+  --kg-material-blue: #74a9eb;
+  --kg-material-green: #56c496;
+  --kg-material-violet: #a77be1;
+  --kg-material-amber: #d79b55;
+  --kg-material-artwork-opacity: 1;
+  --kg-dashboard-option2-art-opacity: 1;
+
+  --dashboard-home-background: #0c1520;
+  --dashboard-home-sidebar: #0f161f;
+  --dashboard-home-header: #0a1119;
+  --dashboard-home-foreground: #f5f8ff;
+  --dashboard-home-muted: #9aaec7;
+  --dashboard-home-faint: #7186a3;
+  --dashboard-home-accent: #66adff;
+  --dashboard-home-primary: #2f82ff;
+  --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-surface: rgb(20 37 57 / 70%);
+  --dashboard-home-surface-soft: rgb(131 166 207 / 12%);
+  --dashboard-home-border-soft: rgb(152 182 221 / 17%);
+  --dashboard-home-warning: #f5bd48;
 }

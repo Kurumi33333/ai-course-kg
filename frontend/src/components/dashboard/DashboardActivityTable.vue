@@ -125,7 +125,6 @@ function taskAction(task: ExtractionTask) {
       <header class="dashboard-home-side-heading">
         <h2>待处理任务</h2>
         <RouterLink
-          v-if="props.tasks.length"
           class="dashboard-home-side-link"
           :to="`/courses/${props.courseId}/extraction`"
         >
@@ -142,7 +141,7 @@ function taskAction(task: ExtractionTask) {
           class="dashboard-home-side-row"
           :to="taskAction(task)"
         >
-          <span class="dashboard-home-side-row-icon"><IconClipboard aria-hidden="true" /></span>
+          <span class="dashboard-home-side-row-icon is-task"><IconClipboard aria-hidden="true" /></span>
           <span class="dashboard-home-side-row-copy">
             <strong>抽取任务 #{{ task.id }}</strong>
             <small>{{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系</small>
@@ -157,9 +156,13 @@ function taskAction(task: ExtractionTask) {
         v-else
         class="dashboard-home-side-empty"
       >
-        <IconClipboard aria-hidden="true" />
-        <strong>暂无待处理任务</strong>
-        <p>上传第一份课程资料，这里将显示待审核的抽取结果。</p>
+        <span class="dashboard-home-side-empty-icon-wrap">
+          <IconClipboard aria-hidden="true" />
+        </span>
+        <div class="dashboard-home-side-empty-copy">
+          <strong>暂无待处理任务</strong>
+          <p>上传第一份课程资料，这里将显示待审核的抽取结果。</p>
+        </div>
       </div>
     </article>
 
@@ -167,7 +170,6 @@ function taskAction(task: ExtractionTask) {
       <header class="dashboard-home-side-heading">
         <h2>最近动态</h2>
         <RouterLink
-          v-if="hasRecentActivity"
           class="dashboard-home-side-link"
           :to="`/courses/${props.courseId}/graph`"
         >
@@ -184,7 +186,7 @@ function taskAction(task: ExtractionTask) {
           class="dashboard-home-side-row"
           :to="`/nodes/${node.node_id}`"
         >
-          <span class="dashboard-home-side-row-icon">
+          <span class="dashboard-home-side-row-icon is-node">
             <IconFileDescription aria-hidden="true" />
           </span>
           <span class="dashboard-home-side-row-copy">
@@ -202,7 +204,7 @@ function taskAction(task: ExtractionTask) {
           class="dashboard-home-side-row"
           :to="taskAction(task)"
         >
-          <span class="dashboard-home-side-row-icon">
+          <span class="dashboard-home-side-row-icon is-task">
             <IconClipboard aria-hidden="true" />
           </span>
           <span class="dashboard-home-side-row-copy">
@@ -219,9 +221,13 @@ function taskAction(task: ExtractionTask) {
         v-else
         class="dashboard-home-side-empty"
       >
-        <IconFileDescription aria-hidden="true" />
-        <strong>暂无动态</strong>
-        <p>课程资源上传、知识抽取与审核的记录将显示在这里。</p>
+        <span class="dashboard-home-side-empty-icon-wrap">
+          <IconFileDescription aria-hidden="true" />
+        </span>
+        <div class="dashboard-home-side-empty-copy">
+          <strong>暂无动态</strong>
+          <p>课程资源上传、知识抽取与审核的记录将显示在这里。</p>
+        </div>
       </div>
     </article>
   </section>

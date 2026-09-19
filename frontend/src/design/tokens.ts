@@ -34,8 +34,8 @@ export const radiusTokens = {
 
 export const layoutTokens = {
   headerHeight: 48,
-  sidebarWidth: 208,
-  sidebarNavItemHeight: 30,
+  sidebarWidth: 176,
+  sidebarNavItemHeight: 32,
   controlHeight: 32,
   controlHeightSmall: 28,
   desktopDataRowMinHeight: 36,
@@ -44,6 +44,33 @@ export const layoutTokens = {
   mobileTouchTargetRecommendedHeight: 44,
   bodyFontSize: 14,
   denseDataFontSize: 13,
+} as const
+
+/** Homepage geometry contract for the 1586px reference composition. */
+export const dashboardHomeDesign = {
+  sidebarWidth: 176,
+  headerControlTop: 17,
+  headerControlSize: 40,
+  searchWidth: 389,
+  pageInsetX: 56,
+  pageTop: 90,
+  overviewRailWidth: 400,
+  columnGap: 54,
+  uploadIllustrationCanvasWidth: 486,
+  uploadIllustrationVisibleWidth: 350,
+  uploadIllustrationVisibleHeight: 190,
+  colors: {
+    darkBackground: '#0c1520',
+    darkSidebar: '#0a131e',
+    darkForeground: '#f5f8ff',
+    darkMuted: '#9aaec7',
+    darkAccent: '#4b9bff',
+    lightBackground: '#f2f6fb',
+    lightSidebar: '#e8eef6',
+    lightForeground: '#14243a',
+    lightMuted: '#52657c',
+    lightAccent: '#2563eb',
+  },
 } as const
 
 /** Canonical type scale shared by routed pages and reusable controls. */
