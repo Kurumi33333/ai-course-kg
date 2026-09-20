@@ -348,12 +348,14 @@ void main() {
   compositeColor += chromaticFringe;
   compositeColor = clamp(compositeColor, 0.0, 2.0);
 
-  // 10. Alpha — slightly higher presence and stronger edge luminosity
-  //     so the bubble holds its shape on the white dashboard.
-  float bodyAlpha = 0.21 + 0.31 * NdotV + 0.10 * coolField + 0.06 * warmField;
-  float alpha = bodyAlpha + broadFresnel * 0.46 + outerEdge * 0.20
-    + specSharp * 0.22 + crystalGlint * 0.24 + peachGlint * 0.07
-    + sweepCore * 0.22 + sweepHalo * 0.06 + ultraEdge * 0.08;
+  // 10. Alpha — balanced crystal lens transparency: keeping the central volume
+  //     pure and translucent so the internal knowledge constellation shines
+  //     through with crystalline clarity, while the grazing angles retain
+  //     opulent thin-film iridescence and prismatic rim contours.
+  float bodyAlpha = 0.14 + 0.22 * NdotV + 0.08 * coolField + 0.05 * warmField;
+  float alpha = bodyAlpha + broadFresnel * 0.48 + outerEdge * 0.22
+    + specSharp * 0.24 + crystalGlint * 0.26 + peachGlint * 0.07
+    + sweepCore * 0.22 + sweepHalo * 0.06 + ultraEdge * 0.10;
   alpha = clamp(alpha * u_opacity, 0.0, 0.90);
 
   gl_FragColor = vec4(compositeColor, alpha);
