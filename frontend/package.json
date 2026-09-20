@@ -33,6 +33,7 @@
     "pinia": "^3.0.4",
     "reka-ui": "^2.10.1",
     "tailwind-merge": "^3.6.0",
+    "three": "^0.186.0",
     "vue": "^3.5.40",
     "vue-router": "^5.2.0",
     "zod": "^4.4.3"
@@ -42,6 +43,7 @@
     "@stylistic/eslint-plugin": "5.10.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
+    "@types/three": "^0.186.0",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.9.1",

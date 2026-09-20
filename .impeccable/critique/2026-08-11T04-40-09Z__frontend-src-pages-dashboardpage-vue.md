@@ -7,6 +7,7 @@ p0_count: 0
 p1_count: 5
 timestamp: 2026-08-11T04-40-09Z
 slug: frontend-src-pages-dashboardpage-vue
+closed: true
 ---
 # Dashboard 设计审查
 

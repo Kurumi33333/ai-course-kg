@@ -22,9 +22,9 @@
   --dashboard-home-page-gap: 16px;
   --dashboard-home-panel-radius: var(--workspace-panel-radius);
   --dashboard-home-control-radius: var(--workspace-control-radius);
-  --dashboard-home-search-width: 326px;
-  --dashboard-home-search-height: 32px;
-  --dashboard-home-search-padding: 12px;
+  --dashboard-home-search-width: 380px;
+  --dashboard-home-search-height: 40px;
+  --dashboard-home-search-padding: 16px;
   --dashboard-home-sidebar-nav-height: 44px;
   --dashboard-home-panel-min-height: 468px;
   --dashboard-home-side-card-min-height: 221px;

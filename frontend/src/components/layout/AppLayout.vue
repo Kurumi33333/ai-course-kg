@@ -44,7 +44,10 @@ const pageTitle = computed(() => {
   return '知识工作台'
 })
 const pageDescription = computed(() => route.path === '/dashboard' ? '掌握课程建设进度与待处理事项' : '')
-const isDashboardRoute = computed(() => route.path === '/dashboard')
+const isDashboardRoute = computed(() => (
+  route.path === '/dashboard'
+  || (typeof window !== 'undefined' && window.location.pathname === '/dashboard')
+))
 const displayName = computed(() => auth.user?.username || '当前用户')
 const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
 const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
@@ -58,8 +61,37 @@ const commandPaletteOpen = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 const chromeStyle = {
   '--dashboard-home-sidebar-width': `${dashboardHomeDesign.sidebarWidth}px`,
+  '--dashboard-home-page-inset-start': `${dashboardHomeDesign.pageInsetX}px`,
+  '--dashboard-home-page-inset-end': `${dashboardHomeDesign.pageInsetEnd}px`,
+  '--dashboard-home-page-top': `${dashboardHomeDesign.pageTop}px`,
+  '--dashboard-home-rail-width': `${dashboardHomeDesign.overviewRailWidth}px`,
+  '--dashboard-home-column-gap': `${dashboardHomeDesign.columnGap}px`,
+  '--dashboard-home-search-width': `${dashboardHomeDesign.searchWidth}px`,
+  '--dashboard-home-hero-height': `${dashboardHomeDesign.heroHeight}px`,
+  '--dashboard-home-overview-height': `${dashboardHomeDesign.overviewHeight}px`,
+  '--dashboard-home-task-card-height': `${dashboardHomeDesign.taskCardHeight}px`,
+  '--dashboard-home-activity-card-height': `${dashboardHomeDesign.activityCardHeight}px`,
+  '--dashboard-home-workflow-card-height': `${dashboardHomeDesign.workflowCardHeight}px`,
   '--dashboard-home-header-control-top': `${dashboardHomeDesign.headerControlTop}px`,
   '--dashboard-home-header-control-size': `${dashboardHomeDesign.headerControlSize}px`,
+  '--dashboard-home-header-actions-right': `${dashboardHomeDesign.headerActionsRight}px`,
+  '--dashboard-home-header-actions-gap': `${dashboardHomeDesign.headerActionsGap}px`,
+  '--dashboard-home-hero-title-size': `${dashboardHomeDesign.heroTitleSize}px`,
+  '--dashboard-home-hero-title-top-margin': `${dashboardHomeDesign.heroTitleTopMargin}px`,
+  '--dashboard-home-hero-title-line-height': dashboardHomeDesign.heroTitleLineHeight,
+  '--dashboard-home-bubble-mobile-opacity': dashboardHomeDesign.heroBubbleMobileOpacity,
+  '--dashboard-home-cta-primary-width': `${dashboardHomeDesign.heroCtaPrimaryWidth}px`,
+  '--dashboard-home-cta-secondary-width': `${dashboardHomeDesign.heroCtaSecondaryWidth}px`,
+  '--dashboard-home-cta-height': `${dashboardHomeDesign.heroCtaHeight}px`,
+  '--dashboard-home-cta-gap': `${dashboardHomeDesign.heroActionGap}px`,
+  '--dashboard-home-cta-top-margin': `${dashboardHomeDesign.heroActionTopMargin}px`,
+  '--dashboard-home-cta-radius': `${dashboardHomeDesign.heroCtaRadius}px`,
+  '--dashboard-home-sidebar-header-top': `${dashboardHomeDesign.sidebarHeaderInsetTop}px`,
+  '--dashboard-home-sidebar-inset-x': `${dashboardHomeDesign.sidebarHeaderInsetX}px`,
+  '--dashboard-home-sidebar-nav-inset-x': `${dashboardHomeDesign.sidebarNavInsetX}px`,
+  '--dashboard-home-sidebar-nav-height': `${dashboardHomeDesign.sidebarNavItemHeight}px`,
+  '--dashboard-home-sidebar-nav-font-size': `${dashboardHomeDesign.sidebarNavFontSize}px`,
+  '--dashboard-home-sidebar-avatar-size': `${dashboardHomeDesign.sidebarAvatarSize}px`,
   '--dashboard-home-upload-canvas-width': `${dashboardHomeDesign.uploadIllustrationCanvasWidth}px`,
   '--page-chrome-height': `${pageChromeDesign.heightPx}px`,
   '--page-chrome-title-action-gap': `${pageChromeDesign.titleActionGapPx}px`,
@@ -135,9 +167,9 @@ onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
 
 watch(routeCourseId, async (id) => {
-  if (courseStore.courseTotal === 0 || courseStore.courses.length < courseStore.courseTotal) {
+  if (!courseStore.allCoursesLoaded) {
     try {
-      await courseStore.loadAllCourses()
+      await courseStore.ensureAllCoursesLoaded()
     } catch {
       // Page-level states own API error presentation.
     }

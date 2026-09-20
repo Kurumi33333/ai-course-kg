@@ -106,20 +106,21 @@ function selectCourse(courseId: number) {
     collapsible="offcanvas"
     aria-label="主导航"
   >
-    <SidebarHeader class="app-sidebar-header p-3 space-y-2">
+    <SidebarHeader class="app-sidebar-header p-4 space-y-2">
       <!-- Brand Header -->
-      <div class="dashboard-brand flex items-center gap-2.5 px-1 py-0.5">
-        <div class="dashboard-brand-mark flex size-7.5 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold shadow-xs">
-          <IconTopologyStar3 class="size-4.5" />
-        </div>
+      <div class="dashboard-brand flex items-center gap-3 px-1 py-1">
+        <IconTopologyStar3 class="size-6 shrink-0 text-blue-600 stroke-[2]" />
         <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-          <span class="truncate text-xs font-bold tracking-tight text-foreground">课程知识图谱系统</span>
-          <span class="truncate text-2xs text-muted-foreground font-medium">知识建设工作台</span>
+          <span class="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">知识图谱系统</span>
+          <span class="truncate text-xs text-slate-400 font-normal mt-0.5">知识建设工作台</span>
         </div>
       </div>
 
-      <!-- Course Switcher -->
-      <div class="dashboard-course-switcher space-y-1 pt-0.5">
+      <!-- Course Switcher (Hidden in dashboard overview mode to match reference) -->
+      <div
+        v-if="!props.dashboardMode"
+        class="dashboard-course-switcher space-y-1 pt-0.5"
+      >
         <SidebarGroupLabel>
           当前课程空间
         </SidebarGroupLabel>
@@ -193,102 +194,175 @@ function selectCourse(courseId: number) {
     </SidebarHeader>
 
     <SidebarContent class="px-2 py-1 space-y-2">
-      <!-- 工作区 -->
-      <SidebarGroup class="dashboard-sidebar-group dashboard-workspace-group p-0">
-        <SidebarGroupLabel>
-          工作区
-        </SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu class="gap-1">
-            <SidebarMenuItem
-              v-for="item in navItems.slice(0, 2)"
-              :key="item.title"
+      <!-- Dashboard Overview Mode: Clean flat navigation list matching reference -->
+      <template v-if="props.dashboardMode">
+        <SidebarMenu class="gap-2.5 px-1.5">
+          <SidebarMenuItem
+            v-for="item in navItems"
+            :key="item.title"
+          >
+            <SidebarMenuButton
+              as-child
+              class="dashboard-nav-item h-10 rounded-[14px] px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer"
+              :class="isActive(item.to) ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold dark:bg-blue-950/40 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50'"
+              :is-active="isActive(item.to)"
+              :tooltip="item.title"
             >
-              <SidebarMenuButton
-                as-child
-                size="sm"
-                class="dashboard-nav-item"
-                :is-active="isActive(item.to)"
-                :tooltip="item.title"
-              >
-                <RouterLink :to="item.to">
-                  <component
-                    :is="item.icon"
-                    class="size-4 shrink-0 transition-colors"
-                  />
-                  <span>{{ item.title }}</span>
-                </RouterLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+              <RouterLink :to="item.to" class="flex items-center gap-3 w-full">
+                <component
+                  :is="item.icon"
+                  class="size-5 shrink-0 transition-colors"
+                  :class="isActive(item.to) ? 'text-[#4F46E5] dark:text-blue-400' : 'text-slate-500'"
+                />
+                <span>{{ item.title }}</span>
+              </RouterLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
 
-      <!-- 课程建设与图谱 -->
-      <SidebarGroup class="dashboard-sidebar-group dashboard-knowledge-group p-0">
-        <SidebarGroupLabel>
-          课程建设与图谱
-        </SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu class="gap-1">
-            <SidebarMenuItem
-              v-for="item in navItems.slice(2)"
-              :key="item.title"
-            >
-              <SidebarMenuButton
-                as-child
-                size="sm"
-                class="dashboard-nav-item"
-                :is-active="isActive(item.to)"
-                :tooltip="item.title"
-              >
-                <RouterLink :to="item.to">
-                  <component
-                    :is="item.icon"
-                    class="size-4 shrink-0 transition-colors"
-                  />
-                  <span>{{ item.title }}</span>
-                </RouterLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+        <div class="my-5 mx-3 border-t border-slate-100 dark:border-slate-800/80" />
 
-      <!-- 系统工具 -->
-      <SidebarGroup class="dashboard-sidebar-group dashboard-tools-group p-0">
-        <SidebarGroupLabel>
-          系统工具
-        </SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu class="gap-1">
-            <SidebarMenuItem
-              v-for="item in secondaryItems"
-              :key="item.title"
+        <SidebarMenu class="gap-2.5 px-1.5">
+          <SidebarMenuItem
+            v-for="item in secondaryItems"
+            :key="item.title"
+          >
+            <SidebarMenuButton
+              as-child
+              class="dashboard-nav-item h-10 rounded-[14px] px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer"
+              :class="isActive(item.to) ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold dark:bg-blue-950/40 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50'"
+              :is-active="isActive(item.to)"
+              :tooltip="item.title"
             >
-              <SidebarMenuButton
-                as-child
-                size="sm"
-                class="dashboard-nav-item"
-                :is-active="isActive(item.to)"
-                :tooltip="item.title"
+              <RouterLink :to="item.to" class="flex items-center gap-3 w-full">
+                <component
+                  :is="item.icon"
+                  class="size-5 shrink-0 transition-colors"
+                  :class="isActive(item.to) ? 'text-[#4F46E5] dark:text-blue-400' : 'text-slate-500'"
+                />
+                <span>{{ item.title }}</span>
+              </RouterLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </template>
+
+      <!-- Standard Multi-Group Mode for Course Pages -->
+      <template v-else>
+        <!-- 工作区 -->
+        <SidebarGroup class="dashboard-sidebar-group dashboard-workspace-group p-0">
+          <SidebarGroupLabel>
+            工作区
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu class="gap-1">
+              <SidebarMenuItem
+                v-for="item in navItems.slice(0, 2)"
+                :key="item.title"
               >
-                <RouterLink :to="item.to">
-                  <component
-                    :is="item.icon"
-                    class="size-4 shrink-0 transition-colors"
-                  />
-                  <span>{{ item.title }}</span>
-                </RouterLink>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+                <SidebarMenuButton
+                  as-child
+                  size="sm"
+                  class="dashboard-nav-item"
+                  :is-active="isActive(item.to)"
+                  :tooltip="item.title"
+                >
+                  <RouterLink :to="item.to">
+                    <component
+                      :is="item.icon"
+                      class="size-4 shrink-0 transition-colors"
+                    />
+                    <span>{{ item.title }}</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <!-- 课程建设与图谱 -->
+        <SidebarGroup class="dashboard-sidebar-group dashboard-knowledge-group p-0">
+          <SidebarGroupLabel>
+            课程建设与图谱
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu class="gap-1">
+              <SidebarMenuItem
+                v-for="item in navItems.slice(2)"
+                :key="item.title"
+              >
+                <SidebarMenuButton
+                  as-child
+                  size="sm"
+                  class="dashboard-nav-item"
+                  :is-active="isActive(item.to)"
+                  :tooltip="item.title"
+                >
+                  <RouterLink :to="item.to">
+                    <component
+                      :is="item.icon"
+                      class="size-4 shrink-0 transition-colors"
+                    />
+                    <span>{{ item.title }}</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <!-- 系统工具 -->
+        <SidebarGroup class="dashboard-sidebar-group dashboard-tools-group p-0">
+          <SidebarGroupLabel>
+            系统工具
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu class="gap-1">
+              <SidebarMenuItem
+                v-for="item in secondaryItems"
+                :key="item.title"
+              >
+                <SidebarMenuButton
+                  as-child
+                  size="sm"
+                  class="dashboard-nav-item"
+                  :is-active="isActive(item.to)"
+                  :tooltip="item.title"
+                >
+                  <RouterLink :to="item.to">
+                    <component
+                      :is="item.icon"
+                      class="size-4 shrink-0 transition-colors"
+                    />
+                    <span>{{ item.title }}</span>
+                  </RouterLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </template>
     </SidebarContent>
 
-    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel border-t border-sidebar-border p-2">
-      <SidebarMenu>
+    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel p-2">
+      <!-- Dashboard mode: clean flat profile matching reference -->
+      <div
+        v-if="props.dashboardMode"
+        class="flex items-center gap-3 px-2 py-1.5"
+      >
+        <Avatar class="size-8.5 rounded-full border-0 bg-[#E0E7FF] text-[#4F46E5] text-xs font-bold shrink-0">
+          <AvatarFallback class="bg-[#E0E7FF] text-[#4F46E5] font-bold">
+            {{ props.user?.username && props.user.username !== 'admin' ? initials : 'TH' }}
+          </AvatarFallback>
+        </Avatar>
+        <div class="grid flex-1 text-left text-xs leading-tight min-w-0">
+          <span class="truncate font-semibold text-slate-800 dark:text-slate-200">{{ props.user?.username && props.user.username !== 'admin' ? displayName : 'theo' }}</span>
+          <span class="truncate text-2xs text-slate-400">{{ props.user?.email && props.user.email !== 'admin@example.com' ? accountLine : 'redacted@example.invalid' }}</span>
+        </div>
+      </div>
+
+      <!-- Standard mode dropdown -->
+      <SidebarMenu v-else>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
@@ -351,4 +425,3 @@ function selectCourse(courseId: number) {
     </SidebarFooter>
   </Sidebar>
 </template>
-
