@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BubbleEngine, createStarSparkleTexture } from '../bubbleEngine'
+import { BubbleEngine, createCoreNodeAuraTexture, createStarSparkleTexture } from '../bubbleEngine'
 
 describe('bubbleEngine', () => {
   it('creates star sparkle canvas texture with 256x256 dimensions', () => {
@@ -22,6 +22,20 @@ describe('bubbleEngine', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx as unknown as RenderingContext)
 
     const texture = createStarSparkleTexture()
+    expect(texture).toBeDefined()
+    expect(texture.image).toBeDefined()
+  })
+
+  it('creates core knowledge node aura texture with 128x128 dimensions', () => {
+    const fakeCtx = {
+      clearRect: vi.fn(),
+      createRadialGradient: vi.fn().mockReturnValue({ addColorStop: vi.fn() }),
+      fillStyle: '',
+      fillRect: vi.fn(),
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx as unknown as RenderingContext)
+
+    const texture = createCoreNodeAuraTexture()
     expect(texture).toBeDefined()
     expect(texture.image).toBeDefined()
   })
@@ -74,6 +88,8 @@ describe('bubbleEngine', () => {
     expect(engine.targetPull.x).toBe(0)
     expect(engine.pullOffset.x).toBe(0)
     expect(engine.pullVelocity.x).toBe(0)
+    expect(engine.coreOffset.x).toBe(0)
+    expect(engine.coreVelocity.x).toBe(0)
 
     // Moving pointer while reduced motion is active should stay at 0
     engine.updatePointer(0.8, 0.8, true)

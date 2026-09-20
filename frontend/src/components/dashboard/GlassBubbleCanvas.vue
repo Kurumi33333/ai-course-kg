@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BubbleEngine } from '../../lib/bubble/bubbleEngine'
 import { dashboardHomeDesign } from '../../design/tokens'
 
@@ -19,13 +19,50 @@ const props = withDefaults(defineProps<{
 
 const containerRef = ref<HTMLDivElement | null>(null)
 const canvas2dRef = ref<HTMLCanvasElement | null>(null)
-const sloganStyle = {
+
+// Dynamic Staggered Typography Transform State
+const sloganTransform = ref({
+  tx: 0,
+  ty: 0,
+  rot: -16,
+  l1x: 0,
+  l1y: 0,
+  l2x: 0,
+  l2y: 0,
+  l3x: 0,
+  l3y: 0,
+  sx: 0,
+  sy: 0,
+})
+
+const sloganStyle = computed(() => ({
   '--bubble-slogan-shift-x': `${dashboardHomeDesign.heroBubbleSloganShift}px`,
-  '--bubble-slogan-scale': dashboardHomeDesign.heroBubbleSloganScale,
-}
+  '--bubble-slogan-scale': `${dashboardHomeDesign.heroBubbleSloganScale}`,
+  '--slogan-tx': `${sloganTransform.value.tx.toFixed(2)}px`,
+  '--slogan-ty': `${sloganTransform.value.ty.toFixed(2)}px`,
+  '--slogan-rot': `${sloganTransform.value.rot.toFixed(2)}deg`,
+  '--line1-tx': `${sloganTransform.value.l1x.toFixed(2)}px`,
+  '--line1-ty': `${sloganTransform.value.l1y.toFixed(2)}px`,
+  '--line2-tx': `${sloganTransform.value.l2x.toFixed(2)}px`,
+  '--line2-ty': `${sloganTransform.value.l2y.toFixed(2)}px`,
+  '--line3-tx': `${sloganTransform.value.l3x.toFixed(2)}px`,
+  '--line3-ty': `${sloganTransform.value.l3y.toFixed(2)}px`,
+  '--sparkle-tx': `${sloganTransform.value.sx.toFixed(2)}px`,
+  '--sparkle-ty': `${sloganTransform.value.sy.toFixed(2)}px`,
+}))
 
 let engine: BubbleEngine | null = null
 let animationFrameId: number | null = null
+let typographyRafId: number | null = null
+let lastTypographyTime = 0
+let sloganX = 0
+let sloganY = 0
+let sloganVelX = 0
+let sloganVelY = 0
+let sloganElapsed = 0
+let isReducedMotion = false
+let isPausedState = false
+
 const use2dFallback = ref(false)
 let intersectionObserver: IntersectionObserver | null = null
 let mediaQueryList: MediaQueryList | null = null
@@ -90,11 +127,117 @@ function handlePointerLeave(): void {
   engine?.updatePointer(0, 0, false)
 }
 
+function updateTypographyPhysics(dt: number): void {
+  if (isReducedMotion) {
+    sloganTransform.value = {
+      tx: 0,
+      ty: 0,
+      rot: -16,
+      l1x: 0,
+      l1y: 0,
+      l2x: 0,
+      l2y: 0,
+      l3x: 0,
+      l3y: 0,
+      sx: 0,
+      sy: 0,
+    }
+    return
+  }
+
+  sloganElapsed += dt
+
+  // 1. Fetch live physical pull from bubble engine (or fallback to pointer NDC)
+  const pullX = engine ? engine.pullOffset.x : targetX * 0.35
+  const pullY = engine ? engine.pullOffset.y : -targetY * 0.35
+
+  // 2. Targeted physical displacement (~46px responsive travel matching the bubble)
+  const targetPxX = pullX * 46.0
+  const targetPxY = -pullY * 42.0
+
+  // 3. Smooth spring-damper tracking with gentle fluid feel
+  const springStiffness = 30.0
+  const springDamping = 7.2
+  const fx = (targetPxX - sloganX) * springStiffness - sloganVelX * springDamping
+  const fy = (targetPxY - sloganY) * springStiffness - sloganVelY * springDamping
+  sloganVelX += fx * dt
+  sloganVelY += fy * dt
+  sloganX += sloganVelX * dt
+  sloganY += sloganVelY * dt
+
+  // 4. Ambient idle breathing drift
+  const driftX = Math.sin(sloganElapsed * 0.42) * 4.5 + Math.sin(sloganElapsed * 0.20 + 0.8) * 1.8
+  const driftY = Math.cos(sloganElapsed * 0.34) * 4.0 + Math.sin(sloganElapsed * 0.16 + 0.5) * 1.5
+
+  // 5. Dynamic organic tilt
+  const dynamicRot = -16.0 + sloganX * 0.16 - sloganY * 0.10
+
+  // 6. Asynchronous staggered line parallax ("不要太统一" — layered fluid drag)
+  // Line 1: Knowledge (Anchor layer)
+  const l1x = driftX * 0.85
+  const l1y = driftY * 0.85
+
+  // Line 2: Connects (Slightly larger amplitude with inertia lag)
+  const l2x = driftX * 1.08 + Math.sin(sloganElapsed * 0.55 + 0.5) * 2.8 - sloganVelX * 0.04
+  const l2y = driftY * 1.08 + Math.cos(sloganElapsed * 0.48 + 0.5) * 2.4 - sloganVelY * 0.04
+
+  // Line 3: Everything (Greatest elasticity and trailing motion)
+  const l3x = driftX * 1.28 + Math.sin(sloganElapsed * 0.65 + 1.1) * 4.2 - sloganVelX * 0.08
+  const l3y = driftY * 1.28 + Math.cos(sloganElapsed * 0.58 + 1.1) * 3.6 - sloganVelY * 0.08
+
+  // Sparkle ✦ (Lively floating shimmer)
+  const sx = Math.sin(sloganElapsed * 1.3) * 4.0 - sloganVelX * 0.10
+  const sy = Math.cos(sloganElapsed * 1.1) * 3.5 - sloganVelY * 0.10
+
+  sloganTransform.value = {
+    tx: sloganX + driftX,
+    ty: sloganY + driftY,
+    rot: dynamicRot,
+    l1x,
+    l1y,
+    l2x,
+    l2y,
+    l3x,
+    l3y,
+    sx,
+    sy,
+  }
+}
+
+function startTypographyLoop(): void {
+  if (typographyRafId !== null) return
+  lastTypographyTime = typeof performance !== 'undefined' ? performance.now() : Date.now()
+
+  const loop = (now: number) => {
+    if (isPausedState) {
+      typographyRafId = null
+      return
+    }
+    const dt = Math.min((now - lastTypographyTime) / 1000, 0.05)
+    lastTypographyTime = now
+    updateTypographyPhysics(dt)
+    typographyRafId = requestAnimationFrame(loop)
+  }
+
+  typographyRafId = requestAnimationFrame(loop)
+}
+
+function stopTypographyLoop(): void {
+  if (typographyRafId !== null) {
+    cancelAnimationFrame(typographyRafId)
+    typographyRafId = null
+  }
+}
+
 function pause(): void {
+  isPausedState = true
+  stopTypographyLoop()
   engine?.pause()
 }
 
 function resume(): void {
+  isPausedState = false
+  startTypographyLoop()
   engine?.resume()
 }
 
@@ -341,13 +484,18 @@ onMounted(() => {
   // Accessibility: Listen to prefers-reduced-motion
   if (typeof window !== 'undefined' && window.matchMedia) {
     mediaQueryList = window.matchMedia('(prefers-reduced-motion: reduce)')
-    engine?.setReducedMotion(mediaQueryList.matches)
+    isReducedMotion = mediaQueryList.matches
+    engine?.setReducedMotion(isReducedMotion)
 
     motionChangeHandler = (event: MediaQueryListEvent) => {
+      isReducedMotion = event.matches
       engine?.setReducedMotion(event.matches)
     }
     mediaQueryList.addEventListener('change', motionChangeHandler)
   }
+
+  // Start continuous fluid typography motion
+  startTypographyLoop()
 
   // Performance: Pause rendering when leaving viewport
   if (typeof IntersectionObserver !== 'undefined' && containerRef.value) {
@@ -368,6 +516,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  stopTypographyLoop()
+
   if (typeof window !== 'undefined') {
     window.removeEventListener('pointermove', handleGlobalPointerMove)
     window.removeEventListener('pointerout', handleGlobalPointerOut)
@@ -419,18 +569,20 @@ onBeforeUnmount(() => {
     >
       <div class="relative">
         <span class="slogan-text">
-          Knowledge
+          <span class="slogan-line slogan-line-1">Knowledge</span>
           <br>
-          <span class="slogan-sub">Connects</span>
+          <span class="slogan-line slogan-line-2 slogan-sub">Connects</span>
           <br>
-          <span class="slogan-end">Everything</span>
+          <span class="slogan-line slogan-line-3 slogan-end">Everything</span>
         </span>
 
         <!-- Distinct Four-pointed Sparkle (✦) -->
-        <span
-          class="sparkle-star"
-          aria-hidden="true"
-        >✦</span>
+        <span class="sparkle-wrapper">
+          <span
+            class="sparkle-star"
+            aria-hidden="true"
+          >✦</span>
+        </span>
       </div>
     </div>
   </div>
@@ -472,6 +624,8 @@ onBeforeUnmount(() => {
   user-select: none;
   pointer-events: none;
   transform-origin: center;
+  transform: translate3d(var(--slogan-tx, 0px), var(--slogan-ty, 0px), 0) rotate(var(--slogan-rot, -16deg));
+  will-change: transform;
 }
 
 .slogan-text {
@@ -483,7 +637,23 @@ onBeforeUnmount(() => {
   letter-spacing: 0.02em;
   color: #818cf8;
   text-shadow: 0 4px 14px rgba(129, 140, 248, 0.25);
-  transform: rotate(-16deg);
+}
+
+.slogan-line {
+  display: inline-block;
+  will-change: transform;
+}
+
+.slogan-line-1 {
+  transform: translate3d(var(--line1-tx, 0px), var(--line1-ty, 0px), 0);
+}
+
+.slogan-line-2 {
+  transform: translate3d(var(--line2-tx, 0px), var(--line2-ty, 0px), 0);
+}
+
+.slogan-line-3 {
+  transform: translate3d(var(--line3-tx, 0px), var(--line3-ty, 0px), 0);
 }
 
 .slogan-sub {
@@ -494,10 +664,16 @@ onBeforeUnmount(() => {
   margin-left: 1.4em;
 }
 
-.sparkle-star {
+.sparkle-wrapper {
   position: absolute;
   bottom: 2px;
   left: 6px;
+  transform: translate3d(var(--sparkle-tx, 0px), var(--sparkle-ty, 0px), 0);
+  will-change: transform;
+}
+
+.sparkle-star {
+  display: block;
   font-size: calc(15px * var(--bubble-slogan-scale));
   color: #818cf8;
   text-shadow: 0 0 12px rgba(129, 140, 248, 0.9);
@@ -512,6 +688,19 @@ onBeforeUnmount(() => {
   100% {
     transform: scale(1.2);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-decorative-typography {
+    transform: rotate(-16deg) !important;
+  }
+  .slogan-line,
+  .sparkle-wrapper {
+    transform: none !important;
+  }
+  .sparkle-star {
+    animation: none !important;
   }
 }
 </style>
