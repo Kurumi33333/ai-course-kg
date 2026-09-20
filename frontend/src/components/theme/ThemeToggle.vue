@@ -23,17 +23,17 @@ const { isDark, mode, setMode } = useTheme()
       <Button
         variant="ghost"
         size="icon"
-        class="dashboard-theme-toggle size-8 rounded-(--kg-apple-radius-control) text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+        class="dashboard-theme-toggle size-9 rounded-full border border-slate-200/80 bg-white/90 text-slate-700 hover:text-slate-900 hover:bg-white shadow-xs transition-colors cursor-pointer dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200"
         aria-label="切换界面主题模式"
       >
-        <!-- Icon based on actual active dark mode -->
-        <IconMoon
-          v-if="isDark"
-          class="size-4 transition-transform"
-        />
+        <!-- In light mode show Moon, in dark mode show Sun -->
         <IconSun
+          v-if="isDark"
+          class="size-4.5 transition-transform text-amber-400"
+        />
+        <IconMoon
           v-else
-          class="size-4 transition-transform"
+          class="size-4.5 transition-transform text-slate-700"
         />
         <span class="sr-only">切换界面主题模式</span>
       </Button>

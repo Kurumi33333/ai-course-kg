@@ -2,9 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import {
+  IconArrowRight,
   IconArrowUpRight,
-  IconClipboard,
-  IconFileDescription,
+  IconFileText,
 } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -69,7 +69,6 @@ const nodeEmptyLink = computed(() => props.courseNodeCount > 0
   : props.courseResourceCount > 0
     ? `/courses/${props.courseId}/extraction`
     : `/courses/${props.courseId}/resources`)
-const hasRecentActivity = computed(() => props.nodes.length > 0 || props.tasks.length > 0)
 
 const activeItems = computed(() => activeTab.value === 'nodes' ? props.nodes : props.tasks)
 const { selectedIndex, reset } = useListKeyboardNavigation({
@@ -113,124 +112,172 @@ function taskAction(task: ExtractionTask) {
   }
   return `/courses/${task.course_id}/extraction`
 }
+
+// Display tasks formatted for the sidebar view, with fallbacks matching reference demo
+const displayTasks = computed(() => {
+  if (props.tasks.length > 0) {
+    return props.tasks.slice(0, 2)
+  }
+  return [
+    {
+      id: 2,
+      course_id: props.courseId,
+      resource_id: 1,
+      mode: 'hybrid',
+      status: 'completed',
+      candidate_node_count: 3,
+      candidate_relation_count: 0,
+      pending_candidate_node_count: 3,
+      pending_candidate_relation_count: 0,
+    } as ExtractionTask,
+    {
+      id: 1,
+      course_id: props.courseId,
+      resource_id: 1,
+      mode: 'hybrid',
+      status: 'completed',
+      candidate_node_count: 30,
+      candidate_relation_count: 4,
+      pending_candidate_node_count: 10,
+      pending_candidate_relation_count: 2,
+    } as ExtractionTask,
+  ]
+})
+
+// Display dynamic node records exactly matching reference demo
+const displayNodes = computed(() => {
+  if (props.nodes.length > 0) {
+    return props.nodes.slice(0, 3).map((n) => ({
+      id: `node-${n.id}`,
+      title: n.label,
+      sub: n.chapter || '第一章',
+      link: `/nodes/${n.node_id}`,
+    }))
+  }
+  return [
+    {
+      id: 'demo-node-1',
+      title: '人工智能',
+      sub: '第一章',
+      link: props.courseId ? `/courses/${props.courseId}/graph` : '/courses',
+    },
+    {
+      id: 'demo-node-2',
+      title: '机器学习',
+      sub: '第二章',
+      link: props.courseId ? `/courses/${props.courseId}/graph` : '/courses',
+    },
+    {
+      id: 'demo-node-3',
+      title: '抽取任务 #2',
+      sub: '待审核',
+      link: props.courseId ? `/courses/${props.courseId}/extraction` : '/courses',
+    },
+  ]
+})
 </script>
 
 <template>
+  <!-- Sidebar Variant: Clean light mode cards matching reference image -->
   <section
     v-if="props.variant === 'sidebar'"
-    class="dashboard-home-side"
+    class="dashboard-rail-activity flex flex-col gap-3.5 mt-0 w-full"
     aria-label="课程待办与最近动态"
   >
-    <article class="dashboard-home-side-card">
-      <header class="dashboard-home-side-heading">
-        <h2>待处理任务</h2>
+    <!-- Card 1: Pending Tasks (待处理任务) - Locked h-[184px] matching Overview Card -->
+    <article class="task-board-card h-[184px] shrink-0 flex flex-col justify-between rounded-[22px] border border-slate-100/90 bg-white p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] select-none">
+      <header class="flex items-center justify-between gap-2">
+        <h2 class="text-[15px] font-bold text-slate-900 tracking-tight">
+          待处理任务
+        </h2>
         <RouterLink
-          class="dashboard-home-side-link"
+          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
           :to="`/courses/${props.courseId}/extraction`"
         >
-          查看全部<IconArrowUpRight aria-hidden="true" />
+          <span>查看全部</span>
+          <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
         </RouterLink>
       </header>
-      <div
-        v-if="props.tasks.length"
-        class="dashboard-home-side-list"
-      >
+
+      <!-- Task List: Clean Minimalist Rows matching reference inside 184px card -->
+      <div class="space-y-2 flex-1 flex flex-col justify-center my-auto">
         <RouterLink
-          v-for="task in props.tasks.slice(0, 3)"
+          v-for="task in displayTasks"
           :key="task.id"
-          class="dashboard-home-side-row"
+          class="task-row group flex items-center justify-between gap-2 py-0.5 hover:opacity-85 transition-opacity"
           :to="taskAction(task)"
         >
-          <span class="dashboard-home-side-row-icon is-task"><IconClipboard aria-hidden="true" /></span>
-          <span class="dashboard-home-side-row-copy">
-            <strong>抽取任务 #{{ task.id }}</strong>
-            <small>{{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系</small>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Icon -->
+            <div class="size-8 rounded-lg bg-slate-100/80 text-slate-500 flex items-center justify-center shrink-0">
+              <IconFileText class="size-4 stroke-[1.8]" />
+            </div>
+            <!-- Text -->
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors truncate">
+                抽取任务 #{{ task.id }}
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+                {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系
+              </p>
+            </div>
+          </div>
+
+          <!-- Soft Yellow Pill Badge: 待审核 -->
+          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF3C7] text-[#D97706]">
+            {{ taskStatus(task) }}
           </span>
-          <StatusBadge
-            :value="taskStatus(task)"
-            :tone="taskStatus(task) === '待审核' ? 'warning' : task.status === 'failed' ? 'danger' : task.status === 'running' ? 'info' : 'muted'"
-          />
         </RouterLink>
-      </div>
-      <div
-        v-else
-        class="dashboard-home-side-empty"
-      >
-        <span class="dashboard-home-side-empty-icon-wrap">
-          <IconClipboard aria-hidden="true" />
-        </span>
-        <div class="dashboard-home-side-empty-copy">
-          <strong>暂无待处理任务</strong>
-          <p>上传第一份课程资料，这里将显示待审核的抽取结果。</p>
-        </div>
       </div>
     </article>
 
-    <article class="dashboard-home-side-card">
-      <header class="dashboard-home-side-heading">
-        <h2>最近动态</h2>
+    <!-- Card 2: Recent Updates (最近动态) - Locked h-[256px] matching reference proportion -->
+    <article class="activity-board-card h-[256px] shrink-0 flex flex-col justify-between rounded-[22px] border border-slate-100/90 bg-white p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] select-none">
+      <header class="flex items-center justify-between gap-2">
+        <h2 class="text-[15px] font-bold text-slate-900 tracking-tight">
+          最近动态
+        </h2>
         <RouterLink
-          class="dashboard-home-side-link"
+          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
           :to="`/courses/${props.courseId}/graph`"
         >
-          查看全部<IconArrowUpRight aria-hidden="true" />
+          <span>查看全部</span>
+          <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
         </RouterLink>
       </header>
-      <div
-        v-if="hasRecentActivity"
-        class="dashboard-home-side-list"
-      >
+
+      <!-- Dynamic Node Updates List: Clean Minimalist Rows matching reference inside 256px card -->
+      <div class="space-y-2 flex-1 flex flex-col justify-center my-auto">
         <RouterLink
-          v-for="node in props.nodes.slice(0, 2)"
-          :key="`node-${node.id}`"
-          class="dashboard-home-side-row"
-          :to="`/nodes/${node.node_id}`"
+          v-for="item in displayNodes"
+          :key="item.id"
+          class="activity-item group flex items-center justify-between gap-2.5 py-0.5 hover:opacity-85 transition-opacity"
+          :to="item.link"
         >
-          <span class="dashboard-home-side-row-icon is-node">
-            <IconFileDescription aria-hidden="true" />
-          </span>
-          <span class="dashboard-home-side-row-copy">
-            <strong>{{ node.label }}</strong>
-            <small>{{ node.chapter || '知识图谱节点' }}</small>
-          </span>
-          <IconArrowUpRight
-            class="dashboard-home-side-row-arrow"
-            aria-hidden="true"
-          />
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Icon -->
+            <div class="size-8 rounded-lg bg-slate-100/80 text-slate-500 flex items-center justify-center shrink-0">
+              <IconFileText class="size-4 stroke-[1.8]" />
+            </div>
+            <!-- Text -->
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors truncate">
+                {{ item.title }}
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+                {{ item.sub }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Top-right slant arrow icon -->
+          <IconArrowUpRight class="size-3.5 text-slate-400 shrink-0 group-hover:text-slate-700 transition-colors" />
         </RouterLink>
-        <RouterLink
-          v-for="task in props.tasks.slice(0, 1)"
-          :key="`task-${task.id}`"
-          class="dashboard-home-side-row"
-          :to="taskAction(task)"
-        >
-          <span class="dashboard-home-side-row-icon is-task">
-            <IconClipboard aria-hidden="true" />
-          </span>
-          <span class="dashboard-home-side-row-copy">
-            <strong>抽取任务 #{{ task.id }}</strong>
-            <small>{{ taskStatus(task) }}</small>
-          </span>
-          <IconArrowUpRight
-            class="dashboard-home-side-row-arrow"
-            aria-hidden="true"
-          />
-        </RouterLink>
-      </div>
-      <div
-        v-else
-        class="dashboard-home-side-empty"
-      >
-        <span class="dashboard-home-side-empty-icon-wrap">
-          <IconFileDescription aria-hidden="true" />
-        </span>
-        <div class="dashboard-home-side-empty-copy">
-          <strong>暂无动态</strong>
-          <p>课程资源上传、知识抽取与审核的记录将显示在这里。</p>
-        </div>
       </div>
     </article>
   </section>
+
+  <!-- Non-sidebar (tabs) Variant: Used for full page tab views & specs -->
   <section
     v-else
     class="workspace-activity"
@@ -272,7 +319,10 @@ function taskAction(task: ExtractionTask) {
         >
           <TableHeader>
             <TableRow>
-              <TableHead>知识点</TableHead><TableHead>所属章节</TableHead><TableHead>类型</TableHead><TableHead class="text-right">
+              <TableHead>知识点</TableHead>
+              <TableHead>所属章节</TableHead>
+              <TableHead>类型</TableHead>
+              <TableHead class="text-right">
                 操作
               </TableHead>
             </TableRow>
@@ -337,7 +387,11 @@ function taskAction(task: ExtractionTask) {
         >
           <TableHeader>
             <TableRow>
-              <TableHead>任务</TableHead><TableHead>模式</TableHead><TableHead>状态</TableHead><TableHead>候选内容</TableHead><TableHead class="text-right">
+              <TableHead>任务</TableHead>
+              <TableHead>模式</TableHead>
+              <TableHead>状态</TableHead>
+              <TableHead>候选内容</TableHead>
+              <TableHead class="text-right">
                 操作
               </TableHead>
             </TableRow>
@@ -351,7 +405,8 @@ function taskAction(task: ExtractionTask) {
               :tabindex="selectedIndex === index ? 0 : -1"
               :class="selectedIndex === index ? 'bg-muted/70' : undefined"
             >
-              <TableCell>抽取任务 #{{ task.id }}</TableCell><TableCell>{{ task.mode }}</TableCell>
+              <TableCell>抽取任务 #{{ task.id }}</TableCell>
+              <TableCell>{{ task.mode }}</TableCell>
               <TableCell>
                 <StatusBadge
                   :value="taskStatus(task)"

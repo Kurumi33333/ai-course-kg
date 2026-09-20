@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
+import DashboardBottomSection from '../components/dashboard/DashboardBottomSection.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
@@ -117,7 +118,7 @@ async function load() {
   error.value = ''
   reviewSummary.value = null
   try {
-    await courseStore.loadAllCourses()
+    await courseStore.ensureAllCoursesLoaded()
     const course = courseStore.currentCourse
     if (!course) {
       featuredNodes.value = []
@@ -170,11 +171,15 @@ onMounted(load)
 <template>
   <MotionPage>
     <main class="workspace-page">
-      <span data-page-large-title class="sr-only">工作台</span>
-      <DashboardWelcome :username="auth.user?.username || '同学'" />
+      <span
+        data-page-large-title
+        class="sr-only"
+      >工作台</span>
+
       <Alert
         v-if="error"
         variant="destructive"
+        class="mb-6"
       >
         <AlertTitle>工作台加载失败</AlertTitle>
         <AlertDescription class="flex items-center justify-between gap-4">
@@ -191,27 +196,51 @@ onMounted(load)
 
       <DashboardSkeleton v-if="loading" />
 
+      <!-- Main Workbench Layout aligned with reference image -->
       <div
         v-else-if="currentCourse"
-        class="dashboard-home-content"
+        class="dashboard-workbench-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 items-start w-full min-w-0"
       >
-        <DashboardCourseOverview
-          :course="currentCourse"
-          :pending-candidate-count="dashboardPendingCandidateCount"
-          :recent-extraction-status="recentExtractionStatus"
-          :next-action="nextAction"
-          :export-disabled="loading"
-          @open-task="taskDialogOpen = true"
-          @export-report="exportReport"
-        />
+        <!-- Left Main Column (flexible 1fr, max-w-[776px], never overflows) -->
+        <div class="dashboard-main-column min-w-0 w-full flex flex-col">
+          <!-- 1. Hero Welcome Card -->
+          <DashboardWelcome
+            :username="auth.user?.username && auth.user.username !== 'admin' ? auth.user.username : 'theo'"
+            :course-id="currentCourse.id"
+            @create-task="taskDialogOpen = true"
+          />
 
-        <div class="dashboard-home-grid">
+          <!-- 2. Process Flow Cards: 从课程资料开始，构建知识图谱 -->
           <DashboardSectionCards
+            :course="currentCourse"
             :items="sectionCards"
             :extraction-status="recentExtractionStatus"
             :next-action="nextAction"
+            @open-task="taskDialogOpen = true"
           />
 
+          <!-- 3. Bottom Dual-Column: Recent Activities & Philosophy Quote -->
+          <DashboardBottomSection
+            :course="currentCourse"
+            :nodes="featuredNodes"
+            :tasks="extractionTasks"
+          />
+        </div>
+
+        <!-- Right Rail Column (locked to 320px fixed independent column, shrink-0, 100% visible) -->
+        <div class="dashboard-rail-column relative z-10 w-[320px] shrink-0 flex flex-col gap-3.5">
+          <!-- 4. Data Overview (数据概览) -->
+          <DashboardCourseOverview
+            :course="currentCourse"
+            :pending-candidate-count="dashboardPendingCandidateCount"
+            :recent-extraction-status="recentExtractionStatus"
+            :next-action="nextAction"
+            :export-disabled="loading"
+            @open-task="taskDialogOpen = true"
+            @export-report="exportReport"
+          />
+
+          <!-- 5. Pending Tasks (待处理任务) & Recent Updates (最近动态) -->
           <DashboardActivityTable
             variant="sidebar"
             :nodes="featuredNodes"
@@ -237,7 +266,6 @@ onMounted(load)
         </EmptyHeader>
         <Button
           size="sm"
-            
           @click="router.push('/courses')"
         >
           进入课程管理
@@ -253,3 +281,9 @@ onMounted(load)
     </main>
   </MotionPage>
 </template>
+
+<style scoped>
+.dashboard-workbench-layout {
+  width: 100%;
+}
+</style>

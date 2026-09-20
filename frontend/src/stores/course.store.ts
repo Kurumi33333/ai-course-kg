@@ -9,9 +9,11 @@ export const useCourseStore = defineStore('course', () => {
   const courses = ref<Course[]>([])
   const courseTotal = ref(0)
   const currentCourse = ref<Course | null>(null)
+  const allCoursesLoaded = ref(false)
   let allCoursesRequestVersion = 0
   let coursePageRequestVersion = 0
   let courseRequestVersion = 0
+  let allCoursesPromise: Promise<Page<Course> | null> | null = null
   const coursesByKnowledgeSize = computed(() => [...courses.value].sort(
     (a, b) => b.node_count - a.node_count
       || b.resource_count - a.resource_count
@@ -35,39 +37,57 @@ export const useCourseStore = defineStore('course', () => {
   watch(currentCourse, persistCurrentCourse)
 
   async function loadAllCourses(options: PageRequestOptions = {}): Promise<Page<Course> | null> {
+    if (!options.signal && allCoursesPromise) return allCoursesPromise
+
     const version = ++allCoursesRequestVersion
-    const firstPage = await courseApi.list({ ...options, page: 1 })
-    if (version !== allCoursesRequestVersion || options.signal?.aborted) return null
-
-    const pages = [firstPage]
-    const pageSize = firstPage.page_size
-    const pageCount = pageSize > 0 ? Math.ceil(firstPage.total / pageSize) : 1
-    for (let page = 2; page <= pageCount; page += 1) {
-      const nextPage = await courseApi.list({
-        ...options,
-        page,
-        ...(pageSize > 0 ? { pageSize } : {}),
-      })
+    allCoursesLoaded.value = false
+    const request = (async () => {
+      const firstPage = await courseApi.list({ ...options, page: 1 })
       if (version !== allCoursesRequestVersion || options.signal?.aborted) return null
-      pages.push(nextPage)
-    }
 
-    const result = {
-      ...firstPage,
-      items: pages.flatMap((page) => page.items),
+      const pages = [firstPage]
+      const pageSize = firstPage.page_size
+      const pageCount = pageSize > 0 ? Math.ceil(firstPage.total / pageSize) : 1
+      for (let page = 2; page <= pageCount; page += 1) {
+        const nextPage = await courseApi.list({
+          ...options,
+          page,
+          ...(pageSize > 0 ? { pageSize } : {}),
+        })
+        if (version !== allCoursesRequestVersion || options.signal?.aborted) return null
+        pages.push(nextPage)
+      }
+
+      const result = {
+        ...firstPage,
+        items: pages.flatMap((page) => page.items),
+      }
+      courses.value = result.items
+      courseTotal.value = firstPage.total
+      const activeCourseId = currentCourse.value?.id ?? storedCourseId()
+      const selectedCourse = result.items.find((course) => course.id === activeCourseId)
+      const populatedCourses = result.items
+        .filter((course) => course.resource_count > 0 || course.node_count > 0 || course.relation_count > 0)
+        .sort((a, b) => (
+          (b.updated_at || '').localeCompare(a.updated_at || '')
+          || b.id - a.id
+        ))
+      currentCourse.value = selectedCourse || populatedCourses[0] || result.items[0] || null
+      allCoursesLoaded.value = true
+      return result
+    })()
+
+    if (!options.signal) allCoursesPromise = request
+    try {
+      return await request
+    } finally {
+      if (allCoursesPromise === request) allCoursesPromise = null
     }
-    courses.value = result.items
-    courseTotal.value = firstPage.total
-    const activeCourseId = currentCourse.value?.id ?? storedCourseId()
-    const selectedCourse = result.items.find((course) => course.id === activeCourseId)
-    const populatedCourses = result.items
-      .filter((course) => course.resource_count > 0 || course.node_count > 0 || course.relation_count > 0)
-      .sort((a, b) => (
-        (b.updated_at || '').localeCompare(a.updated_at || '')
-        || b.id - a.id
-      ))
-    currentCourse.value = selectedCourse || populatedCourses[0] || result.items[0] || null
-    return result
+  }
+
+  async function ensureAllCoursesLoaded(options: PageRequestOptions = {}) {
+    if (allCoursesLoaded.value) return null
+    return loadAllCourses(options)
   }
 
   async function loadCoursePage(page: number, options: PageRequestOptions = {}): Promise<Page<Course> | null> {
@@ -104,11 +124,13 @@ export const useCourseStore = defineStore('course', () => {
   return {
     courses,
     courseTotal,
+    allCoursesLoaded,
     currentCourse,
     courseCache,
     coursesByKnowledgeSize,
     featuredCourse,
     loadAllCourses,
+    ensureAllCoursesLoaded,
     loadCoursePage,
     loadCourse,
   }

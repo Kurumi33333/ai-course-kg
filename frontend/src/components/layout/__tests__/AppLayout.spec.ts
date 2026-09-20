@@ -67,8 +67,11 @@ describe('AppLayout', () => {
     const chrome = wrapper.get('[data-page-chrome]')
     expect(blur.element.parentElement).toBe(chrome.element.parentElement)
     expect(blur.element.nextElementSibling).toBe(chrome.element)
+    expect(blur.attributes('data-material')).toBe('page-edge')
+    expect(blur.attributes('data-active')).toBe('false')
     const chromeStyle = wrapper.get('[data-slot="sidebar-wrapper"]').attributes('style') ?? ''
     expect(chromeStyle).toContain(`--page-edge-scroll-range: ${pageChromeDesign.edgeBlurScrollRangePx}px`)
+    expect(chromeStyle).toContain('--dashboard-home-header-edge-height: 72px')
     expect(chromeStyle).toContain('--page-chrome-ui-opacity: 1')
     expect(wrapper.findAll('[aria-label="打开或收起导航"]')).toHaveLength(1)
     expect(wrapper.findAll('[aria-label="通知"]')).toHaveLength(0)
