@@ -1,0 +1,59 @@
+:root {
+  /* Chrome is solid and dimensionally stable in every state. */
+  --page-chrome-height: 48px;
+  --page-chrome-inset: 16px;
+  --page-chrome-inset-mobile: 12px;
+  --page-chrome-control-size: 32px;
+  --page-chrome-control-gap: 8px;
+  --page-chrome-control-gap-mobile: 4px;
+  --page-chrome-control-blur: 0px;
+  --page-chrome-control-saturation: 1;
+  --page-chrome-control-transition-duration: 120ms;
+  --page-chrome-ui-opacity: 1;
+  --page-chrome-scrolled-ui-opacity: 1;
+  --page-chrome-control-surface-strength: 100%;
+  --page-chrome-control-base-surface-strength: 100%;
+  --page-chrome-control-scrolled-surface-strength: 100%;
+  --page-chrome-title-action-gap: 16px;
+  --page-chrome-title-action-gap-mobile: 8px;
+  --page-chrome-control-shadow: var(--swiss-shadow-none);
+  --page-chrome-control-scrolled-shadow: var(--swiss-shadow-none);
+  --page-chrome-control-hover-shadow: var(--swiss-shadow-xs);
+  --page-chrome-control-hover-strength: 100%;
+  --page-chrome-search-width: 224px;
+  --page-chrome-search-compact-width: 192px;
+  --page-chrome-search-padding: 10px;
+  --page-chrome-search-icon-size: 18px;
+  --page-chrome-search-focus-ring: var(--swiss-focus-ring);
+  --page-chrome-title-size: var(--type-body-sm);
+  --page-chrome-title-max-width: min(24rem, 34vw);
+  --page-chrome-title-mobile-max-width: 28vw;
+  --page-chrome-title-tracking: var(--swiss-tracking-normal);
+  --page-chrome-search-expanded-width-mobile: min(13rem, calc(100vw - 6rem));
+  --page-chrome-transition-duration: 180ms;
+  --page-chrome-easing: cubic-bezier(0.2, 0, 0, 1);
+  --page-large-title-size: var(--type-page-title);
+  --page-large-title-leading: var(--swiss-leading-tight);
+  --page-large-title-weight: var(--swiss-weight-bold);
+  --page-large-title-tracking: var(--swiss-tracking-tight);
+  --page-edge-scroll-range: 0px;
+  --page-edge-blur-height: 0px;
+  --kg-graph-scroll-margin-top: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
+  --page-edge-blur-radius: 0px;
+  --page-edge-blur-saturation: 1;
+  --page-edge-surface-strength: 100%;
+  --page-edge-blur-opacity: 0;
+  --page-edge-blur-opacity-min: 0;
+  --page-edge-blur-opacity-max: 0;
+  --page-edge-fallback-strength: 100%;
+  --page-edge-reduced-solid-stop: 100%;
+  --kg-scrollbar-width: 0.75rem;
+  --kg-scrollbar-thumb-inset: 0.1875rem;
+  --kg-scrollbar-thumb-min-size: 2.5rem;
+  --kg-scrollbar-radius: var(--swiss-radius-full);
+  --kg-scrollbar-track: transparent;
+  --kg-scrollbar-thumb: color-mix(in srgb, var(--swiss-blue) 30%, transparent);
+  --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
+
+}
+

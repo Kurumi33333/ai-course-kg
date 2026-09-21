@@ -1,0 +1,166 @@
+:root {
+  /* shadcn-vue official Neutral / Zinc design tokens */
+  /* Canonical blue-black workbench palette. Dark mode overrides these values
+     below; keeping the names here lets shell and routed domains consume one
+     semantic color source instead of introducing page-local hex values. */
+  --kg-workbench-background: #f8f9fa;
+  --kg-workbench-sidebar: #f4f5f7;
+  --kg-workbench-header: #f8f9fa;
+  --kg-workbench-surface: #ffffff;
+  --kg-workbench-surface-strong: #ffffff;
+  --kg-workbench-surface-soft: #f1f3f5;
+  --kg-workbench-border: #e2e4e8;
+  --kg-workbench-border-soft: #ebedf0;
+  --kg-workbench-foreground: #09090b;
+  --kg-workbench-muted: #52525b;
+  --kg-workbench-accent: #56718f;
+  --kg-workbench-primary: #496b91;
+  --kg-workbench-primary-foreground: #ffffff;
+
+  --background: #f8f9fa;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f1f3f5;
+  --muted-foreground: #52525b;
+  --accent: #f1f3f5;
+  --accent-foreground: #18181b;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #18181b;
+  --radius: 10px;
+
+  --sidebar: #f4f5f7;
+  --sidebar-background: #f4f5f7;
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #18181b;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #e9ecef;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #e4e6eb;
+  --sidebar-ring: #18181b;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+
+  --chart-1: #18181b;
+  --chart-2: #71717a;
+  --chart-3: #a1a1aa;
+  --chart-4: #d4d4d8;
+  --chart-5: #e4e4e7;
+
+  /* Aliases mapped to Neutral / Zinc primitives for seamless legacy compatibility */
+  --swiss-ink: #09090b;
+  --swiss-ink-soft: #27272a;
+  --swiss-ink-muted: #52525b;
+  --swiss-ink-faint: #a1a1aa;
+  --swiss-blue: #18181b;
+  --swiss-blue-mid: #27272a;
+  --swiss-blue-light: #3f3f46;
+  --swiss-blue-soft: #e4e4e7;
+  --swiss-blue-wash: #f4f4f5;
+  --swiss-blue-on: #fafafa;
+  --swiss-cream: #ffffff;
+  --swiss-cream-deep: #f4f4f5;
+  --swiss-paper: #ffffff;
+  --swiss-white: #ffffff;
+  --swiss-sand: #e4e4e7;
+  --swiss-sand-light: #f4f4f5;
+  --swiss-sand-deep: #d4d4d8;
+  --swiss-red: #ef4444;
+  --swiss-red-soft: #fef2f2;
+  --swiss-red-on: #991b1b;
+  --swiss-green: #10b981;
+  --swiss-green-soft: #ecfdf5;
+  --swiss-green-on: #065f46;
+  --swiss-amber: #f59e0b;
+  --swiss-amber-soft: #fffbeb;
+  --swiss-amber-on: #92400e;
+  --swiss-violet: #18181b;
+  --swiss-violet-soft: #f4f4f5;
+  --swiss-violet-on: #18181b;
+  --swiss-font-sans: "Inter", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --swiss-font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  /* Canonical typography scale: no page-specific font-size drift. */
+  --type-overline: 10px;
+  --type-caption: 12px;
+  --type-label: 12px;
+  --type-body-sm: 13px;
+  --type-body: 14px;
+  --type-title-sm: 16px;
+  --type-section-title: 18px;
+  --type-title: 20px;
+  --type-heading: 24px;
+  --type-page-title: 36px;
+  --type-workspace-title: 40px;
+  --swiss-text-xs: var(--type-overline);
+  --swiss-text-sm: var(--type-caption);
+  --swiss-text-base: var(--type-body);
+  --swiss-text-md: var(--type-title-sm);
+  --swiss-text-lg: var(--type-section-title);
+  --swiss-text-xl: var(--type-title);
+  --swiss-text-2xl: var(--type-heading);
+  --swiss-text-3xl: var(--type-page-title);
+  --swiss-leading-tight: 1.15;
+  --swiss-leading-snug: 1.35;
+  --swiss-leading-normal: 1.55;
+  --swiss-leading-relaxed: 1.7;
+  --swiss-weight-normal: 400;
+  --swiss-weight-medium: 500;
+  --swiss-weight-semibold: 600;
+  --swiss-weight-bold: 600;
+  --swiss-tracking-tight: -0.02em;
+  --swiss-tracking-normal: -0.005em;
+  --swiss-tracking-wide: 0.04em;
+  --swiss-space-0: 0px;
+  --swiss-space-1: 4px;
+  --swiss-space-2: 8px;
+  --swiss-space-3: 12px;
+  --swiss-space-4: 16px;
+  --swiss-space-5: 20px;
+  --swiss-space-6: 24px;
+  --swiss-space-7: 28px;
+  --swiss-space-8: 32px;
+  --swiss-space-10: 40px;
+  --swiss-space-12: 48px;
+  --swiss-space-16: 64px;
+  /* --radius is declared once above; keep this layer for legacy Swiss aliases. */
+  --swiss-radius-none: 0px;
+  --swiss-radius-xs: 8px;
+  --swiss-radius-sm: 10px;
+  --swiss-radius-md: 10px;
+  --swiss-radius-lg: var(--radius);
+  --swiss-radius-xl: 16px;
+  --swiss-radius-2xl: 20px;
+  --swiss-radius-3xl: 24px;
+  --swiss-radius-full: 9999px;
+  --swiss-shadow-none: none;
+  --swiss-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --swiss-shadow-sm: 0 2px 5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --swiss-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --swiss-shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
+  --swiss-shadow-xl: 0 20px 32px -6px rgba(0, 0, 0, 0.1), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
+  --swiss-border-width: 1px;
+  --swiss-border-color: #e4e4e7;
+  --swiss-border-strong: #d4d4d8;
+  --swiss-border-subtle: #f4f4f5;
+  --swiss-border-focus: #18181b;
+  --swiss-border-error: #ef4444;
+  --swiss-duration-fast: 150ms;
+  --swiss-duration-normal: 180ms;
+  --swiss-duration-slow: 220ms;
+  --swiss-easing-default: cubic-bezier(0.16, 1, 0.3, 1);
+  --swiss-easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --swiss-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
+  --swiss-focus-ring-error: 0 0 0 2px #ffffff, 0 0 0 4px #ef4444;
+}
+
