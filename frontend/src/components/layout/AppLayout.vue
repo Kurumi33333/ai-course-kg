@@ -6,8 +6,8 @@ import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
 import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
-import OverlayScrollbar from './OverlayScrollbar.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
+import OverlayScrollbar from './OverlayScrollbar.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
 import { dashboardHomeDesign, edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
@@ -196,7 +196,6 @@ watch(routeCourseId, async (id) => {
       :courses="courseStore.courses"
       :user="auth.user"
       :admin="auth.isAdmin"
-      :dashboard-mode="isDashboardRoute"
       @logout="logout"
     />
     <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background min-w-0 w-full">

@@ -8,6 +8,7 @@ import {
   IconShare,
 } from '@tabler/icons-vue'
 import type { Course, DashboardMetricItem, DashboardNextAction } from '../../types'
+import DashboardGlassCard from './DashboardGlassCard.vue'
 
 const props = withDefaults(defineProps<{
   items?: DashboardMetricItem[]
@@ -40,9 +41,9 @@ const steps = computed(() => [
     line1: '支持 PDF / DOCX / TXT',
     line2: '自动识别内容',
     icon: IconFileText,
-    cardBg: 'bg-gradient-to-b from-[#F0F5FE] to-[#FAF8FD] border-blue-100/70',
-    iconBg: 'bg-[#EBF2FE]',
-    iconColor: 'text-blue-500',
+    tone: 'blue',
+    iconBg: 'bg-[#EBF2FE] dark:bg-blue-900/40',
+    iconColor: 'text-blue-500 dark:text-blue-400',
     route: props.course ? `/courses/${props.course.id}/resources` : '/courses',
   },
   {
@@ -51,9 +52,9 @@ const steps = computed(() => [
     line1: '自动识别知识点、概念',
     line2: '及其关系',
     icon: IconShare,
-    cardBg: 'bg-gradient-to-b from-[#F4F0FE] to-[#FAF8FD] border-purple-100/70',
-    iconBg: 'bg-[#F2EDFE]',
-    iconColor: 'text-purple-500',
+    tone: 'purple',
+    iconBg: 'bg-[#F2EDFE] dark:bg-purple-900/40',
+    iconColor: 'text-purple-500 dark:text-purple-400',
     route: props.course ? `/courses/${props.course.id}/extraction` : '/courses',
   },
   {
@@ -62,9 +63,9 @@ const steps = computed(() => [
     line1: '人工审核抽取结果',
     line2: '确保准确性',
     icon: IconSearch,
-    cardBg: 'bg-gradient-to-b from-[#FEF4ED] to-[#FFF9F7] border-orange-100/70',
-    iconBg: 'bg-[#FEEFE6]',
-    iconColor: 'text-orange-500',
+    tone: 'orange',
+    iconBg: 'bg-[#FEEFE6] dark:bg-orange-900/40',
+    iconColor: 'text-orange-500 dark:text-orange-400',
     route: props.course ? `/courses/${props.course.id}/review` : '/courses',
   },
 ])
@@ -91,18 +92,19 @@ function handleStepClick(step: (typeof steps.value)[0]) {
       从课程资料开始，构建知识图谱
     </h2>
 
-    <!-- 3-Step Horizontal Cards Flow: strictly equal 1fr widths in CSS grid -->
-    <div class="mt-4 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 w-full">
+    <!-- 3-Step Horizontal Cards Flow: strictly equal 1fr widths in CSS grid with generous breathing room -->
+    <div class="dashboard-home-build-steps-grid mt-4.5 grid grid-cols-1 items-center gap-3 sm:gap-3.5 w-full">
       <template
         v-for="(step, index) in steps"
         :key="step.id"
       >
         <!-- Step Card (Strictly locked to h-[148px] with circular icon) -->
-        <div
+        <DashboardGlassCard
           role="button"
           tabindex="0"
-          class="step-card group h-[148px] w-full rounded-2xl border p-4 shadow-[0_2px_14px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer flex flex-col justify-between select-none"
-          :class="step.cardBg"
+          class="step-card group h-[148px] w-full p-5 hover:-translate-y-0.5 active:translate-y-0 transition-transform duration-200 cursor-pointer select-none"
+          :data-dashboard-glass-tone="step.tone"
+          content-class="h-full flex flex-col justify-between"
           @click="handleStepClick(step)"
           @keydown.enter="handleStepClick(step)"
           @keydown.space.prevent="handleStepClick(step)"
@@ -120,23 +122,23 @@ function handleStepClick(step: (typeof steps.value)[0]) {
             </div>
 
             <!-- Title -->
-            <h3 class="mt-2.5 text-[14.5px] font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors">
+            <h3 class="mt-2.5 text-[14.5px] font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors">
               {{ step.title }}
             </h3>
 
             <!-- Subtitle Description -->
-            <p class="mt-1 text-xs text-slate-400 font-normal leading-snug break-keep">
+            <p class="mt-1 text-xs text-slate-400 dark:text-slate-300 font-normal leading-snug break-keep">
               <span class="inline-block whitespace-nowrap">{{ step.line1 }}</span>
               <br>
               <span class="inline-block whitespace-nowrap">{{ step.line2 }}</span>
             </p>
           </div>
-        </div>
+        </DashboardGlassCard>
 
-        <!-- Flow Connector Arrow (centered between cards) -->
+        <!-- Flow Connector Arrow (centered between cards, hidden on mobile stack) -->
         <div
           v-if="index < steps.length - 1"
-          class="connector-arrow flex items-center justify-center text-blue-300/80 px-0.5 shrink-0 select-none"
+          class="connector-arrow hidden sm:flex items-center justify-center text-blue-300/80 px-1 shrink-0 select-none"
           aria-hidden="true"
         >
           <IconChevronRight class="size-4 stroke-[2.2]" />
@@ -151,6 +153,6 @@ function handleStepClick(step: (typeof steps.value)[0]) {
   outline: none;
 }
 .step-card:focus-visible {
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+  box-shadow: var(--dashboard-glass-focus-ring);
 }
 </style>

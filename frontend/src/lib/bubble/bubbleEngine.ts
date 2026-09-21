@@ -449,10 +449,7 @@ export class BubbleEngine {
     // 3. A broad, low-opacity aura sits behind the surface volume.
     this.buildBubbleGlow()
 
-    // 4. Core Micro-Graph Constellation (Suspended knowledge constellation lens)
-    this.buildCoreGraphConstellation()
-
-    // 5. Bubble Mesh (Scaled to diameter ~320px in 1440x810 viewport)
+    // 4. Bubble Mesh (Scaled to diameter ~320px in 1440x810 viewport)
     this.bubbleGeometry = new THREE.IcosahedronGeometry(1.22 * this.visualScale, 64)
     this.bubbleMaterial = createBubbleMaterial({
       u_elasticity: { value: this.elasticity },
@@ -462,7 +459,9 @@ export class BubbleEngine {
     this.bubbleMesh.renderOrder = 1
     this.scene.add(this.bubbleMesh)
 
-    // 6. Orbital Ring and star sparkles
+    // 5. Single optical orbit. The former graph lines, travelling particles,
+    // stars, and lens flares were removed from the hero scene so the bubble
+    // reads as a calm material instead of a constellation widget.
     this.buildOrbitalSystem()
 
     // 6. Container Resize Observer
@@ -508,159 +507,7 @@ export class BubbleEngine {
     this.scene.add(this.bubbleGlow)
   }
 
-  /**
-   * Constructs the internal 3D knowledge graph constellation suspended inside
-   * the crystal bubble volume, embodying the course knowledge graph core.
-   */
-  private buildCoreGraphConstellation(): void {
-    if (!this.scene) return
-
-    this.coreGraphGroup = new THREE.Group()
-    this.coreGraphGroup.position.set(0.38, 0.05, 0)
-    this.coreGraphGroup.renderOrder = -1
-
-    this.coreNodeTexture = createCoreNodeAuraTexture()
-
-    // 1. Definition of 6 constellation nodes with balanced geometric harmony
-    const nodeConfigs = [
-      { pos: new THREE.Vector3(0.00, 0.28, 0.06), color: '#FED7AA', size: 0.088, pulsePhase: 0.0 },
-      { pos: new THREE.Vector3(-0.32, 0.10, 0.22), color: '#67B0FF', size: 0.076, pulsePhase: 1.2 },
-      { pos: new THREE.Vector3(0.30, -0.12, 0.20), color: '#C084FC', size: 0.078, pulsePhase: 2.4 },
-      { pos: new THREE.Vector3(0.24, 0.26, -0.22), color: '#5EEAD4', size: 0.070, pulsePhase: 3.6 },
-      { pos: new THREE.Vector3(-0.26, -0.20, -0.16), color: '#818CF8', size: 0.072, pulsePhase: 4.8 },
-      { pos: new THREE.Vector3(0.02, -0.34, 0.04), color: '#F472B6', size: 0.070, pulsePhase: 0.8 },
-    ]
-
-    const sphereGeom = new THREE.SphereGeometry(1, 16, 16)
-
-    for (const cfg of nodeConfigs) {
-      const nodeColor = new THREE.Color(cfg.color)
-
-      // Solid crystal gem core
-      const coreMat = new THREE.MeshBasicMaterial({
-        color: nodeColor,
-        transparent: true,
-        opacity: 0.95,
-        depthWrite: false,
-        depthTest: false,
-      })
-      const nodeMesh = new THREE.Mesh(sphereGeom, coreMat)
-      const scaledSize = cfg.size * this.visualScale
-      nodeMesh.scale.setScalar(scaledSize)
-      nodeMesh.position.copy(cfg.pos).multiplyScalar(this.visualScale)
-      nodeMesh.renderOrder = -1
-      this.coreGraphGroup.add(nodeMesh)
-
-      // Soft luminous aura sprite
-      const haloMat = new THREE.SpriteMaterial({
-        map: this.coreNodeTexture,
-        color: nodeColor,
-        transparent: true,
-        opacity: 0.85,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        depthTest: false,
-      })
-      const haloSprite = new THREE.Sprite(haloMat)
-      const haloScale = scaledSize * 3.8
-      haloSprite.scale.setScalar(haloScale)
-      haloSprite.position.copy(nodeMesh.position)
-      haloSprite.renderOrder = -1
-      this.coreGraphGroup.add(haloSprite)
-
-      this.coreGraphNodes.push({
-        mesh: nodeMesh,
-        halo: haloSprite,
-        basePos: cfg.pos.clone().multiplyScalar(this.visualScale),
-        currentPos: cfg.pos.clone().multiplyScalar(this.visualScale),
-        color: nodeColor,
-        baseScale: scaledSize,
-        pulsePhase: cfg.pulsePhase,
-      })
-    }
-
-    // 2. Topology Edge Filaments
-    this.coreGraphEdgePairs = [
-      [0, 1],
-      [0, 2],
-      [0, 3],
-      [1, 2],
-      [1, 4],
-      [2, 5],
-      [4, 5],
-      [2, 3],
-    ]
-
-    const linePositions: number[] = []
-    const lineColors: number[] = []
-
-    for (const [startIdx, endIdx] of this.coreGraphEdgePairs) {
-      const startNode = this.coreGraphNodes[startIdx]
-      const endNode = this.coreGraphNodes[endIdx]
-      if (!startNode || !endNode) continue
-
-      linePositions.push(
-        startNode.basePos.x, startNode.basePos.y, startNode.basePos.z,
-        endNode.basePos.x, endNode.basePos.y, endNode.basePos.z,
-      )
-
-      lineColors.push(
-        startNode.color.r, startNode.color.g, startNode.color.b,
-        endNode.color.r, endNode.color.g, endNode.color.b,
-      )
-    }
-
-    const lineGeom = new THREE.BufferGeometry()
-    const posAttr = new THREE.Float32BufferAttribute(linePositions, 3)
-    posAttr.setUsage(THREE.DynamicDrawUsage)
-    lineGeom.setAttribute('position', posAttr)
-    lineGeom.setAttribute('color', new THREE.Float32BufferAttribute(lineColors, 3))
-
-    this.coreGraphLineMaterial = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.68,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: false,
-    })
-
-    this.coreGraphLines = new THREE.LineSegments(lineGeom, this.coreGraphLineMaterial)
-    this.coreGraphLines.renderOrder = -1
-    this.coreGraphGroup.add(this.coreGraphLines)
-
-    // 3. Synaptic Pulse Quanta (3 traveling energy motes along graph edges)
-    const pulseEdges: [number, number][] = [[0, 1], [1, 2], [2, 0]]
-    for (let i = 0; i < pulseEdges.length; i++) {
-      const [sIdx, eIdx] = pulseEdges[i]
-      const particleMat = new THREE.SpriteMaterial({
-        map: this.coreNodeTexture,
-        color: new THREE.Color('#FFFFFF'),
-        transparent: true,
-        opacity: 0.90,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        depthTest: false,
-      })
-      const particle = new THREE.Sprite(particleMat)
-      particle.scale.setScalar(0.065 * this.visualScale)
-      particle.renderOrder = -1
-      this.coreGraphGroup.add(particle)
-      this.corePulseParticles.push({
-        sprite: particle,
-        startIdx: sIdx,
-        endIdx: eIdx,
-        progress: (i / pulseEdges.length) * 0.9,
-        speed: 0.45 + i * 0.12,
-      })
-    }
-
-    this.scene.add(this.coreGraphGroup)
-  }
-
-  /**
-   * Constructs the glowing tilted orbital ring and 4-point star sparkles.
-   */
+  /** Constructs the single glowing tilted orbital ring. */
   private buildOrbitalSystem(): void {
     if (!this.scene) return
 
@@ -717,94 +564,8 @@ export class BubbleEngine {
     this.ringMesh.rotation.set(1.18, -0.32, 0.26)
     this.orbitalGroup.add(this.ringMesh)
 
-    // 2. Star Sparkles (✦)
-    this.starTexture = createStarSparkleTexture()
-    this.starMaterial = new THREE.SpriteMaterial({
-      map: this.starTexture,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: false,
-    })
-
-    // Primary prominent star located along the ring trajectory
-    this.primaryStar = new THREE.Sprite(this.starMaterial)
-    this.primaryStar.position.set(1.26, -0.14, 0.52)
-    this.primaryStar.scale.set(0.30, 0.30, 1.0)
-    this.orbitalGroup.add(this.primaryStar)
-
-    // Secondary smaller twinkling star
-    const secMat = this.starMaterial.clone()
-    this.secondaryStar = new THREE.Sprite(secMat)
-    this.secondaryStar.position.set(1.42, 0.32, 0.24)
-    this.secondaryStar.scale.set(0.18, 0.18, 1.0)
-    this.orbitalGroup.add(this.secondaryStar)
-
-    // Two quieter glints keep the material alive across the full silhouette
-    // without competing with the main highlight.
-    const tertiaryMat = this.starMaterial.clone()
-    this.tertiaryStar = new THREE.Sprite(tertiaryMat)
-    this.tertiaryStar.position.set(-0.88, 0.50, 0.18)
-    this.tertiaryStar.scale.set(0.12, 0.12, 1.0)
-    this.orbitalGroup.add(this.tertiaryStar)
-
-    const quaternaryMat = this.starMaterial.clone()
-    this.quaternaryStar = new THREE.Sprite(quaternaryMat)
-    this.quaternaryStar.position.set(-1.12, -0.34, 0.10)
-    this.quaternaryStar.scale.set(0.085, 0.085, 1.0)
-    this.orbitalGroup.add(this.quaternaryStar)
-
-    this.buildLensFlares()
-
     this.scene.add(this.orbitalGroup)
   }
-
-  /**
-   * Adds two hero glints with long optical rays. They remain sparse and
-   * anchored to the bubble so the effect reads as a polished lens response.
-   */
-  private buildLensFlares(): void {
-    if (!this.orbitalGroup) return
-
-    this.lensFlareTexture = createLensFlareTexture()
-    const specs = [
-      // Sit directly on the existing hero glint so the flare has a reliable
-      // high-contrast focal point instead of disappearing into the white page.
-      { anchor: new THREE.Vector3(1.26, -0.14, 0.52), phase: 0.4, speed: 0.18, scale: 1.06, opacity: 0.98, color: '#8BDEFF' },
-      { anchor: new THREE.Vector3(1.42, 0.32, 0.24), phase: 2.2, speed: -0.14, scale: 0.66, opacity: 0.86, color: '#B59CFF' },
-    ]
-
-    for (const spec of specs) {
-      const material = new THREE.SpriteMaterial({
-        map: this.lensFlareTexture,
-        color: new THREE.Color(spec.color),
-        transparent: true,
-        opacity: spec.opacity,
-        // Keep the cyan/lavender body visible on the white dashboard. Pure
-        // additive blending would clip these colored rays to white before
-        // they can read as a cinematic flare.
-        blending: THREE.NormalBlending,
-        depthWrite: false,
-        depthTest: false,
-      })
-      const sprite = new THREE.Sprite(material)
-      sprite.position.copy(spec.anchor)
-      sprite.scale.setScalar(spec.scale)
-      sprite.renderOrder = 4
-      this.orbitalGroup.add(sprite)
-      this.lensFlares.push({
-        sprite,
-        material,
-        phase: spec.phase,
-        speed: spec.speed,
-        baseScale: spec.scale,
-        baseOpacity: spec.opacity,
-        anchor: spec.anchor,
-      })
-    }
-  }
-
-
 
   /**
    * Updates the global pointer attractor in Normalized Device Coordinates
@@ -1084,7 +845,7 @@ export class BubbleEngine {
       }
     }
 
-    // 5. Orbital Ring & Star Particle Physical Coupling
+    // 5. Orbital Ring Physical Coupling
     if (this.orbitalGroup && this.ringMesh) {
       // Ring follows both the shared idle drift and the softened attractor.
       this.ringMesh.position.x = this.pullOffset.x * 0.28

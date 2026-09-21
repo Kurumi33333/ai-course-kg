@@ -91,6 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       :class="{ 'dashboard-home-leading': props.dashboardRoute }"
     >
       <SidebarTrigger
+        class="md:hidden"
         aria-label="打开或收起导航"
       />
       <div

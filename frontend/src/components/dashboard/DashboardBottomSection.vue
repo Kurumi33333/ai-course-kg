@@ -102,39 +102,39 @@ function handleActivityClick(route: string) {
 </script>
 
 <template>
-  <div class="dashboard-bottom-section mt-4 grid grid-cols-1 md:grid-cols-2 gap-8 items-start w-full">
+  <div class="dashboard-bottom-section mt-6 grid grid-cols-1 md:grid-cols-2 gap-4.5 items-stretch w-full">
     <!-- Left Column: Recent Activities (最近活动) -->
     <section
-      class="recent-activity-card flex flex-col justify-between"
+      class="recent-activity-card flex min-h-[220px] flex-col px-2 py-3 select-none"
       aria-labelledby="recent-activity-title"
     >
       <h2
         id="recent-activity-title"
-        class="text-base font-bold text-slate-900 tracking-tight mb-3"
+        class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-2.5"
       >
         最近活动
       </h2>
 
       <!-- Activity Items as Clean Minimalist Rows matching reference -->
-      <div class="space-y-1.5 flex-1 flex flex-col justify-start">
+      <div class="space-y-1.5 flex-1 flex flex-col justify-center my-auto">
         <div
           v-for="item in recentActivities"
           :key="item.id"
           role="button"
           tabindex="0"
-          class="activity-row group flex items-center gap-3 py-1 cursor-pointer select-none"
+          class="activity-row group flex items-center gap-3 py-1 cursor-pointer select-none rounded-2xl px-2 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
           @click="handleActivityClick(item.route)"
           @keydown.enter="handleActivityClick(item.route)"
           @keydown.space.prevent="handleActivityClick(item.route)"
         >
           <!-- Rounded Squircle File Icon -->
-          <div class="size-10 rounded-xl bg-slate-100/80 text-slate-500 flex items-center justify-center shrink-0">
-            <IconFileText class="size-5 stroke-[1.8]" />
+          <div class="size-9 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
+            <IconFileText class="size-4.5 stroke-[1.8]" />
           </div>
 
           <!-- Title and Time/Category Meta -->
           <div class="min-w-0 flex-1">
-            <h3 class="text-xs font-bold text-slate-900 tracking-tight truncate group-hover:text-blue-600 transition-colors">
+            <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate group-hover:text-blue-600 transition-colors">
               {{ item.title }}
             </h3>
             <p class="text-[11px] text-slate-400 mt-0.5 font-normal">
@@ -147,12 +147,12 @@ function handleActivityClick(route: string) {
 
     <!-- Right Column: Knowledge Philosophy Quote (知识名言) -->
     <section
-      class="quote-card relative p-2 pt-0 flex flex-col justify-start"
+      class="quote-card relative flex min-h-[220px] flex-col justify-between px-2 py-3 select-none"
       aria-label="知识哲学寄语"
     >
       <!-- Big Elegant Quotation Mark -->
       <div
-        class="quote-mark text-4xl font-serif text-slate-300 select-none font-bold leading-none"
+        class="quote-mark text-3xl font-serif text-slate-300 dark:text-slate-600 select-none font-bold leading-none"
         aria-hidden="true"
       >
         “
@@ -160,7 +160,7 @@ function handleActivityClick(route: string) {
 
       <!-- Quote Body Text -->
       <div class="quote-content mt-1.5">
-        <p class="text-[13.5px] font-medium text-slate-700 leading-relaxed tracking-wide">
+        <p class="text-[14px] font-medium text-slate-700 dark:text-slate-200 leading-relaxed tracking-wide">
           知识不是信息的堆积，
           <br>
           而是理解世界的方式。
@@ -169,7 +169,7 @@ function handleActivityClick(route: string) {
 
       <!-- Distinct Dash Row matching reference image (——) -->
       <div
-        class="quote-dash text-slate-300 text-xs font-normal tracking-widest my-1.5 select-none"
+        class="quote-dash text-slate-300 dark:text-slate-600 text-xs font-normal tracking-widest my-1.5 select-none"
         aria-hidden="true"
       >
         ——
@@ -177,7 +177,7 @@ function handleActivityClick(route: string) {
 
       <!-- Slogan Footer -->
       <div class="quote-footer">
-        <p class="text-[11px] text-slate-400 tracking-[0.25em] font-normal">
+        <p class="text-[11px] text-slate-400 dark:text-slate-400 tracking-[0.25em] font-normal">
           构建 · 连接 · 启发
         </p>
       </div>

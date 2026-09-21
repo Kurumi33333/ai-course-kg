@@ -439,8 +439,6 @@ body:has(
   height: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
   overflow: hidden;
   background: transparent;
-
-
   -webkit-mask-image: var(--page-edge-blur-mask);
   mask-image: var(--page-edge-blur-mask);
 }
@@ -651,14 +649,10 @@ body:has(
   .page-chrome-search,
   .page-chrome-search-form {
     background: var(--background);
-
-
   }
 
   .top-edge-blur-layer {
     background: var(--background);
-
-
   }
 
   .top-edge-blur {
@@ -678,8 +672,6 @@ body:has(
   .top-edge-blur-layer {
     border-bottom: 1px solid var(--kg-border-strong);
     background: var(--background);
-
-
   }
 
   .top-edge-blur {

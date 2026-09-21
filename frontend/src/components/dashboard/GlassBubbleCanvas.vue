@@ -31,8 +31,6 @@ const sloganTransform = ref({
   l2y: 0,
   l3x: 0,
   l3y: 0,
-  sx: 0,
-  sy: 0,
 })
 
 const sloganStyle = computed(() => ({
@@ -47,8 +45,6 @@ const sloganStyle = computed(() => ({
   '--line2-ty': `${sloganTransform.value.l2y.toFixed(2)}px`,
   '--line3-tx': `${sloganTransform.value.l3x.toFixed(2)}px`,
   '--line3-ty': `${sloganTransform.value.l3y.toFixed(2)}px`,
-  '--sparkle-tx': `${sloganTransform.value.sx.toFixed(2)}px`,
-  '--sparkle-ty': `${sloganTransform.value.sy.toFixed(2)}px`,
 }))
 
 let engine: BubbleEngine | null = null
@@ -139,8 +135,6 @@ function updateTypographyPhysics(dt: number): void {
       l2y: 0,
       l3x: 0,
       l3y: 0,
-      sx: 0,
-      sy: 0,
     }
     return
   }
@@ -185,10 +179,6 @@ function updateTypographyPhysics(dt: number): void {
   const l3x = driftX * 1.28 + Math.sin(sloganElapsed * 0.65 + 1.1) * 4.2 - sloganVelX * 0.08
   const l3y = driftY * 1.28 + Math.cos(sloganElapsed * 0.58 + 1.1) * 3.6 - sloganVelY * 0.08
 
-  // Sparkle ✦ (Lively floating shimmer)
-  const sx = Math.sin(sloganElapsed * 1.3) * 4.0 - sloganVelX * 0.10
-  const sy = Math.cos(sloganElapsed * 1.1) * 3.5 - sloganVelY * 0.10
-
   sloganTransform.value = {
     tx: sloganX + driftX,
     ty: sloganY + driftY,
@@ -199,8 +189,6 @@ function updateTypographyPhysics(dt: number): void {
     l2y,
     l3x,
     l3y,
-    sx,
-    sy,
   }
 }
 
@@ -575,14 +563,6 @@ onBeforeUnmount(() => {
           <br>
           <span class="slogan-line slogan-line-3 slogan-end">Everything</span>
         </span>
-
-        <!-- Distinct Four-pointed Sparkle (✦) -->
-        <span class="sparkle-wrapper">
-          <span
-            class="sparkle-star"
-            aria-hidden="true"
-          >✦</span>
-        </span>
       </div>
     </div>
   </div>
@@ -596,17 +576,16 @@ onBeforeUnmount(() => {
 }
 
 /* The renderer needs a little breathing room beyond the visual slot. The
- * element stays absolutely positioned, so this cannot change page layout. */
+ * element stays absolutely positioned, so this cannot change page layout.
+ * The WebGL scene remains unmasked: the sphere shader and its own radial
+ * glow define the optical silhouette, rather than the rectangular canvas. */
 .glass-bubble-canvas,
 .glass-bubble-wrapper > canvas {
   top: 0 !important;
   left: calc(0px - var(--bubble-canvas-bleed)) !important;
   width: calc(100% + var(--bubble-canvas-bleed) + var(--bubble-canvas-bleed)) !important;
-  /* Smooth radial fade prevents any hard cutoff line when glow or particle
-   * effects reach the canvas boundary. The solid centre is wide enough to
-   * keep the bubble body and orbital ring fully opaque. */
-  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 40%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, black 40%, transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .glass-bubble-canvas :deep(canvas) {
@@ -664,43 +643,13 @@ onBeforeUnmount(() => {
   margin-left: 1.4em;
 }
 
-.sparkle-wrapper {
-  position: absolute;
-  bottom: 2px;
-  left: 6px;
-  transform: translate3d(var(--sparkle-tx, 0px), var(--sparkle-ty, 0px), 0);
-  will-change: transform;
-}
-
-.sparkle-star {
-  display: block;
-  font-size: calc(15px * var(--bubble-slogan-scale));
-  color: #818cf8;
-  text-shadow: 0 0 12px rgba(129, 140, 248, 0.9);
-  animation: pulse-twinkle 2.5s ease-in-out infinite alternate;
-}
-
-@keyframes pulse-twinkle {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.65;
-  }
-  100% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .bubble-decorative-typography {
     transform: rotate(-16deg) !important;
   }
   .slogan-line,
-  .sparkle-wrapper {
+  .slogan-text {
     transform: none !important;
-  }
-  .sparkle-star {
-    animation: none !important;
   }
 }
 </style>

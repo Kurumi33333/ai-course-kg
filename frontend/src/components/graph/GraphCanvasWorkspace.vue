@@ -63,7 +63,7 @@ defineExpose({ fitView, focusNode })
     <div class="graph-canvas-shell">
       <div
         v-if="loading"
-        class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-card/75 backdrop-blur-xs"
+        class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-card/95"
       >
         <Spinner class="size-7 text-foreground" />
         <span class="text-xs text-muted-foreground">加载图谱数据...</span>

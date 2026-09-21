@@ -23,6 +23,8 @@ dist/
 # Local browser and visual QA artifacts
 .playwright-cli/
 frontend/.playwright-cli/
+.edge-cdp/
+edge-cdp-*.png
 docs/dev/frontend_demo/*.png
 docs/dev/ui-ux-audit/*/*.png
 output/playwright

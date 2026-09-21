@@ -33,19 +33,19 @@ function handleUpload() {
 function handleCreateTask() {
   emit('createTask')
 }
+
 </script>
 
 <template>
   <header
     class="dashboard-welcome-hero relative w-full min-h-[265px] flex items-start justify-between select-none pt-1 pb-5"
   >
-    <!-- Beautiful Peach-Gold Ambient Diffuse Glow (暖金/蜜桃色环境光晕) -->
+    <!-- Single decorative 3D bubble scene; cards use their own material tier. -->
     <div
       class="peach-gold-ambient-glow pointer-events-none absolute -top-10 right-4 w-[380px] h-[300px] rounded-full -z-10"
       aria-hidden="true"
     />
 
-    <!-- Right-aligned 3D Glass Bubble Canvas bounded within main column -->
     <div
       class="bubble-canvas-slot pointer-events-none absolute -top-8 right-2 w-[440px] h-[360px] z-0"
       aria-hidden="true"
@@ -89,7 +89,7 @@ function handleCreateTask() {
         <!-- Secondary Pill Button: Create New Task -->
         <button
           type="button"
-          class="dashboard-btn-secondary inline-flex items-center justify-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-7 py-3 text-sm font-medium text-slate-700 backdrop-blur-sm shadow-xs hover:border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
+          class="dashboard-btn-secondary inline-flex items-center justify-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-7 py-3 text-sm font-medium text-slate-700 shadow-xs hover:border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
           @click="handleCreateTask"
         >
           <span>创建新任务</span>
@@ -105,7 +105,7 @@ function handleCreateTask() {
   contain: layout;
 }
 
-/* Peach-Gold diffuse ambient background glow matching reference */
+/* Keep the decorative light separate from the interactive card material. */
 .peach-gold-ambient-glow {
   background: radial-gradient(
     circle at 58% 42%,

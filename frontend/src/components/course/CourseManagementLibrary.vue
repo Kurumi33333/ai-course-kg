@@ -63,7 +63,7 @@ function updateSearch(value: string | number) {
 <template>
   <div class="course-management-library-head">
     <div
-      class="course-management-tabs flex items-center p-0.5 bg-card/85 backdrop-blur-md border border-border/50 rounded-full"
+      class="course-management-tabs flex items-center p-0.5 bg-card/95 border border-border/50 rounded-full"
       role="tablist"
       aria-label="课程分类"
     >
@@ -124,7 +124,7 @@ function updateSearch(value: string | number) {
               id="course-management-search"
               :model-value="search"
               type="search"
-              class="course-management-search-input h-8 pl-9 pr-3 rounded-full bg-card/85 backdrop-blur-md border-border/50 text-foreground shadow-sm placeholder:text-muted-foreground/50 transition-colors focus-visible:bg-card focus-visible:border-primary/50"
+              class="course-management-search-input h-8 pl-9 pr-3 rounded-full bg-card/95 border-border/50 text-foreground shadow-sm placeholder:text-muted-foreground/50 transition-colors focus-visible:bg-card focus-visible:border-primary/50"
               placeholder="搜索课程名称或代码..."
               @update:model-value="updateSearch"
             />
@@ -133,7 +133,7 @@ function updateSearch(value: string | number) {
       </div>
 
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-        <div class="course-management-view-toggle bg-card/85 backdrop-blur-md rounded-full border border-border/50 p-0.5 flex">
+        <div class="course-management-view-toggle bg-card/95 rounded-full border border-border/50 p-0.5 flex">
           <button
             type="button"
             :class="['p-1.5 rounded-full transition-colors', { 'bg-muted text-foreground': !denseGrid, 'text-muted-foreground hover:text-foreground': denseGrid }]"

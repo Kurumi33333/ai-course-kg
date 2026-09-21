@@ -224,6 +224,13 @@
   --workspace-panel-radius: var(--kg-apple-radius-surface);
   --workspace-control-radius: var(--kg-apple-radius-control);
   --dashboard-card-radius: var(--kg-apple-radius-surface);
+  --dashboard-glass-radius: 32px;
+  --dashboard-glass-blur: 12px;
+  --dashboard-glass-surface: rgb(255 255 255 / 5%);
+  --dashboard-glass-surface-hover: rgb(255 255 255 / 7%);
+  --dashboard-glass-border: rgb(255 255 255 / 34%);
+  --dashboard-glass-border-hover: rgb(255 255 255 / 52%);
+  --dashboard-glass-surface-shadow: 0 16px 32px rgb(31 53 83 / 8%);
   --dashboard-control-radius: var(--kg-apple-radius-control);
   --dashboard-command-radius: var(--kg-apple-radius-surface);
   --task-canvas-radius: var(--kg-apple-radius-large);
@@ -921,29 +928,7 @@
   --swiss-amber-on: #fcd34d;
 }
 
-/* Shared glass material palette; homepage reference uses these semantic
-   surfaces without changing the global shell or other route palettes. */
 :root {
-  --kg-material-scene: #edf1f7;
-  --kg-material-panel-top: rgb(255 255 255 / 94%);
-  --kg-material-panel-bottom: rgb(239 244 251 / 92%);
-  --kg-material-tile-top: #f1f5fa;
-  --kg-material-tile-bottom: #e7edf5;
-  --kg-material-edge: rgb(104 122 148 / 18%);
-  --kg-material-foreground: #202c3e;
-  --kg-material-muted: #62738a;
-  --kg-material-faint: #7d8ca1;
-  --kg-material-blue: #4a82c9;
-  --kg-material-green: #399477;
-  --kg-material-violet: #8c6bc5;
-  --kg-material-amber: #b0793f;
-  --kg-material-action-top: #89b5f6;
-  --kg-material-action-bottom: #5489d6;
-  --kg-material-action-foreground: #ffffff;
-  --kg-material-inverse: #edf4ff;
-  --kg-material-inverse-foreground: #33475f;
-  --kg-material-blue-halo: rgb(110 160 235 / 24%);
-  --kg-material-artwork-opacity: 0.15;
   --kg-dashboard-overview-height: clamp(160px, 18vw, 208px);
   --kg-dashboard-guide-height: clamp(258px, 29vw, 340px);
   --kg-dashboard-illustration-width: 38%;
@@ -972,6 +957,10 @@
 
   /* Dashboard homepage reference geometry and semantic palette. */
   --dashboard-home-background: #f2f6fb;
+  --dashboard-home-ambient-lavender: rgb(161 123 255 / 15%);
+  --dashboard-home-ambient-blue: rgb(93 173 255 / 11%);
+  --dashboard-home-ambient-cyan: rgb(77 218 218 / 10%);
+  --dashboard-home-ambient-peach: rgb(255 184 128 / 12%);
   --dashboard-home-sidebar: #e8eef6;
   --dashboard-home-header: #f2f6fb;
   --dashboard-home-foreground: #14243a;
@@ -983,17 +972,18 @@
   --dashboard-home-surface: rgb(255 255 255 / 72%);
   --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
   --dashboard-home-border-soft: rgb(21 61 106 / 16%);
+  --dashboard-glass-focus-ring: 0 0 0 2px rgb(59 130 246 / 40%);
   --dashboard-home-warning: #b87b16;
-  --dashboard-home-sidebar-width: 272px;
+  --dashboard-home-sidebar-width: 192px;
   --dashboard-home-page-top: 95px;
-  --dashboard-home-page-inset-x: 51px;
-  --dashboard-home-page-inset-start: 51px;
+  --dashboard-home-page-inset-x: 32px;
+  --dashboard-home-page-inset-start: 32px;
   --dashboard-home-page-inset-end: 24px;
   --dashboard-home-column-gap: 32px;
   --dashboard-home-rail-width: 400px;
   /* Responsive dashboard density tiers. These values intentionally adapt the
      measured desktop composition instead of scaling the whole page. */
-  --dashboard-home-compact-sidebar-width: 240px;
+  --dashboard-home-compact-sidebar-width: 192px;
   --dashboard-home-compact-page-inset-start: 32px;
   --dashboard-home-compact-page-inset-end: 24px;
   --dashboard-home-compact-page-top: 88px;
@@ -1046,12 +1036,12 @@
   --dashboard-home-cta-gap: 24px;
   --dashboard-home-cta-top-margin: 25px;
   --dashboard-home-cta-radius: 17px;
-  --dashboard-home-sidebar-header-top: 28px;
-  --dashboard-home-sidebar-inset-x: 24px;
-  --dashboard-home-sidebar-nav-inset-x: 18px;
-  --dashboard-home-sidebar-nav-height: 48px;
-  --dashboard-home-sidebar-nav-font-size: 15px;
-  --dashboard-home-sidebar-avatar-size: 46px;
+  --dashboard-home-sidebar-header-top: 14px;
+  --dashboard-home-sidebar-inset-x: 12px;
+  --dashboard-home-sidebar-nav-inset-x: 8px;
+  --dashboard-home-sidebar-nav-height: 36px;
+  --dashboard-home-sidebar-nav-font-size: 13px;
+  --dashboard-home-sidebar-avatar-size: 30px;
   --dashboard-home-step-track-size: 56px;
   --dashboard-home-side-row-height: 56px;
   --dashboard-home-step-active-surface: rgb(37 99 235 / 8%);
@@ -1068,23 +1058,19 @@
 }
 
 .dark {
-  --kg-material-scene: #090f17;
-  --kg-material-panel-top: rgb(34 44 58 / 90%);
-  --kg-material-panel-bottom: rgb(17 24 34 / 94%);
-  --kg-material-tile-top: #242e3b;
-  --kg-material-tile-bottom: #1b222d;
-  --kg-material-edge: rgb(153 170 191 / 13%);
-  --kg-material-foreground: #e8edf5;
-  --kg-material-muted: #a0adbf;
-  --kg-material-faint: #738399;
-  --kg-material-blue: #74a9eb;
-  --kg-material-green: #56c496;
-  --kg-material-violet: #a77be1;
-  --kg-material-amber: #d79b55;
-  --kg-material-artwork-opacity: 1;
   --kg-dashboard-option2-art-opacity: 1;
 
+  --dashboard-glass-surface: rgb(255 255 255 / 4%);
+  --dashboard-glass-surface-hover: rgb(255 255 255 / 6%);
+  --dashboard-glass-border: rgb(255 255 255 / 24%);
+  --dashboard-glass-border-hover: rgb(255 255 255 / 40%);
+  --dashboard-glass-surface-shadow: 0 16px 32px rgb(0 0 0 / 18%);
+
   --dashboard-home-background: #0c1520;
+  --dashboard-home-ambient-lavender: rgb(130 103 255 / 12%);
+  --dashboard-home-ambient-blue: rgb(68 143 255 / 10%);
+  --dashboard-home-ambient-cyan: rgb(54 203 209 / 8%);
+  --dashboard-home-ambient-peach: rgb(255 164 111 / 8%);
   --dashboard-home-sidebar: #0f161f;
   --dashboard-home-header: #0a1119;
   --dashboard-home-foreground: #f5f8ff;
