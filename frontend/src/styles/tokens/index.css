@@ -1,0 +1,11 @@
+/*
+ * Canonical token entry point.
+ * Keep this order: raw primitives -> semantic aliases -> shell/layout -> domains -> themes.
+ */
+@import "./primitives.css";
+@import "./semantic.css";
+@import "./shell.css";
+@import "./domains.css";
+@import "./themes.css";
+@import "./dashboard.css";
+@import "./dashboard-theme.css";

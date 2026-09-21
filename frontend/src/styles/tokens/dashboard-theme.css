@@ -1,0 +1,39 @@
+.dark {
+  --kg-dashboard-option2-art-opacity: 1;
+
+  --dashboard-glass-surface: rgb(255 255 255 / 4%);
+  --dashboard-glass-surface-hover: rgb(255 255 255 / 6%);
+  --dashboard-glass-border: rgb(255 255 255 / 24%);
+  --dashboard-glass-border-hover: rgb(255 255 255 / 40%);
+  --dashboard-glass-surface-shadow: 0 16px 32px rgb(0 0 0 / 18%);
+
+  --dashboard-home-background: #0c1520;
+  --dashboard-home-ambient-lavender: rgb(130 103 255 / 12%);
+  --dashboard-home-ambient-blue: rgb(68 143 255 / 10%);
+  --dashboard-home-ambient-cyan: rgb(54 203 209 / 8%);
+  --dashboard-home-ambient-peach: rgb(255 164 111 / 8%);
+  --dashboard-home-sidebar: #0f161f;
+  --dashboard-home-header: #0a1119;
+  --dashboard-home-foreground: #f5f8ff;
+  --dashboard-home-muted: #9aaec7;
+  --dashboard-home-faint: #7186a3;
+  --dashboard-home-accent: #66adff;
+  --dashboard-home-primary: #2f82ff;
+  --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-surface: rgb(20 37 57 / 70%);
+  --dashboard-home-surface-soft: rgb(131 166 207 / 12%);
+  --dashboard-home-border-soft: rgb(152 182 221 / 17%);
+  --dashboard-home-warning: #f5bd48;
+  --dashboard-home-step-active-surface: rgb(47 130 255 / 12%);
+  --dashboard-home-step-active-border: rgb(77 159 255 / 34%);
+  --dashboard-home-step-active-shadow: rgb(47 130 255 / 16%);
+  --dashboard-home-step-active-text: #f5f8ff;
+  --dashboard-home-step-complete-surface: rgb(47 130 255 / 8%);
+  --dashboard-home-step-complete-border: rgb(88 161 239 / 54%);
+  --dashboard-home-step-complete-icon: #62adff;
+  --dashboard-home-step-complete-text: #d9e8fb;
+  --dashboard-home-step-upcoming-border: rgb(139 171 213 / 24%);
+  --dashboard-home-step-upcoming-icon: #8295ad;
+  --dashboard-home-step-upcoming-text: #8194ad;
+}
+
