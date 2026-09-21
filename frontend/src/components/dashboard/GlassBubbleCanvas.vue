@@ -570,20 +570,21 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .glass-bubble-wrapper {
-  --bubble-canvas-bleed: 180px;
-  contain: layout style;
+  --bubble-canvas-bleed: 80px;
+  contain: style;
   overflow: visible;
 }
 
-/* The renderer needs a little breathing room beyond the visual slot. The
- * element stays absolutely positioned, so this cannot change page layout.
+/* The renderer needs breathing room beyond the visual slot in all directions.
+ * The element stays absolutely positioned, so this cannot change page layout.
  * The WebGL scene remains unmasked: the sphere shader and its own radial
  * glow define the optical silhouette, rather than the rectangular canvas. */
 .glass-bubble-canvas,
 .glass-bubble-wrapper > canvas {
-  top: 0 !important;
+  top: calc(0px - var(--bubble-canvas-bleed)) !important;
   left: calc(0px - var(--bubble-canvas-bleed)) !important;
   width: calc(100% + var(--bubble-canvas-bleed) + var(--bubble-canvas-bleed)) !important;
+  height: calc(100% + var(--bubble-canvas-bleed) + var(--bubble-canvas-bleed)) !important;
   -webkit-mask-image: none;
   mask-image: none;
 }

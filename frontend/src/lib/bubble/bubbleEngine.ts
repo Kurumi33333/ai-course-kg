@@ -459,10 +459,9 @@ export class BubbleEngine {
     this.bubbleMesh.renderOrder = 1
     this.scene.add(this.bubbleMesh)
 
-    // 5. Single optical orbit. The former graph lines, travelling particles,
-    // stars, and lens flares were removed from the hero scene so the bubble
-    // reads as a calm material instead of a constellation widget.
-    this.buildOrbitalSystem()
+    // 5. Keep the hero scene focused on the bubble surface. The external
+    // orbital filament is intentionally disabled because it reads as a hard
+    // boundary around the material.
 
     // 6. Container Resize Observer
     // Use clientWidth/clientHeight instead of entry.contentRect so the pixel
@@ -505,66 +504,6 @@ export class BubbleEngine {
     this.bubbleGlow.scale.setScalar(4.35 * this.visualScale)
     this.bubbleGlow.renderOrder = -2
     this.scene.add(this.bubbleGlow)
-  }
-
-  /** Constructs the single glowing tilted orbital ring. */
-  private buildOrbitalSystem(): void {
-    if (!this.scene) return
-
-    this.orbitalGroup = new THREE.Group()
-    this.orbitalGroup.position.set(0.72, 0, 0)
-
-    // 1. Orbital Ring Geometry & Material
-    // Razor-thin ethereal glowing filament tightly embracing the scaled sphere
-    this.ringGeometry = new THREE.TorusGeometry(1.62 * this.visualScale, 0.006, 16, 180)
-
-    // Ethereal glowing ring shader with luminous fade
-    this.ringMaterial = new THREE.ShaderMaterial({
-      uniforms: {
-        u_ringColor: { value: new THREE.Color('#BBDFFF') },
-        u_glowColor: { value: new THREE.Color('#FFFFFF') },
-        u_opacity: { value: 0.84 },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 vUv;
-        varying float vViewZ;
-        void main() {
-          vUv = uv;
-          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          vViewZ = mvPosition.z;
-          gl_Position = projectionMatrix * mvPosition;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform vec3 u_ringColor;
-        uniform vec3 u_glowColor;
-        uniform float u_opacity;
-        varying vec2 vUv;
-        varying float vViewZ;
-        void main() {
-          // The rear half recedes softly while the front arc carries the
-          // reference's single crisp white/cyan highlight.
-          float front = smoothstep(-5.2, -3.6, vViewZ);
-          float sheen = pow(max(sin(vUv.x * 3.14159265), 0.0), 0.72);
-          vec3 col = mix(u_ringColor, u_glowColor, sheen * 0.75);
-          float alpha = u_opacity * (0.20 + 0.80 * front) * (0.46 + 0.54 * sheen);
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
-      transparent: true,
-      depthWrite: false,
-      depthTest: true,
-      blending: THREE.AdditiveBlending,
-    })
-
-    this.ringMesh = new THREE.Mesh(this.ringGeometry, this.ringMaterial)
-    // Tilted diagonal orbit matching reference design (~25-30 deg diagonal slope)
-    // Positive Z rotation makes the visible orbital axis rise gently to the
-    // right, matching the reference's diagonal ellipse.
-    this.ringMesh.rotation.set(1.18, -0.32, 0.26)
-    this.orbitalGroup.add(this.ringMesh)
-
-    this.scene.add(this.orbitalGroup)
   }
 
   /**
@@ -639,11 +578,11 @@ export class BubbleEngine {
       this.coreVelocity.set(0, 0, 0)
       if (this.bubbleMaterial) {
         this.bubbleMaterial.uniforms.u_elasticity.value = 0.0
-        this.bubbleMaterial.uniforms.u_noiseSpeed.value = 0.15
+        this.bubbleMaterial.uniforms.u_noiseSpeed.value = 0.0
       }
     } else if (this.bubbleMaterial) {
       this.bubbleMaterial.uniforms.u_elasticity.value = this.elasticity
-      this.bubbleMaterial.uniforms.u_noiseSpeed.value = 0.5
+      this.bubbleMaterial.uniforms.u_noiseSpeed.value = 0.0
     }
   }
 

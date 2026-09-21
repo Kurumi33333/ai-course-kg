@@ -76,7 +76,7 @@ const lastUpdatedLabel = computed(() => {
         </h2>
         <RouterLink
           :to="`/courses/${props.course.id}`"
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
+          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
         >
           <span>查看详情</span>
           <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
@@ -93,7 +93,7 @@ const lastUpdatedLabel = computed(() => {
           <dd class="mt-1.5 text-[26px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
             {{ props.course.resource_count }}
           </dd>
-          <dt class="mt-1 text-xs text-slate-400 dark:text-slate-300 font-normal">
+          <dt class="mt-1 text-xs text-slate-500 dark:text-slate-300 font-normal">
             课程资源
           </dt>
         </div>
@@ -106,7 +106,7 @@ const lastUpdatedLabel = computed(() => {
           <dd class="mt-1.5 text-[26px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
             {{ props.course.node_count }}
           </dd>
-          <dt class="mt-1 text-xs text-slate-400 dark:text-slate-300 font-normal">
+          <dt class="mt-1 text-xs text-slate-500 dark:text-slate-300 font-normal">
             知识点
           </dt>
         </div>
@@ -119,15 +119,15 @@ const lastUpdatedLabel = computed(() => {
           <dd class="mt-1.5 text-[26px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
             {{ props.course.relation_count }}
           </dd>
-          <dt class="mt-1 text-xs text-slate-400 dark:text-slate-300 font-normal">
+          <dt class="mt-1 text-xs text-slate-500 dark:text-slate-300 font-normal">
             知识关系
           </dt>
         </div>
       </dl>
 
       <!-- Footer: Last updated time -->
-      <div class="mt-3 pt-2.5 border-t border-slate-100/80 dark:border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-400">
-        <IconClock class="size-3.5 text-slate-400 stroke-[1.8]" />
+      <div class="mt-3 pt-2.5 border-t border-slate-100/80 dark:border-slate-800/80 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <IconClock class="size-3.5 text-slate-500 dark:text-slate-400 stroke-[1.8]" />
         <span>最近更新</span>
         <time class="font-normal">{{ lastUpdatedLabel }}</time>
       </div>
