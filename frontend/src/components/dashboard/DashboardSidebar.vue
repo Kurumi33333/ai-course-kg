@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import type { Component } from 'vue'
 import {
   IconChartBar,
   IconChevronDown,
   IconTopologyStar3,
   IconFileDescription,
-  IconHomeFilled,
   IconFolder,
+  IconHome,
   IconListDetails,
   IconSearch,
   IconSettings,
@@ -36,16 +37,29 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
+  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
 import type { Course, User } from '../../types'
+
+interface NavItem {
+  title: string
+  to: string
+  icon: Component
+}
+
+interface NavSection {
+  id: string
+  label?: string
+  items: NavItem[]
+}
 
 const props = defineProps<{
   currentCourse: Course | null
   courses: Course[]
   user: User | null
   admin: boolean
-  dashboardMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -61,33 +75,44 @@ const accountLine = computed(() => props.user?.email || '课程知识图谱系�
 const initials = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const currentCourseId = computed(() => Number(route.params.courseId) || props.currentCourse?.id || props.courses[0]?.id)
 
-const navItems = computed(() => [
-  { title: '概览', to: '/dashboard', icon: IconHomeFilled },
-  { title: '课程管理', to: '/courses', icon: IconListDetails },
-  { title: '知识图谱', to: currentCourseRoute('/graph'), icon: IconChartBar },
-  { title: '资源与抽取', to: currentCourseRoute('/resources'), icon: IconFolder },
-  ...(props.admin ? [{ title: '审核中心', to: currentCourseRoute('/review'), icon: IconShieldCheck }] : []),
-  { title: '学习路径', to: '/learning-path', icon: IconFileDescription },
-])
-
-const secondaryItems = computed(() => [
-  { title: '智能搜索', to: '/search', icon: IconSearch },
-  { title: '账号设置', to: '/profile', icon: IconSettings },
-  ...(props.admin ? [{ title: '用户管理', to: '/users', icon: IconUsers }] : []),
-])
-
 function currentCourseRoute(suffix: string) {
   if (!currentCourseId.value) return '/courses'
   return `/courses/${currentCourseId.value}${suffix}`
 }
 
+const navSections = computed<NavSection[]>(() => [
+  {
+    id: 'main',
+    items: [
+      { title: '概览', to: '/dashboard', icon: IconHome },
+      { title: '课程管理', to: '/courses', icon: IconListDetails },
+    ],
+  },
+  {
+    id: 'knowledge',
+    label: '课程建设与图谱',
+    items: [
+      { title: '知识图谱', to: currentCourseRoute('/graph'), icon: IconChartBar },
+      { title: '资源与抽取', to: currentCourseRoute('/resources'), icon: IconFolder },
+      ...(props.admin ? [{ title: '审核中心', to: currentCourseRoute('/review'), icon: IconShieldCheck }] : []),
+      { title: '学习路径', to: '/learning-path', icon: IconFileDescription },
+    ],
+  },
+  {
+    id: 'system',
+    label: '系统工具',
+    items: [
+      { title: '智能搜索', to: '/search', icon: IconSearch },
+      { title: '账号设置', to: '/profile', icon: IconSettings },
+      ...(props.admin ? [{ title: '用户管理', to: '/users', icon: IconUsers }] : []),
+    ],
+  },
+])
+
 function isActive(to: string) {
-  if (to === '/dashboard') return route.path === '/dashboard'
-  if (to === '/courses') return route.path === '/courses'
+  if (to === '/dashboard' || to === '/courses') return route.path === to
+  if (to === '/search' || to === '/profile' || to === '/users') return route.path === to
   if (to === '/learning-path') return route.path.startsWith('/learning-path')
-  if (to === '/search') return route.path === '/search'
-  if (to === '/profile') return route.path === '/profile'
-  if (to === '/users') return route.path === '/users'
   if (to.includes('/graph')) return route.path.includes('/graph') || route.path.startsWith('/nodes/')
   if (to.includes('/resources')) return route.path.includes('/resources') || route.path.includes('/extraction')
   if (to.includes('/review')) return route.path.includes('/review')
@@ -103,36 +128,36 @@ function selectCourse(courseId: number) {
   <Sidebar
     class="dashboard-sidebar border-r border-sidebar-border bg-sidebar"
     variant="sidebar"
-    collapsible="offcanvas"
+    collapsible="icon"
     aria-label="主导航"
   >
-    <SidebarHeader class="app-sidebar-header p-4 space-y-2">
-      <!-- Brand Header -->
-      <div class="dashboard-brand flex items-center gap-3 px-1 py-1">
-        <IconTopologyStar3 class="size-6 shrink-0 text-blue-600 stroke-[2]" />
-        <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-          <span class="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">知识图谱系统</span>
-          <span class="truncate text-xs text-slate-400 font-normal mt-0.5">知识建设工作台</span>
+    <SidebarHeader class="app-sidebar-header px-3 pt-3 pb-2.5 border-b border-border/40 group-data-[collapsible=icon]:p-2">
+      <!-- Brand Header with Collapse Button -->
+      <div class="dashboard-brand flex items-center justify-between gap-2 px-1 py-0.5">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+          <IconTopologyStar3 class="size-5 shrink-0 text-blue-600 dark:text-blue-400 stroke-[2]" />
+          <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
+            <span class="truncate text-[13.5px] font-bold tracking-tight text-slate-900 dark:text-slate-100">知识图谱系统</span>
+            <span class="truncate text-[11px] text-slate-400 dark:text-slate-500 font-normal mt-0.5">知识建设工作台</span>
+          </div>
         </div>
+        <SidebarTrigger
+          class="sidebar-collapse-btn size-7 shrink-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
+          title="收起/展开侧边栏"
+        />
       </div>
 
-      <!-- Course Switcher (Hidden in dashboard overview mode to match reference) -->
-      <div
-        v-if="!props.dashboardMode"
-        class="dashboard-course-switcher space-y-1 pt-0.5"
-      >
-        <SidebarGroupLabel>
-          当前课程空间
-        </SidebarGroupLabel>
+      <!-- Course Switcher (Streamlined without redundant label) -->
+      <div class="dashboard-course-switcher mt-2 group-data-[collapsible=icon]:hidden">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger as-child>
                 <SidebarMenuButton
                   size="default"
-                  class="dashboard-course-switcher-trigger"
+                  class="dashboard-course-switcher-trigger cursor-pointer"
                 >
-                  <div class="dashboard-course-cover">
+                  <div class="dashboard-course-cover shrink-0">
                     <CourseCover
                       v-if="props.currentCourse"
                       :course="props.currentCourse"
@@ -151,7 +176,7 @@ function selectCourse(courseId: number) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover p-1 shadow-md"
+                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-xl border border-border bg-popover p-1 shadow-md"
                 align="start"
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
@@ -193,197 +218,68 @@ function selectCourse(courseId: number) {
       </div>
     </SidebarHeader>
 
-    <SidebarContent class="px-2 py-1 space-y-2">
-      <!-- Dashboard Overview Mode: Clean flat navigation list matching reference -->
-      <template v-if="props.dashboardMode">
-        <SidebarMenu class="gap-2.5 px-1.5">
-          <SidebarMenuItem
-            v-for="item in navItems"
-            :key="item.title"
-          >
-            <SidebarMenuButton
-              as-child
-              class="dashboard-nav-item h-10 rounded-[14px] px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer"
-              :class="isActive(item.to) ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold dark:bg-blue-950/40 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50'"
-              :is-active="isActive(item.to)"
-              :tooltip="item.title"
+    <SidebarContent class="px-2 py-2 space-y-2">
+      <!-- Unified Declarative Navigation Sections -->
+      <SidebarGroup
+        v-for="section in navSections"
+        :key="section.id"
+        class="dashboard-sidebar-group p-0"
+      >
+        <SidebarGroupLabel
+          v-if="section.label"
+          class="group-data-[collapsible=icon]:hidden text-[11px] font-medium text-muted-foreground/80 px-2.5 py-0.5 select-none"
+        >
+          {{ section.label }}
+        </SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu class="gap-0.5 px-0.5">
+            <SidebarMenuItem
+              v-for="item in section.items"
+              :key="item.to"
             >
-              <RouterLink :to="item.to" class="flex items-center gap-3 w-full">
-                <component
-                  :is="item.icon"
-                  class="size-5 shrink-0 transition-colors"
-                  :class="isActive(item.to) ? 'text-[#4F46E5] dark:text-blue-400' : 'text-slate-500'"
-                />
-                <span>{{ item.title }}</span>
-              </RouterLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-
-        <div class="my-5 mx-3 border-t border-slate-100 dark:border-slate-800/80" />
-
-        <SidebarMenu class="gap-2.5 px-1.5">
-          <SidebarMenuItem
-            v-for="item in secondaryItems"
-            :key="item.title"
-          >
-            <SidebarMenuButton
-              as-child
-              class="dashboard-nav-item h-10 rounded-[14px] px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer"
-              :class="isActive(item.to) ? 'bg-[#EEF2FF] text-[#4F46E5] font-semibold dark:bg-blue-950/40 dark:text-blue-400' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/50'"
-              :is-active="isActive(item.to)"
-              :tooltip="item.title"
-            >
-              <RouterLink :to="item.to" class="flex items-center gap-3 w-full">
-                <component
-                  :is="item.icon"
-                  class="size-5 shrink-0 transition-colors"
-                  :class="isActive(item.to) ? 'text-[#4F46E5] dark:text-blue-400' : 'text-slate-500'"
-                />
-                <span>{{ item.title }}</span>
-              </RouterLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </template>
-
-      <!-- Standard Multi-Group Mode for Course Pages -->
-      <template v-else>
-        <!-- 工作区 -->
-        <SidebarGroup class="dashboard-sidebar-group dashboard-workspace-group p-0">
-          <SidebarGroupLabel>
-            工作区
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu class="gap-1">
-              <SidebarMenuItem
-                v-for="item in navItems.slice(0, 2)"
-                :key="item.title"
+              <SidebarMenuButton
+                as-child
+                class="dashboard-nav-item h-[34px] rounded-lg px-2.5 text-[13px] font-medium transition-colors cursor-pointer"
+                :is-active="isActive(item.to)"
+                :tooltip="item.title"
               >
-                <SidebarMenuButton
-                  as-child
-                  size="sm"
-                  class="dashboard-nav-item"
-                  :is-active="isActive(item.to)"
-                  :tooltip="item.title"
-                >
-                  <RouterLink :to="item.to">
-                    <component
-                      :is="item.icon"
-                      class="size-4 shrink-0 transition-colors"
-                    />
-                    <span>{{ item.title }}</span>
-                  </RouterLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <!-- 课程建设与图谱 -->
-        <SidebarGroup class="dashboard-sidebar-group dashboard-knowledge-group p-0">
-          <SidebarGroupLabel>
-            课程建设与图谱
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu class="gap-1">
-              <SidebarMenuItem
-                v-for="item in navItems.slice(2)"
-                :key="item.title"
-              >
-                <SidebarMenuButton
-                  as-child
-                  size="sm"
-                  class="dashboard-nav-item"
-                  :is-active="isActive(item.to)"
-                  :tooltip="item.title"
-                >
-                  <RouterLink :to="item.to">
-                    <component
-                      :is="item.icon"
-                      class="size-4 shrink-0 transition-colors"
-                    />
-                    <span>{{ item.title }}</span>
-                  </RouterLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <!-- 系统工具 -->
-        <SidebarGroup class="dashboard-sidebar-group dashboard-tools-group p-0">
-          <SidebarGroupLabel>
-            系统工具
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu class="gap-1">
-              <SidebarMenuItem
-                v-for="item in secondaryItems"
-                :key="item.title"
-              >
-                <SidebarMenuButton
-                  as-child
-                  size="sm"
-                  class="dashboard-nav-item"
-                  :is-active="isActive(item.to)"
-                  :tooltip="item.title"
-                >
-                  <RouterLink :to="item.to">
-                    <component
-                      :is="item.icon"
-                      class="size-4 shrink-0 transition-colors"
-                    />
-                    <span>{{ item.title }}</span>
-                  </RouterLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </template>
+                <RouterLink :to="item.to" class="flex items-center gap-2.5 w-full">
+                  <component
+                    :is="item.icon"
+                    class="size-4 shrink-0 transition-colors"
+                  />
+                  <span class="group-data-[collapsible=icon]:hidden truncate">{{ item.title }}</span>
+                </RouterLink>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel p-2">
-      <!-- Dashboard mode: clean flat profile matching reference -->
-      <div
-        v-if="props.dashboardMode"
-        class="flex items-center gap-3 px-2 py-1.5"
-      >
-        <Avatar class="size-8.5 rounded-full border-0 bg-[#E0E7FF] text-[#4F46E5] text-xs font-bold shrink-0">
-          <AvatarFallback class="bg-[#E0E7FF] text-[#4F46E5] font-bold">
-            {{ props.user?.username && props.user.username !== 'admin' ? initials : 'TH' }}
-          </AvatarFallback>
-        </Avatar>
-        <div class="grid flex-1 text-left text-xs leading-tight min-w-0">
-          <span class="truncate font-semibold text-slate-800 dark:text-slate-200">{{ props.user?.username && props.user.username !== 'admin' ? displayName : 'theo' }}</span>
-          <span class="truncate text-2xs text-slate-400">{{ props.user?.email && props.user.email !== 'admin@example.com' ? accountLine : '2664550180@qq.com' }}</span>
-        </div>
-      </div>
-
-      <!-- Standard mode dropdown -->
-      <SidebarMenu v-else>
+    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel p-2 border-t border-border/40">
+      <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="default"
-                class="dashboard-account-trigger"
+                class="dashboard-account-trigger h-[34px] group-data-[collapsible=icon]:justify-center cursor-pointer"
               >
-                <Avatar class="size-7 rounded-full border border-border bg-muted text-muted-foreground text-xs font-semibold">
+                <Avatar class="size-6.5 rounded-full border border-border bg-muted text-muted-foreground text-2xs font-semibold shrink-0">
                   <AvatarFallback class="rounded-full">
                     {{ initials }}
                   </AvatarFallback>
                 </Avatar>
-                <div class="grid flex-1 text-left text-xs leading-tight ml-1">
+                <div class="grid flex-1 text-left text-xs leading-tight ml-1 min-w-0 group-data-[collapsible=icon]:hidden">
                   <span class="truncate font-medium text-foreground">{{ displayName }}</span>
-                  <span class="truncate text-2xs text-muted-foreground">{{ accountLine }}</span>
+                  <span class="truncate text-[11px] text-muted-foreground">{{ accountLine }}</span>
                 </div>
-                <IconChevronDown class="ml-auto size-3.5 text-muted-foreground" />
+                <IconChevronDown class="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
+              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-xl border border-border bg-popover shadow-md"
               :side="isMobile ? 'bottom' : 'right'"
               :side-offset="4"
               align="end"
@@ -423,5 +319,6 @@ function selectCourse(courseId: number) {
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarFooter>
+    <SidebarRail />
   </Sidebar>
 </template>

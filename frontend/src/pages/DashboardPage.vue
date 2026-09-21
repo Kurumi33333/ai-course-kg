@@ -199,7 +199,7 @@ onMounted(load)
       <!-- Main Workbench Layout aligned with reference image -->
       <div
         v-else-if="currentCourse"
-        class="dashboard-workbench-layout grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 items-start w-full min-w-0"
+        class="dashboard-workbench-layout relative isolate grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 items-start w-full min-w-0"
       >
         <!-- Left Main Column (flexible 1fr, max-w-[776px], never overflows) -->
         <div class="dashboard-main-column min-w-0 w-full flex flex-col">

@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import EmptyState from '../primitives/EmptyState.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import { useListKeyboardNavigation } from '../../composables/useListKeyboardNavigation'
+import DashboardGlassCard from './DashboardGlassCard.vue'
 
 const props = withDefaults(defineProps<{
   nodes: GraphNode[]
@@ -185,9 +186,12 @@ const displayNodes = computed(() => {
     aria-label="课程待办与最近动态"
   >
     <!-- Card 1: Pending Tasks (待处理任务) - Locked h-[184px] matching Overview Card -->
-    <article class="task-board-card h-[184px] shrink-0 flex flex-col justify-between rounded-[22px] border border-slate-100/90 bg-white p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] select-none">
+    <DashboardGlassCard
+      class="task-board-card h-[184px] shrink-0 p-5 select-none"
+      content-class="h-full flex flex-col justify-between"
+    >
       <header class="flex items-center justify-between gap-2">
-        <h2 class="text-[15px] font-bold text-slate-900 tracking-tight">
+        <h2 class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight">
           待处理任务
         </h2>
         <RouterLink
@@ -209,12 +213,12 @@ const displayNodes = computed(() => {
         >
           <div class="flex items-center gap-2.5 min-w-0">
             <!-- Icon -->
-            <div class="size-8 rounded-lg bg-slate-100/80 text-slate-500 flex items-center justify-center shrink-0">
+            <div class="size-8 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
               <IconFileText class="size-4 stroke-[1.8]" />
             </div>
             <!-- Text -->
             <div class="min-w-0">
-              <h3 class="text-xs font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors truncate">
+              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
                 抽取任务 #{{ task.id }}
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5 truncate">
@@ -224,17 +228,20 @@ const displayNodes = computed(() => {
           </div>
 
           <!-- Soft Yellow Pill Badge: 待审核 -->
-          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF3C7] text-[#D97706]">
+          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF3C7] text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
             {{ taskStatus(task) }}
           </span>
         </RouterLink>
       </div>
-    </article>
+    </DashboardGlassCard>
 
     <!-- Card 2: Recent Updates (最近动态) - Locked h-[256px] matching reference proportion -->
-    <article class="activity-board-card h-[256px] shrink-0 flex flex-col justify-between rounded-[22px] border border-slate-100/90 bg-white p-4.5 shadow-[0_4px_20px_rgba(0,0,0,0.02)] select-none">
+    <DashboardGlassCard
+      class="activity-board-card h-[256px] shrink-0 p-5 select-none"
+      content-class="h-full flex flex-col justify-between"
+    >
       <header class="flex items-center justify-between gap-2">
-        <h2 class="text-[15px] font-bold text-slate-900 tracking-tight">
+        <h2 class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight">
           最近动态
         </h2>
         <RouterLink
@@ -256,12 +263,12 @@ const displayNodes = computed(() => {
         >
           <div class="flex items-center gap-2.5 min-w-0">
             <!-- Icon -->
-            <div class="size-8 rounded-lg bg-slate-100/80 text-slate-500 flex items-center justify-center shrink-0">
+            <div class="size-8 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
               <IconFileText class="size-4 stroke-[1.8]" />
             </div>
             <!-- Text -->
             <div class="min-w-0">
-              <h3 class="text-xs font-bold text-slate-900 tracking-tight group-hover:text-blue-600 transition-colors truncate">
+              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
                 {{ item.title }}
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5 truncate">
@@ -271,10 +278,10 @@ const displayNodes = computed(() => {
           </div>
 
           <!-- Top-right slant arrow icon -->
-          <IconArrowUpRight class="size-3.5 text-slate-400 shrink-0 group-hover:text-slate-700 transition-colors" />
+          <IconArrowUpRight class="size-3.5 text-slate-400 shrink-0 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" />
         </RouterLink>
       </div>
-    </article>
+    </DashboardGlassCard>
   </section>
 
   <!-- Non-sidebar (tabs) Variant: Used for full page tab views & specs -->

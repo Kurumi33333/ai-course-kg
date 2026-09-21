@@ -30,9 +30,9 @@ export function createBubbleUniforms(): BubbleShaderUniforms {
     u_noiseSpeed: { value: 0.5 },
     u_noiseFrequency: { value: 1.25 },
     u_elasticity: { value: 1.0 },
-    // The body needs enough alpha to carry the blue/lavender refraction over the
-    // warm ambient glow, while the fragment shader still keeps its center airy.
-    u_opacity: { value: 0.96 },
+    // Keep the jewel tones present on the light dashboard instead of washing
+    // them out against the ambient glow.
+    u_opacity: { value: 1.0 },
     u_colorPeach: { value: new THREE.Color('#FDBA74') }, // Peach Gold
     u_colorWarm: { value: new THREE.Color('#FED7AA') },  // Light Amber
     u_colorRim: { value: new THREE.Color('#BCE6FF') },   // Cyan Fresnel rim
@@ -263,7 +263,9 @@ void main() {
   bodyColor = mix(bodyColor, peachBody, warmField * 0.52);
   bodyColor = mix(bodyColor, coolBody, coolField * 0.06);
   float bodyLuma = dot(bodyColor, vec3(0.2126, 0.7152, 0.0722));
-  bodyColor = clamp(mix(vec3(bodyLuma), bodyColor, 1.28), 0.0, 1.0);
+  // Deliberately push chroma above neutral: the surrounding page is bright,
+  // so the bubble needs a denser cyan/lavender body to read as glass.
+  bodyColor = clamp(mix(vec3(bodyLuma), bodyColor, 1.52), 0.0, 1.0);
 
   vec3 bodyRadiance = bodyColor * (0.96 + halfLambert * 0.50);
   float peachGlint = pow(diff, 2.4) * (0.08 + broadFresnel * 0.36);
