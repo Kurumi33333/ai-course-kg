@@ -26,8 +26,10 @@ export function createBubbleUniforms(): BubbleShaderUniforms {
     u_time: { value: 0 },
     u_pull: { value: new THREE.Vector3(0, 0, 0) },
     // Keep the silhouette calm enough for the reference's polished glass edge.
-    u_noiseIntensity: { value: 0.014 },
-    u_noiseSpeed: { value: 0.5 },
+    // Keep the original silhouette perfectly smooth: no animated ripple
+    // displacement is applied to the surface mesh.
+    u_noiseIntensity: { value: 0.0 },
+    u_noiseSpeed: { value: 0.0 },
     u_noiseFrequency: { value: 1.25 },
     u_elasticity: { value: 1.0 },
     // Keep the jewel tones present on the light dashboard instead of washing
@@ -118,7 +120,7 @@ float snoise(vec3 v) {
 
 /**
  * Bubble Vertex Shader:
- * - 3D Simplex noise ripple displacement
+ * - Deterministic low-frequency macro contour deformation without noise
  * - Jelly spring pull deformation with volume-conserving Poisson pinch
  * - Finite-difference normal recalculation for pristine smooth reflections
  */
@@ -139,11 +141,28 @@ varying float vNoise;
 ${simplexNoiseGLSL}
 
 vec3 calculateDisplacement(vec3 pos, vec3 norm, out float noiseOut) {
-  // 1. Natural surface breathing waves
-  vec3 noiseCoord = pos * u_noiseFrequency + vec3(0.0, 0.0, u_time * u_noiseSpeed);
-  float n = snoise(noiseCoord);
+  // 1. Use a few broad analytic lobes for the outer liquid silhouette. This
+  //    keeps the contour smooth and continuous without the high-frequency
+  //    sample-to-sample variation that made the old noise ripple look jagged.
+  float n = 0.0;
   noiseOut = n;
-  vec3 displaced = pos + norm * (n * u_noiseIntensity);
+  vec3 surfaceDirection = normalize(pos);
+  float macroLobeA = sin(
+    dot(surfaceDirection, normalize(vec3(0.82, 0.24, 0.53)) * 3.2)
+      + u_time * 0.22
+  );
+  float macroLobeB = sin(
+    dot(surfaceDirection, normalize(vec3(-0.28, 0.86, 0.42)) * 2.1)
+      - u_time * 0.17
+  );
+  float macroLobeC = sin(
+    dot(surfaceDirection, normalize(vec3(0.42, -0.48, 0.77)) * 1.55)
+      + u_time * 0.13
+  );
+  float macroDeformation = macroLobeA * 0.52
+    + macroLobeB * 0.30
+    + macroLobeC * 0.18;
+  vec3 displaced = pos + norm * (macroDeformation * 0.16);
 
   // 2. Physical mouse pull & jelly stretch
   float pullLen = length(u_pull);

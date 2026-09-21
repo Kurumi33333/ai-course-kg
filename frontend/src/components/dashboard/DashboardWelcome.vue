@@ -59,7 +59,7 @@ function handleCreateTask() {
     <!-- Foreground Content (Left Area, Open Canvas Style) -->
     <div class="dashboard-welcome-content relative z-10 max-w-xl py-3">
       <!-- Greeting line: 下午好，theo -->
-      <p class="dashboard-welcome-greeting flex items-center text-[14.5px] font-normal text-slate-600 tracking-tight">
+      <p class="dashboard-welcome-greeting flex items-center text-[14.5px] font-normal text-slate-700 tracking-tight">
         <span>{{ greeting }}，</span>
         <span class="font-bold text-slate-950 ml-0.5">{{ username }}</span>
       </p>
@@ -70,7 +70,7 @@ function handleCreateTask() {
       </h1>
 
       <!-- Subtitle Description -->
-      <p class="dashboard-welcome-desc mt-2.5 text-sm text-slate-500 font-normal leading-relaxed">
+      <p class="dashboard-welcome-desc mt-2.5 text-sm text-slate-600 font-normal leading-relaxed">
         管理课程资源，构建知识图谱，探索课程的知识结构。
       </p>
 
@@ -102,7 +102,8 @@ function handleCreateTask() {
 
 <style scoped>
 .dashboard-welcome-hero {
-  contain: layout;
+  /* contain: layout removed — it creates an implicit clip boundary that
+     truncates the bubble glow/orbit at the hero edges. */
 }
 
 /* Keep the decorative light separate from the interactive card material. */

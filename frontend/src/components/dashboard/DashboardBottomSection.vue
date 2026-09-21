@@ -137,7 +137,7 @@ function handleActivityClick(route: string) {
             <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate group-hover:text-blue-600 transition-colors">
               {{ item.title }}
             </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5 font-normal">
+            <p class="text-[11px] text-slate-500 mt-0.5 font-normal">
               {{ item.timeAgo }} · {{ item.category }}
             </p>
           </div>

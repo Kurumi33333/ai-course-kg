@@ -195,7 +195,7 @@ const displayNodes = computed(() => {
           待处理任务
         </h2>
         <RouterLink
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
+          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
           :to="`/courses/${props.courseId}/extraction`"
         >
           <span>查看全部</span>
@@ -221,7 +221,7 @@ const displayNodes = computed(() => {
               <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
                 抽取任务 #{{ task.id }}
               </h3>
-              <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                 {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系
               </p>
             </div>
@@ -245,7 +245,7 @@ const displayNodes = computed(() => {
           最近动态
         </h2>
         <RouterLink
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
+          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
           :to="`/courses/${props.courseId}/graph`"
         >
           <span>查看全部</span>
@@ -271,14 +271,14 @@ const displayNodes = computed(() => {
               <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
                 {{ item.title }}
               </h3>
-              <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                 {{ item.sub }}
               </p>
             </div>
           </div>
 
           <!-- Top-right slant arrow icon -->
-          <IconArrowUpRight class="size-3.5 text-slate-400 shrink-0 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" />
+          <IconArrowUpRight class="size-3.5 text-slate-500 dark:text-slate-400 shrink-0 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" />
         </RouterLink>
       </div>
     </DashboardGlassCard>

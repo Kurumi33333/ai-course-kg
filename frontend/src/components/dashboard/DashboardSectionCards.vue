@@ -127,7 +127,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
             </h3>
 
             <!-- Subtitle Description -->
-            <p class="mt-1 text-xs text-slate-400 dark:text-slate-300 font-normal leading-snug break-keep">
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-300 font-normal leading-snug break-keep">
               <span class="inline-block whitespace-nowrap">{{ step.line1 }}</span>
               <br>
               <span class="inline-block whitespace-nowrap">{{ step.line2 }}</span>

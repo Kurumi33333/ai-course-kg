@@ -13,8 +13,8 @@ describe('bubbleShader', () => {
 
     expect(uniforms.u_time.value).toBe(0)
     expect(uniforms.u_pull.value).toBeInstanceOf(THREE.Vector3)
-    expect(uniforms.u_noiseIntensity.value).toBeCloseTo(0.014)
-    expect(uniforms.u_noiseSpeed.value).toBeCloseTo(0.5)
+    expect(uniforms.u_noiseIntensity.value).toBeCloseTo(0.0)
+    expect(uniforms.u_noiseSpeed.value).toBeCloseTo(0.0)
     expect(uniforms.u_noiseFrequency.value).toBeCloseTo(1.25)
     expect(uniforms.u_elasticity.value).toBeCloseTo(1.0)
     expect(uniforms.u_opacity.value).toBeGreaterThan(0.8)
@@ -33,6 +33,9 @@ describe('bubbleShader', () => {
     expect(bubbleVertexShader).toContain('snoise')
     expect(bubbleVertexShader).toContain('u_pull')
     expect(bubbleVertexShader).toContain('calculateDisplacement')
+    expect(bubbleVertexShader).toContain('float n = 0.0')
+    expect(bubbleVertexShader).toContain('float macroDeformation =')
+    expect(bubbleVertexShader).not.toContain('noiseCoord')
     expect(bubbleVertexShader).toContain('vNormal')
     expect(bubbleVertexShader).toContain('vViewPosition')
     expect(bubbleVertexShader).toContain('vNoise')
@@ -41,6 +44,9 @@ describe('bubbleShader', () => {
   it('contains Fresnel, thin-film iridescence, and specular lighting in fragment shader', () => {
     // Fresnel formula check
     expect(bubbleFragmentShader).toContain('pow(1.0 - NdotV, 2.5)')
+    expect(bubbleFragmentShader).not.toContain('edgeMotion')
+    expect(bubbleFragmentShader).not.toContain('organicSilhouette')
+    expect(bubbleFragmentShader).not.toContain('edgePresence')
     // Iridescence
     expect(bubbleFragmentShader).toContain('spectralPalette')
     // Warm peach diffuse

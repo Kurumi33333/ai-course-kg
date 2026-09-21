@@ -67,7 +67,7 @@ export const dashboardHomeDesign = {
   heroTitleSize: 50,
   heroTitleTopMargin: 25,
   heroTitleLineHeight: 1.08,
-  heroBubbleScale: 1.25,
+  heroBubbleScale: 0.94,
   heroBubbleMobileOpacity: 0.18,
   heroBubbleSloganShift: 40,
   heroBubbleSloganScale: 1.18,
