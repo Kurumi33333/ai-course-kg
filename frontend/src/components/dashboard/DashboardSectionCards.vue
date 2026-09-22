@@ -34,6 +34,18 @@ const emit = defineEmits<{
 
 const router = useRouter()
 
+const activeStepId = computed(() => {
+  const resourceCount = Number(props.items[0]?.value || 0)
+  const nodeCount = Number(props.items[1]?.value || 0)
+  const pendingCount = Number(props.items[3]?.value || 0)
+  const nextActionLabel = props.nextAction?.label || ''
+
+  if (resourceCount === 0 || nextActionLabel.includes('资源')) return 1
+  if (nodeCount === 0 || props.nextAction?.kind === 'task' || nextActionLabel.includes('抽取')) return 2
+  if (pendingCount > 0 || nextActionLabel.includes('审核')) return 3
+  return 3
+})
+
 const steps = computed(() => [
   {
     id: 1,
@@ -68,7 +80,10 @@ const steps = computed(() => [
     iconColor: 'text-orange-500 dark:text-orange-400',
     route: props.course ? `/courses/${props.course.id}/review` : '/courses',
   },
-])
+].map((step) => ({
+  ...step,
+  state: step.id < activeStepId.value ? 'complete' : step.id === activeStepId.value ? 'active' : 'upcoming',
+})))
 
 function handleStepClick(step: (typeof steps.value)[0]) {
   if (step.id === 2 && props.nextAction?.kind === 'task') {
@@ -81,7 +96,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 
 <template>
   <section
-    class="dashboard-home-build mt-6 w-full"
+    class="dashboard-home-build relative z-10 mt-4 w-full"
     aria-labelledby="dashboard-home-build-title"
   >
     <!-- Section Title: 从课程资料开始，构建知识图谱 -->
@@ -92,56 +107,53 @@ function handleStepClick(step: (typeof steps.value)[0]) {
       从课程资料开始，构建知识图谱
     </h2>
 
-    <!-- 3-Step Horizontal Cards Flow: strictly equal 1fr widths in CSS grid with generous breathing room -->
-    <div class="dashboard-home-build-steps-grid mt-4.5 grid grid-cols-1 items-center gap-3 sm:gap-3.5 w-full">
+    <!-- 3-step strip: only the current action owns a surface; the other steps stay open. -->
+    <div class="dashboard-home-build-steps-grid grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:gap-2 w-full mt-3">
       <template
         v-for="(step, index) in steps"
         :key="step.id"
       >
-        <!-- Step Card (Strictly locked to h-[148px] with circular icon) -->
         <DashboardGlassCard
           role="button"
           tabindex="0"
-          class="step-card group h-[148px] w-full p-5 hover:-translate-y-0.5 active:translate-y-0 transition-transform duration-200 cursor-pointer select-none"
-          :data-dashboard-glass-tone="step.tone"
-          content-class="h-full flex flex-col justify-between"
+          :aria-current="step.state === 'active' ? 'step' : undefined"
+          :data-state="step.state"
+          class="stepper-step group relative flex items-center gap-3 p-3 cursor-pointer select-none hover:-translate-y-0.5 transition-all"
+          :class="`stepper-step--${step.state}`"
+          content-class="flex items-center gap-3 min-w-0"
           @click="handleStepClick(step)"
           @keydown.enter="handleStepClick(step)"
           @keydown.space.prevent="handleStepClick(step)"
         >
-          <div>
-            <!-- Circular Pastel Icon Container matching reference design -->
-            <div
-              class="size-9 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105 shadow-xs"
-              :class="[step.iconBg, step.iconColor]"
-            >
-              <component
-                :is="step.icon"
-                class="size-4.5 stroke-[1.8]"
-              />
-            </div>
+          <!-- Icon -->
+          <div
+            class="stepper-step__icon size-9 shrink-0 flex items-center justify-center shadow-xs"
+            :class="[step.iconBg, step.iconColor]"
+          >
+            <component
+              :is="step.icon"
+              class="size-4 stroke-[1.8]"
+            />
+          </div>
 
-            <!-- Title -->
-            <h3 class="mt-2.5 text-[14.5px] font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors">
+          <!-- Text Content -->
+          <div class="flex flex-col min-w-0 pr-2">
+            <span class="text-[13px] font-bold text-slate-800 dark:text-slate-100 tracking-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {{ step.title }}
-            </h3>
-
-            <!-- Subtitle Description -->
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-300 font-normal leading-snug break-keep">
-              <span class="inline-block whitespace-nowrap">{{ step.line1 }}</span>
-              <br>
-              <span class="inline-block whitespace-nowrap">{{ step.line2 }}</span>
-            </p>
+            </span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              {{ step.line1 }} · {{ step.line2 }}
+            </span>
           </div>
         </DashboardGlassCard>
 
-        <!-- Flow Connector Arrow (centered between cards, hidden on mobile stack) -->
+        <!-- Flow Connector Arrow -->
         <div
           v-if="index < steps.length - 1"
-          class="connector-arrow hidden sm:flex items-center justify-center text-blue-300/80 px-1 shrink-0 select-none"
+          class="connector-arrow hidden sm:flex items-center justify-center px-0.5 shrink-0 select-none text-slate-300 dark:text-slate-600"
           aria-hidden="true"
         >
-          <IconChevronRight class="size-4 stroke-[2.2]" />
+          <IconChevronRight class="size-4 stroke-[2]" />
         </div>
       </template>
     </div>
@@ -149,10 +161,24 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 </template>
 
 <style scoped>
-.step-card {
+.stepper-step {
   outline: none;
 }
-.step-card:focus-visible {
+.stepper-step__icon {
+  border: 1px solid var(--dashboard-home-step-icon-border);
+  border-radius: var(--dashboard-home-step-icon-radius);
+}
+.stepper-step--active .stepper-step__icon {
+  border-color: var(--dashboard-home-step-active-border);
+  box-shadow: 0 0 0 3px var(--dashboard-home-step-active-surface), 0 8px 16px var(--dashboard-home-step-active-shadow);
+}
+.stepper-step--complete .stepper-step__icon {
+  border-color: var(--dashboard-home-step-complete-border);
+}
+.stepper-step--upcoming .stepper-step__icon {
+  border-color: var(--dashboard-home-step-upcoming-border);
+}
+.stepper-step:focus-visible {
   box-shadow: var(--dashboard-glass-focus-ring);
 }
 </style>

@@ -117,7 +117,7 @@ function taskAction(task: ExtractionTask) {
 // Display tasks formatted for the sidebar view, with fallbacks matching reference demo
 const displayTasks = computed(() => {
   if (props.tasks.length > 0) {
-    return props.tasks.slice(0, 2)
+    return props.tasks
   }
   return [
     {
@@ -145,57 +145,26 @@ const displayTasks = computed(() => {
   ]
 })
 
-// Display dynamic node records exactly matching reference demo
-const displayNodes = computed(() => {
-  if (props.nodes.length > 0) {
-    return props.nodes.slice(0, 3).map((n) => ({
-      id: `node-${n.id}`,
-      title: n.label,
-      sub: n.chapter || '第一章',
-      link: `/nodes/${n.node_id}`,
-    }))
-  }
-  return [
-    {
-      id: 'demo-node-1',
-      title: '人工智能',
-      sub: '第一章',
-      link: props.courseId ? `/courses/${props.courseId}/graph` : '/courses',
-    },
-    {
-      id: 'demo-node-2',
-      title: '机器学习',
-      sub: '第二章',
-      link: props.courseId ? `/courses/${props.courseId}/graph` : '/courses',
-    },
-    {
-      id: 'demo-node-3',
-      title: '抽取任务 #2',
-      sub: '待审核',
-      link: props.courseId ? `/courses/${props.courseId}/extraction` : '/courses',
-    },
-  ]
-})
 </script>
 
 <template>
   <!-- Sidebar Variant: Clean light mode cards matching reference image -->
   <section
     v-if="props.variant === 'sidebar'"
-    class="dashboard-rail-activity flex flex-col gap-3.5 mt-0 w-full"
-    aria-label="课程待办与最近动态"
+    class="dashboard-rail-activity flex flex-col gap-3 mt-0 w-full"
+    aria-label="课程待办"
   >
-    <!-- Card 1: Pending Tasks (待处理任务) - Locked h-[184px] matching Overview Card -->
+    <!-- Card 1: Pending Tasks (待处理任务) -->
     <DashboardGlassCard
-      class="task-board-card h-[184px] shrink-0 p-5 select-none"
-      content-class="h-full flex flex-col justify-between"
+      class="task-board-card shrink-0 p-4 select-none"
+      content-class="flex flex-col min-h-0"
     >
-      <header class="flex items-center justify-between gap-2">
-        <h2 class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+      <header class="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.04] dark:border-white/[0.06]">
+        <h2 class="text-[14px] font-bold text-slate-800 dark:text-slate-100 tracking-tight">
           待处理任务
         </h2>
         <RouterLink
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
+          class="group inline-flex items-center gap-0.5 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
           :to="`/courses/${props.courseId}/extraction`"
         >
           <span>查看全部</span>
@@ -203,82 +172,33 @@ const displayNodes = computed(() => {
         </RouterLink>
       </header>
 
-      <!-- Task List: Clean Minimalist Rows matching reference inside 184px card -->
-      <div class="space-y-2 flex-1 flex flex-col justify-center my-auto">
+      <!-- Task List -->
+      <div
+        class="task-board-list space-y-1.5 mt-2.5 min-h-0 overflow-y-auto pr-1"
+        aria-label="待处理任务列表"
+      >
         <RouterLink
           v-for="task in displayTasks"
           :key="task.id"
-          class="task-row group flex items-center justify-between gap-2 py-0.5 hover:opacity-85 transition-opacity"
+          class="task-row group flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
           :to="taskAction(task)"
         >
           <div class="flex items-center gap-2.5 min-w-0">
-            <!-- Icon -->
-            <div class="size-8 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-              <IconFileText class="size-4 stroke-[1.8]" />
+            <div class="size-7 rounded-lg bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <IconFileText class="size-3.5 stroke-[1.8]" />
             </div>
-            <!-- Text -->
             <div class="min-w-0">
               <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
                 抽取任务 #{{ task.id }}
               </h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 个关系
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {{ task.candidate_node_count }} 知识点 · {{ task.candidate_relation_count }} 关系
               </p>
             </div>
           </div>
-
-          <!-- Soft Yellow Pill Badge: 待审核 -->
-          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF3C7] text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
+          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#FEF3C7] text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
             {{ taskStatus(task) }}
           </span>
-        </RouterLink>
-      </div>
-    </DashboardGlassCard>
-
-    <!-- Card 2: Recent Updates (最近动态) - Locked h-[256px] matching reference proportion -->
-    <DashboardGlassCard
-      class="activity-board-card h-[256px] shrink-0 p-5 select-none"
-      content-class="h-full flex flex-col justify-between"
-    >
-      <header class="flex items-center justify-between gap-2">
-        <h2 class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight">
-          最近动态
-        </h2>
-        <RouterLink
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
-          :to="`/courses/${props.courseId}/graph`"
-        >
-          <span>查看全部</span>
-          <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
-        </RouterLink>
-      </header>
-
-      <!-- Dynamic Node Updates List: Clean Minimalist Rows matching reference inside 256px card -->
-      <div class="space-y-2 flex-1 flex flex-col justify-center my-auto">
-        <RouterLink
-          v-for="item in displayNodes"
-          :key="item.id"
-          class="activity-item group flex items-center justify-between gap-2.5 py-0.5 hover:opacity-85 transition-opacity"
-          :to="item.link"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <!-- Icon -->
-            <div class="size-8 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-              <IconFileText class="size-4 stroke-[1.8]" />
-            </div>
-            <!-- Text -->
-            <div class="min-w-0">
-              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
-                {{ item.title }}
-              </h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                {{ item.sub }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Top-right slant arrow icon -->
-          <IconArrowUpRight class="size-3.5 text-slate-500 dark:text-slate-400 shrink-0 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors" />
         </RouterLink>
       </div>
     </DashboardGlassCard>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { IconFileText } from '@tabler/icons-vue'
+import { RouterLink } from 'vue-router'
+import { IconChevronRight, IconFileText } from '@tabler/icons-vue'
 import type { Course, ExtractionTask, GraphNode } from '../../types'
 
 const props = withDefaults(defineProps<{
@@ -14,172 +14,135 @@ const props = withDefaults(defineProps<{
   tasks: () => [],
 })
 
-const router = useRouter()
-
 interface ActivityItem {
   id: string | number
   title: string
-  timeAgo: string
-  category: string
+  meta: string
   route: string
+  tone: 'blue' | 'amber' | 'purple'
 }
 
-// Format dynamic activities with exact match to reference
+function taskState(task: ExtractionTask) {
+  if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
+  if (task.status === 'running') return '抽取中'
+  if (task.status === 'pending') return '排队中'
+  if (task.status === 'failed') return '失败'
+  return '已完成'
+}
+
 const recentActivities = computed<ActivityItem[]>(() => {
-  const items: ActivityItem[] = []
   const courseId = props.course?.id
+  const nodeItems = props.nodes.slice(0, 3).map((node, index) => ({
+    id: `node-${node.id}`,
+    title: `${node.label} ${node.chapter || ''}`.trim(),
+    meta: index === 0 ? '最近确认 · 知识点' : '课程知识点',
+    route: `/nodes/${node.node_id}`,
+    tone: 'blue' as const,
+  }))
 
-  // 1. Check recent nodes
-  if (props.nodes && props.nodes.length > 0) {
-    const node = props.nodes[0]
-    items.push({
-      id: `node-${node.id}`,
-      title: `${node.label} ${node.chapter || '第一章'}`,
-      timeAgo: '2 小时前',
-      category: '课程资源',
-      route: `/nodes/${node.node_id}`,
-    })
-  }
+  const taskItems = props.tasks.slice(0, 2).map((task) => ({
+    id: `task-${task.id}`,
+    title: `抽取任务 #${task.id}`,
+    meta: `${task.candidate_node_count} 个知识点 · ${task.candidate_relation_count} 个关系 · ${taskState(task)}`,
+    route: courseId ? `/courses/${courseId}/extraction` : '/courses',
+    tone: 'amber' as const,
+  }))
 
-  // 2. Check recent tasks
-  if (props.tasks && props.tasks.length > 0) {
-    const task = props.tasks[0]
-    items.push({
-      id: `task-${task.id}`,
-      title: `机器学习 第二章`,
-      timeAgo: '5 小时前',
-      category: '抽取任务',
-      route: courseId ? `/courses/${courseId}/extraction` : '/courses',
-    })
-  }
+  const courseItem = props.course ? {
+    id: `course-${props.course.id}`,
+    title: '数据结构 课程更新',
+    meta: '课程更新 · 知识图谱',
+    route: courseId ? `/courses/${courseId}/graph` : '/courses',
+    tone: 'purple' as const,
+  } : null
 
-  // 3. Check course updates
-  if (props.course) {
-    items.push({
-      id: `course-${props.course.id}`,
-      title: `数据结构 课程更新`,
-      timeAgo: '1 天前',
-      category: '知识图谱',
-      route: courseId ? `/courses/${courseId}/graph` : '/courses',
-    })
-  }
-
-  // Fallbacks strictly matching reference design
-  if (items.length < 1) {
-    items.push({
+  const fallbackItems: ActivityItem[] = [
+    {
       id: 'demo-1',
       title: '人工智能 第一章',
-      timeAgo: '2 小时前',
-      category: '课程资源',
+      meta: '课程资源 · 最近更新',
       route: courseId ? `/courses/${courseId}/resources` : '/courses',
-    })
-  }
-  if (items.length < 2) {
-    items.push({
+      tone: 'blue',
+    },
+    {
       id: 'demo-2',
-      title: '机器学习 第二章',
-      timeAgo: '5 小时前',
-      category: '抽取任务',
+      title: '抽取任务 #1',
+      meta: '抽取任务 · 待审核',
       route: courseId ? `/courses/${courseId}/extraction` : '/courses',
-    })
-  }
-  if (items.length < 3) {
-    items.push({
+      tone: 'amber',
+    },
+    {
       id: 'demo-3',
       title: '数据结构 课程更新',
-      timeAgo: '1 天前',
-      category: '知识图谱',
+      meta: '知识图谱 · 课程更新',
       route: courseId ? `/courses/${courseId}/graph` : '/courses',
-    })
-  }
+      tone: 'purple',
+    },
+  ]
 
-  return items.slice(0, 3)
+  const items = [...nodeItems, ...taskItems, ...(courseItem ? [courseItem] : [])]
+  return items.length > 0 ? items.slice(0, 4) : fallbackItems
 })
 
-function handleActivityClick(route: string) {
-  void router.push(route)
-}
+const recentActivityLastRowStart = computed(() => {
+  const count = recentActivities.value.length
+  return Math.max(count - (count % 2 === 0 ? 2 : 1), 0)
+})
 </script>
 
 <template>
-  <div class="dashboard-bottom-section mt-6 grid grid-cols-1 md:grid-cols-2 gap-4.5 items-stretch w-full">
-    <!-- Left Column: Recent Activities (最近活动) -->
+  <div class="dashboard-bottom-section relative z-10 mt-3.5 w-full select-none">
+    <!-- One open activity stream replaces the duplicated bottom and rail lists. -->
     <section
-      class="recent-activity-card flex min-h-[220px] flex-col px-2 py-3 select-none"
+      class="dashboard-activity-feed min-w-0"
       aria-labelledby="recent-activity-title"
     >
-      <h2
-        id="recent-activity-title"
-        class="text-[15px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-2.5"
-      >
-        最近活动
-      </h2>
-
-      <!-- Activity Items as Clean Minimalist Rows matching reference -->
-      <div class="space-y-1.5 flex-1 flex flex-col justify-center my-auto">
-        <div
-          v-for="item in recentActivities"
-          :key="item.id"
-          role="button"
-          tabindex="0"
-          class="activity-row group flex items-center gap-3 py-1 cursor-pointer select-none rounded-2xl px-2 hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors"
-          @click="handleActivityClick(item.route)"
-          @keydown.enter="handleActivityClick(item.route)"
-          @keydown.space.prevent="handleActivityClick(item.route)"
+      <header class="dashboard-activity-feed__header flex items-center justify-between gap-3">
+        <div>
+          <h2
+            id="recent-activity-title"
+            class="text-[13px] font-bold text-slate-800 dark:text-slate-100 tracking-tight"
+          >
+            最近动态
+          </h2>
+          <p class="mt-1 text-[10.5px] text-slate-400">
+            课程资源、抽取任务与知识点
+          </p>
+        </div>
+        <RouterLink
+          v-if="course?.id"
+          class="inline-flex items-center gap-0.5 text-[11px] text-slate-400 hover:text-blue-600 transition-colors"
+          :to="`/courses/${course.id}/graph`"
         >
-          <!-- Rounded Squircle File Icon -->
-          <div class="size-9 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-            <IconFileText class="size-4.5 stroke-[1.8]" />
-          </div>
+          查看全部
+          <IconChevronRight class="size-3.5 stroke-[2]" />
+        </RouterLink>
+      </header>
 
-          <!-- Title and Time/Category Meta -->
+      <div class="dashboard-activity-feed__list grid grid-cols-1 sm:grid-cols-2 gap-x-5 mt-3">
+        <RouterLink
+          v-for="(item, index) in recentActivities"
+          :key="item.id"
+          :to="item.route"
+          :data-last-row="index >= recentActivityLastRowStart ? 'true' : undefined"
+          class="activity-row group flex min-w-0 items-center gap-2.5 border-b border-black/[0.06] py-2.5 first:pt-0 last:border-b-0 dark:border-white/[0.08]"
+        >
+          <div
+            class="activity-row__icon size-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+            :data-tone="item.tone"
+          >
+            <IconFileText class="size-3.5 stroke-[1.8]" />
+          </div>
           <div class="min-w-0 flex-1">
-            <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate group-hover:text-blue-600 transition-colors">
+            <h3 class="text-xs font-semibold text-slate-800 dark:text-slate-200 tracking-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {{ item.title }}
             </h3>
-            <p class="text-[11px] text-slate-500 mt-0.5 font-normal">
-              {{ item.timeAgo }} · {{ item.category }}
+            <p class="text-[10.5px] text-slate-400 truncate">
+              {{ item.meta }}
             </p>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right Column: Knowledge Philosophy Quote (知识名言) -->
-    <section
-      class="quote-card relative flex min-h-[220px] flex-col justify-between px-2 py-3 select-none"
-      aria-label="知识哲学寄语"
-    >
-      <!-- Big Elegant Quotation Mark -->
-      <div
-        class="quote-mark text-3xl font-serif text-slate-300 dark:text-slate-600 select-none font-bold leading-none"
-        aria-hidden="true"
-      >
-        “
-      </div>
-
-      <!-- Quote Body Text -->
-      <div class="quote-content mt-1.5">
-        <p class="text-[14px] font-medium text-slate-700 dark:text-slate-200 leading-relaxed tracking-wide">
-          知识不是信息的堆积，
-          <br>
-          而是理解世界的方式。
-        </p>
-      </div>
-
-      <!-- Distinct Dash Row matching reference image (——) -->
-      <div
-        class="quote-dash text-slate-300 dark:text-slate-600 text-xs font-normal tracking-widest my-1.5 select-none"
-        aria-hidden="true"
-      >
-        ——
-      </div>
-
-      <!-- Slogan Footer -->
-      <div class="quote-footer">
-        <p class="text-[11px] text-slate-400 dark:text-slate-400 tracking-[0.25em] font-normal">
-          构建 · 连接 · 启发
-        </p>
+          <IconChevronRight class="size-3.5 text-slate-300 dark:text-slate-600 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors" />
+        </RouterLink>
       </div>
     </section>
   </div>
@@ -192,4 +155,26 @@ function handleActivityClick(route: string) {
 .activity-row:focus-visible {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
 }
+
+@media (min-width: 640px) {
+  .dashboard-activity-feed__list .activity-row[data-last-row='true'] {
+    border-bottom: 0;
+  }
+}
+
+.activity-row__icon[data-tone='blue'] {
+  color: rgb(37 99 235);
+  background: rgb(59 130 246 / 10%);
+}
+
+.activity-row__icon[data-tone='amber'] {
+  color: rgb(217 119 6);
+  background: rgb(245 158 11 / 12%);
+}
+
+.activity-row__icon[data-tone='purple'] {
+  color: rgb(147 51 234);
+  background: rgb(168 85 247 / 10%);
+}
+
 </style>

@@ -16,6 +16,7 @@ import {
   IconUsers,
 } from '@tabler/icons-vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { vSmoothCorner } from '@/directives/smoothCorner'
 import CourseCover from '../course/CourseCover.vue'
 import {
   DropdownMenu,
@@ -135,14 +136,14 @@ function selectCourse(courseId: number) {
       <!-- Brand Header with Collapse Button -->
       <div class="dashboard-brand flex items-center justify-between gap-2 px-1 py-0.5">
         <div class="flex items-center gap-2.5 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-          <IconTopologyStar3 class="size-5 shrink-0 text-blue-600 dark:text-blue-400 stroke-[2]" />
+          <IconTopologyStar3 class="size-5 shrink-0 text-(--dashboard-shell-accent) stroke-[2]" />
           <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-            <span class="truncate text-[13.5px] font-bold tracking-tight text-slate-900 dark:text-slate-100">知识图谱系统</span>
-            <span class="truncate text-[11px] text-slate-400 dark:text-slate-500 font-normal mt-0.5">知识建设工作台</span>
+            <span class="truncate text-[13.5px] font-bold tracking-tight text-foreground">知识图谱系统</span>
+            <span class="truncate text-[11px] text-muted-foreground font-normal mt-0.5">知识建设工作台</span>
           </div>
         </div>
         <SidebarTrigger
-          class="sidebar-collapse-btn size-7 shrink-0 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 rounded-md transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
+          class="sidebar-collapse-btn size-7 shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded-(--kg-apple-radius-compact) transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
           title="收起/展开侧边栏"
         />
       </div>
@@ -157,7 +158,10 @@ function selectCourse(courseId: number) {
                   size="default"
                   class="dashboard-course-switcher-trigger cursor-pointer"
                 >
-                  <div class="dashboard-course-cover shrink-0">
+                  <div
+                    v-smooth-corner
+                    class="dashboard-course-cover dashboard-course-cover--brand shrink-0"
+                  >
                     <CourseCover
                       v-if="props.currentCourse"
                       :course="props.currentCourse"
@@ -176,7 +180,7 @@ function selectCourse(courseId: number) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-xl border border-border bg-popover p-1 shadow-md"
+                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover p-1 shadow-md"
                 align="start"
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
@@ -187,25 +191,25 @@ function selectCourse(courseId: number) {
                 <DropdownMenuItem
                   v-for="course in props.courses"
                   :key="course.id"
-                  class="gap-2 rounded-md px-2 py-1.5 cursor-pointer text-xs transition-colors"
+                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs transition-colors"
                   :class="course.id === props.currentCourse?.id ? 'bg-muted font-medium' : ''"
                   @select="selectCourse(course.id)"
                 >
-                  <div class="flex size-5.5 items-center justify-center rounded border border-border/80 bg-background text-muted-foreground shrink-0">
+                  <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
                     <IconFolder class="size-3" />
                   </div>
                   <div class="min-w-0 flex-1 truncate">
                     <span class="font-medium text-foreground">{{ course.name }}</span>
                   </div>
-                  <span class="text-2xs text-muted-foreground font-mono border border-border/60 bg-muted px-1.5 py-0.2 rounded">{{ course.code || '课程' }}</span>
+                  <span class="text-2xs text-muted-foreground font-mono border border-border/60 bg-muted px-1.5 py-0.2 rounded-(--kg-apple-radius-compact)">{{ course.code || '课程' }}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator class="my-1" />
                 <DropdownMenuItem
                   as-child
-                  class="gap-2 rounded-md px-2 py-1.5 cursor-pointer text-xs"
+                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
                 >
                   <RouterLink to="/courses">
-                    <div class="flex size-5.5 items-center justify-center rounded border border-border/80 bg-background text-muted-foreground shrink-0">
+                    <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
                       <IconListDetails class="size-3" />
                     </div>
                     <span class="font-medium text-foreground">进入课程管理中心</span>
@@ -223,7 +227,10 @@ function selectCourse(courseId: number) {
       <SidebarGroup
         v-for="section in navSections"
         :key="section.id"
-        class="dashboard-sidebar-group p-0"
+        :class="[
+          'dashboard-sidebar-group p-0',
+          section.label ? 'dashboard-sidebar-labeled-group' : 'dashboard-sidebar-primary-group',
+        ]"
       >
         <SidebarGroupLabel
           v-if="section.label"
@@ -239,15 +246,23 @@ function selectCourse(courseId: number) {
             >
               <SidebarMenuButton
                 as-child
-                class="dashboard-nav-item h-[34px] rounded-lg px-2.5 text-[13px] font-medium transition-colors cursor-pointer"
+                class="dashboard-nav-item h-[34px] rounded-(--kg-apple-radius-control) px-2.5 text-[13px] font-medium transition-colors cursor-pointer"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
               >
-                <RouterLink :to="item.to" class="flex items-center gap-2.5 w-full">
-                  <component
-                    :is="item.icon"
-                    class="size-4 shrink-0 transition-colors"
-                  />
+                <RouterLink
+                  :to="item.to"
+                  class="flex items-center gap-2.5 w-full"
+                >
+                  <span
+                    class="dashboard-nav-icon-shell shrink-0"
+                    aria-hidden="true"
+                  >
+                    <component
+                      :is="item.icon"
+                      class="dashboard-nav-icon size-4 shrink-0 transition-colors"
+                    />
+                  </span>
                   <span class="group-data-[collapsible=icon]:hidden truncate">{{ item.title }}</span>
                 </RouterLink>
               </SidebarMenuButton>
@@ -279,7 +294,7 @@ function selectCourse(courseId: number) {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-xl border border-border bg-popover shadow-md"
+              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover shadow-md"
               :side="isMobile ? 'bottom' : 'right'"
               :side-offset="4"
               align="end"

@@ -4,6 +4,7 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $backendDir = Join-Path $projectRoot "backend"
 $frontendDir = Join-Path $projectRoot "frontend"
 $python = Join-Path $projectRoot ".venv\Scripts\python.exe"
+$accountSetup = Join-Path $PSScriptRoot "setup-local-accounts.ps1"
 $shell = if ($PSVersionTable.PSEdition -eq "Core") {
     Join-Path $PSHOME "pwsh.exe"
 } else {
@@ -16,6 +17,11 @@ if (-not (Test-Path -LiteralPath $python)) {
 
 if (-not (Test-Path -LiteralPath $frontendDir)) {
     throw "Frontend directory not found: $frontendDir"
+}
+
+& $accountSetup
+if ($LASTEXITCODE -ne 0) {
+    throw "Local account initialization failed with exit code $LASTEXITCODE"
 }
 
 function Get-FrontendCommand {

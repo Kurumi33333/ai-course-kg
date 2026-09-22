@@ -38,7 +38,7 @@ function handleCreateTask() {
 
 <template>
   <header
-    class="dashboard-welcome-hero relative w-full min-h-[265px] flex items-start justify-between select-none pt-1 pb-5"
+    class="dashboard-welcome-hero relative w-full min-h-[175px] flex items-start justify-between select-none pt-0 pb-2"
   >
     <!-- Single decorative 3D bubble scene; cards use their own material tier. -->
     <div
@@ -65,7 +65,7 @@ function handleCreateTask() {
       </p>
 
       <!-- Main Title: 欢迎回到知识构建工作台 -->
-      <h1 class="dashboard-welcome-title mt-2 text-[32px] sm:text-[36px] xl:text-[38px] font-black text-slate-950 tracking-tight leading-[1.18]">
+      <h1 class="dashboard-welcome-title mt-2 text-[28px] sm:text-[30px] xl:text-[32px] font-black text-slate-950 tracking-tight leading-[1.18]">
         欢迎回到知识构建工作台
       </h1>
 
@@ -75,7 +75,7 @@ function handleCreateTask() {
       </p>
 
       <!-- Action Buttons Row (Horizontal Pill Capsules) -->
-      <div class="dashboard-welcome-actions mt-6 flex flex-wrap items-center gap-4">
+      <div class="dashboard-welcome-actions mt-4 flex flex-wrap items-center gap-3.5">
         <!-- Primary Pill Button: Upload Resource -->
         <button
           type="button"

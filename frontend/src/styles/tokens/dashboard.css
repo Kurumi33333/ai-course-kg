@@ -31,6 +31,8 @@
   --dashboard-home-ambient-blue: rgb(93 173 255 / 11%);
   --dashboard-home-ambient-cyan: rgb(77 218 218 / 10%);
   --dashboard-home-ambient-peach: rgb(255 184 128 / 12%);
+  --dashboard-home-light-canvas: radial-gradient(ellipse at 72% 12%, rgb(254 215 170 / 12%), transparent 36rem), radial-gradient(ellipse at 18% 85%, rgb(199 210 254 / 9%), transparent 30rem), linear-gradient(168deg, #f4f1ea 0%, #f0ece5 40%, #eceff2 100%);
+  --dashboard-home-light-sidebar-canvas: linear-gradient(rgb(255 255 255 / 12%), rgb(255 255 255 / 12%)), var(--dashboard-home-light-canvas);
   --dashboard-home-sidebar: #e8eef6;
   --dashboard-home-header: #f2f6fb;
   --dashboard-home-foreground: #14243a;
@@ -51,6 +53,7 @@
   --dashboard-home-page-inset-end: 24px;
   --dashboard-home-column-gap: 32px;
   --dashboard-home-rail-width: 400px;
+  --dashboard-home-rail-offset: 40px;
   /* Responsive dashboard density tiers. These values intentionally adapt the
      measured desktop composition instead of scaling the whole page. */
   --dashboard-home-compact-sidebar-width: 192px;
@@ -91,9 +94,9 @@
   --dashboard-home-section-gap: 28px;
   --dashboard-home-overview-min-height: clamp(224px, 26vh, 292px);
   --dashboard-home-hero-height: 335px;
-  --dashboard-home-overview-height: 281px;
-  --dashboard-home-task-card-height: 224px;
-  --dashboard-home-activity-card-height: 291px;
+  --dashboard-home-overview-height: auto;
+  --dashboard-home-task-card-height: auto;
+  --dashboard-home-activity-card-height: auto;
   --dashboard-home-workflow-card-height: 200px;
   --dashboard-home-hero-title-size: 50px;
   --dashboard-home-hero-title-top-margin: 25px;
@@ -125,5 +128,58 @@
   --dashboard-home-step-upcoming-border: rgb(82 101 124 / 24%);
   --dashboard-home-step-upcoming-icon: #8a9bb0;
   --dashboard-home-step-upcoming-text: #71839a;
-}
+  --dashboard-home-step-icon-radius: var(--kg-apple-radius-control);
+  --dashboard-home-step-icon-border: rgb(82 101 124 / 14%);
+  --dashboard-home-task-card-max-height: clamp(220px, 34vh, 320px);
+  --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
+  --dashboard-home-quote-min-height: 220px;
+  --dashboard-home-quote-padding-block: 24px;
+  --dashboard-home-quote-padding-inline: 24px;
+  --dashboard-home-quote-copy-size: 20px;
+  --dashboard-home-quote-copy-leading: 1.5;
+  --dashboard-home-quote-meta-size: 11px;
+  --dashboard-home-quote-font-family: "Tiempos Text", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  --dashboard-home-quote-rule-gap: 20px;
+  --dashboard-home-quote-divider: rgb(82 101 124 / 18%);
 
+  /* Shared shell vocabulary: the sidebar stays quiet, but speaks the same
+     surface, color, and state language as the dashboard home. */
+  --dashboard-shell-surface: var(--dashboard-home-sidebar);
+  --dashboard-shell-surface-raised: var(--dashboard-home-surface);
+  --dashboard-shell-surface-soft: var(--dashboard-home-surface-soft);
+  --dashboard-shell-border: var(--dashboard-home-border-soft);
+  --dashboard-shell-foreground: var(--dashboard-home-foreground);
+  --dashboard-shell-muted: var(--dashboard-home-muted);
+  --dashboard-shell-faint: var(--dashboard-home-faint);
+  --dashboard-shell-accent: var(--dashboard-home-accent);
+  --dashboard-shell-active-surface: var(--dashboard-home-step-active-surface);
+  --dashboard-shell-active-border: var(--dashboard-home-step-active-border);
+  --dashboard-shell-active-foreground: var(--dashboard-home-step-active-text);
+  --dashboard-shell-active-icon-surface: var(--dashboard-home-surface-soft);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-home-accent);
+  --dashboard-shell-nav-icon: var(--dashboard-shell-muted);
+  --dashboard-shell-radius: var(--kg-apple-radius-control);
+  --dashboard-shell-card-radius: var(--kg-apple-radius-surface);
+  --dashboard-shell-brand-wash: transparent;
+  --dashboard-shell-avatar-ring: linear-gradient(135deg, var(--dashboard-home-accent), var(--dashboard-home-warning));
+  --dashboard-shell-course-wash: none;
+
+  /* Light dashboard shell: cream warmth with a restrained bubble-gold echo. */
+  --dashboard-shell-cream-surface: #fbf6eb;
+  --dashboard-shell-cream-surface-raised: rgb(255 253 247 / 90%);
+  --dashboard-shell-cream-surface-soft: rgb(222 178 94 / 15%);
+  --dashboard-shell-cream-border: rgb(125 109 95 / 16%);
+  --dashboard-shell-cream-foreground: #263244;
+  --dashboard-shell-cream-muted: #6d675e;
+  --dashboard-shell-cream-faint: #776d60;
+  --dashboard-shell-cream-accent: #6f4fc4;
+  --dashboard-shell-cream-active-surface: rgb(128 96 213 / 13%);
+  --dashboard-shell-cream-active-border: rgb(105 70 185 / 30%);
+  --dashboard-shell-cream-active-foreground: #5a3b9e;
+  --dashboard-shell-cream-active-icon-surface: rgb(139 105 222 / 15%);
+  --dashboard-shell-cream-active-icon-foreground: #5f40aa;
+  --dashboard-shell-cream-nav-icon: #91877a;
+  --dashboard-shell-cream-brand-wash: linear-gradient(135deg, rgb(141 108 225 / 10%), rgb(255 205 148 / 9%) 70%, transparent);
+  --dashboard-shell-cream-avatar-ring: linear-gradient(135deg, #7a55d0 0%, #e7b96d 100%);
+  --dashboard-shell-cream-course-wash: linear-gradient(135deg, rgb(141 108 225 / 9%), rgb(255 205 148 / 8%) 72%, transparent);
+}

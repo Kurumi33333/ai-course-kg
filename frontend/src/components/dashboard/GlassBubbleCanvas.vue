@@ -69,6 +69,7 @@ let targetX = 0
 let targetY = 0
 let currentX = 0
 let currentY = 0
+let lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0
 
 watch(() => props.theme, (newTheme) => {
   engine?.setTheme(newTheme)
@@ -244,6 +245,21 @@ function handleGlobalPointerOut(event: PointerEvent): void {
 
 function handleWindowBlur(): void {
   handlePointerLeave()
+}
+
+function handleGlobalScroll(): void {
+  if (isReducedMotion || isPausedState || typeof window === 'undefined') return
+  const currentScrollY = window.scrollY
+  const delta = currentScrollY - lastScrollY
+  lastScrollY = currentScrollY
+
+  // 将滚动加速度作为微冲量注入流体弹簧系统
+  const scrollImpulse = Math.max(-1.8, Math.min(1.8, delta * 0.015))
+  sloganVelY += scrollImpulse * 32.0
+
+  if (engine) {
+    engine.updatePointer(targetX, targetY - scrollImpulse * 0.35, true)
+  }
 }
 
 defineExpose({
@@ -467,6 +483,7 @@ onMounted(() => {
     window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true })
     window.addEventListener('pointerout', handleGlobalPointerOut)
     window.addEventListener('blur', handleWindowBlur)
+    window.addEventListener('scroll', handleGlobalScroll, { passive: true })
   }
 
   // Accessibility: Listen to prefers-reduced-motion
@@ -510,6 +527,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('pointermove', handleGlobalPointerMove)
     window.removeEventListener('pointerout', handleGlobalPointerOut)
     window.removeEventListener('blur', handleWindowBlur)
+    window.removeEventListener('scroll', handleGlobalScroll)
   }
   if (mediaQueryList && motionChangeHandler) {
     mediaQueryList.removeEventListener('change', motionChangeHandler)
