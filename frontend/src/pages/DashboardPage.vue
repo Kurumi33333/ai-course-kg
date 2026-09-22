@@ -39,8 +39,7 @@ const actionableTasks = computed(() => extractionTasks.value
     task.status === 'pending'
     || task.status === 'running'
     || Boolean(task.pending_candidate_node_count || task.pending_candidate_relation_count)
-  ))
-  .slice(0, uiConfig.dashboardTaskLimit))
+  )))
 const pendingCandidateCount = computed(() => extractionTasks.value.reduce(
   (sum, task) => sum + (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0),
   0,
@@ -210,7 +209,7 @@ onMounted(load)
             @create-task="taskDialogOpen = true"
           />
 
-          <!-- 2. Process Flow Cards: 从课程资料开始，构建知识图谱 -->
+          <!-- 2. Process Flow: one focal step with quieter completed/upcoming steps -->
           <DashboardSectionCards
             :course="currentCourse"
             :items="sectionCards"
@@ -219,7 +218,7 @@ onMounted(load)
             @open-task="taskDialogOpen = true"
           />
 
-          <!-- 3. Bottom Dual-Column: Recent Activities & Philosophy Quote -->
+          <!-- 3. Open activity stream and philosophy callout -->
           <DashboardBottomSection
             :course="currentCourse"
             :nodes="featuredNodes"
@@ -227,8 +226,8 @@ onMounted(load)
           />
         </div>
 
-        <!-- Right Rail Column (locked to 320px fixed independent column, shrink-0, 100% visible) -->
-        <div class="dashboard-rail-column relative z-10 w-[320px] shrink-0 flex flex-col gap-3.5">
+        <!-- Right Rail Column: overview and pending work stay together -->
+        <div class="dashboard-rail-column relative z-10 self-stretch w-[320px] shrink-0 flex flex-col gap-3.5">
           <!-- 4. Data Overview (数据概览) -->
           <DashboardCourseOverview
             :course="currentCourse"
@@ -240,7 +239,7 @@ onMounted(load)
             @export-report="exportReport"
           />
 
-          <!-- 5. Pending Tasks (待处理任务) & Recent Updates (最近动态) -->
+          <!-- 5. Pending Tasks (待处理任务); recent updates are merged below -->
           <DashboardActivityTable
             variant="sidebar"
             :nodes="featuredNodes"
@@ -250,6 +249,29 @@ onMounted(load)
             :course-resource-count="currentCourse.resource_count"
             :can-review="auth.isAdmin"
           />
+
+          <!-- Keep the philosophy copy in the rail's lower visual field, below
+               the bounded task list, instead of making it compete with the feed. -->
+          <aside
+            class="dashboard-quote-callout flex flex-1 flex-col justify-center select-none"
+            aria-label="知识哲学寄语"
+          >
+            <div class="dashboard-quote-callout__content">
+              <div
+                class="dashboard-quote-callout__mark text-amber-500/80 dark:text-amber-400/60 font-bold leading-none"
+                aria-hidden="true"
+              >
+                “
+              </div>
+              <p class="dashboard-quote-callout__copy mt-2 text-slate-700 dark:text-slate-200">
+                知识不是信息的堆积，<br>
+                而是理解世界的方式。
+              </p>
+              <div class="dashboard-quote-callout__meta mt-4 text-slate-400 dark:text-slate-400">
+                构建 · 连接 · 启发
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -285,5 +307,50 @@ onMounted(load)
 <style scoped>
 .dashboard-workbench-layout {
   width: 100%;
+}
+
+.dashboard-quote-callout {
+  flex: 1 1 auto;
+  min-height: var(--dashboard-home-quote-min-height);
+  margin-top: 0.25rem;
+  padding: var(--dashboard-home-quote-padding-block) 0 var(--dashboard-home-quote-padding-block) var(--dashboard-home-quote-padding-inline);
+  font-family: var(--dashboard-home-quote-font-family);
+}
+
+.dashboard-quote-callout__content {
+  width: 100%;
+  padding-bottom: var(--dashboard-home-quote-rule-gap);
+  border-bottom: 1px solid var(--dashboard-home-quote-divider);
+}
+
+.dashboard-quote-callout__mark {
+  font-size: 1.75rem;
+  opacity: 0.78;
+}
+
+.dashboard-quote-callout__copy {
+  max-width: 18ch;
+  font-size: var(--dashboard-home-quote-copy-size);
+  font-weight: 500;
+  line-height: var(--dashboard-home-quote-copy-leading);
+  letter-spacing: 0.01em;
+}
+
+.dashboard-quote-callout__meta {
+  font-size: var(--dashboard-home-quote-meta-size);
+  letter-spacing: 0.12em;
+}
+
+@media (max-width: 767px) {
+  .dashboard-quote-callout {
+    flex: initial;
+    min-height: 0;
+    margin-top: 0;
+    padding: 1rem 0;
+  }
+
+  .dashboard-quote-callout__copy {
+    font-size: 1rem;
+  }
 }
 </style>

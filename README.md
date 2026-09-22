@@ -13,8 +13,11 @@ python -m venv ..\.venv
 copy .env.example .env
 ..\.venv\Scripts\python -m alembic upgrade head
 ..\.venv\Scripts\python scripts_create_admin.py --username admin --email admin@example.com --password admin123456
+..\.venv\Scripts\python scripts_create_test_user.py --username tester --email tester@example.com --password tester123456
 ..\.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
+
+本地浏览器验收可直接运行 `..\scripts\setup-local-accounts.ps1` 初始化这两个账号。登录成功后，前端会把 JWT 保存在当前浏览器的 `localStorage` 中，刷新或重启开发服务不会丢失登录态；只有清理站点数据或令牌过期后才需要重新登录。
 
 一键启动前后端：
 
