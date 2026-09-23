@@ -98,6 +98,7 @@ function updateQuery(value: string | number) {
   --dashboard-search-height: var(--dashboard-home-search-height, var(--dashboard-home-header-control-size, var(--page-chrome-control-size, 40px)));
   --dashboard-search-padding: var(--dashboard-home-search-padding, var(--page-chrome-search-padding, 16px));
   --dashboard-search-icon-size: var(--dashboard-home-search-icon-size, var(--page-chrome-search-icon-size, 18px));
+  --dashboard-search-icon-gap: var(--dashboard-home-search-icon-gap, 10px);
   width: var(--dashboard-search-width);
   max-width: 100%;
   height: var(--dashboard-search-height);
@@ -115,7 +116,7 @@ function updateQuery(value: string | number) {
   color: #0f172a;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   outline: none;
-  gap: 10px;
+  gap: var(--dashboard-search-icon-gap);
 }
 
 html.dark .dashboard-search-trigger-button {
@@ -154,9 +155,9 @@ html.dark .dashboard-search-form-icon {
 
 .dashboard-search-trigger-label {
   color: #64748b;
-  font-size: 13px;
+  font-size: var(--dashboard-home-search-text-size, 13px);
   font-weight: 400;
-  line-height: 1.3333;
+  line-height: var(--dashboard-home-search-text-leading, 1.3333);
 }
 
 html.dark .dashboard-search-trigger-label {
@@ -219,7 +220,7 @@ html.dark .dashboard-search-shortcut {
   height: 100%;
   flex: 1;
   padding: 0;
-  padding-inline-start: calc(var(--dashboard-search-icon-size) + 8px);
+  padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
   padding-inline-end: 0;
   border: 0;
   border-radius: 0;
