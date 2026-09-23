@@ -158,8 +158,9 @@ const displayTasks = computed(() => {
     <DashboardGlassCard
       class="task-board-card shrink-0 p-4 select-none"
       content-class="flex flex-col min-h-0"
+      paper-tone="task"
     >
-      <header class="flex items-center justify-between gap-2 pb-2 border-b border-black/[0.04] dark:border-white/[0.06]">
+      <header class="flex items-center justify-between gap-2 px-3 pb-2 border-b border-black/[0.04] dark:border-white/[0.06]">
         <h2 class="text-[14px] font-bold text-slate-800 dark:text-slate-100 tracking-tight">
           待处理任务
         </h2>

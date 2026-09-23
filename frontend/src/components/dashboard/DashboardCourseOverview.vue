@@ -57,6 +57,7 @@ const lastUpdatedLabel = computed(() => {
 <template>
   <DashboardGlassCard
     class="dashboard-course-overview-card dashboard-course-overview-glass block w-full shrink-0"
+    paper-tone="overview"
   >
     <aside
       class="dashboard-course-overview-card-content h-full flex flex-col justify-between rounded-none border-0 bg-transparent p-4 shadow-none select-none"

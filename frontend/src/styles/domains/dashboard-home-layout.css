@@ -3012,7 +3012,7 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 /* Lightweight dashboard glass: one composited CSS surface per card. Keep the
  * expensive SVG displacement material for focused controls, not eight large
  * dashboard cards that all sit over the same WebGL scene. */
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step) {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step):not(.dashboard-glass-card--paper) {
   position: relative;
   min-width: 0;
   border-radius: var(--dashboard-glass-radius);
@@ -3023,7 +3023,7 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step):hover {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step):not(.dashboard-glass-card--paper):hover {
   border-color: var(--dashboard-glass-border-hover);
   background: var(--dashboard-glass-surface-hover) !important;
   box-shadow: 0 16px 34px rgb(31 53 83 / 14%);
@@ -3032,14 +3032,14 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 /* Native CSS frosted glass: one bounded compositor blur per card, with no
  * SVG displacement, gradient wash, or nested highlight surface. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step):not(.dashboard-glass-card--paper) {
     -webkit-backdrop-filter: blur(var(--dashboard-glass-blur));
     backdrop-filter: blur(var(--dashboard-glass-blur));
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card:not(.stepper-step):not(.dashboard-glass-card--paper) {
     background: var(--dashboard-glass-surface) !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -3055,6 +3055,96 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   height: 100%;
   min-width: 0;
   min-height: 0;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card--paper {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+  isolation: isolate;
+  font-family: var(--dashboard-home-display-font-family);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: var(--dashboard-paper-drop-shadow);
+  transition: filter 180ms ease;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card--paper:hover {
+  filter: var(--dashboard-paper-drop-shadow-hover);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card--paper > .dashboard-paper-texture {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-texture--overview {
+  background-color: var(--dashboard-paper-overview);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-texture--task {
+  background-color: var(--dashboard-paper-note);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-texture::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid var(--dashboard-paper-edge);
+  pointer-events: none;
+  content: '';
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card--paper > .dashboard-glass-card__content {
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-card__clip-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-tape {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  left: 31%;
+  width: 72px;
+  height: 18px;
+  border: 1px solid var(--dashboard-paper-tape-border);
+  border-radius: 3px 5px 2px 4px;
+  background: var(--dashboard-paper-tape-background);
+  box-shadow: 0 1px 2px rgb(84 70 48 / 10%), inset 0 0 4px rgb(255 255 255 / 28%);
+  -webkit-backdrop-filter: blur(1px) saturate(1.12);
+  backdrop-filter: blur(1px) saturate(1.12);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] [data-paper-tone="task"] > .dashboard-paper-tape {
+  left: 57%;
+  transform: rotate(3deg);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-paper-tape {
+    background: rgb(255 255 255 / 84%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-glass-card.step-card:focus-visible {
@@ -3536,7 +3626,7 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
   letter-spacing: -0.025em;
 }
 
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-course-overview-card, .task-board-card) {
+html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-course-overview-card, .task-board-card):not(.dashboard-glass-card--paper) {
   border-radius: 18px;
   box-shadow: var(--dashboard-glass-surface-shadow);
 }
@@ -3554,8 +3644,8 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
   padding: 18px 20px;
 }
 
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card > .dashboard-glass-card__content,
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-overview-card > .dashboard-glass-card__content {
+html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card:not(.dashboard-glass-card--paper) > .dashboard-glass-card__content,
+html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-overview-card:not(.dashboard-glass-card--paper) > .dashboard-glass-card__content {
   border-radius: 18px;
 }
 
