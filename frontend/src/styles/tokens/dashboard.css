@@ -31,8 +31,8 @@
   --dashboard-home-ambient-blue: rgb(93 173 255 / 11%);
   --dashboard-home-ambient-cyan: rgb(77 218 218 / 10%);
   --dashboard-home-ambient-peach: rgb(255 184 128 / 12%);
-  --dashboard-home-light-canvas: radial-gradient(ellipse at 72% 12%, rgb(254 215 170 / 12%), transparent 36rem), radial-gradient(ellipse at 18% 85%, rgb(199 210 254 / 9%), transparent 30rem), linear-gradient(168deg, #f4f1ea 0%, #f0ece5 40%, #eceff2 100%);
-  --dashboard-home-light-sidebar-canvas: linear-gradient(rgb(255 255 255 / 12%), rgb(255 255 255 / 12%)), var(--dashboard-home-light-canvas);
+  --dashboard-home-light-canvas: radial-gradient(ellipse at 72% 12%, rgb(254 215 170 / 14%), transparent 36rem), radial-gradient(ellipse at 18% 85%, rgb(199 210 254 / 10%), transparent 30rem), linear-gradient(168deg, #f8f5f0 0%, #f5f1eb 43%, #eff1f2 100%);
+  --dashboard-home-light-sidebar-canvas: linear-gradient(rgb(255 255 255 / 19%), rgb(255 255 255 / 19%)), var(--dashboard-home-light-canvas);
   --dashboard-home-sidebar: #e8eef6;
   --dashboard-home-header: #f2f6fb;
   --dashboard-home-foreground: #14243a;
@@ -41,18 +41,23 @@
   --dashboard-home-accent: #2563eb;
   --dashboard-home-primary: #2d7ff9;
   --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-brand-purple: #6540cf;
+  --dashboard-home-brand-purple-hover: #5531b9;
+  --dashboard-home-brand-purple-rgb: 101 64 207;
+  --dashboard-home-brand-purple-soft: rgb(var(--dashboard-home-brand-purple-rgb) / 13%);
+  --dashboard-home-display-font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
   --dashboard-home-surface: rgb(255 255 255 / 72%);
   --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
   --dashboard-home-border-soft: rgb(21 61 106 / 16%);
   --dashboard-glass-focus-ring: 0 0 0 2px rgb(59 130 246 / 40%);
   --dashboard-home-warning: #b87b16;
-  --dashboard-home-sidebar-width: 192px;
-  --dashboard-home-page-top: 95px;
-  --dashboard-home-page-inset-x: 32px;
-  --dashboard-home-page-inset-start: 32px;
-  --dashboard-home-page-inset-end: 24px;
+  --dashboard-home-sidebar-width: 252px;
+  --dashboard-home-page-top: 112px;
+  --dashboard-home-page-inset-x: 36px;
+  --dashboard-home-page-inset-start: 36px;
+  --dashboard-home-page-inset-end: 26px;
   --dashboard-home-column-gap: 32px;
-  --dashboard-home-rail-width: 400px;
+  --dashboard-home-rail-width: 392px;
   --dashboard-home-rail-offset: 40px;
   /* Responsive dashboard density tiers. These values intentionally adapt the
      measured desktop composition instead of scaling the whole page. */
@@ -78,11 +83,11 @@
   --dashboard-home-compact-glow-opacity: 0.58;
   --dashboard-home-tight-page-inset: 24px;
   --dashboard-home-tight-page-top: 80px;
-  --dashboard-home-search-width: 556px;
+  --dashboard-home-search-width: 620px;
   --dashboard-home-header-control-top: 17px;
   --dashboard-home-header-control-size: 48px;
   --dashboard-home-header-actions-right: 37px;
-  --dashboard-home-header-actions-gap: 58px;
+  --dashboard-home-header-actions-gap: 52px;
   --dashboard-home-upload-canvas-width: 486px;
   --dashboard-home-welcome-title-size: clamp(28px, 2.8vw, 42px);
   --dashboard-home-welcome-description-size: 16px;
@@ -130,14 +135,29 @@
   --dashboard-home-step-upcoming-text: #71839a;
   --dashboard-home-step-icon-radius: var(--kg-apple-radius-control);
   --dashboard-home-step-icon-border: rgb(82 101 124 / 14%);
+  --dashboard-home-step-paint-blue-one: 70 154 240;
+  --dashboard-home-step-paint-blue-two: 66 198 207;
+  --dashboard-home-step-paint-blue-three: 150 119 232;
+  --dashboard-home-step-paint-purple-one: 145 87 221;
+  --dashboard-home-step-paint-purple-two: 221 96 177;
+  --dashboard-home-step-paint-purple-three: 91 132 229;
+  --dashboard-home-step-paint-orange-one: 245 149 58;
+  --dashboard-home-step-paint-orange-two: 237 85 89;
+  --dashboard-home-step-paint-orange-three: 247 196 61;
+  --dashboard-home-step-paint-blend-mode: multiply;
+  --dashboard-home-step-paint-ink: #ffffff;
+  --dashboard-home-step-hover-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 18%);
+  --dashboard-home-step-press-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 26%);
+  --dashboard-home-step-motion-duration: 220ms;
+  --dashboard-home-step-motion-ease: cubic-bezier(.22, 1, .36, 1);
   --dashboard-home-task-card-max-height: clamp(220px, 34vh, 320px);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
   --dashboard-home-quote-min-height: 220px;
   --dashboard-home-quote-padding-block: 24px;
   --dashboard-home-quote-padding-inline: 24px;
-  --dashboard-home-quote-copy-size: 20px;
-  --dashboard-home-quote-copy-leading: 1.5;
-  --dashboard-home-quote-meta-size: 11px;
+  --dashboard-home-quote-copy-size: 23px;
+  --dashboard-home-quote-copy-leading: 1.45;
+  --dashboard-home-quote-meta-size: 12px;
   --dashboard-home-quote-font-family: "Tiempos Text", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
   --dashboard-home-quote-rule-gap: 20px;
   --dashboard-home-quote-divider: rgb(82 101 124 / 18%);
@@ -165,7 +185,7 @@
   --dashboard-shell-course-wash: none;
 
   /* Light dashboard shell: cream warmth with a restrained bubble-gold echo. */
-  --dashboard-shell-cream-surface: #fbf6eb;
+  --dashboard-shell-cream-surface: #f8f3ea;
   --dashboard-shell-cream-surface-raised: rgb(255 253 247 / 90%);
   --dashboard-shell-cream-surface-soft: rgb(222 178 94 / 15%);
   --dashboard-shell-cream-border: rgb(125 109 95 / 16%);
