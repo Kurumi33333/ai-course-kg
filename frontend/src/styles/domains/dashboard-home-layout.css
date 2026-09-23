@@ -575,13 +575,13 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search span {
   color: #64748b;
-  font-size: 14px;
+  font-size: var(--dashboard-home-search-text-size);
   font-weight: 400;
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search svg {
-  width: 18px;
-  height: 18px;
+  width: var(--dashboard-home-search-icon-size);
+  height: var(--dashboard-home-search-icon-size);
   color: #64748b;
 }
 
@@ -2749,7 +2749,7 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   height: 100%;
   padding-top: 0;
   padding-bottom: 0;
-  padding-inline-start: calc(var(--dashboard-home-search-icon-size) + var(--swiss-space-1));
+  padding-inline-start: calc(var(--dashboard-home-search-icon-size) + var(--dashboard-home-search-icon-gap));
   border: 0;
   border-radius: 0;
   background: transparent;

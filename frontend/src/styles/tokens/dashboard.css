@@ -100,10 +100,11 @@
   --dashboard-home-welcome-title-size: clamp(28px, 2.8vw, 42px);
   --dashboard-home-welcome-description-size: 16px;
   --dashboard-home-search-inset: 16px;
-  --dashboard-home-search-icon-size: 20px;
-  --dashboard-home-search-text-size: 16px;
+  --dashboard-home-search-icon-size: 18px;
+  --dashboard-home-search-icon-gap: 10px;
+  --dashboard-home-search-text-size: 14px;
   --dashboard-home-search-text-leading: 1.3333;
-  --dashboard-home-search-input-y-offset: -1px;
+  --dashboard-home-search-input-y-offset: 0px;
   --dashboard-home-section-gap: 28px;
   --dashboard-home-overview-min-height: clamp(224px, 26vh, 292px);
   --dashboard-home-hero-height: 335px;
