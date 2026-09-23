@@ -41,6 +41,14 @@
   --dashboard-home-accent: #2563eb;
   --dashboard-home-primary: #2d7ff9;
   --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-paper-overview: #fffdf7;
+  --dashboard-paper-note: #fff9e8;
+  --dashboard-paper-relief: #85765c58;
+  --dashboard-paper-edge: rgb(116 98 71 / 22%);
+  --dashboard-paper-drop-shadow: drop-shadow(0 8px 16px rgb(78 65 46 / 11%)) drop-shadow(0 1px 3px rgb(78 65 46 / 7%));
+  --dashboard-paper-drop-shadow-hover: drop-shadow(0 10px 18px rgb(78 65 46 / 13%)) drop-shadow(0 2px 4px rgb(78 65 46 / 8%));
+  --dashboard-paper-tape-background: repeating-linear-gradient(135deg, rgb(255 255 255 / 36%) 0 0.7px, rgb(148 132 105 / 13%) 0.7px 1.35px, rgb(255 255 255 / 20%) 1.35px 1.9px, transparent 1.9px 2.8px), linear-gradient(108deg, rgb(255 255 255 / 48%) 0%, rgb(248 243 231 / 26%) 24%, rgb(255 255 255 / 38%) 53%, rgb(225 218 203 / 20%) 78%, rgb(255 255 255 / 42%) 100%);
+  --dashboard-paper-tape-border: rgb(255 255 255 / 72%);
   --dashboard-home-brand-purple: #6540cf;
   --dashboard-home-brand-purple-hover: #5531b9;
   --dashboard-home-brand-purple-rgb: 101 64 207;
