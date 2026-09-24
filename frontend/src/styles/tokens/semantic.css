@@ -1,21 +1,62 @@
 :root {
+  --background: var(--kg-workbench-background);
+  --foreground: var(--kg-workbench-foreground);
+  --card: var(--kg-workbench-surface);
+  --card-foreground: var(--kg-workbench-foreground);
+  --popover: var(--kg-workbench-surface-strong);
+  --popover-foreground: var(--kg-workbench-foreground);
+  --primary: var(--kg-workbench-primary);
+  --primary-foreground: var(--kg-workbench-primary-foreground);
+  --secondary: var(--kg-workbench-interactive-surface);
+  --secondary-foreground: var(--kg-workbench-foreground);
+  --muted: var(--kg-workbench-surface-soft);
+  --muted-foreground: var(--kg-workbench-muted);
+  --accent: var(--kg-workbench-interactive-surface);
+  --accent-foreground: var(--kg-workbench-foreground);
+  --destructive: var(--swiss-red);
+  --destructive-foreground: var(--kg-workbench-primary-foreground);
+  --border: var(--kg-workbench-border);
+  --input: var(--kg-workbench-border);
+  --ring: var(--kg-workbench-accent);
+  --radius: var(--kg-apple-radius-control);
+
+  --sidebar: var(--kg-workbench-sidebar);
+  --sidebar-background: var(--kg-workbench-sidebar);
+  --sidebar-foreground: var(--kg-workbench-foreground);
+  --sidebar-primary: var(--kg-workbench-primary);
+  --sidebar-primary-foreground: var(--kg-workbench-primary-foreground);
+  --sidebar-accent: var(--kg-workbench-interactive-surface);
+  --sidebar-accent-foreground: var(--kg-workbench-foreground);
+  --sidebar-border: var(--kg-workbench-border-soft);
+  --sidebar-ring: var(--kg-workbench-accent);
+
+  --success: var(--swiss-green);
+  --warning: var(--swiss-amber);
+  --info: var(--kg-workbench-primary);
+
+  --chart-1: var(--kg-workbench-primary);
+  --chart-2: var(--kg-workbench-accent);
+  --chart-3: var(--kg-workbench-muted);
+  --chart-4: var(--kg-workbench-border-strong);
+  --chart-5: var(--kg-workbench-border);
+
   --kg-background: var(--background);
   --kg-foreground: var(--foreground);
   --kg-card: var(--card);
   --kg-primary: var(--primary);
-  --kg-primary-hover: #27272a;
-  --kg-primary-soft: #f4f4f5;
+  --kg-primary-hover: color-mix(in srgb, var(--kg-primary) 88%, var(--foreground));
+  --kg-primary-soft: color-mix(in srgb, var(--kg-primary) 10%, transparent);
   --kg-primary-border: var(--border);
-  --kg-primary-soft-surface: #f4f4f5;
+  --kg-primary-soft-surface: var(--kg-workbench-surface-soft);
   --kg-primary-soft-foreground: var(--foreground);
   --kg-primary-foreground: var(--primary-foreground);
   --kg-secondary: var(--secondary);
   --kg-secondary-foreground: var(--secondary-foreground);
-  --kg-secondary-hover: #e4e4e7;
+  --kg-secondary-hover: color-mix(in srgb, var(--secondary) 88%, var(--foreground));
   --kg-muted: var(--muted);
   --kg-muted-foreground: var(--muted-foreground);
   --kg-border: var(--border);
-  --kg-border-strong: #d4d4d8;
+  --kg-border-strong: var(--kg-workbench-border-strong);
   --kg-ring: var(--ring);
   --kg-success: var(--swiss-green);
   --kg-success-border: var(--swiss-green-soft);
@@ -82,7 +123,7 @@
   --task-canvas-padding: 24px;
   --task-rail-width: 350px;
   --task-compact-rail-width: 310px;
-  --task-line: var(--border, #e4e4e7);
+  --task-line: var(--border);
   --task-surface: var(--card);
   --task-surface-subtle: var(--muted);
   --task-surface-blue: var(--muted);

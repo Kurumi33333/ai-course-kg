@@ -486,3 +486,68 @@
     --kg-layout-sidebar-width: 252px;
   }
 }
+
+@media (max-width: 1279px) {
+  :root {
+    --kg-sidebar-width: var(--kg-sidebar-rail-width);
+    --kg-page-padding-x: 24px;
+    --kg-course-feature-cover-width: 220px;
+    --kg-course-grid-columns: repeat(2, minmax(0, 1fr))
+  ;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --kg-sidebar-width: 0px;
+    --kg-page-padding-x: 20px;
+    --kg-topbar-height: 78px;
+    --kg-search-graph-height: 460px
+  ;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --kg-page-padding-x: 16px;
+    --kg-page-padding-y: 10px;
+    --kg-card-padding: 16px;
+    --kg-dashboard-header-min-height: 80px;
+    --kg-dashboard-metric-icon-size: 32px;
+    --kg-dashboard-course-cover-size: 72px;
+    --kg-dashboard-course-row-min-height: 94px;
+    --kg-dashboard-panel-padding: 16px;
+    --kg-dashboard-metric-item-gap: 10px;
+    --kg-dashboard-metric-value-size: 22px;
+    --kg-dashboard-course-row-gap: 10px;
+    --kg-dashboard-course-metrics-gap: 12px;
+    --kg-course-feature-gap: 12px;
+    --kg-course-feature-padding: 16px;
+    --kg-course-feature-stat-gap: 18px;
+    --kg-resource-header-padding: 16px;
+    --kg-resource-row-padding: 14px 0;
+    --kg-resource-row-gap: 12px;
+    --kg-resource-file-icon-size: 38px;
+    --kg-extraction-status-size: 42px;
+    --kg-extraction-row-gap: 12px;
+    --kg-users-row-padding: 14px 16px;
+    --kg-review-row-padding: 14px 16px;
+    --kg-node-hero-icon-size: 58px;
+    --kg-node-stat-columns: 1fr;
+    --kg-node-overview-columns: 1fr;
+    --kg-node-panel-padding: 16px;
+    --kg-node-relation-columns: repeat(2, minmax(0, 1fr));
+    --kg-node-flow-index-size: 36px;
+    --kg-node-flow-padding: 16px;
+    --kg-auth-page-padding: var(--kg-auth-mobile-padding);
+    --kg-auth-layout-columns: 1fr;
+    --kg-auth-card-padding: 24px;
+    --kg-auth-story-padding: 8px 4px;
+    --kg-search-graph-height: 380px;
+    --kg-course-detail-cover-size: 58px;
+    --kg-course-detail-cover-gap: 12px;
+    --kg-course-library-cover-height: 84px;
+    --kg-course-mobile-feature-cover-height: 116px
+  ;
+  }
+}

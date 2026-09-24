@@ -95,6 +95,7 @@ defineExpose({ focus })
     <InputGroupInput
       :id="props.inputId"
       ref="inputRef"
+      data-search-field-input
       :model-value="props.modelValue"
       :disabled="props.disabled"
       :placeholder="props.placeholder"

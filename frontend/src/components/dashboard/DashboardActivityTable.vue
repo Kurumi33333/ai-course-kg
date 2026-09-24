@@ -16,6 +16,7 @@ import EmptyState from '../primitives/EmptyState.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import { useListKeyboardNavigation } from '../../composables/useListKeyboardNavigation'
 import DashboardGlassCard from './DashboardGlassCard.vue'
+import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
   nodes: GraphNode[]
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<{
 })
 
 const router = useRouter()
+const { bindScope, hoverArrow } = useDashboardMotion()
 const activeTab = ref<'nodes' | 'tasks'>('nodes')
 
 const allLink = computed(() => {
@@ -151,6 +153,7 @@ const displayTasks = computed(() => {
   <!-- Sidebar Variant: Clean light mode cards matching reference image -->
   <section
     v-if="props.variant === 'sidebar'"
+    :ref="bindScope"
     class="dashboard-rail-activity flex flex-col gap-3 mt-0 w-full"
     aria-label="课程待办"
   >
@@ -165,11 +168,16 @@ const displayTasks = computed(() => {
           待处理任务
         </h2>
         <RouterLink
-          class="group inline-flex items-center gap-0.5 text-xs font-normal text-slate-400 hover:text-blue-600 transition-colors"
+          class="dashboard-action-link inline-flex items-center gap-0.5 text-xs font-normal text-slate-400"
           :to="`/courses/${props.courseId}/extraction`"
+          @pointerenter="hoverArrow($event, true)"
+          @pointerleave="hoverArrow($event, false)"
         >
           <span>查看全部</span>
-          <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
+          <IconArrowRight
+            data-motion-arrow
+            class="size-3.5 stroke-[2]"
+          />
         </RouterLink>
       </header>
 
@@ -181,7 +189,7 @@ const displayTasks = computed(() => {
         <RouterLink
           v-for="task in displayTasks"
           :key="task.id"
-          class="task-row group flex items-center justify-between gap-2 p-1.5 rounded-lg hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors"
+          class="task-row flex items-center justify-between gap-2 p-1.5 rounded-lg"
           :to="taskAction(task)"
         >
           <div class="flex items-center gap-2.5 min-w-0">
@@ -189,7 +197,7 @@ const displayTasks = computed(() => {
               <IconFileText class="size-3.5 stroke-[1.8]" />
             </div>
             <div class="min-w-0">
-              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight group-hover:text-blue-600 transition-colors truncate">
+              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
                 抽取任务 #{{ task.id }}
               </h3>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">

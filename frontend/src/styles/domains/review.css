@@ -28,7 +28,7 @@
 .review-progress-counts dt { color: var(--kg-muted-foreground); font-size: 10px; }
 .review-progress-counts dd { margin: 0; font-size: 18px; font-weight: var(--swiss-weight-medium); }
 
-.review-workspace { overflow: hidden; border: 1px solid var(--kg-border); border-radius: var(--kg-radius-2xl); background: white; box-shadow: var(--kg-shadow-soft); }
+.review-workspace { overflow: hidden; border: 1px solid var(--kg-border); border-radius: var(--kg-radius-2xl); background: var(--kg-workbench-surface); box-shadow: var(--kg-shadow-soft); }
 .review-command-bar { min-height: var(--kg-review-command-min-height); display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--kg-border); padding: 14px 22px 0; }
 .review-command-bar h2 { margin: 4px 0 3px; font-size: 21px; line-height: 1.2; font-weight: var(--swiss-weight-bold); letter-spacing: -0.02em; }
 .review-command-bar > div > small { display: block; margin-bottom: 14px; color: var(--kg-muted-foreground); font-size: 10px; }
@@ -74,3 +74,83 @@
 .review-bulk-confirm dt { color: var(--kg-muted-foreground); font-size: 11px; }
 .review-bulk-confirm dd { margin: 0; font-size: 12px; font-weight: var(--swiss-weight-medium); }
 
+@media (max-width: 960px) {
+  .review-list-head {
+    display: none;
+  }
+  .review-progress-panel {
+    grid-template-columns: minmax(180px, 1fr) minmax(220px, var(--kg-review-progress-bar-width));
+  }
+  .review-progress-counts {
+    grid-column: 1 / -1;
+  }
+  .review-progress-counts > div:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .review-row {
+    grid-template-columns: var(--kg-review-row-compact-columns);
+    grid-template-areas: "candidate candidate candidate actions"
+      "type source confidence actions";
+  }
+  .review-source {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .review-page-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .review-progress-panel {
+    grid-template-columns: 1fr;
+  }
+  .review-progress-counts {
+    grid-column: auto;
+  }
+  .review-command-bar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-inline: var(--kg-page-padding-x);
+  }
+  .review-kind-tabs {
+    width: 100%;
+    align-self: auto;
+    gap: var(--kg-review-section-gap);
+  }
+  .review-status-tabs {
+    gap: var(--kg-review-section-gap);
+    padding-inline: var(--kg-page-padding-x);
+  }
+  .review-row {
+    grid-template-columns: var(--kg-review-row-mobile-columns);
+    grid-template-areas: "candidate candidate"
+      "type confidence"
+      "source source"
+      "actions actions";
+  }
+  .review-confidence {
+    width: 100%;
+  }
+  .review-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .review-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-inline: var(--kg-page-padding-x);
+  }
+  .review-page-buttons {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .review-form {
+    grid-template-columns: 1fr;
+  }
+  .review-form .span-2 {
+    grid-column: auto;
+  }
+}

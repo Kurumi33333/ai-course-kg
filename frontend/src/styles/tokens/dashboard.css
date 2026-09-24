@@ -26,21 +26,26 @@
   --type-display-sm: 28px;
 
   /* Dashboard homepage reference geometry and semantic palette. */
-  --dashboard-home-background: #f2f6fb;
+  --dashboard-home-background: var(--kg-workbench-background);
   --dashboard-home-ambient-lavender: rgb(161 123 255 / 15%);
   --dashboard-home-ambient-blue: rgb(93 173 255 / 11%);
   --dashboard-home-ambient-cyan: rgb(77 218 218 / 10%);
   --dashboard-home-ambient-peach: rgb(255 184 128 / 12%);
-  --dashboard-home-light-canvas: radial-gradient(ellipse at 72% 12%, rgb(254 215 170 / 14%), transparent 36rem), radial-gradient(ellipse at 18% 85%, rgb(199 210 254 / 10%), transparent 30rem), linear-gradient(168deg, #f8f5f0 0%, #f5f1eb 43%, #eff1f2 100%);
-  --dashboard-home-light-sidebar-canvas: linear-gradient(rgb(255 255 255 / 19%), rgb(255 255 255 / 19%)), var(--dashboard-home-light-canvas);
-  --dashboard-home-sidebar: #e8eef6;
-  --dashboard-home-header: #f2f6fb;
-  --dashboard-home-foreground: #14243a;
-  --dashboard-home-muted: #52657c;
-  --dashboard-home-faint: #71839a;
-  --dashboard-home-accent: #2563eb;
-  --dashboard-home-primary: #2d7ff9;
-  --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-light-canvas:
+    radial-gradient(circle, rgb(105 87 64 / 3%) 0 0.5px, transparent 0.9px) 0 0 / 11px 11px,
+    radial-gradient(circle, rgb(255 255 255 / 38%) 0 0.5px, transparent 0.9px) 6px 5px / 13px 13px,
+    radial-gradient(ellipse 42rem 34rem at 18% 10%, rgb(224 177 100 / 17%), transparent 76%),
+    radial-gradient(ellipse 38rem 32rem at 86% 46%, rgb(149 131 190 / 11%), transparent 78%),
+    radial-gradient(ellipse 40rem 28rem at 65% 100%, rgb(230 183 143 / 8%), transparent 78%),
+    linear-gradient(158deg, #faf8f4 0%, #f7f3ed 52%, #f3f0ec 100%);
+  --dashboard-home-sidebar: var(--kg-workbench-sidebar);
+  --dashboard-home-header: var(--kg-workbench-header);
+  --dashboard-home-foreground: var(--kg-workbench-foreground);
+  --dashboard-home-muted: var(--kg-workbench-muted);
+  --dashboard-home-faint: #8a8b91;
+  --dashboard-home-accent: var(--kg-workbench-accent);
+  --dashboard-home-primary: var(--kg-workbench-primary);
+  --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
   --dashboard-paper-overview: #fffdf7;
   --dashboard-paper-note: #fff9e8;
   --dashboard-paper-relief: #85765c58;
@@ -211,7 +216,7 @@
   --dashboard-shell-course-wash: none;
 
   /* Light dashboard shell: cream warmth with a restrained bubble-gold echo. */
-  --dashboard-shell-cream-surface: #f8f3ea;
+  --dashboard-shell-cream-surface: var(--kg-workbench-sidebar);
   --dashboard-shell-cream-surface-raised: rgb(255 253 247 / 90%);
   --dashboard-shell-cream-surface-soft: rgb(222 178 94 / 15%);
   --dashboard-shell-cream-border: rgb(125 109 95 / 16%);

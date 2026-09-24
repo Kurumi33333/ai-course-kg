@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconChevronRight, IconFileText } from '@tabler/icons-vue'
 import type { Course, ExtractionTask, GraphNode } from '../../types'
+import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
   course?: Course | null
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<{
   nodes: () => [],
   tasks: () => [],
 })
+const { bindScope, hoverArrow } = useDashboardMotion()
 
 interface ActivityItem {
   id: string | number
@@ -91,7 +93,10 @@ const recentActivityLastRowStart = computed(() => {
 </script>
 
 <template>
-  <div class="dashboard-bottom-section relative z-10 mt-3.5 w-full select-none">
+  <div
+    :ref="bindScope"
+    class="dashboard-bottom-section relative z-10 mt-3.5 w-full select-none"
+  >
     <!-- One open activity stream replaces the duplicated bottom and rail lists. -->
     <section
       class="dashboard-activity-feed min-w-0"
@@ -111,11 +116,16 @@ const recentActivityLastRowStart = computed(() => {
         </div>
         <RouterLink
           v-if="course?.id"
-          class="inline-flex items-center gap-0.5 text-[11px] text-slate-400 hover:text-blue-600 transition-colors"
+          class="dashboard-action-link inline-flex items-center gap-0.5 text-[11px] text-slate-400"
           :to="`/courses/${course.id}/graph`"
+          @pointerenter="hoverArrow($event, true)"
+          @pointerleave="hoverArrow($event, false)"
         >
           查看全部
-          <IconChevronRight class="size-3.5 stroke-[2]" />
+          <IconChevronRight
+            data-motion-arrow
+            class="size-3.5 stroke-[2]"
+          />
         </RouterLink>
       </header>
 
@@ -126,22 +136,27 @@ const recentActivityLastRowStart = computed(() => {
           :to="item.route"
           :data-last-row="index >= recentActivityLastRowStart ? 'true' : undefined"
           class="activity-row group flex min-w-0 items-center gap-2.5 border-b border-black/[0.06] py-2.5 first:pt-0 last:border-b-0 dark:border-white/[0.08]"
+          @pointerenter="hoverArrow($event, true)"
+          @pointerleave="hoverArrow($event, false)"
         >
           <div
-            class="activity-row__icon size-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+            class="activity-row__icon size-7 rounded-lg flex items-center justify-center shrink-0"
             :data-tone="item.tone"
           >
             <IconFileText class="size-3.5 stroke-[1.8]" />
           </div>
           <div class="min-w-0 flex-1">
-            <h3 class="text-xs font-semibold text-slate-800 dark:text-slate-200 tracking-tight truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <h3 class="text-xs font-semibold text-slate-800 dark:text-slate-200 tracking-tight truncate">
               {{ item.title }}
             </h3>
             <p class="text-[10.5px] text-slate-400 truncate">
               {{ item.meta }}
             </p>
           </div>
-          <IconChevronRight class="size-3.5 text-slate-300 dark:text-slate-600 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors" />
+          <IconChevronRight
+            data-motion-arrow
+            class="size-3.5 text-slate-300 dark:text-slate-600"
+          />
         </RouterLink>
       </div>
     </section>

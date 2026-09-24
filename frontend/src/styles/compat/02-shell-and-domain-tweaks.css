@@ -2,7 +2,6 @@
 /* Compatibility registry: 19 legacy overrides remain until shell/route parity is verified. */
 .app-shell {
   min-height: 100vh;
-  background: var(--background);
 }
 
 .app-main {

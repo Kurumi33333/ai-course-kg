@@ -143,7 +143,7 @@ function selectCourse(courseId: number) {
           </div>
         </div>
         <SidebarTrigger
-          class="sidebar-collapse-btn size-7 shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded-(--kg-radius-signature) transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
+          class="sidebar-collapse-btn size-7 shrink-0 text-muted-foreground rounded-(--kg-radius-signature) group-data-[collapsible=icon]:mx-auto cursor-pointer"
           title="收起/展开侧边栏"
         />
       </div>
@@ -180,7 +180,7 @@ function selectCourse(courseId: number) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover p-1 shadow-md"
+                class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover p-1 shadow-md"
                 align="start"
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
@@ -191,7 +191,7 @@ function selectCourse(courseId: number) {
                 <DropdownMenuItem
                   v-for="course in props.courses"
                   :key="course.id"
-                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs transition-colors"
+                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
                   :class="course.id === props.currentCourse?.id ? 'bg-muted font-medium' : ''"
                   @select="selectCourse(course.id)"
                 >
@@ -260,7 +260,7 @@ function selectCourse(courseId: number) {
                   >
                     <component
                       :is="item.icon"
-                      class="dashboard-nav-icon shrink-0 transition-colors"
+                      class="dashboard-nav-icon shrink-0"
                     />
                   </span>
                   <span class="group-data-[collapsible=icon]:hidden truncate">{{ item.title }}</span>
@@ -294,7 +294,7 @@ function selectCourse(courseId: number) {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover shadow-md"
+              class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover shadow-md"
               :side="isMobile ? 'bottom' : 'right'"
               :side-offset="4"
               align="end"

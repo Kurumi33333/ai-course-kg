@@ -20,7 +20,8 @@ export const motionTokens = {
     card: { scale: 0.985, y: 0 },
   },
   hover: {
-    card: { y: -2, scale: 1.002 },
+    card: { y: -2 },
+    arrow: { x: 2 },
   },
   page: {
     enter: {

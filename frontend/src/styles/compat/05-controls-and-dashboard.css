@@ -430,13 +430,7 @@
 
 
 body {
-  background: var(--background);
   color: var(--foreground);
-}
-
-.app-shell,
-.app-main {
-  background: var(--background);
 }
 
 .site-header {

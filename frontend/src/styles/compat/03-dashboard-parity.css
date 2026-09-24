@@ -2,29 +2,6 @@
 /* Dashboard image-to-code parity: the reference is a quiet desktop workbench,
    so the shell, surfaces, and primary regions share one measured grid. */
 .app-shell[data-dashboard-01-business] {
-  --background: var(--swiss-cream);
-  --foreground: var(--swiss-ink);
-  --card: var(--swiss-paper);
-  --card-foreground: var(--swiss-ink);
-  --popover: var(--swiss-white);
-  --popover-foreground: var(--swiss-ink);
-  --primary: var(--swiss-blue);
-  --primary-foreground: var(--swiss-blue-on);
-  --muted: var(--swiss-cream-deep);
-  --muted-foreground: var(--swiss-ink-muted);
-  --accent: var(--swiss-blue-wash);
-  --accent-foreground: var(--swiss-blue);
-  --border: var(--swiss-sand);
-  --input: var(--swiss-sand-light);
-  --ring: var(--swiss-blue-light);
-  --sidebar-background: var(--swiss-paper);
-  --sidebar-foreground: var(--swiss-ink-soft);
-  --sidebar-primary: var(--swiss-blue);
-  --sidebar-primary-foreground: var(--swiss-blue-on);
-  --sidebar-accent: var(--swiss-blue-wash);
-  --sidebar-accent-foreground: var(--swiss-blue);
-  --sidebar-border: var(--swiss-sand-light);
-  --sidebar-ring: var(--swiss-blue-light);
   --dashboard-reference-page-inset: 3.5rem;
   --dashboard-reference-page-inset-start: 2rem;
   --dashboard-reference-page-inset-end: 2rem;
@@ -74,12 +51,6 @@
   --page-chrome-search-width: 14rem;
   --page-chrome-search-padding: 0.875rem;
   --page-chrome-title-size: 0.8125rem;
-}
-
-.app-shell[data-dashboard-01-business],
-.app-shell[data-dashboard-01-business] .app-main,
-.app-shell[data-dashboard-01-business] .app-shell-content {
-  background: var(--background);
 }
 
 .app-shell[data-dashboard-01-business] .page-chrome.site-header {

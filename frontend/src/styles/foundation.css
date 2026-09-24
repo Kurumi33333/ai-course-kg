@@ -46,15 +46,15 @@
   --text-xl: var(--type-title);
   --text-2xl: var(--type-heading);
   --text-3xl: var(--type-page-title);
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-  --radius-3xl: 24px;
-  --radius-4xl: 24px;
-  --radius-full: 9999px;
+  --radius-xs: var(--kg-apple-radius-compact);
+  --radius-sm: var(--kg-apple-radius-small);
+  --radius-md: var(--kg-apple-radius-control);
+  --radius-lg: var(--kg-apple-radius-control);
+  --radius-xl: var(--kg-apple-radius-surface);
+  --radius-2xl: var(--kg-apple-radius-floating);
+  --radius-3xl: var(--kg-apple-radius-large);
+  --radius-4xl: var(--kg-apple-radius-large);
+  --radius-full: var(--kg-apple-radius-pill);
 }
 
 @layer base {

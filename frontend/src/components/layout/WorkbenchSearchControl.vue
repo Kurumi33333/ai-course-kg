@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { IconSearch, IconX } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import SearchField from '../search/SearchField.vue'
 
 const props = defineProps<{
   open: boolean
@@ -26,9 +26,10 @@ function updateQuery(value: string | number) {
     :data-open="props.open ? 'true' : 'false'"
   >
     <!-- Normal rounded capsule trigger button (closed state) -->
-    <button
+    <Button
       v-if="!props.open"
       type="button"
+      variant="ghost"
       class="dashboard-search-trigger-button dashboard-search-surface cursor-pointer text-left"
       aria-label="打开搜索输入框"
       :aria-expanded="false"
@@ -48,7 +49,7 @@ function updateQuery(value: string | number) {
       >
         <kbd class="dashboard-search-shortcut">Ctrl K</kbd>
       </span>
-    </button>
+    </Button>
 
     <!-- Normal rounded capsule form (open state) -->
     <form
@@ -57,18 +58,14 @@ function updateQuery(value: string | number) {
       role="search"
       @submit.prevent="emit('submit')"
     >
-      <IconSearch
-        class="dashboard-search-form-icon absolute pointer-events-none"
-        aria-hidden="true"
-      />
-      <Input
-        id="dashboard-search-input"
+      <SearchField
+        input-id="dashboard-search-input"
         :model-value="props.query"
-        data-top-search-input
-        data-search-field-input
-        class="dashboard-search-input"
-        type="search"
-        autocomplete="off"
+        input-marker="data-top-search-input"
+        input-class="dashboard-search-input"
+        class="dashboard-search-field h-full min-w-0 flex-1"
+        embedded
+        :clearable="false"
         aria-label="输入搜索内容"
         placeholder="搜索知识点…"
         @update:model-value="updateQuery"
@@ -130,7 +127,9 @@ function updateQuery(value: string | number) {
   -webkit-backdrop-filter: blur(var(--dashboard-glass-blur, 0px));
   backdrop-filter: blur(var(--dashboard-glass-blur, 0px));
   box-shadow: none;
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default),
+    border-color var(--swiss-duration-fast) var(--swiss-easing-default),
+    color var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
 .dashboard-search-trigger-button {
@@ -138,24 +137,27 @@ function updateQuery(value: string | number) {
   outline: none;
 }
 
+.dashboard-search-trigger-button:active {
+  background: var(--dashboard-home-surface-soft, var(--muted));
+  transition-duration: 0ms;
+}
+
 .dashboard-search-form {
   position: relative;
   overflow: hidden;
 }
 
-.dashboard-search-surface:hover:not(:disabled) {
-  border-color: var(--dashboard-home-border, var(--border));
-  background: var(--dashboard-home-surface-strong, var(--popover));
+.dashboard-search-trigger-button:focus-visible {
+  border-color: var(--dashboard-home-accent, var(--ring));
+  outline: 2px solid color-mix(in srgb, var(--dashboard-home-accent, var(--ring)) 55%, transparent);
+  outline-offset: 2px;
 }
 
-.dashboard-search-trigger-button:focus-visible,
 .dashboard-search-form:focus-within {
   border-color: var(--dashboard-home-accent, var(--ring));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dashboard-home-accent, var(--ring)) 24%, transparent);
 }
 
-.dashboard-search-trigger-icon,
-.dashboard-search-form-icon {
+.dashboard-search-trigger-icon {
   position: absolute;
   inset-inline-start: var(--dashboard-search-padding);
   inset-block-start: 50%;
@@ -163,6 +165,16 @@ function updateQuery(value: string | number) {
   height: var(--dashboard-search-icon-size);
   transform: translateY(-50%);
   pointer-events: none;
+  color: var(--dashboard-home-muted, var(--muted-foreground));
+}
+
+.dashboard-search-field [data-slot='input-group-addon'][data-align='inline-start'] {
+  padding-inline-start: 0;
+}
+
+.dashboard-search-field [data-slot='input-group-addon'] svg {
+  width: var(--dashboard-search-icon-size);
+  height: var(--dashboard-search-icon-size);
   color: var(--dashboard-home-muted, var(--muted-foreground));
 }
 
@@ -220,7 +232,7 @@ function updateQuery(value: string | number) {
   flex: 1;
   margin: 0;
   padding: 0;
-  padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
+  padding-inline-start: var(--dashboard-search-icon-gap);
   padding-inline-end: 0;
   border: 0;
   border-radius: 0;
@@ -271,7 +283,6 @@ function updateQuery(value: string | number) {
   justify-content: center;
 }
 
-.dashboard-search-clear:hover,
 .dashboard-search-clear:focus-visible {
   background: var(--dashboard-home-surface-soft, var(--muted));
   color: var(--dashboard-home-foreground, var(--foreground));

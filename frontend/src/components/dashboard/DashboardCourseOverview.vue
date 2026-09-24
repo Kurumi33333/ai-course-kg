@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-vue'
 import type { Course, DashboardNextAction } from '../../types'
 import DashboardGlassCard from './DashboardGlassCard.vue'
+import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
   course: Course
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<{
   }),
   exportDisabled: false,
 })
+const { bindScope, hoverArrow } = useDashboardMotion()
 
 defineEmits<{
   openTask: []
@@ -60,6 +62,7 @@ const lastUpdatedLabel = computed(() => {
     paper-tone="overview"
   >
     <aside
+      :ref="bindScope"
       class="dashboard-course-overview-card-content h-full flex flex-col justify-between rounded-none border-0 bg-transparent p-4 shadow-none select-none"
       aria-label="课程数据概览"
     >
@@ -78,10 +81,15 @@ const lastUpdatedLabel = computed(() => {
         </h2>
         <RouterLink
           :to="`/courses/${props.course.id}`"
-          class="group inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
+          class="dashboard-action-link inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400"
+          @pointerenter="hoverArrow($event, true)"
+          @pointerleave="hoverArrow($event, false)"
         >
           <span>查看详情</span>
-          <IconArrowRight class="size-3.5 stroke-[2] transition-transform group-hover:translate-x-0.5" />
+          <IconArrowRight
+            data-motion-arrow
+            class="size-3.5 stroke-[2]"
+          />
         </RouterLink>
       </div>
 

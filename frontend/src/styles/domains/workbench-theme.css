@@ -11,7 +11,7 @@
 .dark .app-shell[data-dashboard-01-business] .app-main,
 .dark .app-shell[data-dashboard-01-business] .app-main-flat,
 .dark .app-shell[data-dashboard-01-business] .app-shell-content {
-  background: var(--dashboard-home-workbench-canvas);
+  background: transparent;
   color: var(--dashboard-home-foreground);
 }
 
