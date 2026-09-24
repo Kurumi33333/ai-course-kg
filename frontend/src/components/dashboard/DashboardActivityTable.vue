@@ -116,37 +116,6 @@ function taskAction(task: ExtractionTask) {
   return `/courses/${task.course_id}/extraction`
 }
 
-// Display tasks formatted for the sidebar view, with fallbacks matching reference demo
-const displayTasks = computed(() => {
-  if (props.tasks.length > 0) {
-    return props.tasks
-  }
-  return [
-    {
-      id: 2,
-      course_id: props.courseId,
-      resource_id: 1,
-      mode: 'hybrid',
-      status: 'completed',
-      candidate_node_count: 3,
-      candidate_relation_count: 0,
-      pending_candidate_node_count: 3,
-      pending_candidate_relation_count: 0,
-    } as ExtractionTask,
-    {
-      id: 1,
-      course_id: props.courseId,
-      resource_id: 1,
-      mode: 'hybrid',
-      status: 'completed',
-      candidate_node_count: 30,
-      candidate_relation_count: 4,
-      pending_candidate_node_count: 10,
-      pending_candidate_relation_count: 2,
-    } as ExtractionTask,
-  ]
-})
-
 </script>
 
 <template>
@@ -183,11 +152,12 @@ const displayTasks = computed(() => {
 
       <!-- Task List -->
       <div
+        v-if="props.tasks.length"
         class="task-board-list space-y-1.5 mt-2.5 min-h-0 overflow-y-auto pr-1"
         aria-label="待处理任务列表"
       >
         <RouterLink
-          v-for="task in displayTasks"
+          v-for="task in props.tasks"
           :key="task.id"
           class="task-row flex items-center justify-between gap-2 p-1.5 rounded-lg"
           :to="taskAction(task)"
@@ -208,6 +178,30 @@ const displayTasks = computed(() => {
           <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#FEF3C7] text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
             {{ taskStatus(task) }}
           </span>
+        </RouterLink>
+      </div>
+      <div
+        v-else
+        class="task-board-empty"
+      >
+        <div
+          class="task-board-empty__icon"
+          aria-hidden="true"
+        >
+          <IconFileText class="size-4 stroke-[1.8]" />
+        </div>
+        <p class="task-board-empty__title">
+          暂无待处理任务
+        </p>
+        <p class="task-board-empty__description">
+          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从抽取任务继续。' : '上传第一份课程资料后，即可发起抽取。' }}
+        </p>
+        <RouterLink
+          class="task-board-empty__link"
+          :to="`/courses/${props.courseId}/${props.courseResourceCount > 0 ? 'extraction' : 'resources'}`"
+        >
+          {{ props.courseResourceCount > 0 ? '查看抽取任务' : '上传课程资料' }}
+          <IconArrowRight class="size-3.5" />
         </RouterLink>
       </div>
     </AppMaterialCard>
@@ -383,3 +377,54 @@ const displayTasks = computed(() => {
     </Tabs>
   </section>
 </template>
+
+<style scoped>
+.task-board-empty {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10px 12px 4px;
+}
+
+.task-board-empty__icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 8px;
+  place-items: center;
+  border: 1px solid var(--dashboard-paper-edge);
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--dashboard-paper-note);
+  color: var(--dashboard-home-accent);
+}
+
+.task-board-empty__title {
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.task-board-empty__description {
+  margin-top: 4px;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+
+.task-board-empty__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  color: var(--dashboard-home-accent);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+}
+
+.task-board-empty__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+</style>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { IconArrowRight, IconUpload } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
@@ -7,6 +6,7 @@ import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
   username: string
+  courseName: string
   courseId?: number
 }>(), {
   courseId: undefined,
@@ -20,7 +20,8 @@ const emit = defineEmits<{
 const router = useRouter()
 const { bindScope, pressButton } = useDashboardMotion()
 
-const greeting = computed(() => '下午好')
+const hour = new Date().getHours()
+const greeting = hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好'
 
 function handleUpload() {
   emit('uploadResource')
@@ -44,10 +45,13 @@ function handleCreateTask() {
   >
     <!-- Foreground Content (Left Area, Open Canvas Style) -->
     <div class="dashboard-welcome-content relative z-10 max-w-xl py-3">
-      <!-- Greeting line: 下午好，theo -->
-      <p class="dashboard-welcome-greeting flex items-center text-[14.5px] font-normal text-slate-700 tracking-tight">
+      <p class="dashboard-welcome-greeting flex flex-wrap items-center gap-x-3 gap-y-2 text-[14.5px] font-normal tracking-tight">
         <span>{{ greeting }}，</span>
-        <span class="font-bold text-slate-950 ml-0.5">{{ username }}</span>
+        <span class="font-bold ml-0.5">{{ username }}</span>
+        <span
+          class="dashboard-welcome-course"
+          :title="courseName"
+        >正在构建 · {{ courseName }}</span>
       </p>
 
       <!-- Main Title: 欢迎回到知识构建工作台 -->
@@ -106,6 +110,32 @@ function handleCreateTask() {
   padding-inline: 24px;
   border-radius: var(--kg-radius-signature);
   font-size: 14px;
+}
+
+.dashboard-welcome-course {
+  display: inline-block;
+  max-width: min(28ch, 100%);
+  overflow: hidden;
+  padding: 5px 11px;
+  border: 1px solid var(--dashboard-paper-edge);
+  border-radius: var(--kg-apple-radius-pill);
+  background: color-mix(in srgb, var(--dashboard-paper-overview) 76%, transparent);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(var(--dashboard-glass-blur));
+  backdrop-filter: blur(var(--dashboard-glass-blur));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dashboard-welcome-course {
+    background: var(--dashboard-paper-overview);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .dashboard-btn-primary {

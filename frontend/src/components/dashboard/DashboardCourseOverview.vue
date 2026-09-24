@@ -40,10 +40,10 @@ defineEmits<{
 
 const lastUpdatedLabel = computed(() => {
   const updatedAt = props.course.updated_at
-  if (!updatedAt) return '7/21 06:33'
+  if (!updatedAt) return null
 
   const date = new Date(updatedAt)
-  if (Number.isNaN(date.getTime())) return '7/21 06:33'
+  if (Number.isNaN(date.getTime())) return null
 
   return new Intl.DateTimeFormat('zh-CN', {
     month: 'numeric',
@@ -152,7 +152,12 @@ const lastUpdatedLabel = computed(() => {
       <div class="mt-2 pt-2 border-t border-slate-100/80 dark:border-slate-800/80 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
         <IconClock class="size-3 text-slate-500 dark:text-slate-400 stroke-[1.8]" />
         <span>最近更新</span>
-        <time class="font-normal">{{ lastUpdatedLabel }}</time>
+        <time
+          v-if="lastUpdatedLabel"
+          :datetime="props.course.updated_at"
+          class="font-normal"
+        >{{ lastUpdatedLabel }}</time>
+        <span v-else>暂无记录</span>
       </div>
     </aside>
   </AppMaterialCard>
