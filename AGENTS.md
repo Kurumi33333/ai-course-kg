@@ -17,4 +17,8 @@
 ## 实施与验证
 
 - 优先复用现有共享组件和样式；只有确有需要时再补充可复用参数或 Token。
+- 样式异常按“目标元素 → 计算样式/盒尺寸 → 命中规则 → 组件、主题/响应式、`!important` → 运行时指令写入的 inline 样式/属性”追根；值与观感不符时核对浏览器几何归一化和当前加载的 CSS，修真正生效的源头，不叠加覆盖。
+- 视觉 Token 的唯一真源是 `frontend/src/styles/tokens/`；Vue/TypeScript 只消费 CSS Token，除非运行时绘制必须使用数值。`--kg-radius-signature` 定义在 `tokens/semantic.css`，禁止通过 AppLayout inline style 再注入同名静态值。改动需检查目标完整级联（基础类、主题/响应式规则、`!important` 与运行时 inline）；必须核对浏览器计算值，不能只确认 Token。
 - 修改后做必要的静态检查；浏览器截图和交互由用户验收，除非明确要求，不主动启动浏览器或运行大套测试。
+- 样式治理：禁止向 frontend/src/styles/compat/ 新增覆盖；样式与视觉值进入 Token、共享原语或对应 domain。CSS 变量引用必须有定义、运行时写入或显式 fallback；断点 Token 保持单一来源。新增样式通过 pnpm lint:styles 与 pnpm check:tokens。
+- Cascade Layers：先审计未分层规则与 scoped 样式，再做单域试点；未分层普通声明优先于分层普通声明，禁止把旧 CSS 批量包进 layer。

@@ -348,6 +348,7 @@
   .graph-page-summary { width: 100%; border-left: 0; padding-left: 0; }
   .graph-command-bar { display: flex; flex-wrap: wrap; }
   .graph-course-select, .graph-search { width: 100%; flex: 1 1 100%; }
+  .graph-course-select { min-height: var(--page-chrome-height); height: var(--page-chrome-height); }
   .graph-layout-select { display: flex; flex: 1; }
   .graph-command-bar [data-slot="button"],
   .graph-command-bar [data-slot="input"],

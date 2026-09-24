@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import AppLayout from '../AppLayout.vue'
 import PageHeader from '../../app/PageHeader.vue'
 import { courseApi } from '../../../api'
-import { pageChromeDesign } from '../../../design/tokens'
 import { useAuthStore } from '../../../stores/auth.store'
 
 const course = {
@@ -69,10 +68,8 @@ describe('AppLayout', () => {
     expect(blur.element.nextElementSibling).toBe(chrome.element)
     expect(blur.attributes('data-material')).toBe('page-edge')
     expect(blur.attributes('data-active')).toBe('false')
-    const chromeStyle = wrapper.get('[data-slot="sidebar-wrapper"]').attributes('style') ?? ''
-    expect(chromeStyle).toContain(`--page-edge-scroll-range: ${pageChromeDesign.edgeBlurScrollRangePx}px`)
-    expect(chromeStyle).toContain('--dashboard-home-header-edge-height: 72px')
-    expect(chromeStyle).toContain('--page-chrome-ui-opacity: 1')
+    const shellStyle = wrapper.get('.app-shell').attributes('style') ?? ''
+    expect(shellStyle).not.toMatch(/--(?:dashboard-home|page-chrome|page-edge|kg-radius-signature)-/)
     expect(wrapper.findAll('[aria-label="打开或收起导航"]')).toHaveLength(1)
     expect(wrapper.findAll('[aria-label="通知"]')).toHaveLength(0)
     expect(wrapper.findAll('[aria-label="打开个人中心菜单"]')).toHaveLength(1)

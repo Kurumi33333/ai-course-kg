@@ -877,9 +877,7 @@ body::after,
   background: var(--background);
 }
 
-.app-sidebar,
-.dashboard-sidebar,
-.dashboard-sidebar [data-slot="sidebar"] {
+.app-sidebar {
   border-color: var(--border);
   background: var(--sidebar-background);
 }

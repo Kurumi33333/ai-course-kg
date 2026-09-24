@@ -354,7 +354,6 @@
 }
 
 .reference-page-notice {
-  min-height: var(--kg-acceptance-mobile-touch-height);
   display: flex;
   align-items: center;
   padding-inline: var(--kg-page-padding-x);

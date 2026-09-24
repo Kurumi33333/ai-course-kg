@@ -342,14 +342,6 @@
   font-weight: var(--swiss-weight-medium);
 }
 
-.dashboard-insight-visual {
-  position: relative;
-  width: var(--dashboard-tile-visual-width);
-  height: var(--dashboard-tile-visual-height);
-  flex: 0 0 var(--dashboard-tile-visual-width);
-  color: var(--dashboard-tone);
-}
-
 .dashboard-insight-bars {
   display: flex;
   align-items: flex-end;
@@ -628,4 +620,3 @@
   min-height: 12rem;
   border: 0;
 }
-

@@ -54,6 +54,7 @@ const steps = computed(() => [
     <Button
       v-for="step in steps"
       :key="step.key"
+      class="rounded-(--kg-radius-signature)"
       as-child
       :variant="active === step.key ? 'secondary' : 'ghost'"
     >

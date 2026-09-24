@@ -36,7 +36,6 @@
 
 .app-shell[data-dashboard-01-business] .course-library-card {
   border: 1px solid var(--border, #e4e4e7) !important;
-  border-radius: var(--task-panel-radius) !important;
   background: var(--card, #ffffff) !important;
   box-shadow: var(--task-shadow) !important;
   backdrop-filter: none !important;
@@ -426,7 +425,6 @@
   padding: 0 !important;
   gap: 0 !important;
   border: 1px solid var(--border, #e4e4e7) !important;
-  border-radius: var(--task-panel-radius) !important;
   background: var(--card, #ffffff) !important;
   box-shadow: var(--task-shadow) !important;
   transition: transform var(--task-motion-duration) var(--task-motion-easing), box-shadow var(--task-motion-duration) var(--task-motion-easing), border-color var(--task-motion-duration) var(--task-motion-easing) !important;
@@ -1256,7 +1254,6 @@
 
 .app-shell[data-dashboard-01-business][data-apple-glass-world] .course-library-card {
   border: 1px solid var(--border, #e4e4e7) !important;
-  border-radius: var(--task-panel-radius) !important;
   background: var(--card, #ffffff) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

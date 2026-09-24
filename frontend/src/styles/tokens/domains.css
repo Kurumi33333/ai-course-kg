@@ -1,11 +1,15 @@
 :root {
   /* Preserved layout and route tokens, deduplicated from the legacy layers. */
-  --kg-layout-sidebar-width: 176px;
+  --kg-layout-sidebar-width: 192px;
   --sidebar-width: var(--kg-layout-sidebar-width);
   --sidebar-width-icon: 56px;
   --kg-sidebar-width-icon: 56px;
   --kg-sidebar-mobile-width: min(360px, 88vw);
   --kg-sidebar-width: var(--kg-layout-sidebar-width);
+  --kg-sidebar-nav-item-height: 34px;
+  --kg-sidebar-nav-item-font-size: 13px;
+  --kg-sidebar-nav-item-height-wide: 44px;
+  --kg-sidebar-nav-item-font-size-wide: 14px;
   --kg-sidebar-rail-width: 84px;
   --kg-sidebar-logo-height: 72px;
   --kg-sidebar-logo-gap: 7px;
@@ -475,4 +479,10 @@
   --dashboard-course-focus-padding: 2rem;
   --dashboard-course-action-panel-padding: 2rem 1.75rem;
   --dashboard-workflow-padding: 1.5rem;
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --kg-layout-sidebar-width: 252px;
+  }
 }

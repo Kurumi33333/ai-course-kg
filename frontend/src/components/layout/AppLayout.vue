@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWindowScroll } from '@vueuse/core'
@@ -9,7 +8,6 @@ import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import OverlayScrollbar from './OverlayScrollbar.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
-import { dashboardHomeDesign, edgeBlurDesign, pageChromeDesign } from '../../design/tokens'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
 import { pageChromeKey } from './pageChrome'
@@ -59,70 +57,6 @@ const compactTitle = ref(pageTitle.value)
 const titleCollapsed = ref(false)
 const commandPaletteOpen = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
-const chromeStyle = {
-  '--dashboard-home-sidebar-width': `${dashboardHomeDesign.sidebarWidth}px`,
-  '--dashboard-home-page-inset-start': `${dashboardHomeDesign.pageInsetX}px`,
-  '--dashboard-home-page-inset-end': `${dashboardHomeDesign.pageInsetEnd}px`,
-  '--dashboard-home-page-top': `${dashboardHomeDesign.pageTop}px`,
-  '--dashboard-home-rail-width': `${dashboardHomeDesign.overviewRailWidth}px`,
-  '--dashboard-home-column-gap': `${dashboardHomeDesign.columnGap}px`,
-  '--dashboard-home-search-width': `${dashboardHomeDesign.searchWidth}px`,
-  '--dashboard-home-hero-height': `${dashboardHomeDesign.heroHeight}px`,
-  '--dashboard-home-overview-height': `${dashboardHomeDesign.overviewHeight}px`,
-  '--dashboard-home-task-card-height': `${dashboardHomeDesign.taskCardHeight}px`,
-  '--dashboard-home-activity-card-height': `${dashboardHomeDesign.activityCardHeight}px`,
-  '--dashboard-home-workflow-card-height': `${dashboardHomeDesign.workflowCardHeight}px`,
-  '--dashboard-home-header-control-top': `${dashboardHomeDesign.headerControlTop}px`,
-  '--dashboard-home-header-control-size': `${dashboardHomeDesign.headerControlSize}px`,
-  '--dashboard-home-header-actions-right': `${dashboardHomeDesign.headerActionsRight}px`,
-  '--dashboard-home-header-actions-gap': `${dashboardHomeDesign.headerActionsGap}px`,
-  '--dashboard-home-hero-title-size': `${dashboardHomeDesign.heroTitleSize}px`,
-  '--dashboard-home-hero-title-top-margin': `${dashboardHomeDesign.heroTitleTopMargin}px`,
-  '--dashboard-home-hero-title-line-height': dashboardHomeDesign.heroTitleLineHeight,
-  '--dashboard-home-bubble-mobile-opacity': dashboardHomeDesign.heroBubbleMobileOpacity,
-  '--dashboard-home-cta-primary-width': `${dashboardHomeDesign.heroCtaPrimaryWidth}px`,
-  '--dashboard-home-cta-secondary-width': `${dashboardHomeDesign.heroCtaSecondaryWidth}px`,
-  '--dashboard-home-cta-height': `${dashboardHomeDesign.heroCtaHeight}px`,
-  '--dashboard-home-cta-gap': `${dashboardHomeDesign.heroActionGap}px`,
-  '--dashboard-home-cta-top-margin': `${dashboardHomeDesign.heroActionTopMargin}px`,
-  '--dashboard-home-cta-radius': `${dashboardHomeDesign.heroCtaRadius}px`,
-  '--dashboard-home-sidebar-header-top': `${dashboardHomeDesign.sidebarHeaderInsetTop}px`,
-  '--dashboard-home-sidebar-inset-x': `${dashboardHomeDesign.sidebarHeaderInsetX}px`,
-  '--dashboard-home-sidebar-nav-inset-x': `${dashboardHomeDesign.sidebarNavInsetX}px`,
-  '--dashboard-home-sidebar-nav-height': `${dashboardHomeDesign.sidebarNavItemHeight}px`,
-  '--dashboard-home-sidebar-nav-font-size': `${dashboardHomeDesign.sidebarNavFontSize}px`,
-  '--dashboard-home-sidebar-avatar-size': `${dashboardHomeDesign.sidebarAvatarSize}px`,
-  '--dashboard-home-upload-canvas-width': `${dashboardHomeDesign.uploadIllustrationCanvasWidth}px`,
-  '--page-chrome-height': `${pageChromeDesign.heightPx}px`,
-  '--page-chrome-title-action-gap': `${pageChromeDesign.titleActionGapPx}px`,
-  '--page-chrome-title-action-gap-mobile': `${pageChromeDesign.titleActionGapMobilePx}px`,
-  '--page-chrome-transition-duration': `${pageChromeDesign.titleTransitionMs}ms`,
-  '--page-chrome-control-transition-duration': `${pageChromeDesign.controlTransitionMs}ms`,
-  '--page-chrome-scrolled-ui-opacity': pageChromeDesign.controlScrolledOpacity,
-  '--page-chrome-ui-opacity': 1,
-  '--page-chrome-ui-opacity-base': 1,
-  '--page-chrome-control-shadow': pageChromeDesign.controlShadow,
-  '--page-chrome-control-scrolled-shadow': pageChromeDesign.controlScrolledShadow,
-  '--page-chrome-control-hover-shadow': pageChromeDesign.controlHoverShadow,
-  '--page-chrome-control-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
-  '--page-chrome-control-base-surface-strength': `${pageChromeDesign.controlSurfaceStrength}%`,
-  '--page-chrome-control-scrolled-surface-strength': `${pageChromeDesign.controlScrolledSurfaceStrength}%`,
-  '--page-chrome-control-backdrop-blur': `${pageChromeDesign.controlBackdropBlurPx}px`,
-  '--page-chrome-control-saturation': pageChromeDesign.controlSaturation,
-  '--page-edge-scroll-range': `${pageChromeDesign.edgeBlurScrollRangePx}px`,
-  '--page-edge-blur-height': `${pageChromeDesign.edgeBlurHeightPx}px`,
-  '--page-edge-blur-radius': `${pageChromeDesign.edgeBlurRadiusPx}px`,
-  '--page-edge-blur-saturation': pageChromeDesign.edgeBlurSaturation,
-  '--page-edge-surface-strength': `${pageChromeDesign.edgeSurfaceStrength}%`,
-  '--page-edge-blur-opacity': pageChromeDesign.edgeBlurOpacityMin,
-  '--page-edge-blur-opacity-min': pageChromeDesign.edgeBlurOpacityMin,
-  '--page-edge-blur-opacity-max': pageChromeDesign.edgeBlurOpacityMax,
-  '--page-edge-fallback-strength': `${pageChromeDesign.edgeBlurFallbackStrength}%`,
-  '--page-edge-blur-mask': 'none',
-  '--page-edge-reduced-solid-stop': `${pageChromeDesign.edgeBlurReducedSolidStop}%`,
-  '--dashboard-home-header-edge-height': `${edgeBlurDesign.heightPx}px`,
-} as CSSProperties
-
 provide(pageChromeKey, {
   scrollY,
   registerTitle(owner, title) {
@@ -189,7 +123,6 @@ watch(routeCourseId, async (id) => {
     class="app-shell min-h-screen bg-background text-foreground"
     data-dashboard-01-business
     :data-dashboard-route="isDashboardRoute"
-    :style="chromeStyle"
   >
     <DashboardSidebar
       :current-course="currentCourse"

@@ -3,6 +3,7 @@
  * The import order mirrors the former task-canvases.css -> style.css cascade.
  * compat modules are temporary and must not receive new rules.
  */
+@layer kg.dashboard-home-theme;
 @import "./compat/task-tokens.css";
 @import "./compat/task-surfaces.css";
 @import "./foundation.css";
@@ -38,3 +39,4 @@
 @import "./domains/course-detail-reference.css";
 @import "./domains/course-management-layout.css";
 @import "./domains/dashboard-home-layout.css";
+@import "./domains/dashboard-home-theme.css" layer(kg.dashboard-home-theme);
