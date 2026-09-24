@@ -50,7 +50,10 @@ withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: 
             :variant="statusTone.pending"
             class="h-[22px] px-2 font-normal"
           >
-            <span class="size-1.5 rounded-full bg-current opacity-80 mr-1.5" aria-hidden="true" />
+            <span
+              class="size-1.5 rounded-full bg-current opacity-80 mr-1.5"
+              aria-hidden="true"
+            />
             未初始化
           </Badge>
           <span class="course-card-stats inline-flex items-center gap-2 text-muted-foreground text-xs">
@@ -59,7 +62,7 @@ withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: 
             <span class="inline-flex items-center gap-0.5"><IconGitBranch class="size-3" /> {{ course.relation_count }}</span>
           </span>
           <IconArrowRight
-            class="ml-auto size-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all"
+            class="ml-auto size-3.5 text-muted-foreground group-hover:text-foreground transition-colors"
             aria-hidden="true"
           />
         </div>

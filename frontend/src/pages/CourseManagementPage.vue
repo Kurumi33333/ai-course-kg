@@ -51,9 +51,9 @@ const {
   <MotionPage>
     <main class="workspace-page course-management-reference-page">
       <PageHeader
-        eyebrow="课程空间"
-        title="你好，继续构建你的知识图谱 ✨"
-        description="管理课程内容，探索知识的结构，让学习更有深度。"
+        eyebrow="知识工作台 / 课程"
+        title="课程管理"
+        description="选择课程，继续整理资源与构建知识图谱。"
         class="course-page-header"
       >
         <template
@@ -63,7 +63,7 @@ const {
           <Button
             variant="default"
             shape="pill"
-            class="h-8 px-4 [corner-shape:round]"
+            class="course-management-create-button"
             @click="openCreateSheet"
           >
             <IconPlus class="size-4 mr-1" />

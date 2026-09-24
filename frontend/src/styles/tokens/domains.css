@@ -181,6 +181,13 @@
   --kg-dashboard-skeleton-highlight: var(--background);
   --kg-dashboard-hero-min-height: 108px;
   --kg-course-section-gap: 20px;
+  --kg-course-management-hero-min-height: 302px;
+  --kg-course-management-quick-min-height: 62px;
+  --kg-course-management-card-height: 146px;
+  --kg-course-management-border-width: 1px;
+  --kg-course-management-border-color: var(--border);
+  --kg-course-management-surface: color-mix(in srgb, var(--card) 88%, transparent);
+  --kg-course-management-surface-raised: color-mix(in srgb, var(--card) 96%, transparent);
   --kg-course-feature-cover-width: 264px;
   --kg-course-feature-min-height: 252px;
   --kg-course-feature-gap: 24px;
