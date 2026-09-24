@@ -98,17 +98,17 @@ function updateQuery(value: string | number) {
 
 <style>
 .dashboard-search-control {
-  --dashboard-search-width: var(--dashboard-home-search-width, var(--page-chrome-search-width, 389px));
-  --dashboard-search-height: var(--dashboard-home-search-height, var(--dashboard-home-header-control-size, var(--page-chrome-control-size, 40px)));
-  --dashboard-search-padding: var(--dashboard-home-search-padding, var(--page-chrome-search-padding, 16px));
-  --dashboard-search-icon-size: var(--dashboard-home-search-icon-size, var(--page-chrome-search-icon-size, 18px));
-  --dashboard-search-icon-gap: var(--dashboard-home-search-icon-gap, 10px);
+  --dashboard-search-width: var(--workbench-header-search-width);
+  --dashboard-search-height: var(--workbench-header-control-size);
+  --dashboard-search-padding: var(--workbench-header-search-padding);
+  --dashboard-search-icon-size: var(--page-chrome-search-icon-size);
+  --dashboard-search-icon-gap: 10px;
   width: var(--dashboard-search-width);
   max-width: 100%;
   height: var(--dashboard-search-height);
   min-height: var(--dashboard-search-height);
   flex: 0 1 var(--dashboard-search-width);
-  color: var(--dashboard-home-foreground, var(--foreground));
+  color: var(--workbench-header-foreground);
 }
 
 .dashboard-search-surface {
@@ -120,13 +120,13 @@ function updateQuery(value: string | number) {
   align-items: center;
   gap: var(--dashboard-search-icon-gap);
   padding: 0 var(--dashboard-search-padding);
-  border: 1px solid var(--dashboard-home-border-soft, var(--border));
+  border: 1px solid var(--workbench-header-border);
   border-radius: var(--kg-apple-radius-pill);
-  background: var(--dashboard-home-surface, var(--card));
-  color: var(--dashboard-home-foreground, var(--foreground));
-  -webkit-backdrop-filter: blur(var(--dashboard-glass-blur, 0px));
-  backdrop-filter: blur(var(--dashboard-glass-blur, 0px));
-  box-shadow: none;
+  background: var(--workbench-header-surface);
+  color: var(--workbench-header-foreground);
+  -webkit-backdrop-filter: blur(var(--workbench-header-blur));
+  backdrop-filter: blur(var(--workbench-header-blur));
+  box-shadow: var(--swiss-shadow-xs);
   transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default),
     border-color var(--swiss-duration-fast) var(--swiss-easing-default),
     color var(--swiss-duration-fast) var(--swiss-easing-default);
@@ -138,7 +138,7 @@ function updateQuery(value: string | number) {
 }
 
 .dashboard-search-trigger-button:active {
-  background: var(--dashboard-home-surface-soft, var(--muted));
+  background: var(--workbench-header-surface-hover);
   transition-duration: 0ms;
 }
 
@@ -148,13 +148,13 @@ function updateQuery(value: string | number) {
 }
 
 .dashboard-search-trigger-button:focus-visible {
-  border-color: var(--dashboard-home-accent, var(--ring));
-  outline: 2px solid color-mix(in srgb, var(--dashboard-home-accent, var(--ring)) 55%, transparent);
+  border-color: var(--workbench-header-accent);
+  outline: 2px solid color-mix(in srgb, var(--workbench-header-accent) 55%, transparent);
   outline-offset: 2px;
 }
 
 .dashboard-search-form:focus-within {
-  border-color: var(--dashboard-home-accent, var(--ring));
+  border-color: var(--workbench-header-accent);
 }
 
 .dashboard-search-trigger-icon {
@@ -165,7 +165,7 @@ function updateQuery(value: string | number) {
   height: var(--dashboard-search-icon-size);
   transform: translateY(-50%);
   pointer-events: none;
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  color: var(--workbench-header-muted);
 }
 
 .dashboard-search-field [data-slot='input-group-addon'][data-align='inline-start'] {
@@ -175,22 +175,22 @@ function updateQuery(value: string | number) {
 .dashboard-search-field [data-slot='input-group-addon'] svg {
   width: var(--dashboard-search-icon-size);
   height: var(--dashboard-search-icon-size);
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  color: var(--workbench-header-muted);
 }
 
 .dashboard-search-trigger-label,
 .dashboard-search-input,
 .dashboard-search-input[data-slot='input'] {
   font-family: inherit;
-  font-size: var(--dashboard-home-search-text-size, 14px);
+  font-size: var(--type-body-sm);
   font-weight: var(--swiss-weight-normal, 400);
-  line-height: var(--dashboard-home-search-text-leading, 1.3333);
+  line-height: 1.3333;
   letter-spacing: normal;
 }
 
 .dashboard-search-trigger-label:not(.dashboard-search-active-placeholder) {
   padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  color: var(--workbench-header-muted);
 }
 
 .dashboard-search-shortcut {
@@ -199,10 +199,10 @@ function updateQuery(value: string | number) {
   justify-content: center;
   min-height: 20px;
   padding: 0 6px;
-  border: 1px solid var(--dashboard-home-border, var(--border));
+  border: 1px solid var(--workbench-header-border);
   border-radius: 6px;
-  background: var(--dashboard-home-surface-soft, var(--muted));
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  background: var(--workbench-header-surface-hover);
+  color: var(--workbench-header-muted);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
   font-weight: 500;
@@ -239,7 +239,7 @@ function updateQuery(value: string | number) {
   outline: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--dashboard-home-foreground, var(--foreground));
+  color: var(--workbench-header-foreground);
 }
 
 .dashboard-search-input:focus,
@@ -262,7 +262,7 @@ function updateQuery(value: string | number) {
   transform: translateY(-50%);
   pointer-events: none;
   padding: 0;
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  color: var(--workbench-header-muted);
 }
 
 .dashboard-search-input::-webkit-search-cancel-button {
@@ -278,69 +278,40 @@ function updateQuery(value: string | number) {
   border: 0;
   border-radius: 9999px;
   background: transparent;
-  color: var(--dashboard-home-muted, var(--muted-foreground));
+  color: var(--workbench-header-muted);
   box-shadow: none;
   justify-content: center;
 }
 
 .dashboard-search-clear:focus-visible {
-  background: var(--dashboard-home-surface-soft, var(--muted));
-  color: var(--dashboard-home-foreground, var(--foreground));
-}
-
-@media (min-width: 768px) and (max-width: 1199px) {
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control[data-open='true'] {
-    width: var(--page-chrome-search-expanded-width-mobile, min(13rem, calc(100vw - 6rem)));
-    flex-basis: var(--page-chrome-search-expanded-width-mobile, min(13rem, calc(100vw - 6rem)));
-  }
-}
-
-@media (max-width: 1199px) {
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control:not([data-open='true']) {
-    width: var(--dashboard-home-search-compact-size, 44px);
-    flex-basis: var(--dashboard-home-search-compact-size, 44px);
-  }
-
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control:not([data-open='true']) .dashboard-search-surface {
-    justify-content: center;
-    padding-inline: 0;
-  }
-
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-icon {
-    inset-inline-start: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-label,
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control:not([data-open='true']) .dashboard-search-shortcut {
-    display: none;
-  }
-
-  .app-shell[data-dashboard-route='true'] .dashboard-search-control[data-open='true'] {
-    width: var(--page-chrome-search-expanded-width-mobile, min(13rem, calc(100vw - 6rem)));
-    flex-basis: var(--page-chrome-search-expanded-width-mobile, min(13rem, calc(100vw - 6rem)));
-  }
+  background: var(--workbench-header-surface-hover);
+  color: var(--workbench-header-foreground);
 }
 
 @media (max-width: 767px) {
-  .app-shell .dashboard-search-control:not([data-open='true']) {
-    width: var(--dashboard-home-search-compact-size-mobile, 40px);
-    flex-basis: var(--dashboard-home-search-compact-size-mobile, 40px);
+  .dashboard-search-control:not([data-open='true']) {
+    width: var(--workbench-header-control-size);
+    flex-basis: var(--workbench-header-control-size);
   }
 
-  .app-shell .dashboard-search-control:not([data-open='true']) .dashboard-search-surface {
+  .dashboard-search-control:not([data-open='true']) .dashboard-search-surface {
     justify-content: center;
     padding-inline: 0;
   }
 
-  .app-shell .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-icon {
+  .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-icon {
     inset-inline-start: 50%;
     transform: translate(-50%, -50%);
   }
 
-  .app-shell .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-label,
-  .app-shell .dashboard-search-control:not([data-open='true']) .dashboard-search-shortcut {
+  .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-label,
+  .dashboard-search-control:not([data-open='true']) .dashboard-search-shortcut {
     display: none;
+  }
+
+  .dashboard-search-control[data-open='true'] {
+    width: min(var(--workbench-header-search-width), calc(100vw - 152px));
+    flex-basis: min(var(--workbench-header-search-width), calc(100vw - 152px));
   }
 }
 

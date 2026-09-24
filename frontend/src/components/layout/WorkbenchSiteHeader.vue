@@ -107,9 +107,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </span>
       </div>
     </div>
-    <div class="dashboard-header-actions workspace-chrome-actions flex items-center gap-3 sm:gap-4">
+    <div class="workspace-chrome-actions">
       <WorkbenchSearchControl
-        v-if="!props.hideTopSearch"
         :open="searchOpen"
         :query="searchQuery"
         @open="openSearch"
@@ -123,12 +122,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <Button
             variant="ghost"
             size="icon"
-            class="size-9 rounded-full p-0 cursor-pointer"
+            class="workbench-account-trigger cursor-pointer"
             aria-label="打开个人中心菜单"
           >
-            <Avatar class="page-chrome-avatar size-9 rounded-full border-0 bg-[#E0E7FF] text-[#4F46E5] text-xs font-bold shadow-xs">
-              <AvatarFallback class="bg-[#E0E7FF] text-[#4F46E5] font-bold">
-                {{ props.dashboardRoute ? 'TH' : props.initials }}
+            <Avatar class="page-chrome-avatar">
+              <AvatarFallback class="workbench-avatar-fallback">
+                {{ props.initials }}
               </AvatarFallback>
             </Avatar>
           </Button>

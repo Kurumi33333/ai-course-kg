@@ -8,58 +8,6 @@
   color: var(--dashboard-home-foreground);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome {
-  min-height: 0;
-  height: 0;
-  padding-inline: 0;
-  border-bottom: 0;
-  background: transparent;
-  position: relative;
-  isolation: isolate;
-  pointer-events: none;
-  z-index: 40;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading {
-  position: fixed;
-  top: 0;
-  height: var(--dashboard-home-header-height);
-  left: calc(var(--app-sidebar-width) + var(--dashboard-home-page-inset-x));
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading > div {
-  display: none;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
-  position: fixed;
-  top: 0;
-  height: var(--dashboard-home-header-height);
-  right: var(--dashboard-home-page-inset-x);
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-actions {
-  gap: 16px;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-theme-toggle,
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .page-chrome-avatar {
-  width: 40px;
-  height: 40px;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .page-chrome-avatar {
-  border-color: transparent;
-  background: #202936;
-  color: var(--dashboard-home-foreground);
-}
-
 .app-shell[data-dashboard-01-business] .workspace-page {
   width: min(calc(100% - (var(--dashboard-home-page-inset-x) * 2)), var(--dashboard-home-content-max));
   max-width: none;
@@ -904,10 +852,6 @@
 @media (max-width: 767px) {
   .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
     --dashboard-home-page-inset-y: 20px;
-  }
-
-  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome {
-    padding-inline: 12px;
   }
 
   .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-copy h1 {
