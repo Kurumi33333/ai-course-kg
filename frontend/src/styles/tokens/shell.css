@@ -1,4 +1,18 @@
 :root {
+  --workbench-header-top: 16px;
+  --workbench-header-inset: 24px;
+  --workbench-header-control-size: 40px;
+  --workbench-header-control-gap: 12px;
+  --workbench-header-search-width: 352px;
+  --workbench-header-search-padding: 16px;
+  --workbench-header-surface: color-mix(in srgb, var(--dashboard-paper-overview) 82%, transparent);
+  --workbench-header-surface-hover: color-mix(in srgb, var(--dashboard-paper-overview) 94%, transparent);
+  --workbench-header-border: var(--dashboard-paper-edge);
+  --workbench-header-border-hover: color-mix(in srgb, var(--kg-workbench-accent) 38%, var(--dashboard-paper-edge));
+  --workbench-header-foreground: var(--kg-workbench-foreground);
+  --workbench-header-muted: color-mix(in srgb, var(--kg-workbench-foreground) 64%, transparent);
+  --workbench-header-accent: var(--kg-workbench-accent);
+  --workbench-header-blur: 14px;
   /* Chrome is solid and dimensionally stable in every state. */
   --page-chrome-height: 48px;
   --page-chrome-inset: 16px;

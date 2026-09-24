@@ -1,56 +1,3 @@
-.app-shell[data-dashboard-01-business] :is(.dashboard-header-actions, .workspace-chrome-actions) {
-  gap: 16px;
-}
-
-.app-shell[data-dashboard-01-business] :is(.dashboard-theme-toggle, .page-chrome-avatar) {
-  width: 40px;
-  height: 40px;
-}
-
-.app-shell[data-dashboard-01-business] .page-chrome-avatar {
-  border-color: transparent;
-  background: var(--dashboard-home-surface-soft);
-  color: var(--dashboard-home-foreground);
-}
-
-/* All routed pages use the same headerless edge-blur chrome as the home
-   workspace. The controls remain interactive and float above the edge. */
-.app-shell[data-dashboard-01-business] .workspace-chrome {
-  position: relative;
-  z-index: 40;
-  min-height: 0;
-  height: 0;
-  padding-inline: 0;
-  border-bottom: 0;
-  background: transparent;
-  isolation: isolate;
-  pointer-events: none;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-chrome-leading {
-  position: fixed;
-  top: 0;
-  height: var(--dashboard-home-header-height);
-  left: calc(var(--app-sidebar-width) + var(--dashboard-home-page-inset-x));
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-chrome-leading > div {
-  display: none;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-chrome-actions {
-  position: fixed;
-  top: 0;
-  height: var(--dashboard-home-header-height);
-  right: var(--dashboard-home-page-inset-x);
-  display: flex;
-  align-items: center;
-  pointer-events: auto;
-}
-
 .app-shell[data-dashboard-01-business] .top-edge-blur {
   display: block;
   z-index: 30;
@@ -164,9 +111,6 @@
     font-size: var(--type-body);
   }
 
-  .app-shell[data-dashboard-01-business] :is(.dashboard-header-actions, .workspace-chrome-actions) {
-    gap: var(--workspace-control-gap);
-  }
 }
 
 /* Clip-path fallbacks also clip box-shadow rings; keep keyboard focus visible. */
@@ -186,10 +130,4 @@
 /* Keep dashboard content below the transparent edge-blur safety zone. */
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.workspace-page, .page-container) {
   padding-top: calc(var(--dashboard-home-header-edge-height) + var(--dashboard-home-page-inset-y));
-}
-
-/* Offcanvas collapse removes the sidebar from layout, so the trigger follows
-   the main content edge instead of remaining at the expanded-sidebar offset. */
-.app-shell[data-dashboard-01-business]:has(> [data-slot="sidebar"][data-state="collapsed"]) .workspace-chrome-leading {
-  left: var(--dashboard-home-page-inset-x);
 }

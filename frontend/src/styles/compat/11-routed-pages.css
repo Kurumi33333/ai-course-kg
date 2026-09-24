@@ -64,23 +64,6 @@
   gap: var(--workspace-control-gap);
 }
 
-.workspace-chrome {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  min-width: 0;
-  min-height: var(--page-chrome-height);
-  height: var(--page-chrome-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--workspace-control-gap);
-  padding-inline: var(--page-chrome-inset);
-  border-bottom: var(--workspace-border-width) solid var(--border);
-  background: var(--background);
-  isolation: isolate;
-}
-
 .progressive-blur {
   position: relative;
   width: 100%;
@@ -93,22 +76,6 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-}
-
-.workspace-chrome-leading,
-.workspace-chrome-actions {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--workspace-control-gap);
-}
-
-.workspace-chrome-leading {
-  overflow: hidden;
-}
-
-.workspace-chrome-actions {
-  flex: 0 0 auto;
 }
 
 .graph-command-bar {
@@ -472,15 +439,6 @@
   .auth-shell [data-slot="button"],
   .auth-shell [data-slot="input"],
   .auth-shell [data-slot="input-group"] {
-    min-height: 40px;
-  }
-
-  .workspace-chrome {
-    padding-inline: 12px;
-  }
-
-  .workspace-chrome [data-slot="button"] {
-    min-width: 40px;
     min-height: 40px;
   }
 
