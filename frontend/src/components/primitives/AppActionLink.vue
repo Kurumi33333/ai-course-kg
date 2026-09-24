@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
-import Pressable from '../motion/Pressable.vue'
 import { Button, type ButtonVariants } from '../ui/button'
 import AppIcon from './AppIcon.vue'
 
@@ -27,25 +26,23 @@ const iconSize = computed(() => {
 </script>
 
 <template>
-  <Pressable mode="button">
-    <RouterLink
-      class="app-action-link inline-block"
-      :to="to"
-      :aria-label="label"
+  <RouterLink
+    class="app-action-link inline-block"
+    :to="to"
+    :aria-label="label"
+  >
+    <Button
+      as="span"
+      :variant="variant"
+      :size="size"
+      :class="props.class"
     >
-      <Button
-        as="span"
-        :variant="variant"
-        :size="size"
-        :class="props.class"
-      >
-        <AppIcon
-          v-if="icon"
-          :name="icon"
-          :size="iconSize"
-        />
-        <slot />
-      </Button>
-    </RouterLink>
-  </Pressable>
+      <AppIcon
+        v-if="icon"
+        :name="icon"
+        :size="iconSize"
+      />
+      <slot />
+    </Button>
+  </RouterLink>
 </template>

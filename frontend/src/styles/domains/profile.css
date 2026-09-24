@@ -1,0 +1,86 @@
+
+
+@media (max-width: 960px) {
+  .profile-workspace {
+    grid-template-columns: 1fr;
+  }
+  .profile-account-sections {
+    grid-template-columns: 1fr;
+  }
+  .profile-settings-section + .profile-settings-section {
+    border-left: 0;
+    border-top: 1px solid var(--kg-border);
+  }
+  .profile-identity-card {
+    display: grid;
+    grid-template-columns: var(--kg-profile-avatar-size) minmax(0, 1fr);
+    column-gap: 22px;
+    text-align: left;
+  }
+  .profile-identity-card > img {
+    grid-column: 1;
+    grid-row: 1 / 4;
+  }
+  .profile-role-label {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: end;
+    margin-top: 0;
+  }
+  .profile-identity-card h2 {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .profile-identity-card > p {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .profile-identity-status {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-page-heading {
+    width: 100%;
+    min-width: 0;
+  }
+  .profile-page-hero {
+    align-items: flex-start;
+  }
+  .profile-page-heading h1 {
+    font-size: 24px;
+  }
+  .profile-account-identity {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 18px;
+  }
+  .profile-account-identity > .app-avatar {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+  .profile-account-status {
+    grid-column: 1 / -1;
+  }
+  .profile-identity-card {
+    padding: 22px;
+  }
+  .profile-detail-list > div {
+    grid-template-columns: 86px minmax(0, 1fr);
+  }
+  .profile-permission-panel {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .profile-admin-link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .profile-session-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

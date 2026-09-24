@@ -1,6 +1,5 @@
 /* Neutral shadcn surfaces for the remaining legacy business layouts. */
 /* Compatibility registry: 3 legacy overrides remain until shared primitive resets own them. */
-.auth-shell { background: var(--background); }
 .auth-card { border-color: var(--border); border-radius: var(--radius-lg); background: var(--card); box-shadow: none; }
 .auth-brand > span,
 .auth-feature-list li > span { box-shadow: none; }

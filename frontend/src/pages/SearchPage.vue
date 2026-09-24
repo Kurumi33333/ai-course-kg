@@ -19,6 +19,7 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
+import SearchField from '../components/search/SearchField.vue'
 import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { Spinner } from '../components/ui/spinner'
@@ -26,7 +27,7 @@ import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { useKnowledgeSearch } from '../composables/useKnowledgeSearch'
 
 const route = useRoute()
-const searchInput = ref<HTMLInputElement | null>(null)
+const searchInput = ref<InstanceType<typeof SearchField> | null>(null)
 const {
   activeType,
   applySuggestion,
@@ -112,16 +113,16 @@ async function handleCourseScope(value: unknown) {
         </div>
 
         <!-- Text Input Field -->
-        <div class="relative flex-1 flex items-center min-w-0">
-          <IconSearch class="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
-          <input
-            ref="searchInput"
-            v-model="query"
-            aria-label="搜索内容"
-            placeholder="输入知识点名称、章节或关键词..."
-            class="w-full h-10 pl-9 pr-3 text-sm bg-transparent border-0 outline-none text-foreground placeholder:text-muted-foreground/60 focus:ring-0"
-          >
-        </div>
+        <SearchField
+          ref="searchInput"
+          v-model="query"
+          embedded
+          :clearable="false"
+          aria-label="搜索内容"
+          placeholder="输入知识点名称、章节或关键词..."
+          class="h-10 min-w-0 flex-1"
+          input-class="h-full text-sm text-foreground placeholder:text-muted-foreground/60"
+        />
 
         <!-- Submit Button -->
         <Button

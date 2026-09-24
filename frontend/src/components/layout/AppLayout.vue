@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import DashboardSidebar from '../dashboard/DashboardSidebar.vue'
-import DashboardSiteHeader from '../dashboard/DashboardSiteHeader.vue'
+import WorkbenchSidebar from './WorkbenchSidebar.vue'
+import WorkbenchSiteHeader from './WorkbenchSiteHeader.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import OverlayScrollbar from './OverlayScrollbar.vue'
 import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
@@ -120,20 +120,20 @@ watch(routeCourseId, async (id) => {
 
 <template>
   <SidebarProvider
-    class="app-shell min-h-screen bg-background text-foreground"
+    class="app-shell min-h-screen text-foreground"
     data-dashboard-01-business
     :data-dashboard-route="isDashboardRoute"
   >
-    <DashboardSidebar
+    <WorkbenchSidebar
       :current-course="currentCourse"
       :courses="courseStore.courses"
       :user="auth.user"
       :admin="auth.isAdmin"
       @logout="logout"
     />
-    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col bg-background min-w-0 w-full">
+    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col min-w-0 w-full">
       <TopEdgeBlur :active="isScrolled" />
-      <DashboardSiteHeader
+      <WorkbenchSiteHeader
         :page-title="compactTitle"
         :page-description="pageDescription"
         :show-header-title="true"

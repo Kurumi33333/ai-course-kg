@@ -1,6 +1,5 @@
 .app-shell[data-dashboard-01-business] .app-main,
 .app-shell[data-dashboard-01-business] .app-shell-content {
-  background: var(--dashboard-home-background);
   color: var(--dashboard-home-foreground);
 }
 
@@ -633,10 +632,6 @@
   text-decoration: none;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-side-link:hover {
-  color: var(--dashboard-home-foreground);
-}
-
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-side-link svg,
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-side-row-arrow {
   width: 15px;
@@ -688,10 +683,6 @@
   padding: 6px 8px;
   color: inherit;
   text-decoration: none;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-side-row:hover {
-  background: var(--dashboard-home-surface-soft);
 }
 
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-side-row-icon {

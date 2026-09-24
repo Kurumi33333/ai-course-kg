@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-  <main class="auth-shell flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8 bg-background">
+  <main class="auth-shell flex min-h-screen items-center justify-center p-4 sm:p-6 md:p-8">
     <div
       class="auth-ambient-light fixed inset-0 pointer-events-none opacity-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-muted/50 via-background to-background"
       aria-hidden="true"

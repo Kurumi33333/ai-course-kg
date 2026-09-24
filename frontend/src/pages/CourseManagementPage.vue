@@ -62,7 +62,8 @@ const {
         >
           <Button
             variant="default"
-            class="h-8 px-4 font-medium rounded-full [corner-shape:round] bg-[#2f82ff] hover:bg-[#2f82ff]/90 shadow-[0_0_16px_-4px_rgba(47,130,255,0.4)]"
+            shape="pill"
+            class="h-8 px-4 [corner-shape:round]"
             @click="openCreateSheet"
           >
             <IconPlus class="size-4 mr-1" />

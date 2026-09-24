@@ -78,7 +78,8 @@ defineEmits<{
             as-child
             size="sm"
             variant="default"
-            class="h-8 px-4 font-medium rounded-full [corner-shape:round] bg-[#2f82ff] hover:bg-[#2f82ff]/90 shadow-[0_0_16px_-4px_rgba(47,130,255,0.4)] transition-all hover:scale-105"
+            shape="pill"
+            class="h-8 px-4 [corner-shape:round] transition-all hover:scale-105"
           >
             <RouterLink :to="`/courses/${course.id}`" class="flex items-center gap-1">
               <span>继续课程</span>

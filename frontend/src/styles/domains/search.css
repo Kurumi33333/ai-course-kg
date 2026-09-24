@@ -11,6 +11,16 @@
 .search-mini-graph { width: 100%; height: var(--kg-search-graph-height) !important; min-height: var(--kg-search-graph-height) !important; flex: none; border: 0; border-radius: 0; }
 .search-graph-footer { display: flex; justify-content: flex-end; border-top: 1px solid var(--kg-border); padding: 14px 18px; }
 
+@media (max-width: 960px) {
+  .search-page-hero { align-items: flex-start; flex-direction: column; padding-bottom: 14px; }
+  .search-course-context { width: 100%; border-left: 0; padding-left: 0; }
+  .search-workspace { grid-template-columns: 1fr; } }
 
-
-
+@media (max-width: 640px) {
+  .search-page-heading { width: 100%; min-width: 0; }
+  .search-page-heading h1 { font-size: 24px; }
+  .search-command { padding-left: 14px; }
+  .search-command input { font-size: 14px; }
+  .search-tabs { gap: 24px; overflow-x: auto; }
+  .search-panel-header { padding-inline: 16px; }
+  .search-result-content { min-height: 0; padding: 16px; } }

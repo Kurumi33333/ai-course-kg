@@ -39,15 +39,15 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-smooth-corner
       data-slot="sheet-content"
       :class="cn(
-        'bg-background text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-200 data-[state=open]:duration-300',
+        'bg-background text-foreground fixed z-50 flex flex-col gap-4 shadow-lg',
         side === 'right'
-          && 'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 rounded-l-[var(--kg-apple-radius-floating)] border-l border-border sm:max-w-sm',
+          && 'inset-y-0 right-0 h-full w-3/4 rounded-l-[var(--kg-apple-radius-floating)] border-l border-border sm:max-w-sm',
         side === 'left'
-          && 'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 rounded-r-[var(--kg-apple-radius-floating)] border-r border-border sm:max-w-sm',
+          && 'inset-y-0 left-0 h-full w-3/4 rounded-r-[var(--kg-apple-radius-floating)] border-r border-border sm:max-w-sm',
         side === 'top'
-          && 'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto rounded-b-[var(--kg-apple-radius-floating)] border-b border-border',
+          && 'inset-x-0 top-0 h-auto rounded-b-[var(--kg-apple-radius-floating)] border-b border-border',
         side === 'bottom'
-          && 'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto rounded-t-[var(--kg-apple-radius-floating)] border-t border-border',
+          && 'inset-x-0 bottom-0 h-auto rounded-t-[var(--kg-apple-radius-floating)] border-t border-border',
         props.class)"
       v-bind="{ ...$attrs, ...forwarded }"
     >
@@ -55,7 +55,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
       <DialogClose
         data-slot="sheet-close"
-        class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [[data-slot=sheet-content].app-sheet-panel_&]:top-6 [[data-slot=sheet-content].app-sheet-panel_&]:right-6"
+        class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-sm opacity-70 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [[data-slot=sheet-content].app-sheet-panel_&]:top-6 [[data-slot=sheet-content].app-sheet-panel_&]:right-6"
       >
         <X class="size-4" />
         <span class="sr-only">Close</span>

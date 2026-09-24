@@ -23,17 +23,17 @@ const { isDark, mode, setMode } = useTheme()
       <Button
         variant="ghost"
         size="icon"
-        class="dashboard-theme-toggle size-9 rounded-full border border-slate-200/80 bg-white/90 text-slate-700 hover:text-slate-900 hover:bg-white shadow-xs transition-colors cursor-pointer dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200"
+        class="dashboard-theme-toggle size-9 rounded-full border border-slate-200/80 bg-white/90 text-slate-700 shadow-xs cursor-pointer dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200"
         aria-label="切换界面主题模式"
       >
         <!-- In light mode show Moon, in dark mode show Sun -->
         <IconSun
           v-if="isDark"
-          class="size-4.5 transition-transform text-amber-400"
+          class="size-4.5 text-amber-400"
         />
         <IconMoon
           v-else
-          class="size-4.5 transition-transform text-slate-700"
+          class="size-4.5 text-slate-700"
         />
         <span class="sr-only">切换界面主题模式</span>
       </Button>
@@ -41,7 +41,7 @@ const { isDark, mode, setMode } = useTheme()
 
     <DropdownMenuContent
       align="end"
-      class="w-36 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
+      class="workbench-menu w-36 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
     >
       <DropdownMenuItem
         class="flex items-center justify-between text-xs cursor-pointer rounded-[var(--kg-apple-radius-compact)]"

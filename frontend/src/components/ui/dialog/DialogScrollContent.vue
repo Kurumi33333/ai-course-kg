@@ -33,14 +33,14 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 <template>
   <DialogPortal>
     <DialogOverlay
-      class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/75 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+      class="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/75"
     >
       <DialogContent
         v-smooth-corner
         data-slot="dialog-content"
         :class="
           cn(
-            'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full',
+            'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg sm:rounded-lg md:w-full',
             props.class,
           )
         "
@@ -57,7 +57,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
         <DialogClose
           v-if="showCloseButton"
-          class="absolute top-6 right-6 p-0.5 transition-colors rounded-md hover:bg-secondary"
+          class="absolute top-6 right-6 p-0.5 rounded-md"
         >
           <X class="w-4 h-4" />
           <span class="sr-only">Close</span>

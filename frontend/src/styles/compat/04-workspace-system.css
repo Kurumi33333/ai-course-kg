@@ -2,12 +2,6 @@
 /* Compatibility registry: 1 legacy override remains until the workspace state owns it. */
 
 
-body,
-.app-main,
-.app-shell-content {
-  background: var(--background);
-}
-
 .page-container {
   width: min(100%, var(--workspace-content-max));
   margin-inline: auto;

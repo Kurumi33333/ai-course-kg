@@ -696,30 +696,11 @@ body:has(
   }
 }
 
-/* Modern UI/UX Micro-Interactions & Hover Polish */
-button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease;
-}
-
-button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active {
-  transform: scale(0.985);
-}
-
-.dashboard-workflow-step, .dashboard-command-center, .graph-node-detail-panel {
+.dashboard-command-center, .graph-node-detail-panel {
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.dashboard-workflow-step:hover {
-  transform: none;
-  box-shadow: var(--swiss-shadow-xs);
-}
-
 /* Dashboard hierarchy reset: a quiet header, one title, and one radius scale. */
-.app-shell[data-dashboard-route="true"] .app-main,
-.app-shell[data-dashboard-route="true"] .app-shell-content {
-  background: var(--dashboard-workbench-background);
-}
-
 .app-shell[data-dashboard-route="true"] .page-chrome.site-header {
   grid-template-columns: minmax(0, 1fr) auto;
   background: var(--dashboard-workbench-background);
@@ -851,7 +832,6 @@ button:not(:disabled):active, [role="button"]:not([aria-disabled="true"]):active
 html,
 body {
   min-width: 320px;
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--swiss-font-sans);
 }
@@ -866,15 +846,6 @@ body::after,
 .auth-ambient-light {
   display: none !important;
   content: none !important;
-}
-
-#app,
-.app-shell,
-.app-main,
-.app-main-flat,
-.app-shell-content,
-[data-slot="sidebar-inset"] {
-  background: var(--background);
 }
 
 .app-sidebar {
@@ -909,12 +880,6 @@ body::after,
 .page-chrome-search-form:hover {
   border-color: var(--border);
   background: var(--muted);
-}
-
-.page-chrome-trigger:active,
-.page-chrome-action:active,
-.page-chrome-search:active {
-  transform: scale(0.985);
 }
 
 .page-chrome-search,
@@ -1034,19 +999,6 @@ body::after,
    Unified Interactive States (Hover / Active / Focus-Visible / Selected)
    ========================================================================== */
 
-.app-button:active:not(:disabled):not([aria-disabled='true']),
-.app-icon-button:active:not(:disabled):not([aria-disabled='true']),
-[data-slot="button"]:active:not(:disabled):not([aria-disabled='true']),
-[data-sidebar="menu-button"]:active:not([data-disabled="true"]),
-[data-slot="sidebar-menu-button"]:active:not([data-disabled="true"]),
-[data-sidebar="menu-sub-button"]:active:not([data-disabled="true"]),
-[data-slot="sidebar-menu-sub-button"]:active:not([data-disabled="true"]),
-.knowledge-graph-accessible-node:active,
-.graph-related-chip:active,
-.sidebar-course-switcher:active {
-  transform: scale(0.985);
-}
-
 [data-slot="table-row"] {
   transition: background-color 80ms ease;
 }
@@ -1063,16 +1015,6 @@ body::after,
 .dark [data-slot="table-row"][data-state="selected"],
 .dark [data-slot="table-row"][aria-selected="true"] {
   background-color: rgba(255, 255, 255, 0.08);
-}
-
-.app-card-link {
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, border-color 150ms ease;
-}
-.app-card-link:hover {
-  transform: translateY(-2px);
-}
-.app-card-link:active {
-  transform: translateY(0) scale(0.99);
 }
 
 .knowledge-graph-accessible-node {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IconChevronRight,
@@ -8,6 +8,7 @@ import {
   IconShare,
 } from '@tabler/icons-vue'
 import type { Course, DashboardMetricItem, DashboardNextAction } from '../../types'
+import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import DashboardGlassCard from './DashboardGlassCard.vue'
 
 const props = withDefaults(defineProps<{
@@ -33,7 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-const paintStage = ref<HTMLElement | null>(null)
+const { scope: paintStage, hoverCard } = useDashboardMotion()
 const paintFilterPrefix = useId()
 const paintDriftScale = 0.5
 
@@ -176,6 +177,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
     void router.push(step.route)
   }
 }
+
 </script>
 
 <template>
@@ -254,6 +256,8 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           :class="`stepper-step--${step.state}`"
           content-class="flex items-center gap-3 min-w-0"
           @click="handleStepClick(step)"
+          @pointerenter="hoverCard($event, true)"
+          @pointerleave="hoverCard($event, false)"
           @keydown.enter="handleStepClick(step)"
           @keydown.space.prevent="handleStepClick(step)"
         >

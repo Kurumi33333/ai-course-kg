@@ -4,7 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import ThemeToggle from '../theme/ThemeToggle.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import DashboardSearchControl from './DashboardSearchControl.vue'
+import WorkbenchSearchControl from './WorkbenchSearchControl.vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,7 +98,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         v-if="!props.dashboardRoute"
         class="flex items-center gap-1.5 min-w-0 text-xs sm:text-sm font-medium text-muted-foreground"
       >
-        <span class="hover:text-foreground transition-colors truncate">控制台</span>
+        <span class="truncate">控制台</span>
         <span class="text-muted-foreground/60">/</span>
         <span
           class="workspace-chrome-title text-foreground truncate"
@@ -108,7 +108,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </div>
     </div>
     <div class="dashboard-header-actions workspace-chrome-actions flex items-center gap-3 sm:gap-4">
-      <DashboardSearchControl
+      <WorkbenchSearchControl
         v-if="!props.hideTopSearch"
         :open="searchOpen"
         :query="searchQuery"
@@ -134,7 +134,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
+          class="workbench-menu w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
           align="end"
         >
           <DropdownMenuLabel class="p-0 font-normal">

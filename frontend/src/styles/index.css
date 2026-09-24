@@ -18,6 +18,8 @@
 @import "./domains/search.css";
 @import "./domains/learning-path.css";
 @import "./domains/graph.css";
+@import "./domains/profile.css";
+@import "./domains/users.css";
 @import "./shared/accessibility.css";
 @import "./shared/interaction.css";
 @import "./compat/01-compositions.css";
@@ -40,3 +42,4 @@
 @import "./domains/course-management-layout.css";
 @import "./domains/dashboard-home-layout.css";
 @import "./domains/dashboard-home-theme.css" layer(kg.dashboard-home-theme);
+@import "./shared/app-canvas.css";

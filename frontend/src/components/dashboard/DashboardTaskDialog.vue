@@ -20,11 +20,13 @@ import { extractionApi, resourceApi } from '../../api'
 import { uiConfig } from '../../design/tokens'
 import { isExtractableResource } from '../../domain/resourceModel'
 import type { ExtractionTask, Resource } from '../../types'
+import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = defineProps<{
   courseId: number
   open: boolean
 }>()
+const { bindScope, pressButton } = useDashboardMotion()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
@@ -144,6 +146,7 @@ watch(() => props.open, (open) => {
 
       <form
         v-else
+        :ref="bindScope"
         class="dashboard-task-dialog-form"
         @submit.prevent="startTask"
       >
@@ -187,6 +190,10 @@ watch(() => props.open, (open) => {
             type="button"
             variant="outline"
             :disabled="submitting"
+            @pointerdown="pressButton($event, true)"
+            @pointerup="pressButton($event, false)"
+            @pointercancel="pressButton($event, false)"
+            @pointerleave="pressButton($event, false)"
             @click="close"
           >
             取消
@@ -194,6 +201,10 @@ watch(() => props.open, (open) => {
           <Button
             type="submit"
             :disabled="submitting || !selectedResourceId"
+            @pointerdown="pressButton($event, true)"
+            @pointerup="pressButton($event, false)"
+            @pointercancel="pressButton($event, false)"
+            @pointerleave="pressButton($event, false)"
           >
             <Spinner
               v-if="submitting"
