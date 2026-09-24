@@ -71,7 +71,7 @@ function updateSearch(value: string | number) {
       </h2>
       <span>{{ pageTotal }} 门课程</span>
     </div>
-    <div class="course-management-library-head">
+    <div class="course-management-library-head app-frosted-surface">
       <div
         class="course-management-tabs"
         role="tablist"
@@ -176,18 +176,26 @@ function updateSearch(value: string | number) {
       </div>
     </div>
 
-    <EmptyState
+    <div
       v-if="!courses.length"
-      icon="course"
-      title="暂无课程"
-      description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
-    />
-    <EmptyState
+      class="course-management-empty-frame app-frosted-surface"
+    >
+      <EmptyState
+        icon="course"
+        title="暂无课程"
+        description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
+      />
+    </div>
+    <div
       v-else-if="!visibleCourses.length"
-      icon="search"
-      title="没有匹配课程"
-      description="调整搜索关键词后重试。"
-    />
+      class="course-management-empty-frame app-frosted-surface"
+    >
+      <EmptyState
+        icon="search"
+        title="没有匹配课程"
+        description="调整搜索关键词后重试。"
+      />
+    </div>
     <div
       v-else
       class="course-management-course-grid"
