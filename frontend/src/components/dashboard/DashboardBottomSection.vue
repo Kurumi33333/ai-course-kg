@@ -21,7 +21,7 @@ interface ActivityItem {
   title: string
   meta: string
   route: string
-  tone: 'blue' | 'amber' | 'purple'
+  tone: 'blue' | 'amber'
 }
 
 function taskState(task: ExtractionTask) {
@@ -50,40 +50,7 @@ const recentActivities = computed<ActivityItem[]>(() => {
     tone: 'amber' as const,
   }))
 
-  const courseItem = props.course ? {
-    id: `course-${props.course.id}`,
-    title: '数据结构 课程更新',
-    meta: '课程更新 · 知识图谱',
-    route: courseId ? `/courses/${courseId}/graph` : '/courses',
-    tone: 'purple' as const,
-  } : null
-
-  const fallbackItems: ActivityItem[] = [
-    {
-      id: 'demo-1',
-      title: '人工智能 第一章',
-      meta: '课程资源 · 最近更新',
-      route: courseId ? `/courses/${courseId}/resources` : '/courses',
-      tone: 'blue',
-    },
-    {
-      id: 'demo-2',
-      title: '抽取任务 #1',
-      meta: '抽取任务 · 待审核',
-      route: courseId ? `/courses/${courseId}/extraction` : '/courses',
-      tone: 'amber',
-    },
-    {
-      id: 'demo-3',
-      title: '数据结构 课程更新',
-      meta: '知识图谱 · 课程更新',
-      route: courseId ? `/courses/${courseId}/graph` : '/courses',
-      tone: 'purple',
-    },
-  ]
-
-  const items = [...nodeItems, ...taskItems, ...(courseItem ? [courseItem] : [])]
-  return items.length > 0 ? items.slice(0, 4) : fallbackItems
+  return [...nodeItems, ...taskItems].slice(0, 4)
 })
 
 const recentActivityLastRowStart = computed(() => {
@@ -121,7 +88,7 @@ const recentActivityLastRowStart = computed(() => {
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
         >
-          查看全部
+          查看图谱
           <IconChevronRight
             data-motion-arrow
             class="size-3.5 stroke-[2]"
@@ -129,7 +96,32 @@ const recentActivityLastRowStart = computed(() => {
         </RouterLink>
       </header>
 
-      <div class="dashboard-activity-feed__list grid grid-cols-1 sm:grid-cols-2 gap-x-5 mt-3">
+      <div
+        v-if="!recentActivities.length"
+        class="dashboard-activity-empty"
+      >
+        <div
+          class="dashboard-activity-empty__icon"
+          aria-hidden="true"
+        >
+          <IconFileText class="size-4 stroke-[1.8]" />
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3>还没有动态</h3>
+          <p>上传课程资料后，知识点和抽取任务会出现在这里。</p>
+        </div>
+        <RouterLink
+          class="dashboard-action-link dashboard-activity-empty__link"
+          :to="course?.id ? `/courses/${course.id}/resources` : '/courses'"
+        >
+          前往课程资料
+          <IconChevronRight class="size-3.5" />
+        </RouterLink>
+      </div>
+      <div
+        v-else
+        class="dashboard-activity-feed__list grid grid-cols-1 sm:grid-cols-2 gap-x-5 mt-3"
+      >
         <RouterLink
           v-for="(item, index) in recentActivities"
           :key="item.id"
@@ -171,6 +163,54 @@ const recentActivityLastRowStart = computed(() => {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
 }
 
+.dashboard-activity-empty {
+  display: flex;
+  min-height: 100px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 16px;
+  padding-block: 18px;
+  border-top: 1px solid var(--dashboard-paper-edge);
+  color: var(--dashboard-home-foreground);
+}
+
+.dashboard-activity-empty__icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid var(--dashboard-paper-edge);
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--dashboard-paper-note);
+}
+
+.dashboard-activity-empty h3 {
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.dashboard-activity-empty p {
+  margin-top: 3px;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+}
+
+.dashboard-activity-empty__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--dashboard-home-accent);
+  font-size: var(--type-caption);
+  white-space: nowrap;
+}
+
+.dashboard-activity-empty__link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
 @media (min-width: 640px) {
   .dashboard-activity-feed__list .activity-row[data-last-row='true'] {
     border-bottom: 0;
@@ -185,11 +225,6 @@ const recentActivityLastRowStart = computed(() => {
 .activity-row__icon[data-tone='amber'] {
   color: rgb(217 119 6);
   background: rgb(245 158 11 / 12%);
-}
-
-.activity-row__icon[data-tone='purple'] {
-  color: rgb(147 51 234);
-  background: rgb(168 85 247 / 10%);
 }
 
 </style>

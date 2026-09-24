@@ -195,16 +195,15 @@ onMounted(load)
 
       <DashboardSkeleton v-if="loading" />
 
-      <!-- Main Workbench Layout aligned with reference image -->
       <div
         v-else-if="currentCourse"
-        class="dashboard-workbench-layout relative isolate grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 items-start w-full min-w-0"
+        class="dashboard-workbench-layout relative isolate grid grid-cols-1 items-start w-full min-w-0"
       >
-        <!-- Left Main Column (flexible 1fr, max-w-[776px], never overflows) -->
         <div class="dashboard-main-column min-w-0 w-full flex flex-col">
           <!-- 1. Hero Welcome Card -->
           <DashboardWelcome
-            :username="auth.user?.username && auth.user.username !== 'admin' ? auth.user.username : 'theo'"
+            :username="auth.user?.username || '当前用户'"
+            :course-name="currentCourse.name"
             :course-id="currentCourse.id"
             @create-task="taskDialogOpen = true"
           />
@@ -227,7 +226,7 @@ onMounted(load)
         </div>
 
         <!-- Right Rail Column: overview and pending work stay together -->
-        <div class="dashboard-rail-column relative z-10 self-stretch w-[320px] shrink-0 flex flex-col gap-3.5">
+        <div class="dashboard-rail-column relative z-10 self-stretch min-w-0 flex flex-col">
           <!-- 4. Data Overview (数据概览) -->
           <DashboardCourseOverview
             :course="currentCourse"
