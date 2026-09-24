@@ -73,28 +73,7 @@
   margin-top: 18px;
 }
 
-.app-shell[data-dashboard-01-business] .course-management-quick-actions {
-  gap: 0;
-  overflow: hidden;
-  border: var(--workspace-border-width) solid var(--border);
-  border-radius: var(--workspace-panel-radius);
-  background: var(--card);
-}
-
-.app-shell[data-dashboard-01-business] .course-management-quick-action {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.app-shell[data-dashboard-01-business] .course-management-quick-action + .course-management-quick-action {
-  border-left: var(--workspace-border-width) solid var(--border);
-}
-
 .app-shell[data-dashboard-01-business] :is(
-  .course-management-featured,
-  .course-management-course-card,
-  .course-management-quick-actions,
   .workspace-section,
   .workspace-activity,
   .workspace-workflow,
@@ -216,7 +195,6 @@
     min-height: var(--dashboard-home-build-visual-min-height);
   }
 
-  .app-shell[data-dashboard-01-business] .course-management-quick-action + .course-management-quick-action,
   .app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section + .workspace-section {
     border-top: var(--workspace-border-width) solid var(--border);
     border-left: 0;

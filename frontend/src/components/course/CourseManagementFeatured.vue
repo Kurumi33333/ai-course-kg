@@ -79,9 +79,12 @@ defineEmits<{
             size="sm"
             variant="default"
             shape="pill"
-            class="h-8 px-4 [corner-shape:round] transition-all hover:scale-105"
+            class="course-management-primary-action"
           >
-            <RouterLink :to="`/courses/${course.id}`" class="flex items-center gap-1">
+            <RouterLink
+              :to="`/courses/${course.id}`"
+              class="flex items-center gap-1"
+            >
               <span>继续课程</span>
               <IconArrowRight class="size-4" />
             </RouterLink>
@@ -91,7 +94,7 @@ defineEmits<{
             size="sm"
             shape="pill"
             variant="outline"
-            class="px-4 [corner-shape:round]"
+            class="course-management-secondary-action"
           >
             <RouterLink :to="`/courses/${course.id}/graph`">
               查看图谱
@@ -103,7 +106,7 @@ defineEmits<{
                 variant="outline"
                 size="icon"
                 shape="circle"
-                class="size-7 [corner-shape:round]"
+                class="course-management-more-action"
                 aria-label="更多课程操作"
               >
                 <IconDots class="size-4" />
