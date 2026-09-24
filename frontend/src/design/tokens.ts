@@ -46,56 +46,11 @@ export const layoutTokens = {
   denseDataFontSize: 13,
 } as const
 
-/** Homepage geometry contract for the measured 1672px dashboard composition. */
+/** Values consumed directly by the animated bubble renderer. CSS owns UI geometry. */
 export const dashboardHomeDesign = {
-  sidebarWidth: 192,
-  headerControlTop: 17,
-  headerControlSize: 48,
-  headerActionsRight: 37,
-  headerActionsGap: 58,
-  searchWidth: 556,
-  pageInsetX: 32,
-  pageInsetEnd: 24,
-  pageTop: 95,
-  overviewRailWidth: 400,
-  columnGap: 32,
-  heroHeight: 335,
-  overviewHeight: 281,
-  taskCardHeight: 224,
-  activityCardHeight: 291,
-  workflowCardHeight: 200,
-  heroTitleSize: 50,
-  heroTitleTopMargin: 25,
-  heroTitleLineHeight: 1.08,
   heroBubbleScale: 0.94,
-  heroBubbleMobileOpacity: 0.18,
   heroBubbleSloganShift: 40,
   heroBubbleSloganScale: 1.18,
-  heroCtaPrimaryWidth: 226,
-  heroCtaSecondaryWidth: 192,
-  heroCtaHeight: 65,
-  heroActionGap: 24,
-  heroActionTopMargin: 25,
-  heroCtaRadius: 17,
-  sidebarHeaderInsetTop: 14,
-  sidebarHeaderInsetX: 12,
-  sidebarNavInsetX: 8,
-  sidebarNavItemHeight: 36,
-  sidebarNavFontSize: 13,
-  sidebarAvatarSize: 30,
-  uploadIllustrationCanvasWidth: 760,
-  colors: {
-    darkBackground: '#0c1520',
-    darkSidebar: '#0a131e',
-    darkForeground: '#f5f8ff',
-    darkMuted: '#9aaec7',
-    darkAccent: '#4b9bff',
-    lightBackground: '#FAF8F5',
-    lightSidebar: '#ffffff',
-    lightForeground: '#14243a',
-    lightMuted: '#52657c',
-    lightAccent: '#2563eb',
-  },
 } as const
 
 /** Canonical type scale shared by routed pages and reusable controls. */
@@ -358,40 +313,7 @@ export const responsiveAcceptanceTokens = {
   mobileDetailEmptyPadding: 24,
 } as const
 
-export const pageChromeDesign = {
-  heightPx: 48,
-  titleActionGapPx: 20,
-  titleActionGapMobilePx: 8,
-  titleTransitionMs: 180,
-  titleOffsetPx: 4,
-  easing: [0.16, 1, 0.3, 1],
-  controlTransitionMs: 150,
-  controlScrolledOpacity: 1,
-  controlShadow: 'none',
-  controlScrolledShadow: 'none',
-  controlHoverShadow: '0 1px 2px rgb(0 0 0 / 4%)',
-  controlSurfaceStrength: 100,
-  controlScrolledSurfaceStrength: 100,
-  controlBackdropBlurPx: 0,
-  controlSaturation: 1,
-  edgeBlurHeightPx: 0,
-  edgeBlurRadiusPx: 8,
-  edgeBlurSaturation: 1,
-  edgeSurfaceStrength: 100,
-  edgeBlurScrollRangePx: 0,
-  edgeBlurOpacityMin: 0,
-  edgeBlurOpacityMax: 0,
-  edgeBlurFallbackStrength: 100,
-  edgeBlurMaskSolidEndPct: 100,
-  edgeBlurMaskSoftEndPct: 100,
-  edgeBlurMaskSoftOpacity: 1,
-  edgeBlurMaskFadeEndPct: 100,
-  edgeBlurMaskFadeOpacity: 0,
-  edgeBlurReducedSolidStop: 100,
-} as const
-
 export const edgeBlurDesign = {
-  heightPx: 72,
   blurStrengthsPx: [1, 2, 4, 8, 16, 32, 64],
 } as const
 
@@ -399,5 +321,4 @@ export const smoothCornerDesign = {
   nativeShape: 'squircle',
   cornerSmoothing: 0.55,
   preserveSmoothing: true,
-  pillTolerancePx: 1,
 } as const

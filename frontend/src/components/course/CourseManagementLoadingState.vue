@@ -21,7 +21,7 @@ defineProps<{
         <Skeleton class="h-7 w-48 rounded-md" />
         <Skeleton class="h-4 w-72 max-w-full rounded-md" />
       </div>
-      <Skeleton class="hidden h-28 w-56 rounded-[var(--kg-apple-radius-panel)] lg:block" />
+      <Skeleton class="hidden h-28 w-56 rounded-[var(--kg-apple-radius-surface)] lg:block" />
     </div>
     <div class="course-management-library-skeleton">
       <div class="flex items-center justify-between">

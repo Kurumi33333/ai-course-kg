@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { vSmoothCorner } from '../smoothCorner'
 
-function mountSurface(options: { radius?: string, shadow?: string, tag?: string } = {}) {
+function mountSurface(options: { radius?: string, shadow?: string, tag?: string, shape?: string } = {}) {
   const radius = options.radius ?? '16px'
   const shadow = options.shadow ?? 'none'
   const tag = options.tag ?? 'div'
@@ -11,7 +11,7 @@ function mountSurface(options: { radius?: string, shadow?: string, tag?: string 
   return mount(defineComponent({
     setup() {
       return () => withDirectives(
-        h(tag, { style: { borderRadius: radius, boxShadow: shadow } }, '内容'),
+        h(tag, { 'data-shape': options.shape, style: { borderRadius: radius, boxShadow: shadow } }, '内容'),
         [[vSmoothCorner]],
       )
     },
@@ -92,7 +92,34 @@ describe('vSmoothCorner', () => {
     expect(wrapper.element.style.clipPath).toBe('')
   })
 
-  it('keeps circles and pills on their original geometry', async () => {
+  it('does not infer pill exclusion from a large radius on a short control', async () => {
+    vi.stubGlobal('CSS', {
+      supports: (property: string) => property === 'corner-shape',
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 175,
+      height: 34,
+      top: 0,
+      right: 175,
+      bottom: 34,
+      left: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+
+    const wrapper = mountSurface({
+      radius: '50px',
+    })
+
+    await vi.waitFor(() => {
+      expect(wrapper.attributes('data-squircle-mode')).toBe('native')
+    })
+    expect(wrapper.element.style.getPropertyValue('corner-shape')).toBe('squircle')
+    expect(wrapper.element.style.clipPath).toBe('')
+  })
+
+  it('keeps explicitly marked circles on their original geometry', async () => {
     vi.stubGlobal('CSS', {
       supports: (property: string) => property === 'corner-shape',
     })
@@ -108,9 +135,7 @@ describe('vSmoothCorner', () => {
       toJSON: () => ({}),
     })
 
-    const wrapper = mountSurface({
-      radius: '999px',
-    })
+    const wrapper = mountSurface({ radius: '999px', shape: 'circle' })
 
     await vi.waitFor(() => {
       expect(wrapper.attributes('data-squircle-mode')).toBe('excluded')

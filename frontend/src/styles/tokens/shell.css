@@ -8,13 +8,13 @@
   --page-chrome-control-gap-mobile: 4px;
   --page-chrome-control-blur: 0px;
   --page-chrome-control-saturation: 1;
-  --page-chrome-control-transition-duration: 120ms;
+  --page-chrome-control-transition-duration: 150ms;
   --page-chrome-ui-opacity: 1;
   --page-chrome-scrolled-ui-opacity: 1;
   --page-chrome-control-surface-strength: 100%;
   --page-chrome-control-base-surface-strength: 100%;
   --page-chrome-control-scrolled-surface-strength: 100%;
-  --page-chrome-title-action-gap: 16px;
+  --page-chrome-title-action-gap: 20px;
   --page-chrome-title-action-gap-mobile: 8px;
   --page-chrome-control-shadow: var(--swiss-shadow-none);
   --page-chrome-control-scrolled-shadow: var(--swiss-shadow-none);
@@ -38,8 +38,9 @@
   --page-large-title-tracking: var(--swiss-tracking-tight);
   --page-edge-scroll-range: 0px;
   --page-edge-blur-height: 0px;
+  --page-edge-blur-mask: none;
   --kg-graph-scroll-margin-top: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
-  --page-edge-blur-radius: 0px;
+  --page-edge-blur-radius: 8px;
   --page-edge-blur-saturation: 1;
   --page-edge-surface-strength: 100%;
   --page-edge-blur-opacity: 0;
@@ -56,4 +57,3 @@
   --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
 
 }
-

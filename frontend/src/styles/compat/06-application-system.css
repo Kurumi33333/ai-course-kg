@@ -131,10 +131,6 @@ a.bg-primary,
   color: var(--foreground);
 }
 
-.app-sidebar-header {
-  padding: 0.75rem 0.5rem 0.5rem;
-}
-
 .app-brand-mark,
 .course-switcher-placeholder {
   border-radius: calc(var(--radius) - 0.125rem);

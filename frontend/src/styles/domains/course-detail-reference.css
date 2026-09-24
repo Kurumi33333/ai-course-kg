@@ -96,7 +96,7 @@
 .app-shell[data-dashboard-01-business] .course-detail-reference-toolbar :is(.workspace-tabs-trigger, a) {
   min-height: 36px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--kg-radius-signature);
   color: var(--muted-foreground);
   transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }

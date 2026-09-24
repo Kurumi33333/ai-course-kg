@@ -1,0 +1,104 @@
+/*
+ * The shared workbench palette is applied once at app-shell scope. Dashboard
+ * home adds only its intentional cream-paper variant; other routes inherit
+ * the application's semantic theme unchanged.
+ */
+.app-shell[data-dashboard-01-business] {
+  --dashboard-home-background: var(--background);
+  --dashboard-home-sidebar: var(--sidebar-background);
+  --dashboard-home-header: var(--background);
+  --dashboard-home-surface: var(--card);
+  --dashboard-home-surface-strong: var(--popover);
+  --dashboard-home-surface-soft: var(--muted);
+  --dashboard-home-border: var(--border);
+  --dashboard-home-border-soft: var(--border);
+  --dashboard-home-foreground: var(--foreground);
+  --dashboard-home-muted: var(--muted-foreground);
+  --dashboard-home-accent: var(--ring);
+  --dashboard-home-primary: var(--primary);
+  --dashboard-home-primary-foreground: var(--primary-foreground);
+  --dashboard-shell-surface: var(--dashboard-home-sidebar);
+  --dashboard-shell-surface-raised: var(--dashboard-home-surface);
+  --dashboard-shell-surface-soft: var(--dashboard-home-surface-soft);
+  --dashboard-shell-border: var(--dashboard-home-border-soft);
+  --dashboard-shell-foreground: var(--dashboard-home-foreground);
+  --dashboard-shell-muted: var(--dashboard-home-muted);
+  --dashboard-shell-faint: var(--dashboard-home-faint);
+  --dashboard-shell-accent: var(--dashboard-home-accent);
+  --dashboard-shell-active-surface: var(--dashboard-home-step-active-surface);
+  --dashboard-shell-active-border: var(--dashboard-home-step-active-border);
+  --dashboard-shell-active-foreground: var(--dashboard-home-step-active-text);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-home-accent);
+  --dashboard-shell-nav-icon: var(--dashboard-home-muted);
+  --dashboard-shell-radius: var(--kg-apple-radius-control);
+  --dashboard-shell-card-radius: var(--kg-apple-radius-surface);
+  --dashboard-shell-brand-wash: transparent;
+  --dashboard-shell-avatar-ring: linear-gradient(135deg, var(--dashboard-home-accent), var(--dashboard-home-warning));
+  --dashboard-shell-course-wash: none;
+}
+
+html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+  --dashboard-home-background: #f7f4ef;
+  --dashboard-home-sidebar: #e8eef6;
+  --dashboard-home-header: #f7f4ef;
+  --dashboard-home-foreground: #283248;
+  --dashboard-home-muted: #667085;
+  --dashboard-home-faint: #8a8b91;
+  --dashboard-home-accent: var(--kg-workbench-accent);
+  --dashboard-home-primary: var(--kg-workbench-primary);
+  --dashboard-home-primary-foreground: #ffffff;
+  --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
+  --dashboard-home-border-soft: rgb(21 61 106 / 16%);
+  --background: var(--dashboard-home-background);
+  --foreground: var(--dashboard-home-foreground);
+  --card: transparent;
+  --card-foreground: var(--dashboard-home-foreground);
+  --muted: var(--dashboard-home-surface-soft);
+  --muted-foreground: var(--dashboard-home-muted);
+  --border: var(--dashboard-home-border-soft);
+  --input: var(--dashboard-home-border-soft);
+  --ring: var(--dashboard-home-accent);
+  --sidebar-background: var(--dashboard-home-sidebar);
+  --sidebar-foreground: var(--dashboard-home-foreground);
+  --sidebar-primary: var(--dashboard-home-primary);
+  --sidebar-primary-foreground: var(--dashboard-home-primary-foreground);
+  --sidebar-accent: var(--dashboard-home-surface-soft);
+  --sidebar-accent-foreground: var(--dashboard-home-foreground);
+  --sidebar-border: var(--dashboard-home-border-soft);
+  --sidebar-ring: var(--dashboard-home-accent);
+  --dashboard-home-step-active-surface: var(--dashboard-home-brand-purple-soft);
+  --dashboard-home-step-active-border: rgb(var(--dashboard-home-brand-purple-rgb) / 34%);
+  --dashboard-home-step-active-shadow: rgb(var(--dashboard-home-brand-purple-rgb) / 13%);
+  --dashboard-home-step-active-text: #3d315d;
+  --dashboard-home-step-complete-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 5%);
+  --dashboard-home-step-complete-border: rgb(var(--dashboard-home-brand-purple-rgb) / 18%);
+  --dashboard-home-step-complete-icon: var(--dashboard-home-brand-purple);
+  --dashboard-home-step-complete-text: #5d6070;
+  --dashboard-home-step-upcoming-border: rgb(97 101 113 / 22%);
+  --dashboard-home-step-upcoming-icon: #9799a1;
+  --dashboard-home-step-upcoming-text: #8a8b91;
+  --dashboard-shell-surface-raised: var(--dashboard-shell-cream-surface-raised);
+  --dashboard-shell-surface-soft: var(--dashboard-shell-cream-surface-soft);
+  --dashboard-shell-border: var(--dashboard-shell-cream-border);
+  --dashboard-shell-foreground: var(--dashboard-shell-cream-foreground);
+  --dashboard-shell-muted: var(--dashboard-shell-cream-muted);
+  --dashboard-shell-faint: var(--dashboard-shell-cream-faint);
+  --dashboard-shell-accent: var(--dashboard-shell-cream-accent);
+  --dashboard-shell-active-surface: var(--dashboard-shell-cream-active-surface);
+  --dashboard-shell-active-border: var(--dashboard-shell-cream-active-border);
+  --dashboard-shell-active-foreground: var(--dashboard-shell-cream-active-foreground);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-cream-active-icon-foreground);
+  --dashboard-shell-nav-icon: var(--dashboard-shell-cream-nav-icon);
+  --dashboard-shell-brand-wash: var(--dashboard-shell-cream-brand-wash);
+  --dashboard-shell-avatar-ring: var(--dashboard-shell-cream-avatar-ring);
+  --dashboard-shell-course-wash: var(--dashboard-shell-cream-course-wash);
+  --dashboard-home-light-canvas: radial-gradient(ellipse at 72% 12%, rgb(254 215 170 / 14%), transparent 36rem), radial-gradient(ellipse at 18% 85%, rgb(199 210 254 / 10%), transparent 30rem), linear-gradient(168deg, #f8f5f0 0%, #f5f1eb 43%, #eff1f2 100%);
+  --dashboard-home-light-sidebar-canvas: linear-gradient(rgb(255 255 255 / 19%), rgb(255 255 255 / 19%)), var(--dashboard-home-light-canvas);
+  --dashboard-glass-radius: 18px;
+  --dashboard-glass-blur: 18px;
+  --dashboard-glass-surface: rgb(255 253 249 / 84%);
+  --dashboard-glass-surface-hover: rgb(255 254 251 / 94%);
+  --dashboard-glass-border: rgb(128 110 92 / 15%);
+  --dashboard-glass-border-hover: rgb(var(--dashboard-home-brand-purple-rgb) / 28%);
+  --dashboard-glass-surface-shadow: 0 1px 2px rgb(71 52 35 / 5%), 0 14px 32px rgb(71 52 35 / 10%);
+}

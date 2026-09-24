@@ -490,11 +490,6 @@
     height: var(--kg-review-mobile-touch-height);
   }
 
-  .graph-course-select {
-    min-height: var(--kg-page-chrome-height);
-    height: var(--kg-page-chrome-height);
-  }
-
   .workspace-steps {
     grid-template-columns: 1fr;
   }

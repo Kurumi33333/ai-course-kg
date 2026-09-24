@@ -4,8 +4,7 @@
  * keep their existing shell and surface language.
  */
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-sidebar-width: 192px;
+.app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
   --dashboard-home-search-width: 556px;
   --dashboard-home-search-height: var(--dashboard-home-header-control-size);
   --dashboard-home-search-padding: var(--dashboard-home-search-inset);
@@ -16,82 +15,12 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
   --dashboard-home-page-top: 95px;
   --dashboard-home-rail-width: 400px;
   --dashboard-home-column-gap: 32px;
-  --app-sidebar-width: var(--dashboard-home-sidebar-width);
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-background: #0c1520;
-  --dashboard-home-sidebar: #0f161f;
-  --dashboard-home-header: #0a1119;
-  --dashboard-home-foreground: #f5f8ff;
-  --dashboard-home-muted: #9aaec7;
-  --dashboard-home-faint: #7186a3;
-  --dashboard-home-accent: #66adff;
-  --dashboard-home-primary: #2f82ff;
-  --dashboard-home-primary-foreground: #ffffff;
-  --dashboard-home-surface: rgb(20 37 57 / 70%);
-  --dashboard-home-surface-soft: rgb(131 166 207 / 12%);
-  --dashboard-home-border-soft: rgb(152 182 221 / 17%);
-  --dashboard-home-warning: #f5bd48;
-  --dashboard-home-step-paint-blue-one: 123 183 255;
-  --dashboard-home-step-paint-blue-two: 97 208 220;
-  --dashboard-home-step-paint-blue-three: 174 151 255;
-  --dashboard-home-step-paint-purple-one: 191 143 255;
-  --dashboard-home-step-paint-purple-two: 251 145 211;
-  --dashboard-home-step-paint-purple-three: 130 174 255;
-  --dashboard-home-step-paint-orange-one: 255 185 111;
-  --dashboard-home-step-paint-orange-two: 255 124 133;
-  --dashboard-home-step-paint-orange-three: 255 223 112;
-  --dashboard-home-step-paint-blend-mode: screen;
-  --dashboard-home-step-paint-ink: #14243a;
-  --dashboard-shell-active-foreground: var(--dashboard-home-foreground);
-
-  --background: var(--dashboard-home-background);
-  --foreground: var(--dashboard-home-foreground);
-  --card: var(--dashboard-home-surface);
-  --card-foreground: var(--dashboard-home-foreground);
-  --popover: #142238;
-  --popover-foreground: var(--dashboard-home-foreground);
-  --primary: var(--dashboard-home-primary);
-  --primary-foreground: var(--dashboard-home-primary-foreground);
-  --muted: var(--dashboard-home-surface-soft);
-  --muted-foreground: var(--dashboard-home-muted);
-  --accent: var(--dashboard-home-surface-soft);
-  --accent-foreground: var(--dashboard-home-foreground);
-  --border: var(--dashboard-home-border-soft);
-  --input: var(--dashboard-home-border-soft);
-  --ring: var(--dashboard-home-accent);
-  --sidebar-background: var(--dashboard-home-sidebar);
-  --sidebar-foreground: var(--dashboard-home-foreground);
-  --sidebar-primary: var(--dashboard-home-primary);
-  --sidebar-primary-foreground: var(--dashboard-home-primary-foreground);
-  --sidebar-accent: var(--dashboard-home-surface-soft);
-  --sidebar-accent-foreground: var(--dashboard-home-foreground);
-  --sidebar-border: var(--dashboard-home-border-soft);
-  --sidebar-ring: var(--dashboard-home-accent);
 }
 
 /* Background gradient moved to global workbench-theme.css */
 
 /* Dashboard light mode canvas — warm cream with subtle ambient colour */
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-shell-surface-raised: var(--dashboard-shell-cream-surface-raised);
-  --dashboard-shell-surface-soft: var(--dashboard-shell-cream-surface-soft);
-  --dashboard-shell-border: var(--dashboard-shell-cream-border);
-  --dashboard-shell-foreground: var(--dashboard-shell-cream-foreground);
-  --dashboard-shell-muted: var(--dashboard-shell-cream-muted);
-  --dashboard-shell-faint: var(--dashboard-shell-cream-faint);
-  --dashboard-shell-accent: var(--dashboard-shell-cream-accent);
-  --dashboard-shell-active-surface: var(--dashboard-shell-cream-active-surface);
-  --dashboard-shell-active-border: var(--dashboard-shell-cream-active-border);
-  --dashboard-shell-active-foreground: var(--dashboard-shell-cream-active-foreground);
-  --dashboard-shell-active-icon-surface: var(--dashboard-shell-cream-active-icon-surface);
-  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-cream-active-icon-foreground);
-  --dashboard-shell-nav-icon: var(--dashboard-shell-cream-nav-icon);
-  --dashboard-shell-brand-wash: var(--dashboard-shell-cream-brand-wash);
-  --dashboard-shell-avatar-ring: var(--dashboard-shell-cream-avatar-ring);
-  --dashboard-shell-course-wash: var(--dashboard-shell-cream-course-wash);
-  --dashboard-shell-surface: var(--dashboard-home-light-sidebar-canvas);
   background:
     var(--dashboard-home-light-canvas) !important;
 }
@@ -101,31 +30,24 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar {
-  padding: 0 !important;
+  padding: 0;
   width: var(--dashboard-home-sidebar-width);
-  border-right: 1px solid var(--dashboard-shell-border) !important;
-  background: var(--dashboard-shell-surface) !important;
-  color: var(--dashboard-shell-foreground);
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar {
-  padding: 0 !important;
-  border-right: 1px solid var(--dashboard-shell-border) !important;
-  background: var(--dashboard-shell-surface) !important;
+  border-right: 1px solid var(--dashboard-shell-border);
+  background: var(--dashboard-shell-surface);
   color: var(--dashboard-shell-foreground);
 }
 
 html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar,
 html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-state="collapsed"] .dashboard-sidebar {
-  width: var(--sidebar-width-icon, 48px) !important;
+  width: var(--sidebar-width-icon, 48px);
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar [data-sidebar="sidebar"] {
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
 }
 
 html body .app-shell[data-dashboard-01-business] .app-sidebar-header {
@@ -137,7 +59,7 @@ html body .app-shell[data-dashboard-01-business] .app-sidebar-header {
   flex-direction: column;
   gap: 12px;
   padding: 14px 10px 10px;
-  border-color: var(--dashboard-shell-border) !important;
+  border-bottom: 1px solid var(--dashboard-shell-border);
   background: var(--dashboard-shell-brand-wash);
 }
 
@@ -145,8 +67,14 @@ html body .app-shell[data-dashboard-01-business] .dashboard-brand {
   position: static;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 0 2px;
+}
+
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-brand {
+  justify-content: center;
+  padding-inline: 0;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-brand-mark {
@@ -198,7 +126,6 @@ html body .app-shell[data-dashboard-01-business] .sidebar-collapse-btn:hover {
 
 html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher {
   position: static;
-  display: block;
   padding: 0;
 }
 
@@ -218,43 +145,33 @@ html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trig
   min-height: 56px;
   padding: 6px 8px;
   gap: 8px;
-  border: 1px solid var(--dashboard-shell-border) !important;
-  border-radius: var(--dashboard-shell-card-radius);
-  background: var(--dashboard-shell-surface-raised) !important;
-  color: var(--dashboard-shell-foreground) !important;
+  border: 1px solid var(--dashboard-shell-border);
+  border-radius: var(--kg-radius-signature);
+  background: var(--dashboard-shell-surface-raised);
+  color: var(--dashboard-shell-foreground);
   box-shadow: none;
 }
 
 html.dark body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger {
   height: 62px;
   min-height: 62px;
-  border: 1px solid var(--dashboard-shell-border) !important;
-  border-radius: var(--dashboard-shell-radius);
-  background: var(--dashboard-shell-surface-raised) !important;
-  color: var(--dashboard-shell-foreground) !important;
-  box-shadow: none;
+  padding: 8px 10px;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger:hover,
 html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger[data-state="open"] {
-  border-color: var(--dashboard-shell-active-border) !important;
-  background: var(--dashboard-shell-surface-soft) !important;
+  border-color: var(--dashboard-shell-active-border);
+  background: var(--dashboard-shell-surface-soft);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-switcher-trigger {
   border: 0 !important;
-  border-radius: var(--dashboard-shell-card-radius);
+  border-radius: var(--kg-radius-signature);
   box-shadow: var(--dashboard-glass-surface-shadow);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-switcher-trigger:not(:hover):not([data-state="open"]) {
   background: var(--dashboard-shell-course-wash), var(--dashboard-shell-surface-raised) !important;
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger:hover,
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger[data-state="open"] {
-  border-color: var(--dashboard-shell-active-border) !important;
-  background: var(--dashboard-shell-surface-soft) !important;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-course-cover {
@@ -267,22 +184,6 @@ html body .app-shell[data-dashboard-01-business] .dashboard-course-cover {
   border-radius: var(--dashboard-shell-radius);
   background: var(--dashboard-shell-surface-soft);
   box-shadow: none;
-}
-
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-cover--brand::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(145deg, rgb(122 85 208 / 68%), rgb(78 53 150 / 72%));
-  content: '';
-  pointer-events: none;
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-course-cover {
-  border: 0;
-  border-radius: var(--dashboard-shell-radius);
-  background: var(--dashboard-shell-surface-soft);
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger > div:nth-child(2) {
@@ -338,6 +239,10 @@ html body .app-shell[data-dashboard-01-business] .dashboard-sidebar-labeled-grou
   margin-top: 18px;
 }
 
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar-labeled-group {
+  padding-top: 22px;
+}
+
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar-labeled-group [data-slot="sidebar-group-label"] {
   height: 20px;
   padding: 0 6px;
@@ -354,29 +259,29 @@ html body .app-shell[data-dashboard-01-business] .dashboard-sidebar [data-slot="
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar :is(.dashboard-nav-item, .dashboard-account-trigger) {
   position: relative;
-  height: 34px;
-  min-height: 34px;
+  height: var(--dashboard-home-sidebar-nav-height);
+  min-height: var(--dashboard-home-sidebar-nav-height);
   padding: 0 10px;
   border: 0;
-  border-radius: var(--dashboard-shell-radius);
+  border-radius: var(--kg-radius-signature);
   color: var(--dashboard-shell-muted);
-  font-size: 13px;
+  font-size: var(--dashboard-home-sidebar-nav-font-size);
   font-weight: 500;
   line-height: 20px;
   gap: 8px;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar :is(.dashboard-nav-item, .dashboard-account-trigger) {
-  color: var(--dashboard-shell-muted);
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar [data-sidebar="menu-button"] {
+  justify-content: center;
+  padding-inline: 0 !important;
+}
+
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-state="expanded"] .dashboard-sidebar .dashboard-nav-item {
+  padding-left: 3px;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar :is(.dashboard-nav-item, .dashboard-account-trigger):hover {
-  background: var(--dashboard-shell-surface-soft);
-  color: var(--dashboard-shell-foreground);
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar :is(.dashboard-nav-item, .dashboard-account-trigger):hover {
   background: var(--dashboard-shell-surface-soft);
   color: var(--dashboard-shell-foreground);
 }
@@ -386,64 +291,32 @@ html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-n
   height: 16px;
   color: currentColor;
   stroke-width: 1.8;
-  fill: none !important;
+  fill: none;
   stroke: currentColor;
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item svg {
-  color: currentColor;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item:hover svg {
   color: currentColor;
 }
 
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item:hover svg {
-  color: currentColor;
-}
-
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"] {
-  background: var(--dashboard-shell-active-surface) !important;
-  color: var(--dashboard-shell-active-foreground) !important;
-  font-weight: 600 !important;
+  background: var(--dashboard-shell-active-surface);
+  color: var(--dashboard-shell-active-foreground);
+  font-weight: 600;
   border: 0;
   box-shadow: inset 0 0 0 1px var(--dashboard-shell-active-border);
   outline: none;
 }
 
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"] {
-  background: var(--dashboard-shell-active-surface) !important;
-  color: var(--dashboard-shell-active-foreground) !important;
-}
-
-html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"]::before {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 16px;
-  left: 0;
-  width: 2.5px;
-  border-radius: var(--kg-apple-radius-pill);
-  background: var(--dashboard-shell-accent) !important;
-  box-shadow: none !important;
-  content: '';
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"]::before {
-  background: var(--dashboard-shell-accent) !important;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--dashboard-shell-accent) 40%, transparent) !important;
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar .dashboard-nav-item[data-active="true"]:not(:hover) {
+  background: transparent;
+  box-shadow: none;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"] svg {
-  color: var(--dashboard-shell-active-icon-foreground) !important;
-  stroke: currentColor !important;
-  fill: none !important;
-}
-
-html.dark body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"] svg {
-  color: var(--dashboard-shell-active-icon-foreground) !important;
-  stroke: currentColor !important;
-  fill: none !important;
+  color: var(--dashboard-shell-active-icon-foreground);
+  stroke: currentColor;
+  fill: none;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-icon-shell {
@@ -465,15 +338,23 @@ html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-n
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item[data-active="true"] .dashboard-nav-icon-shell {
-  background: var(--dashboard-shell-active-icon-surface);
   color: var(--dashboard-shell-active-icon-foreground);
-  box-shadow: inset 0 0 0 1px var(--dashboard-shell-active-border);
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-sidebar-footer {
   margin: 0 6px;
   padding: 8px 0 10px;
-  border-top: 0 !important;
+  border-top: 0;
+}
+
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar-footer {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+html body .app-shell[data-dashboard-01-business] [data-slot="sidebar"][data-collapsible="icon"] .dashboard-sidebar-footer [data-sidebar="menu-item"] {
+  display: flex;
+  justify-content: center;
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-account-trigger {
@@ -482,7 +363,7 @@ html body .app-shell[data-dashboard-01-business] .dashboard-account-trigger {
   min-height: 44px;
   padding: 0 8px;
   gap: 6px;
-  border-radius: var(--dashboard-shell-card-radius);
+  border-radius: var(--kg-radius-signature);
   background: var(--dashboard-shell-surface-raised);
   box-shadow: none;
 }
@@ -556,42 +437,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
   pointer-events: auto;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-  width: var(--dashboard-home-search-width);
-  height: var(--dashboard-home-header-control-size);
-  min-height: var(--dashboard-home-header-control-size);
-  padding: 0 16px;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #0f172a;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search:hover {
-  border-color: rgba(203, 213, 225, 0.9);
-  background: #ffffff;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search span {
-  color: #64748b;
-  font-size: var(--dashboard-home-search-text-size);
-  font-weight: 400;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search svg {
-  width: var(--dashboard-home-search-icon-size);
-  height: var(--dashboard-home-search-icon-size);
-  color: #64748b;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search kbd {
-  border-color: rgba(226, 232, 240, 0.8);
-  background: #f1f5f9;
-  color: #64748b;
-  font-size: 12px;
-}
-
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-theme-toggle {
   color: #64748b;
 }
@@ -607,32 +452,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .p
   color: #0f172a;
   font-size: 13px;
   font-weight: 600;
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-  border: 1px solid rgb(151 184 222 / 20%);
-  background: rgb(23 42 66 / 68%);
-  color: #edf5ff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search:hover {
-  border-color: rgb(151 184 222 / 38%);
-  background: rgb(28 50 77 / 82%);
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search span {
-  color: #a5b6cc;
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search svg {
-  color: #b8c8dd;
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search kbd {
-  border-color: rgb(151 184 222 / 18%);
-  background: rgb(4 14 25 / 24%);
-  color: #9db1cb;
 }
 
 html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-theme-toggle {
@@ -1261,7 +1080,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
     --dashboard-home-page-inset-x: 32px;
     --dashboard-home-column-gap: 28px;
     --dashboard-home-rail-width: 320px;
-    --dashboard-home-search-width: 300px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-title,
@@ -1282,12 +1100,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 
 @media (max-width: 1023px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading { display: flex; left: 16px; }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-page-inset-x: 24px;
-    --dashboard-home-column-gap: 24px;
-    --dashboard-home-rail-width: 100%;
-  }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading.dashboard-home-leading {
     display: flex;
@@ -1403,28 +1215,12 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
 }
 
 @media (max-width: 767px) {
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-page-top: 72px;
-    --dashboard-home-page-inset-x: 16px;
-    --dashboard-home-search-width: min(320px, calc(100vw - 128px));
-  }
-
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
     padding-bottom: 20px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
     gap: 6px;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-    width: var(--dashboard-home-search-width);
-    padding-inline: 12px;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search span,
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search kbd {
-    display: none;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-content {
@@ -1515,21 +1311,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
 
 }
 
-/* Keep a readable daylight variant while preserving the measured composition. */
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-background: #FAF8F5;
-  --dashboard-home-sidebar: #ffffff;
-  --dashboard-home-header: #FAF8F5;
-  --dashboard-home-foreground: #14243a;
-  --dashboard-home-muted: #52657c;
-  --dashboard-home-faint: #71839a;
-  --dashboard-home-accent: #2563eb;
-  --dashboard-home-primary: #2563eb;
-  --dashboard-home-primary-foreground: #ffffff;
-  --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
-  --dashboard-home-border-soft: rgb(21 61 106 / 16%);
-}
-
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-main,
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-main-flat,
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-shell-content {
@@ -1574,48 +1355,6 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] [data-slot="status-badge"][data-tone="success"] { color: #176b4b; }
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] [data-slot="status-badge"][data-tone="danger"] { color: #b83232; }
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] [data-slot="status-badge"][data-tone="info"] { color: #245f9e; }
-
-/* Cascade guard: the legacy homepage contract is still imported before this
- * domain. Reset the controlled home regions explicitly so its old cards,
- * grid tracks, padding, and fixed chrome cannot leak back into the reference
- * composition. */
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --app-sidebar-width: var(--dashboard-home-sidebar-width);
-  --background: var(--dashboard-home-background);
-  --foreground: var(--dashboard-home-foreground);
-  --card: transparent;
-  --card-foreground: var(--dashboard-home-foreground);
-  --muted: var(--dashboard-home-surface-soft);
-  --muted-foreground: var(--dashboard-home-muted);
-  --border: var(--dashboard-home-border-soft);
-  --sidebar-background: var(--dashboard-home-sidebar);
-  --sidebar-foreground: var(--dashboard-home-foreground);
-  --sidebar-border: var(--dashboard-home-border-soft);
-}
-
-html.dark body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-background: #0c1520;
-  --dashboard-home-sidebar: #0f161f;
-  --dashboard-home-header: #0a1119;
-  --dashboard-home-foreground: #f5f8ff;
-  --dashboard-home-muted: #9aaec7;
-  --dashboard-home-accent: #66adff;
-  --dashboard-home-primary: #2f82ff;
-  --dashboard-home-surface-soft: rgb(131 166 207 / 12%);
-  --dashboard-home-border-soft: rgb(152 182 221 / 17%);
-}
-
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-background: #f2f6fb;
-  --dashboard-home-sidebar: #e8eef6;
-  --dashboard-home-header: #f2f6fb;
-  --dashboard-home-foreground: #14243a;
-  --dashboard-home-muted: #52657c;
-  --dashboard-home-accent: #2563eb;
-  --dashboard-home-primary: #2563eb;
-  --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
-  --dashboard-home-border-soft: rgb(21 61 106 / 16%);
-}
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
   display: block;
@@ -2046,23 +1785,7 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
   pointer-events: auto;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-  width: var(--dashboard-home-search-width);
-  height: var(--dashboard-home-header-control-size);
-  min-height: var(--dashboard-home-header-control-size);
-  padding: 0 16px;
-  border-radius: 9999px;
-}
-
 @media (max-width: 1023px) {
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-page-inset-x: 20px;
-    --dashboard-home-page-top: 72px;
-    --dashboard-home-search-width: 44px;
-    --dashboard-home-rail-width: 100%;
-    --dashboard-home-column-gap: 0px;
-  }
-
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-leading.dashboard-home-leading {
     display: flex;
     left: 16px;
@@ -2073,18 +1796,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
     right: 16px;
     gap: 12px;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search span,
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search kbd {
-    display: none;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-content {
@@ -2178,7 +1889,7 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-btn-primary, .dashboard-btn-secondary) {
     min-height: var(--dashboard-home-cta-height);
     padding-inline: 24px;
-    border-radius: var(--dashboard-home-cta-radius);
+    border-radius: var(--kg-radius-signature);
     font-size: 17px;
   }
 
@@ -2345,11 +2056,8 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   }
 
   html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item {
-    min-height: 34px;
-    height: 34px;
     padding-inline: 10px;
-    border-radius: var(--kg-apple-radius-control);
-    font-size: 13px;
+    border-radius: var(--kg-radius-signature);
   }
 
   html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item svg {
@@ -2392,10 +2100,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
     font-size: 15px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search kbd {
-    min-height: 30px;
-    padding-inline: 10px;
-  }
 }
 
 /* Responsive density tiers for browser zoom and compact desktop viewports.
@@ -2403,27 +2107,21 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
  * chrome, rail width, decoration and card density before reducing content. */
 @media (min-width: 1200px) and (max-width: 1599px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    /* These variables have a desktop baseline from AppLayout's inline style;
-       the important flag is intentional so the responsive tier can replace
-       that baseline without changing the shared shell component. */
-    --dashboard-home-sidebar-width: var(--dashboard-home-compact-sidebar-width) !important;
-    --app-sidebar-width: var(--dashboard-home-sidebar-width) !important;
-    --dashboard-home-page-inset-start: var(--dashboard-home-compact-page-inset-start) !important;
-    --dashboard-home-page-inset-end: var(--dashboard-home-compact-page-inset-end) !important;
-    --dashboard-home-page-top: var(--dashboard-home-compact-page-top) !important;
-    --dashboard-home-rail-width: var(--dashboard-home-compact-rail-width) !important;
-    --dashboard-home-column-gap: var(--dashboard-home-compact-column-gap) !important;
-    --dashboard-home-search-width: var(--dashboard-home-compact-search-width) !important;
-    --dashboard-home-hero-height: var(--dashboard-home-compact-hero-height) !important;
-    --dashboard-home-hero-title-size: var(--dashboard-home-compact-title-size) !important;
-    --dashboard-home-hero-title-top-margin: 18px !important;
-    --dashboard-home-cta-height: var(--dashboard-home-compact-cta-height) !important;
-    --dashboard-home-cta-primary-width: var(--dashboard-home-compact-cta-primary-width) !important;
-    --dashboard-home-cta-secondary-width: var(--dashboard-home-compact-cta-secondary-width) !important;
-    --dashboard-home-cta-gap: var(--dashboard-home-compact-cta-gap) !important;
-    --dashboard-home-cta-top-margin: 22px !important;
-    --dashboard-home-cta-radius: 16px !important;
-    --dashboard-home-workflow-card-height: var(--dashboard-home-compact-workflow-card-height) !important;
+    --dashboard-home-page-inset-start: var(--dashboard-home-compact-page-inset-start);
+    --dashboard-home-page-inset-end: var(--dashboard-home-compact-page-inset-end);
+    --dashboard-home-page-top: var(--dashboard-home-compact-page-top);
+    --dashboard-home-rail-width: var(--dashboard-home-compact-rail-width);
+    --dashboard-home-column-gap: var(--dashboard-home-compact-column-gap);
+    --dashboard-home-search-width: var(--dashboard-home-compact-search-width);
+    --dashboard-home-hero-height: var(--dashboard-home-compact-hero-height);
+    --dashboard-home-hero-title-size: var(--dashboard-home-compact-title-size);
+    --dashboard-home-hero-title-top-margin: 18px;
+    --dashboard-home-cta-height: var(--dashboard-home-compact-cta-height);
+    --dashboard-home-cta-primary-width: var(--dashboard-home-compact-cta-primary-width);
+    --dashboard-home-cta-secondary-width: var(--dashboard-home-compact-cta-secondary-width);
+    --dashboard-home-cta-gap: var(--dashboard-home-compact-cta-gap);
+    --dashboard-home-cta-top-margin: 22px;
+    --dashboard-home-workflow-card-height: var(--dashboard-home-compact-workflow-card-height);
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
@@ -2506,24 +2204,21 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
  * it. This is the useful desktop/tablet state reached by heavier zoom. */
 @media (min-width: 1024px) and (max-width: 1199px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-sidebar-width: var(--dashboard-home-compact-sidebar-width) !important;
-    --app-sidebar-width: var(--dashboard-home-sidebar-width) !important;
-    --dashboard-home-page-inset-start: var(--dashboard-home-tight-page-inset) !important;
-    --dashboard-home-page-inset-end: var(--dashboard-home-tight-page-inset) !important;
-    --dashboard-home-page-top: var(--dashboard-home-tight-page-top) !important;
-    --dashboard-home-rail-width: 100% !important;
-    --dashboard-home-column-gap: 24px !important;
-    --dashboard-home-search-width: 44px !important;
-    --dashboard-home-header-actions-right: 16px !important;
-    --dashboard-home-header-actions-gap: 12px !important;
-    --dashboard-home-hero-height: 304px !important;
-    --dashboard-home-hero-title-size: clamp(36px, 4vw, 44px) !important;
-    --dashboard-home-hero-title-top-margin: 18px !important;
-    --dashboard-home-cta-height: 52px !important;
-    --dashboard-home-cta-primary-width: 196px !important;
-    --dashboard-home-cta-secondary-width: 168px !important;
-    --dashboard-home-cta-gap: 14px !important;
-    --dashboard-home-cta-top-margin: 20px !important;
+    --dashboard-home-page-inset-start: var(--dashboard-home-tight-page-inset);
+    --dashboard-home-page-inset-end: var(--dashboard-home-tight-page-inset);
+    --dashboard-home-page-top: var(--dashboard-home-tight-page-top);
+    --dashboard-home-rail-width: 100%;
+    --dashboard-home-column-gap: 24px;
+    --dashboard-home-header-actions-right: 16px;
+    --dashboard-home-header-actions-gap: 12px;
+    --dashboard-home-hero-height: 304px;
+    --dashboard-home-hero-title-size: clamp(36px, 4vw, 44px);
+    --dashboard-home-hero-title-top-margin: 18px;
+    --dashboard-home-cta-height: 48px;
+    --dashboard-home-cta-primary-width: 186px;
+    --dashboard-home-cta-secondary-width: 160px;
+    --dashboard-home-cta-gap: 14px;
+    --dashboard-home-cta-top-margin: 20px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
@@ -2533,17 +2228,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-chrome-actions {
     right: var(--dashboard-home-header-actions-right);
     gap: var(--dashboard-home-header-actions-gap);
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search :is(span, kbd) {
-    display: none;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout {
@@ -2594,17 +2278,18 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
  * sheet, so the homepage uses a single content column and a two-up workflow. */
 @media (max-width: 1023px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-page-inset-start: 20px !important;
-    --dashboard-home-page-inset-end: 20px !important;
-    --dashboard-home-page-top: 72px !important;
-    --dashboard-home-rail-width: 100% !important;
-    --dashboard-home-column-gap: 24px !important;
-    --dashboard-home-hero-height: 294px !important;
-    --dashboard-home-hero-title-size: clamp(30px, 7vw, 40px) !important;
-    --dashboard-home-hero-title-top-margin: 16px !important;
-    --dashboard-home-cta-height: 48px !important;
-    --dashboard-home-cta-gap: 12px !important;
-    --dashboard-home-cta-top-margin: 18px !important;
+    --dashboard-home-page-inset-x: 20px;
+    --dashboard-home-page-inset-start: 20px;
+    --dashboard-home-page-inset-end: 20px;
+    --dashboard-home-page-top: 72px;
+    --dashboard-home-rail-width: 100%;
+    --dashboard-home-column-gap: 24px;
+    --dashboard-home-hero-height: 294px;
+    --dashboard-home-hero-title-size: clamp(30px, 7vw, 40px);
+    --dashboard-home-hero-title-top-margin: 16px;
+    --dashboard-home-cta-height: 46px;
+    --dashboard-home-cta-gap: 12px;
+    --dashboard-home-cta-top-margin: 18px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
@@ -2681,9 +2366,9 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 
 @media (max-width: 767px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-page-inset-start: 16px !important;
-    --dashboard-home-page-inset-end: 16px !important;
-    --dashboard-home-hero-height: 282px !important;
+    --dashboard-home-page-inset-start: 16px;
+    --dashboard-home-page-inset-end: 16px;
+    --dashboard-home-hero-height: 282px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
@@ -2715,93 +2400,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
 /* The closed search button and the open search form are two render branches
  * of one control. Keep their shell geometry and state treatment identical so
  * opening the control changes only its content, not its position or scale. */
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search, .dashboard-header-search-form) {
-  width: var(--dashboard-home-search-width);
-  max-width: 100%;
-  min-width: 0;
-  height: var(--dashboard-home-search-height);
-  min-height: var(--dashboard-home-search-height);
-  padding-inline: var(--dashboard-home-search-padding);
-  border: 1px solid var(--dashboard-home-border-soft);
-  border-radius: var(--kg-apple-radius-pill);
-  background: var(--dashboard-home-surface);
-  box-shadow: none;
-  color: var(--dashboard-home-foreground);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form {
-  display: flex;
-  align-items: center;
-  gap: var(--workspace-control-gap);
-  overflow: hidden;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-icon {
-  left: var(--dashboard-home-search-padding);
-  width: var(--dashboard-home-search-icon-size);
-  height: var(--dashboard-home-search-icon-size);
-  color: var(--dashboard-home-muted);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input]) {
-  min-width: 0;
-  flex: 1;
-  height: 100%;
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-inline-start: calc(var(--dashboard-home-search-icon-size) + var(--dashboard-home-search-icon-gap));
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--dashboard-home-foreground);
-  font-size: var(--dashboard-home-search-text-size);
-  font-weight: var(--swiss-weight-normal);
-  line-height: var(--dashboard-home-search-text-leading);
-  letter-spacing: normal;
-  transform: translateY(var(--dashboard-home-search-input-y-offset));
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search > span {
-  line-height: var(--dashboard-home-search-text-leading);
-  letter-spacing: normal;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input])::-webkit-search-cancel-button {
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form :is(.page-chrome-search-input, [data-top-search-input])::placeholder {
-  color: var(--dashboard-home-muted);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search, .dashboard-header-search-form):hover:not(:disabled) {
-  border-color: var(--dashboard-home-border-soft);
-  background: var(--dashboard-home-surface-strong);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-header-search:focus-visible, .dashboard-header-search-form:focus-within) {
-  border-color: var(--dashboard-home-accent);
-  background: var(--dashboard-home-surface-strong);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dashboard-home-accent) 24%, transparent);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search:active {
-  transform: none;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-clear {
-  flex: 0 0 auto;
-  width: var(--page-chrome-control-size);
-  min-width: var(--page-chrome-control-size);
-  height: var(--page-chrome-control-size);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 @media (max-width: 1023px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
     --dashboard-home-search-padding: var(--page-chrome-inset-mobile);
@@ -2813,22 +2411,6 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
     justify-content: flex-end;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search {
-    width: 44px;
-    min-width: 44px;
-    padding-inline: 0;
-    justify-content: center;
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form {
-    width: var(--page-chrome-search-expanded-width-mobile);
-    flex: 0 0 var(--page-chrome-search-expanded-width-mobile);
-  }
-
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-header-search-form .page-chrome-search-clear {
-    width: var(--page-chrome-control-size);
-    min-width: var(--page-chrome-control-size);
-  }
 }
 
 /* Stateful process map: one focal step, quieter completion, and a clear
@@ -3406,58 +2988,24 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   display: block;
 }
 
-/* Product Design option 2: an editorial knowledge atlas on one warm canvas.
- * The route remains data-driven; this layer only aligns the composition,
- * surfaces, and typographic voice with the selected visual target. */
-html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-home-background: #f7f4ef;
-  --dashboard-home-header: #f7f4ef;
-  --dashboard-home-foreground: #283248;
-  --dashboard-home-muted: #667085;
-  --dashboard-home-faint: #8a8b91;
-  --dashboard-home-accent: var(--dashboard-home-brand-purple);
-  --dashboard-home-primary: var(--dashboard-home-brand-purple);
-  --dashboard-home-step-active-surface: var(--dashboard-home-brand-purple-soft);
-  --dashboard-home-step-active-border: rgb(var(--dashboard-home-brand-purple-rgb) / 34%);
-  --dashboard-home-step-active-shadow: rgb(var(--dashboard-home-brand-purple-rgb) / 13%);
-  --dashboard-home-step-active-text: #3d315d;
-  --dashboard-home-step-complete-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 5%);
-  --dashboard-home-step-complete-border: rgb(var(--dashboard-home-brand-purple-rgb) / 18%);
-  --dashboard-home-step-complete-icon: var(--dashboard-home-brand-purple);
-  --dashboard-home-step-complete-text: #5d6070;
-  --dashboard-home-step-upcoming-border: rgb(97 101 113 / 22%);
-  --dashboard-home-step-upcoming-icon: #9799a1;
-  --dashboard-home-step-upcoming-text: #8a8b91;
-  --dashboard-glass-radius: 18px;
-  --dashboard-glass-blur: 18px;
-  --dashboard-glass-surface: rgb(255 253 249 / 84%);
-  --dashboard-glass-surface-hover: rgb(255 254 251 / 94%);
-  --dashboard-glass-border: rgb(128 110 92 / 15%);
-  --dashboard-glass-border-hover: rgb(var(--dashboard-home-brand-purple-rgb) / 28%);
-  --dashboard-glass-surface-shadow: 0 1px 2px rgb(71 52 35 / 5%), 0 14px 32px rgb(71 52 35 / 10%);
-}
-
 @media (min-width: 1600px) {
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-    --dashboard-home-sidebar-width: 252px !important;
-    --app-sidebar-width: var(--dashboard-home-sidebar-width) !important;
-    --dashboard-home-page-top: 95px !important;
-    --dashboard-home-page-inset-start: 38px !important;
-    --dashboard-home-page-inset-end: 5px !important;
-    --dashboard-home-rail-width: 398px !important;
-    --dashboard-home-column-gap: 32px !important;
-    --dashboard-home-search-width: 600px !important;
-    --dashboard-home-header-actions-right: 20px !important;
-    --dashboard-home-header-actions-gap: 75px !important;
+  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+    --dashboard-home-page-top: 95px;
+    --dashboard-home-page-inset-start: 38px;
+    --dashboard-home-page-inset-end: 5px;
+    --dashboard-home-rail-width: 398px;
+    --dashboard-home-column-gap: 32px;
+    --dashboard-home-search-width: 600px;
+    --dashboard-home-header-actions-right: 20px;
+    --dashboard-home-header-actions-gap: 75px;
     --dashboard-home-hero-height: 330px;
     --dashboard-home-hero-title-size: 50px;
     --dashboard-home-hero-title-top-margin: 20px;
-    --dashboard-home-cta-height: 62px !important;
-    --dashboard-home-cta-primary-width: 239px !important;
-    --dashboard-home-cta-secondary-width: 194px;
+    --dashboard-home-cta-height: 58px;
+    --dashboard-home-cta-primary-width: 226px;
+    --dashboard-home-cta-secondary-width: 184px;
     --dashboard-home-cta-gap: 18px;
     --dashboard-home-cta-top-margin: 24px;
-    --dashboard-home-cta-radius: 16px;
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-page {
@@ -3474,83 +3022,85 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
     max-width: 680px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .app-sidebar-header {
+  html body .app-shell[data-dashboard-01-business] .app-sidebar-header {
     gap: 28px;
     padding: 20px 20px 17px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-brand > div:first-child > svg {
+  html body .app-shell[data-dashboard-01-business] .dashboard-brand > div:first-child > svg {
     width: 28px;
     height: 28px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-brand-copy span:first-child {
+  html body .app-shell[data-dashboard-01-business] .dashboard-brand-copy span:first-child {
     font-size: 15px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-brand-copy span:last-child {
+  html body .app-shell[data-dashboard-01-business] .dashboard-brand-copy span:last-child {
     font-size: 11px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-switcher-trigger {
+  html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger {
     height: 66px;
+    min-height: 66px;
     padding-inline: 12px;
-    border-radius: 16px;
+    border-radius: var(--kg-radius-signature);
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-cover {
+  html body .app-shell[data-dashboard-01-business] .dashboard-course-cover {
     width: 40px;
     height: 40px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-switcher-trigger > div:nth-child(2) span:first-child {
+  html body .app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger > div:nth-child(2) span:first-child {
     font-size: 14px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar [data-slot="sidebar-content"] {
-    padding-inline: 12px;
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar [data-slot="sidebar-content"] {
+    padding-inline: 8px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar [data-slot="sidebar-menu"] {
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar [data-slot="sidebar-menu"] {
     gap: 4px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar .dashboard-nav-item {
-    height: 44px;
-    font-size: 14px;
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-item {
+    height: var(--kg-sidebar-nav-item-height-wide);
+    min-height: var(--kg-sidebar-nav-item-height-wide);
+    font-size: var(--kg-sidebar-nav-item-font-size-wide);
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar .dashboard-nav-icon-shell {
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-icon-shell {
     width: 30px;
     height: 30px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar .dashboard-nav-icon {
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar .dashboard-nav-icon {
     width: 18px;
     height: 18px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar-labeled-group {
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar-labeled-group {
     margin-top: 24px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-sidebar-footer {
+  html body .app-shell[data-dashboard-01-business] .dashboard-sidebar-footer {
     margin-inline: 10px;
     padding: 0 0 14px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-account-trigger {
+  html body .app-shell[data-dashboard-01-business] .dashboard-account-trigger {
     height: 60px;
     padding-inline: 12px;
-    border-radius: 16px;
+    border-radius: var(--kg-radius-signature);
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-account-trigger [data-slot="avatar"] {
+  html body .app-shell[data-dashboard-01-business] .dashboard-account-trigger [data-slot="avatar"] {
     width: 40px;
     height: 40px;
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-account-trigger > div span:first-child {
+  html body .app-shell[data-dashboard-01-business] .dashboard-account-trigger > div span:first-child {
     font-size: 13px;
   }
 
@@ -3581,7 +3131,7 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-greeting,
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-greeting span {
-  color: var(--dashboard-home-brand-purple);
+  color: var(--dashboard-home-accent);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-title {
@@ -3597,13 +3147,13 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-primary {
   border: 1px solid transparent;
-  background: var(--dashboard-home-brand-purple);
-  box-shadow: 0 12px 26px rgb(115 84 201 / 23%), inset 0 1px 0 rgb(255 255 255 / 22%);
+  background: var(--dashboard-home-primary);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--dashboard-home-primary) 23%, transparent);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-primary:hover {
-  background: var(--dashboard-home-brand-purple-hover);
-  box-shadow: 0 14px 30px rgb(115 84 201 / 30%), inset 0 1px 0 rgb(255 255 255 / 24%);
+  background: color-mix(in srgb, var(--dashboard-home-primary) 88%, var(--dashboard-home-foreground));
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--dashboard-home-primary) 30%, transparent);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-secondary {
@@ -3614,9 +3164,9 @@ html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-secondary:hover {
-  border-color: rgb(115 84 201 / 30%);
+  border-color: color-mix(in srgb, var(--dashboard-home-primary) 30%, transparent);
   background: rgb(255 254 251 / 96%);
-  color: var(--dashboard-home-brand-purple-hover);
+  color: var(--dashboard-home-primary);
 }
 
 html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build > h2 {

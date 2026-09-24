@@ -1,110 +1,3 @@
-/* The homepage shell is the shared application shell now. Keep the
-   homepage-only chrome composition above route-scoped, but use the same
-   sidebar geometry and interactive surfaces on every routed page. */
-.app-shell[data-dashboard-01-business] .dashboard-sidebar {
-  width: var(--dashboard-home-sidebar-width);
-  background: transparent;
-  border-color: var(--dashboard-home-border-soft);
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-sidebar [data-sidebar="sidebar"] {
-  background: var(--dashboard-home-sidebar);
-  color: var(--dashboard-home-foreground);
-}
-
-.app-shell[data-dashboard-01-business] .app-sidebar-header {
-  padding: 14px 10px 10px;
-  gap: 12px;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-brand {
-  gap: 8px;
-  padding-inline: 2px;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--dashboard-home-control-radius);
-  background: var(--dashboard-home-primary);
-  color: #24569d;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-brand-copy span:first-child {
-  color: var(--dashboard-home-foreground);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-brand-copy span:last-child {
-  margin-top: 1px;
-  color: var(--dashboard-home-muted);
-  font-size: 10.5px;
-  line-height: 13px;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-course-switcher {
-  padding-top: 0;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger {
-  min-height: 48px;
-  height: 48px;
-  padding: 6px 6px;
-  gap: 6px;
-  border: 1px solid transparent;
-  border-radius: var(--dashboard-home-control-radius);
-  background: transparent;
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-course-switcher-trigger:hover {
-  background: var(--dashboard-home-surface-soft);
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-course-cover {
-  width: 32px;
-  height: 32px;
-  flex-basis: 32px;
-  border-radius: 5px;
-}
-
-.app-shell[data-dashboard-01-business] :is(.dashboard-nav-item, .dashboard-account-trigger) {
-  min-height: 32px;
-  height: 32px;
-  border-radius: var(--dashboard-home-control-radius);
-  padding-inline: 8px;
-  gap: 8px;
-  color: var(--dashboard-home-muted);
-  font-size: 12.5px;
-}
-
-.app-shell[data-dashboard-01-business] :is(.dashboard-nav-item:hover, .dashboard-account-trigger:hover) {
-  color: var(--dashboard-home-foreground);
-  background: var(--dashboard-home-surface-soft);
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-nav-item[data-active="true"] {
-  position: relative;
-  color: var(--dashboard-home-foreground);
-  background: var(--dashboard-home-surface-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dashboard-home-accent) 8%, transparent);
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-nav-item[data-active="true"]::before {
-  position: absolute;
-  inset-block: 6px;
-  left: 0;
-  width: 2px;
-  border-radius: var(--kg-apple-radius-pill);
-  background: var(--dashboard-home-accent);
-  content: '';
-}
-
-.app-shell[data-dashboard-01-business] .dashboard-sidebar-footer {
-  padding: 8px 10px 10px;
-  border-color: var(--dashboard-home-border-soft);
-}
-
 .app-shell[data-dashboard-01-business] :is(.dashboard-header-actions, .workspace-chrome-actions) {
   gap: 16px;
 }
@@ -264,21 +157,6 @@
     padding: calc(var(--workspace-page-padding-y) + var(--dashboard-home-header-edge-height)) var(--workspace-page-padding-x) var(--workspace-page-padding-bottom);
   }
 
-  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search-form {
-    width: var(--page-chrome-search-expanded-width-mobile);
-    max-width: var(--page-chrome-search-expanded-width-mobile);
-  }
-
-  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search {
-    width: var(--dashboard-home-search-height);
-    padding-inline: 0;
-    justify-content: center;
-  }
-
-  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .dashboard-header-search > :is(span, kbd) {
-    display: none;
-  }
-
   .app-shell[data-dashboard-01-business] .workspace-copy h1 {
     font-size: var(--type-heading);
   }
@@ -308,17 +186,10 @@
 
 /* Course management reference composition: a compact course library with one
    clear featured course, action rail, and flat horizontal cards. */
-.app-shell[data-dashboard-01-business] {
-  --dashboard-home-sidebar-width: var(--kg-layout-sidebar-width);
-  --dashboard-home-sidebar-nav-height: 32px;
-}
-
 .course-management-reference-page {
-  --course-management-hero-radius: var(--kg-apple-radius-floating);
-  --course-management-card-radius: var(--kg-apple-radius-control);
+  --course-management-hero-radius: var(--kg-radius-signature);
+  --course-management-card-radius: var(--kg-radius-signature);
   --course-management-cover-width: 96px;
-  --course-management-hero-min-height: 172px;
-  --course-management-quick-min-height: 56px;
 }
 
 .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .course-management-reference-page {
@@ -991,10 +862,6 @@
 }
 
 @media (max-width: 767px) {
-  .app-shell[data-dashboard-01-business] {
-    --dashboard-home-sidebar-width: var(--kg-layout-sidebar-width);
-  }
-
   .course-management-featured {
     display: flex;
     flex-direction: column;

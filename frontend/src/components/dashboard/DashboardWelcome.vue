@@ -79,7 +79,7 @@ function handleCreateTask() {
         <!-- Primary Pill Button: Upload Resource -->
         <button
           type="button"
-          class="dashboard-btn-primary inline-flex items-center justify-center gap-2.5 rounded-full bg-slate-900 px-7 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-4px_rgba(30,41,59,0.35)] hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
+          class="dashboard-btn-primary inline-flex items-center justify-center gap-2.5 rounded-(--kg-radius-signature) bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-4px_rgba(30,41,59,0.35)] hover:bg-slate-800 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
           @click="handleUpload"
         >
           <IconUpload class="size-4.5 stroke-[2.2]" />
@@ -89,7 +89,7 @@ function handleCreateTask() {
         <!-- Secondary Pill Button: Create New Task -->
         <button
           type="button"
-          class="dashboard-btn-secondary inline-flex items-center justify-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-7 py-3 text-sm font-medium text-slate-700 shadow-xs hover:border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
+          class="dashboard-btn-secondary inline-flex items-center justify-center gap-2 rounded-(--kg-radius-signature) border border-slate-200/90 bg-white/90 px-6 py-2.5 text-sm font-medium text-slate-700 shadow-xs hover:border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer select-none"
           @click="handleCreateTask"
         >
           <span>创建新任务</span>

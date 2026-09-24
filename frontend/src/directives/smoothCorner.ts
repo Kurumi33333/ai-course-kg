@@ -86,20 +86,14 @@ function clearReadyState(element: SmoothCornerElement, mode?: string) {
   else delete element.dataset.squircleMode
 }
 
-function isPillOrCircle(element: HTMLElement, width: number, height: number, radii: number[]) {
-  if (
-    element.dataset.shape === 'pill'
+function hasExplicitPillOrCircleShape(element: HTMLElement) {
+  return element.dataset.shape === 'pill'
     || element.dataset.shape === 'circle'
     || (typeof element.className === 'string' && (
       element.className.includes('rounded-full')
       || element.className.includes('radius-pill')
       || element.className.includes('tab-pill')
     ))
-  ) {
-    return true
-  }
-  const pillRadius = Math.min(width, height) / 2
-  return radii.every((radius) => radius >= pillRadius - smoothCornerDesign.pillTolerancePx)
 }
 
 function updatePath(element: SmoothCornerElement) {
@@ -119,10 +113,13 @@ function updatePath(element: SmoothCornerElement) {
   }
   const radiusValues = Object.values(radii)
 
-  if (radiusValues.every((radius) => radius <= 0) || isPillOrCircle(element, width, height, radiusValues)) {
+  const hasNoCornerRadius = radiusValues.every((radius) => radius <= 0)
+  const hasExplicitPillOrCircle = hasExplicitPillOrCircleShape(element)
+
+  if (hasNoCornerRadius || hasExplicitPillOrCircle) {
     restoreClipPath(element, state)
     restoreCornerShape(element, state)
-    clearReadyState(element, 'excluded')
+    clearReadyState(element, hasExplicitPillOrCircle ? 'excluded' : undefined)
     return
   }
 

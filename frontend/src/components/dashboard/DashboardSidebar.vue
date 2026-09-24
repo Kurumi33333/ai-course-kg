@@ -127,29 +127,29 @@ function selectCourse(courseId: number) {
 
 <template>
   <Sidebar
-    class="dashboard-sidebar border-r border-sidebar-border bg-sidebar"
+    class="dashboard-sidebar"
     variant="sidebar"
     collapsible="icon"
     aria-label="主导航"
   >
-    <SidebarHeader class="app-sidebar-header px-3 pt-3 pb-2.5 border-b border-border/40 group-data-[collapsible=icon]:p-2">
+    <SidebarHeader class="app-sidebar-header">
       <!-- Brand Header with Collapse Button -->
-      <div class="dashboard-brand flex items-center justify-between gap-2 px-1 py-0.5">
+      <div class="dashboard-brand">
         <div class="flex items-center gap-2.5 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
           <IconTopologyStar3 class="size-5 shrink-0 text-(--dashboard-shell-accent) stroke-[2]" />
           <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-            <span class="truncate text-[13.5px] font-bold tracking-tight text-foreground">知识图谱系统</span>
-            <span class="truncate text-[11px] text-muted-foreground font-normal mt-0.5">知识建设工作台</span>
+            <span class="truncate">知识图谱系统</span>
+            <span class="truncate">知识建设工作台</span>
           </div>
         </div>
         <SidebarTrigger
-          class="sidebar-collapse-btn size-7 shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded-(--kg-apple-radius-compact) transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
+          class="sidebar-collapse-btn size-7 shrink-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded-(--kg-radius-signature) transition-colors group-data-[collapsible=icon]:mx-auto cursor-pointer"
           title="收起/展开侧边栏"
         />
       </div>
 
       <!-- Course Switcher (Streamlined without redundant label) -->
-      <div class="dashboard-course-switcher mt-2 group-data-[collapsible=icon]:hidden">
+      <div class="dashboard-course-switcher mt-2 group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:pointer-events-none">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -173,8 +173,8 @@ function selectCourse(courseId: number) {
                     />
                   </div>
                   <div class="grid min-w-0 flex-1 text-left leading-tight ml-1.5">
-                    <span class="truncate font-semibold text-xs text-foreground">{{ props.currentCourse?.name || '选择课程空间' }}</span>
-                    <span class="truncate text-2xs text-muted-foreground font-mono">{{ props.currentCourse?.code || '点击切换课程' }}</span>
+                    <span class="truncate">{{ props.currentCourse?.name || '选择课程空间' }}</span>
+                    <span class="truncate font-mono">{{ props.currentCourse?.code || '点击切换课程' }}</span>
                   </div>
                   <IconChevronDown class="ml-auto size-3.5 shrink-0 text-muted-foreground" />
                 </SidebarMenuButton>
@@ -222,31 +222,31 @@ function selectCourse(courseId: number) {
       </div>
     </SidebarHeader>
 
-    <SidebarContent class="px-2 py-2 space-y-2">
+    <SidebarContent>
       <!-- Unified Declarative Navigation Sections -->
       <SidebarGroup
         v-for="section in navSections"
         :key="section.id"
         :class="[
-          'dashboard-sidebar-group p-0',
+          'dashboard-sidebar-group',
           section.label ? 'dashboard-sidebar-labeled-group' : 'dashboard-sidebar-primary-group',
         ]"
       >
         <SidebarGroupLabel
           v-if="section.label"
-          class="group-data-[collapsible=icon]:hidden text-[11px] font-medium text-muted-foreground/80 px-2.5 py-0.5 select-none"
+          class="group-data-[collapsible=icon]:hidden select-none"
         >
           {{ section.label }}
         </SidebarGroupLabel>
         <SidebarGroupContent>
-          <SidebarMenu class="gap-0.5 px-0.5">
+          <SidebarMenu class="px-0.5">
             <SidebarMenuItem
               v-for="item in section.items"
               :key="item.to"
             >
               <SidebarMenuButton
                 as-child
-                class="dashboard-nav-item h-[34px] rounded-(--kg-apple-radius-control) px-2.5 text-[13px] font-medium transition-colors cursor-pointer"
+                class="dashboard-nav-item cursor-pointer"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"
               >
@@ -260,7 +260,7 @@ function selectCourse(courseId: number) {
                   >
                     <component
                       :is="item.icon"
-                      class="dashboard-nav-icon size-4 shrink-0 transition-colors"
+                      class="dashboard-nav-icon shrink-0 transition-colors"
                     />
                   </span>
                   <span class="group-data-[collapsible=icon]:hidden truncate">{{ item.title }}</span>
@@ -272,21 +272,21 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel p-2 border-t border-border/40">
+    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
                 size="default"
-                class="dashboard-account-trigger h-[34px] group-data-[collapsible=icon]:justify-center cursor-pointer"
+                class="dashboard-account-trigger cursor-pointer"
               >
-                <Avatar class="size-6.5 rounded-full border border-border bg-muted text-muted-foreground text-2xs font-semibold shrink-0">
+                <Avatar class="rounded-full shrink-0">
                   <AvatarFallback class="rounded-full">
                     {{ initials }}
                   </AvatarFallback>
                 </Avatar>
-                <div class="grid flex-1 text-left text-xs leading-tight ml-1 min-w-0 group-data-[collapsible=icon]:hidden">
+                <div class="grid flex-1 text-left min-w-0 group-data-[collapsible=icon]:hidden">
                   <span class="truncate font-medium text-foreground">{{ displayName }}</span>
                   <span class="truncate text-[11px] text-muted-foreground">{{ accountLine }}</span>
                 </div>

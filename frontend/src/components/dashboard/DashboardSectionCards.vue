@@ -92,7 +92,7 @@ onMounted(() => {
       drop,
       displacementOffset: displacementOffsets?.[index],
       phase: Math.random() * Math.PI * 2,
-      speed: 0.9 + Math.random() * 0.2,
+      speed: 3.6 + Math.random() * 0.4,
     }
   })
 

@@ -49,6 +49,7 @@
   --kg-apple-radius-floating: 20px;
   --kg-apple-radius-large: 24px;
   --kg-apple-radius-pill: 9999px;
+  --kg-radius-signature: 50px;
   --kg-radius-pill: 9999px;
   --kg-radius-sm: var(--kg-apple-radius-compact);
   --kg-radius-md: var(--kg-apple-radius-control);
@@ -138,4 +139,3 @@
   --kg-violet: var(--primary);
   --kg-violet-soft-surface: var(--muted);
 }
-
