@@ -1,5 +1,4 @@
-/* Course management reference composition: a compact course library with one
-   clear featured course, action rail, and flat horizontal cards. */
+/* Course management composition: featured paper, glass controls, and course files. */
 .course-management-reference-page {
   --course-management-hero-radius: var(--kg-radius-signature);
   --course-management-card-radius: var(--kg-radius-signature);
@@ -560,14 +559,6 @@
   font-size: var(--type-body-sm);
 }
 
-.course-management-course-more {
-  width: 14px;
-  height: 14px;
-  margin-left: auto;
-  flex: 0 0 auto;
-  color: var(--muted-foreground);
-}
-
 .course-management-course-code-line {
   overflow: hidden;
   color: var(--muted-foreground);
@@ -1075,14 +1066,14 @@
 
 .course-management-reference-page .course-management-course-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: var(--kg-course-management-card-height);
   gap: 18px;
   align-items: stretch;
 }
 
 .course-management-reference-page .course-management-course-grid.is-dense {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(var(--kg-course-management-card-height) - 32px);
 }
 
 .course-management-reference-page .course-management-course-grid > :is(.workspace-course-link, .course-management-create-card, .course-management-course-card-skeleton) {
@@ -1091,27 +1082,50 @@
 }
 
 .course-management-reference-page .course-management-course-card {
+  position: relative;
   min-height: 0;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 142px minmax(0, 1fr);
+  grid-template-columns: minmax(122px, 35%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 12px;
   border: 1px solid var(--dashboard-paper-edge);
-  border-radius: var(--course-management-card-radius);
+  border-radius: var(--kg-apple-radius-floating);
   background: var(--dashboard-paper-overview);
-  box-shadow: var(--dashboard-glass-surface-shadow);
+  box-shadow: var(--swiss-shadow-sm);
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.course-management-reference-page .course-management-course-card::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(96deg, transparent 0 4px, color-mix(in srgb, var(--dashboard-paper-edge) 12%, transparent) 5px 6px);
+  content: '';
+  opacity: .32;
+  pointer-events: none;
 }
 
 .course-management-reference-page .workspace-course-link:hover .course-management-course-card {
   border-color: color-mix(in srgb, var(--dashboard-home-accent) 36%, var(--dashboard-paper-edge));
-  box-shadow: var(--dashboard-glass-surface-shadow);
-  transform: translateY(-3px);
+  box-shadow: var(--swiss-shadow-md);
+  transform: translateY(-2px);
 }
 
 .course-management-reference-page .workspace-course-link:focus-visible .course-management-course-card {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+.course-management-reference-page .course-management-course-media {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dashboard-paper-edge);
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--muted);
 }
 
 .course-management-reference-page .course-management-course-cover {
@@ -1122,17 +1136,38 @@
   border-radius: 0;
 }
 
+.course-management-reference-page .course-management-course-cover img {
+  transform: none;
+}
+
+.course-management-reference-page .course-management-course-cover > div.absolute {
+  opacity: .32;
+}
+
 .course-management-reference-page .course-management-course-copy {
   min-height: 0;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   align-content: stretch;
-  gap: 9px;
-  padding: 17px 19px 18px;
+  gap: 8px;
+  padding: 8px 8px 5px 18px;
+}
+
+.course-management-reference-page .course-management-course-code-line {
+  color: var(--dashboard-home-accent, var(--primary));
+  font-size: 10px;
+  font-weight: var(--swiss-weight-semibold);
+  letter-spacing: .09em;
+  text-transform: uppercase;
 }
 
 .course-management-reference-page .course-management-course-copy .workspace-title-row h3 {
-  font-size: var(--type-section-title);
+  font-size: var(--type-body);
   font-weight: var(--swiss-weight-semibold);
+}
+
+.course-management-reference-page .course-management-current-badge {
+  flex: none;
+  font-size: 10px;
 }
 
 .course-management-reference-page .course-management-course-copy p {
@@ -1146,8 +1181,15 @@
 
 .course-management-reference-page .course-management-course-copy .workspace-context-line {
   align-self: end;
-  padding-top: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 9px;
   border-top: 1px solid var(--dashboard-paper-edge);
+}
+
+.course-management-reference-page .course-management-course-copy .course-card-stats {
+  gap: 7px;
 }
 
 .course-management-reference-page .course-management-create-card {
@@ -1160,7 +1202,7 @@
   gap: 14px;
   padding: 24px;
   border: 1px dashed var(--dashboard-paper-edge);
-  border-radius: var(--course-management-card-radius);
+  border-radius: var(--kg-apple-radius-floating);
   background: var(--dashboard-paper-note);
   box-shadow: var(--swiss-shadow-sm);
 }
@@ -1188,22 +1230,24 @@
   min-height: 0;
   height: var(--kg-course-management-card-height);
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 142px minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
+  grid-template-columns: minmax(122px, 35%) minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  gap: 14px;
+  padding: 12px;
   border: 1px solid var(--dashboard-paper-edge);
+  border-radius: var(--kg-apple-radius-floating);
   background: var(--dashboard-paper-overview);
 }
 
 .course-management-reference-page .course-management-course-skeleton-cover {
   width: 100%;
-  height: 142px;
-  border-radius: 0;
+  height: 100%;
+  border-radius: var(--kg-apple-radius-control);
 }
 
 .course-management-reference-page .course-management-course-skeleton-copy {
-  padding: 20px;
+  align-content: center;
+  padding: 8px 0;
 }
 
 .course-management-reference-page .course-management-course-skeleton-arrow {
@@ -1327,6 +1371,11 @@
   .course-management-reference-page .course-management-course-grid,
   .course-management-reference-page .course-management-course-grid.is-dense {
     grid-template-columns: 1fr;
+  }
+
+  .course-management-reference-page .course-management-course-card,
+  .course-management-reference-page .course-management-course-card-skeleton {
+    grid-template-columns: minmax(88px, 32%) minmax(0, 1fr);
   }
 }
 

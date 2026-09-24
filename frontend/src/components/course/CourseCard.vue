@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   IconArrowRight,
-  IconDots,
   IconFileText,
   IconGitBranch,
   IconSparkles,
@@ -24,25 +23,24 @@ withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: 
       v-smooth-corner
       class="workspace-course-card course-management-course-card"
     >
-      <CourseCover
-        :course="course"
-        class="workspace-course-cover course-management-course-cover"
-      />
+      <div class="course-management-course-media">
+        <CourseCover
+          :course="course"
+          class="workspace-course-cover course-management-course-cover"
+        />
+      </div>
       <div class="workspace-course-copy course-management-course-copy">
+        <span class="course-management-course-code-line">{{ course.code || '课程空间' }}</span>
         <div class="workspace-title-row">
-          <h3>{{ course.name }}</h3><Badge
+          <h3>{{ course.name }}</h3>
+          <Badge
             v-if="featured"
             variant="secondary"
-            class="rounded-(--kg-apple-radius-pill)"
+            class="course-management-current-badge rounded-(--kg-apple-radius-pill)"
           >
             当前课程
           </Badge>
-          <IconDots
-            class="course-management-course-more"
-            aria-hidden="true"
-          />
         </div>
-        <span class="course-management-course-code-line">{{ course.code || '课程空间' }}</span>
         <p>{{ course.description || '上传资料，开始建设课程知识图谱。' }}</p>
         <div class="workspace-context-line">
           <Badge

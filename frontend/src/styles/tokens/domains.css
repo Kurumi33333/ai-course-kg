@@ -183,7 +183,7 @@
   --kg-course-section-gap: 20px;
   --kg-course-management-hero-min-height: 302px;
   --kg-course-management-quick-min-height: 62px;
-  --kg-course-management-card-height: 316px;
+  --kg-course-management-card-height: 216px;
   --kg-course-management-border-width: 1px;
   --kg-course-management-border-color: var(--border);
   --kg-course-management-surface: color-mix(in srgb, var(--card) 88%, transparent);
