@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import EmptyState from '../primitives/EmptyState.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import { useListKeyboardNavigation } from '../../composables/useListKeyboardNavigation'
-import DashboardGlassCard from './DashboardGlassCard.vue'
+import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
@@ -158,7 +158,7 @@ const displayTasks = computed(() => {
     aria-label="课程待办"
   >
     <!-- Card 1: Pending Tasks (待处理任务) -->
-    <DashboardGlassCard
+    <AppMaterialCard
       class="task-board-card shrink-0 p-4 select-none"
       content-class="flex flex-col min-h-0"
       paper-tone="task"
@@ -210,7 +210,7 @@ const displayTasks = computed(() => {
           </span>
         </RouterLink>
       </div>
-    </DashboardGlassCard>
+    </AppMaterialCard>
   </section>
 
   <!-- Non-sidebar (tabs) Variant: Used for full page tab views & specs -->

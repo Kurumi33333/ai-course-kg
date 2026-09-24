@@ -1,5 +1,12 @@
 /* Canonical dark workbench palette and semantic surface mapping. */
 .dark {
+  --dashboard-paper-overview: #1c2b3a;
+  --dashboard-paper-note: #172637;
+  --dashboard-paper-relief: rgb(173 197 222 / 28%);
+  --dashboard-paper-edge: rgb(168 198 229 / 34%);
+  --dashboard-paper-drop-shadow: drop-shadow(0 12px 22px rgb(0 0 0 / 22%));
+  --dashboard-paper-tape-background: linear-gradient(108deg, rgb(184 200 219 / 32%), rgb(108 138 168 / 18%) 52%, rgb(184 200 219 / 32%));
+  --dashboard-paper-tape-border: rgb(181 204 227 / 38%);
   --kg-workbench-background: #0c1520;
   --dashboard-home-workbench-canvas: radial-gradient(circle at 78% 18%, rgb(41 89 143 / 12%), transparent 29rem), linear-gradient(116deg, #09111b 0%, var(--kg-workbench-background) 44%, #0e1621 72%, #0f1a26 100%);
   --kg-dashboard-option2-art-opacity: 1;

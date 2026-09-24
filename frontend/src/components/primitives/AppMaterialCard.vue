@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed, useAttrs, useId, type CSSProperties } from 'vue'
 import { useTheme } from '../../composables/useTheme'
-import DashboardPaperTexture from './DashboardPaperTexture.vue'
+import PaperTexture from './PaperTexture.vue'
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   contentClass?: string
   paperTone?: 'overview' | 'task'
+  paperInDark?: boolean
 }>(), {
   contentClass: '',
+  paperTone: undefined,
 })
 
 const attrs = useAttrs()
 const theme = props.paperTone ? useTheme() : null
-const paperActive = computed(() => props.paperTone !== undefined && !theme?.isDark.value)
+const paperActive = computed(() => props.paperTone !== undefined && (props.paperInDark || !theme?.isDark.value))
 const paperTone = computed(() => props.paperTone ?? 'overview')
 const paperSeed = computed(() => paperTone.value === 'overview' ? 147 : 53)
 const paperClipId = `dashboard-paper-edge-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -67,8 +69,9 @@ const paperClipStyle = computed<CSSProperties | undefined>(() => paperActive.val
       </defs>
     </svg>
 
-    <DashboardPaperTexture
+    <PaperTexture
       v-if="paperActive"
+      :key="theme?.isDark.value ? 'dark' : 'light'"
       :tone="paperTone"
       :seed="paperSeed"
       :clip-path="paperClipStyle?.clipPath"

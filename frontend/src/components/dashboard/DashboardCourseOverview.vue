@@ -10,7 +10,7 @@ import {
   IconUserCheck,
 } from '@tabler/icons-vue'
 import type { Course, DashboardNextAction } from '../../types'
-import DashboardGlassCard from './DashboardGlassCard.vue'
+import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 
 const props = withDefaults(defineProps<{
@@ -57,7 +57,7 @@ const lastUpdatedLabel = computed(() => {
 </script>
 
 <template>
-  <DashboardGlassCard
+  <AppMaterialCard
     class="dashboard-course-overview-card dashboard-course-overview-glass block w-full shrink-0"
     paper-tone="overview"
   >
@@ -155,5 +155,5 @@ const lastUpdatedLabel = computed(() => {
         <time class="font-normal">{{ lastUpdatedLabel }}</time>
       </div>
     </aside>
-  </DashboardGlassCard>
+  </AppMaterialCard>
 </template>

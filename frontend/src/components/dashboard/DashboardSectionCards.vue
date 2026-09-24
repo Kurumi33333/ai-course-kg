@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-vue'
 import type { Course, DashboardMetricItem, DashboardNextAction } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
-import DashboardGlassCard from './DashboardGlassCard.vue'
+import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 
 const props = withDefaults(defineProps<{
   items?: DashboardMetricItem[]
@@ -247,7 +247,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
         v-for="(step, index) in steps"
         :key="step.id"
       >
-        <DashboardGlassCard
+        <AppMaterialCard
           role="button"
           tabindex="0"
           :aria-current="step.state === 'active' ? 'step' : undefined"
@@ -298,7 +298,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
               {{ step.line1 }} · {{ step.line2 }}
             </span>
           </div>
-        </DashboardGlassCard>
+        </AppMaterialCard>
 
         <!-- Flow Connector Arrow -->
         <div
