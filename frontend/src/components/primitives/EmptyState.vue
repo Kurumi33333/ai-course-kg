@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
 
 <template>
   <Empty
-    :class="cn('empty-state w-full min-h-[260px] flex flex-col items-center justify-center m-auto text-center', props.class)"
+    :class="cn('empty-state w-full min-h-[var(--workspace-empty-min-height)] flex flex-col items-center justify-center m-auto text-center', props.class)"
     role="status"
     aria-live="polite"
   >

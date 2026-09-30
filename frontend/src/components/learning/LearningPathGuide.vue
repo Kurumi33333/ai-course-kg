@@ -1,135 +1,75 @@
 <script setup lang="ts">
-import {
-  IconBulb,
-  IconCheck,
-  IconDownload,
-  IconNetwork,
-  IconTarget,
-} from '@tabler/icons-vue'
+import { IconArrowUpRight } from '@tabler/icons-vue'
 import type { GraphNode } from '../../types'
-import { vSmoothCorner } from '../../directives/smoothCorner'
 import AppActionLink from '../primitives/AppActionLink.vue'
-import { Button } from '../ui/button'
 
 defineProps<{
   prerequisiteNodes: GraphNode[]
   targetNode: GraphNode | null
-  courseId: number | null
-}>()
-
-defineEmits<{
-  export: []
 }>()
 </script>
 
 <template>
-  <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
-    <section
-      v-smooth-corner
-      class="workspace-section space-y-3.5"
-    >
-      <div class="flex items-center gap-3">
-        <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-foreground">
-          <IconNetwork class="size-4.5" />
-        </div>
-        <div>
-          <h2 class="text-sm font-bold text-foreground">
-            开始前先掌握
-          </h2>
-          <p class="text-xs text-muted-foreground">
-            建议优先掌握的前置知识
-          </p>
-        </div>
-      </div>
-
-      <ul
+  <aside
+    class="learning-path-guide"
+    aria-label="学习准备与路线说明"
+  >
+    <section class="learning-path-guide-section">
+      <h2>出发前</h2>
+      <p class="learning-path-guide-description">
+        先建立基础，再进入目标知识。
+      </p>
+      <ol
         v-if="prerequisiteNodes.length"
-        class="path-prerequisite-list space-y-2"
+        class="path-prerequisite-list"
       >
         <li
-          v-for="prerequisite in prerequisiteNodes"
+          v-for="(prerequisite, index) in prerequisiteNodes"
           :key="prerequisite.node_id"
-          class="flex items-center gap-2.5 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30 p-2.5 text-xs"
+          class="path-prerequisite-item"
         >
-          <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <div class="min-w-0 flex-1">
-            <strong class="font-semibold text-foreground block truncate">{{ prerequisite.label }}</strong>
-            <small class="text-2xs text-muted-foreground block truncate">{{ prerequisite.type }} · {{ prerequisite.chapter || '正式图谱节点' }}</small>
+          <span class="path-prerequisite-index">{{ String(index + 1).padStart(2, '0') }}</span>
+          <div>
+            <strong>{{ prerequisite.label }}</strong>
+            <small>{{ prerequisite.chapter || prerequisite.type }}</small>
           </div>
         </li>
-      </ul>
-
+      </ol>
       <p
         v-else
-        class="text-xs text-muted-foreground p-3 rounded-(--kg-apple-radius-control) border border-dashed border-border/60 bg-muted/20 text-center"
+        class="learning-path-guide-empty"
       >
         无需先修，可直接开始。
       </p>
-
       <AppActionLink
         v-if="prerequisiteNodes[0]"
         :to="`/nodes/${prerequisiteNodes[0].node_id}`"
         label="查看先修知识"
         icon="next"
-        class="w-full justify-center"
+        variant="outline"
       >
         查看先修知识
       </AppActionLink>
     </section>
-
-    <section
-      v-smooth-corner
-      class="workspace-section space-y-4"
-    >
-      <div class="flex items-center gap-3">
-        <div class="flex size-9 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-foreground">
-          <IconTarget class="size-4.5" />
+    <section class="learning-path-guide-section learning-path-guide-method">
+      <IconArrowUpRight
+        class="size-5"
+        aria-hidden="true"
+      />
+      <h2>顺序有依据</h2>
+      <p class="learning-path-guide-description">
+        每一步来自正式知识图谱的前置关系。路径表示学习顺序，不代表已经完成。
+      </p>
+      <dl class="learning-path-guide-facts">
+        <div>
+          <dt>目标章节</dt>
+          <dd>{{ targetNode?.chapter || '暂未归类' }}</dd>
         </div>
-        <div class="min-w-0 flex-1">
-          <h2 class="text-sm font-bold text-foreground truncate">
-            {{ targetNode?.label }}
-          </h2>
-          <p class="text-xs text-muted-foreground truncate">
-            {{ targetNode?.description || '完成前置知识后，进入目标节点学习并查看相关资源。' }}
-          </p>
-        </div>
-      </div>
-
-      <dl class="rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30 p-3.5 space-y-2 text-xs">
-        <div class="flex justify-between">
-          <dt class="text-muted-foreground">
-            知识类型
-          </dt>
-          <dd class="font-medium text-foreground">
-            {{ targetNode?.type }}
-          </dd>
-        </div>
-        <div class="flex justify-between">
-          <dt class="text-muted-foreground">
-            所属章节
-          </dt>
-          <dd class="font-medium text-foreground">
-            {{ targetNode?.chapter || '暂未归类' }}
-          </dd>
+        <div>
+          <dt>学习时长</dt>
+          <dd>以资源内容为准</dd>
         </div>
       </dl>
-
-      <div class="flex items-start gap-2.5 p-3 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/20 text-xs text-muted-foreground leading-relaxed">
-        <IconBulb class="size-4 text-foreground shrink-0 mt-0.5" />
-        <p class="text-xs">
-          路径由正式图谱的前置关系生成，实际学习时长以资源内容为准。
-        </p>
-      </div>
-
-      <Button
-        variant="secondary"
-        size="sm"
-        class="w-full"
-        @click="$emit('export')"
-      >
-        <IconDownload class="size-3.5" />
-        <span>导出路径</span>
-      </Button>
     </section>
   </aside>
 </template>

@@ -4,19 +4,19 @@ import { cva } from 'class-variance-authority'
 export { default as Button } from './Button.vue'
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center align-middle gap-2 whitespace-nowrap rounded-(--kg-apple-radius-control) text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive select-none cursor-pointer disabled:cursor-not-allowed",
+  "transition-colors duration-(--swiss-duration-fast) ease-(--swiss-easing-default) motion-reduce:transition-none inline-flex items-center justify-center align-middle gap-2 whitespace-nowrap rounded-(--kg-apple-radius-control) text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 aria-invalid:ring-destructive/20 aria-invalid:border-destructive select-none cursor-pointer disabled:cursor-not-allowed",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-xs',
-        destructive: 'bg-destructive text-destructive-foreground shadow-xs focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
-        outline: 'border border-border bg-background shadow-xs dark:bg-input/30 dark:border-input',
-        secondary: 'bg-secondary text-secondary-foreground shadow-xs',
-        ghost: '',
-        link: 'text-primary underline-offset-4',
-        pill: 'rounded-(--kg-apple-radius-pill) bg-primary text-primary-foreground shadow-xs',
-        'pill-secondary': 'rounded-(--kg-apple-radius-pill) bg-secondary text-secondary-foreground shadow-xs',
-        'pill-outline': 'rounded-(--kg-apple-radius-pill) border border-border bg-background shadow-xs',
+        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 active:bg-primary/80',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80 shadow-xs focus-visible:ring-destructive/20',
+        outline: 'border border-border bg-background hover:bg-accent active:bg-muted shadow-xs',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-accent active:bg-muted shadow-xs',
+        ghost: 'hover:bg-accent hover:text-accent-foreground active:bg-muted',
+        link: 'text-primary underline-offset-4 hover:underline',
+        pill: 'rounded-(--kg-apple-radius-pill) bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 shadow-xs',
+        'pill-secondary': 'rounded-(--kg-apple-radius-pill) bg-secondary text-secondary-foreground hover:bg-accent active:bg-muted shadow-xs',
+        'pill-outline': 'rounded-(--kg-apple-radius-pill) border border-border bg-background hover:bg-accent active:bg-muted shadow-xs',
       },
       shape: {
         default: '',

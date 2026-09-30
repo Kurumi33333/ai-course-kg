@@ -20,13 +20,13 @@ describe('bubbleShader', () => {
     expect(uniforms.u_opacity.value).toBeGreaterThan(0.8)
 
     // Colors
-    expect(uniforms.u_colorPeach.value).toBeInstanceOf(THREE.Color)
-    expect(uniforms.u_colorWarm.value).toBeInstanceOf(THREE.Color)
-    expect(uniforms.u_colorRim.value).toBeInstanceOf(THREE.Color)
+    expect(uniforms.u_colorReflection.value).toBeInstanceOf(THREE.Color)
+    expect(uniforms.u_colorAccent.value).toBeInstanceOf(THREE.Color)
+    expect(uniforms.u_colorGold.value).toBeInstanceOf(THREE.Color)
 
-    // Peach Gold #FDBA74
-    const peachHex = uniforms.u_colorPeach.value.getHexString().toUpperCase()
-    expect(peachHex).toBe('FDBA74')
+    // Bubble colors are supplied at runtime from the shared CSS oil tokens.
+    const reflectionHex = uniforms.u_colorReflection.value.getHexString().toUpperCase()
+    expect(reflectionHex).toBe('FFFFFF')
   })
 
   it('contains essential GLSL algorithms in vertex shader', () => {
@@ -47,14 +47,18 @@ describe('bubbleShader', () => {
     expect(bubbleFragmentShader).not.toContain('edgeMotion')
     expect(bubbleFragmentShader).not.toContain('organicSilhouette')
     expect(bubbleFragmentShader).not.toContain('edgePresence')
-    // Iridescence
-    expect(bubbleFragmentShader).toContain('spectralPalette')
-    // Warm peach diffuse
-    expect(bubbleFragmentShader).toContain('u_colorPeach')
+    // The film uses restrained blue and paper-gold tones from runtime CSS tokens.
+    expect(bubbleFragmentShader).not.toContain('spectralPalette')
+    expect(bubbleFragmentShader).not.toContain('vec3(0.035, 0.34, 1.00)')
+    expect(bubbleFragmentShader).toContain('filmCoord')
+    // Oil diffuse
+    expect(bubbleFragmentShader).toContain('u_colorReflection')
+    expect(bubbleFragmentShader).toContain('u_colorAccent')
+    expect(bubbleFragmentShader).toContain('u_colorGold')
     expect(bubbleFragmentShader).toContain('halfLambert')
     // Specular
     expect(bubbleFragmentShader).toContain('specSharp')
-    expect(bubbleFragmentShader).toContain('u_colorRim')
+    expect(bubbleFragmentShader).toContain('u_colorReflection')
   })
 
   it('creates ShaderMaterial with transparent blending and valid uniforms', () => {

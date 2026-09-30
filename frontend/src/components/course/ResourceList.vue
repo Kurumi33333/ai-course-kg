@@ -12,7 +12,7 @@ import {
   IconSparkles,
 } from '@tabler/icons-vue'
 import type { Resource } from '../../types'
-import { isExtractableResource } from '../../domain/resourceModel'
+import { formatResourceSize, resourceActionLabel, isExtractableResource, isParsedResource, supportsResourceExtraction } from '../../domain/resourceModel'
 import { Button } from '../ui/button'
 
 const props = defineProps<{
@@ -25,11 +25,6 @@ defineEmits<{
   extract: [resource: Resource]
   open: [resource: Resource]
 }>()
-
-function fileSize(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
 
 function uploadedAt(value: string) {
   return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' }).format(new Date(value))
@@ -47,11 +42,6 @@ function resolveIcon(fileType: string) {
   return IconFileDescription
 }
 
-function resourceAction(fileType: string) {
-  if (fileType === 'link') return '访问'
-  if (fileType === 'mp4') return '播放'
-  return '预览'
-}
 </script>
 
 <template>
@@ -63,7 +53,7 @@ function resourceAction(fileType: string) {
       :title="resource.original_filename"
     >
       <!-- File Info -->
-      <div class="flex items-center gap-3 min-w-0 flex-1">
+      <div class="course-resource-row__info">
         <div class="workspace-resource-icon">
           <component
             :is="resolveIcon(resource.file_type)"
@@ -71,49 +61,46 @@ function resourceAction(fileType: string) {
           />
         </div>
 
-        <div class="min-w-0 flex-1 space-y-1">
-          <div class="flex items-center gap-2">
-            <h4 class="truncate text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+        <div class="course-resource-row__copy">
+          <div class="course-resource-row__heading">
+            <h4>
               {{ resource.original_filename }}
             </h4>
-            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-2xs font-mono uppercase text-muted-foreground">
+            <span class="course-resource-row__type">
               {{ resource.file_type }}
             </span>
           </div>
 
-          <div class="flex items-center gap-3 text-xs text-muted-foreground font-mono">
-            <span>{{ fileSize(resource.file_size) }}</span>
+          <div class="course-resource-row__meta">
+            <span>{{ formatResourceSize(resource.file_size) }}</span>
             <span class="text-border">·</span>
             <span>{{ uploadedAt(resource.created_at) }} 上传</span>
-            <span
-              v-if="resource.parse_status"
-              class="text-border"
-            >·</span>
-            <span
-              v-if="resource.parse_status"
-              class="font-sans text-2xs"
-              :class="resource.parse_status === 'parsed' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'"
-            >
-              {{ ['parsed', 'completed'].includes(resource.parse_status) ? '已解析' : resource.parse_status }}
-            </span>
           </div>
         </div>
       </div>
 
+      <span
+        class="course-resource-parse-status"
+        :data-parsed="supportsResourceExtraction(resource) && isParsedResource(resource) ? 'true' : undefined"
+      >
+        {{ !supportsResourceExtraction(resource) ? '参考资源' : isParsedResource(resource) ? '已解析' : resource.parse_status || '—' }}
+      </span>
+
       <!-- Action Buttons -->
-      <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+      <div class="course-resource-row__actions">
         <Button
           variant="ghost"
           size="sm"
           :disabled="props.openingId === resource.id"
-          :aria-label="`${resourceAction(resource.file_type)}资源 ${resource.original_filename}`"
+          :aria-label="`${resourceActionLabel(resource.file_type)}资源 ${resource.original_filename}`"
           @click="$emit('open', resource)"
         >
-          <span>{{ props.openingId === resource.id ? '打开中...' : resourceAction(resource.file_type) }}</span>
+          <span>{{ props.openingId === resource.id ? '打开中...' : resourceActionLabel(resource.file_type) }}</span>
           <IconArrowUpRight class="size-3.5" />
         </Button>
 
         <Button
+          v-if="supportsResourceExtraction(resource)"
           variant="secondary"
           size="sm"
           :disabled="!isExtractableResource(resource) || props.extractingId === resource.id"

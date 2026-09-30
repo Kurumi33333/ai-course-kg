@@ -29,6 +29,12 @@ function taskStatus(task: DashboardReportSnapshot['tasks'][number]) {
 
 export function buildDashboardReportHtml(snapshot: DashboardReportSnapshot) {
   const { course, totals, nodes, tasks } = snapshot
+  const fontFamily = typeof document === 'undefined'
+    ? 'sans-serif'
+    : getComputedStyle(document.documentElement).getPropertyValue('--swiss-font-text').trim() || 'sans-serif'
+  const headingFontFamily = typeof document === 'undefined'
+    ? 'serif'
+    : getComputedStyle(document.documentElement).getPropertyValue('--swiss-font-serif').trim() || 'serif'
   const nodeRows = nodes.length
     ? nodes.map((node) => `<tr><td>${escapeHtml(node.label)}</td><td>${escapeHtml(node.chapter || '未分章')}</td><td>${escapeHtml(node.type)}</td></tr>`).join('')
     : '<tr><td colspan="3">暂无正式知识点</td></tr>'
@@ -43,11 +49,12 @@ export function buildDashboardReportHtml(snapshot: DashboardReportSnapshot) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(course.name)} · 知识图谱报告</title>
   <style>
-    :root { color-scheme: light; font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; color: #191c1e; background: #f8f9fb; }
+    :root { color-scheme: light; font-family: ${fontFamily}; color: #191c1e; background: #f8f9fb; }
     body { max-width: 1080px; margin: 0 auto; padding: 48px 24px; background: #f8f9fb; }
     header, section { margin-bottom: 24px; border: 1px solid #e1e2e4; border-radius: 24px; background: #fff; padding: 24px; }
     header { color: #fff; background: linear-gradient(135deg, #003d9b, #0052cc); }
     h1, h2, p { margin: 0; }
+    h1, h2, .meta strong { font-family: ${headingFontFamily}; }
     h1 { font-size: 32px; }
     h2 { margin-bottom: 16px; font-size: 20px; }
     p { margin-top: 8px; line-height: 1.6; opacity: .82; }

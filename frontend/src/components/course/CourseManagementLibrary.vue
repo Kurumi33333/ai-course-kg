@@ -7,16 +7,15 @@ import {
   IconLayoutGrid,
   IconList,
   IconPlus,
-  IconSearch,
 } from '@tabler/icons-vue'
 import type { CourseSort, CourseSortOption } from '../../composables/useCourseManagementWorkspace'
 import type { Course } from '../../types'
 import EmptyState from '../primitives/EmptyState.vue'
 import AppSelectControl from '../primitives/AppSelectControl.vue'
 import CourseCard from './CourseCard.vue'
-import { Field, FieldLabel } from '../ui/field'
 import { Button } from '../ui/button'
-import { Input } from '../ui/input'
+import SearchField from '../search/SearchField.vue'
+import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 
 const props = defineProps<{
   courses: Course[]
@@ -72,75 +71,37 @@ function updateSearch(value: string | number) {
       <span>{{ pageTotal }} 门课程</span>
     </div>
     <div class="course-management-library-head app-frosted-surface">
-      <div
-        class="course-management-tabs"
-        role="tablist"
-        aria-label="课程分类"
-      >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === 'all'"
-          :class="['course-management-tab-pill', { 'is-active': activeTab === 'all' }]"
-          @click="activeTab = 'all'"
+      <Tabs v-model="activeTab">
+        <TabsList
+          class="course-management-tabs"
+          aria-label="课程分类"
         >
-          <span>全部课程</span>
-          <span class="tab-count">{{ pageTotal }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === 'recent'"
-          :class="['course-management-tab-pill', { 'is-active': activeTab === 'recent' }]"
-          @click="activeTab = 'recent'"
-        >
-          <span>最近访问</span>
-          <span class="tab-count">{{ Math.min(2, pageTotal) }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === 'created'"
-          :class="['course-management-tab-pill', { 'is-active': activeTab === 'created' }]"
-          @click="activeTab = 'created'"
-        >
-          <span>我创建的</span>
-          <span class="tab-count">{{ Math.min(4, pageTotal) }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activeTab === 'favorite'"
-          :class="['course-management-tab-pill', { 'is-active': activeTab === 'favorite' }]"
-          @click="activeTab = 'favorite'"
-        >
-          <span>收藏</span>
-          <span class="tab-count">0</span>
-        </button>
-      </div>
+          <TabsTrigger value="all">
+            全部课程 <span class="tab-count">{{ pageTotal }}</span>
+          </TabsTrigger>
+          <TabsTrigger value="recent">
+            最近访问 <span class="tab-count">{{ Math.min(2, pageTotal) }}</span>
+          </TabsTrigger>
+          <TabsTrigger value="created">
+            我创建的 <span class="tab-count">{{ Math.min(4, pageTotal) }}</span>
+          </TabsTrigger>
+          <TabsTrigger value="favorite">
+            收藏 <span class="tab-count">0</span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <div class="course-management-library-controls">
-        <div class="relative flex-1 max-w-xs">
-          <Field class="space-y-0">
-            <FieldLabel
-              for="course-management-search"
-              class="sr-only"
-            >
-              搜索课程
-            </FieldLabel>
-            <div class="relative flex items-center">
-              <IconSearch class="absolute left-3 size-4 text-muted-foreground/70 pointer-events-none" />
-              <Input
-                id="course-management-search"
-                :model-value="search"
-                type="search"
-                class="course-management-search-input pl-9 pr-3"
-                placeholder="搜索课程名称或代码..."
-                @update:model-value="updateSearch"
-              />
-            </div>
-          </Field>
-        </div>
+        <SearchField
+          input-id="course-management-search"
+          aria-label="搜索课程"
+          :model-value="search"
+          placeholder="搜索课程名称或代码..."
+          :clearable="false"
+          size="compact"
+          class="flex-1 max-w-xs"
+          @update:model-value="updateSearch"
+        />
 
         <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
           <div class="course-management-view-toggle">

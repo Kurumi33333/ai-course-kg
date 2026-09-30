@@ -83,32 +83,13 @@
   border-color: var(--border);
 }
 
-.app-shell[data-dashboard-01-business] :is(.workspace-resource-row, .resource-row, .extraction-task-row, .review-row, .users-row, .node-resource-row) {
+.app-shell[data-dashboard-01-business] :is(.resource-row, .extraction-task-row, .users-row, .node-resource-row) {
   border-color: var(--border);
-}
-
-.auth-shell {
-  color: var(--foreground);
-}
-
-.auth-stage {
-  border-color: var(--border);
-  border-radius: var(--kg-apple-radius-floating);
-  background: var(--card);
-  box-shadow: none;
 }
 
 @media (max-width: 767px) {
   .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) :is(.workspace-page, .page-container) {
     padding: calc(var(--workspace-page-padding-y) + var(--dashboard-home-header-edge-height)) var(--workspace-page-padding-x) var(--workspace-page-padding-bottom);
-  }
-
-  .app-shell[data-dashboard-01-business] .workspace-copy h1 {
-    font-size: var(--type-heading);
-  }
-
-  .app-shell[data-dashboard-01-business] .workspace-copy p {
-    font-size: var(--type-body);
   }
 
 }
@@ -121,8 +102,7 @@
 }
 
 @media (max-width: 767px) {
-  .app-shell h1,
-  .auth-shell h1 {
+  .app-shell h1 {
     font-size: var(--type-heading);
   }
 }

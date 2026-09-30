@@ -44,130 +44,105 @@ defineEmits<{
       paper-tone="overview"
       paper-in-dark
     >
-      <div class="course-management-featured-hero">
-        <div class="course-management-featured-main">
-          <div class="course-management-featured-identity">
-            <div class="course-management-featured-copy">
-              <span class="course-management-featured-eyebrow">当前课程</span>
-              <div class="course-management-featured-title-row">
-                <h2 id="course-management-featured-title">
-                  {{ course.name }}
-                </h2>
-                <span class="course-management-course-code">{{ course.code || '课程空间' }}</span>
-                <Badge
-                  v-if="isEmpty"
-                  :variant="statusTone.pending"
-                  class="h-[22px] px-2 font-normal"
-                >
-                  <span
-                    class="size-1.5 rounded-full bg-current opacity-80 mr-1.5"
-                    aria-hidden="true"
-                  />
-                  未初始化
-                </Badge>
-              </div>
-              <p>{{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}</p>
-            </div>
-          </div>
-
-          <div class="course-management-featured-actions">
-            <Button
-              as-child
-              size="sm"
-              variant="default"
-              shape="pill"
-              class="course-management-primary-action"
-            >
-              <RouterLink
-                :to="`/courses/${course.id}`"
-                class="flex items-center gap-1"
-              >
-                <span>继续课程</span>
-                <IconArrowRight class="size-4" />
-              </RouterLink>
-            </Button>
-            <Button
-              as-child
-              size="sm"
-              shape="pill"
-              variant="outline"
-              class="course-management-secondary-action"
-            >
-              <RouterLink :to="`/courses/${course.id}/graph`">
-                查看图谱
-              </RouterLink>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  shape="circle"
-                  class="course-management-more-action"
-                  aria-label="更多课程操作"
-                >
-                  <IconDots class="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem as-child>
-                  <RouterLink :to="`/courses/${course.id}`">
-                    课程详情
-                  </RouterLink>
-                </DropdownMenuItem>
-                <DropdownMenuItem as-child>
-                  <RouterLink :to="`/courses/${course.id}/resources`">
-                    管理课程资源
-                  </RouterLink>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem @select="$emit('export')">
-                  导出报告
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          <dl class="course-management-featured-metrics">
-            <div
-              v-for="metric in metrics"
-              :key="metric.label"
-            >
-              <component
-                :is="metric.icon"
-                aria-hidden="true"
-              />
-              <dd>{{ metric.value }}</dd>
-              <dt>{{ metric.label }}</dt>
-            </div>
-          </dl>
-        </div>
-
-        <aside
-          class="course-management-featured-art"
-          aria-label="当前课程封面"
+      <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
+      <div class="course-management-featured-identity">
+        <img
+          class="course-management-featured-thumbnail"
+          :src="artSrc"
+          alt=""
         >
-          <img
-            :src="artSrc"
-            alt=""
+        <div class="course-management-featured-copy">
+          <h2 id="course-management-featured-title">
+            {{ course.name }}
+          </h2>
+          <Badge
+            v-if="isEmpty"
+            :variant="statusTone.pending"
           >
-          <div class="course-management-featured-art-copy">
-            <span>{{ (course.name || 'COURSE').toUpperCase() }}</span>
-            <small>课程知识图谱</small>
-          </div>
-        </aside>
+            未初始化
+          </Badge>
+        </div>
+      </div>
+      <p class="course-management-featured-description">
+        {{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}
+      </p>
+      <dl class="course-management-featured-metrics">
+        <div
+          v-for="metric in metrics"
+          :key="metric.label"
+        >
+          <component
+            :is="metric.icon"
+            aria-hidden="true"
+          />
+          <dd>{{ metric.value }}</dd>
+          <dt>{{ metric.label }}</dt>
+        </div>
+      </dl>
+      <div class="course-management-featured-actions">
+        <Button
+          as-child
+          size="sm"
+          variant="default"
+          shape="pill"
+          class="course-management-primary-action"
+        >
+          <RouterLink
+            :to="`/courses/${course.id}`"
+            class="flex items-center gap-1"
+          >
+            <span>继续课程</span>
+            <IconArrowRight class="size-4" />
+          </RouterLink>
+        </Button>
+        <Button
+          as-child
+          size="sm"
+          shape="pill"
+          variant="outline"
+          class="course-management-secondary-action"
+        >
+          <RouterLink :to="`/courses/${course.id}/graph`">
+            查看图谱
+          </RouterLink>
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="icon"
+              shape="circle"
+              class="course-management-more-action"
+              aria-label="更多课程操作"
+            >
+              <IconDots class="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${course.id}`">
+                课程详情
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuItem as-child>
+              <RouterLink :to="`/courses/${course.id}/resources`">
+                管理课程资源
+              </RouterLink>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem @select="$emit('export')">
+              导出报告
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </AppMaterialCard>
-
-    <aside
-      class="course-management-featured-action-rail app-frosted-surface"
-      aria-label="课程快捷操作"
-    >
+    <div class="course-management-featured-action-rail app-frosted-surface">
       <CourseManagementQuickActions
         :actions="actions"
         :exporting="exporting"
         @export="$emit('export')"
       />
-    </aside>
+    </div>
   </section>
 </template>

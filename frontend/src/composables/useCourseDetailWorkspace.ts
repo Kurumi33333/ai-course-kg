@@ -4,7 +4,7 @@ import { courseApi, extractionApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
 import { openUrlInNewTab } from '../lib/open-url'
 import { withMinDelay } from '../lib/utils'
-import { isExtractableResource } from '../domain/resourceModel'
+import { formatResourceSize, isExtractableResource } from '../domain/resourceModel'
 import { uiConfig } from '../design/tokens'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
@@ -61,7 +61,7 @@ export function useCourseDetailWorkspace() {
   const resourceSummary = computed(() => ({
     total: resources.value.length,
     ready: resources.value.filter(isExtractableResource).length,
-    size: formatTotalSize(resources.value.reduce((sum, resource) => sum + resource.file_size, 0)),
+    size: formatResourceSize(resources.value.reduce((sum, resource) => sum + resource.file_size, 0)),
   }))
   const taskSummary = computed(() => ({
     total: tasks.value.length,
@@ -73,11 +73,6 @@ export function useCourseDetailWorkspace() {
 
   function pageCount(total: number, pageSize: number) {
     return pageSize > 0 ? Math.max(1, Math.ceil(total / pageSize)) : 1
-  }
-
-  function formatTotalSize(bytes: number) {
-    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-    return `${(bytes / 1024 / 1024).toFixed(1)} MB`
   }
 
   async function openResource(resource: Resource) {

@@ -8,9 +8,6 @@ defineProps<{
   course: Course | null
   courseId: number
   activeSection: 'resources' | 'extraction'
-  resourceCount: number
-  resourceReadyCount: number
-  taskCount: number
 }>()
 </script>
 
@@ -24,8 +21,6 @@ defineProps<{
       class="flex-1"
       :course-id="courseId"
       :active="activeSection"
-      :resource-count="resourceCount"
-      :node-count="course.node_count"
     />
     <div
       v-else
@@ -41,27 +36,17 @@ defineProps<{
     >
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>资源</span>
-        <strong class="font-mono text-foreground font-bold">{{ course.resource_count }}</strong>
+        <strong class="font-serif text-foreground font-bold">{{ course.resource_count }}</strong>
       </span>
       <span class="text-border">·</span>
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>知识点</span>
-        <strong class="font-mono text-foreground font-bold">{{ course.node_count }}</strong>
+        <strong class="font-serif text-foreground font-bold">{{ course.node_count }}</strong>
       </span>
       <span class="text-border">·</span>
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>关系</span>
-        <strong class="font-mono text-foreground font-bold">{{ course.relation_count }}</strong>
-      </span>
-      <span class="text-border">·</span>
-      <span class="inline-flex items-center gap-1.5 font-medium">
-        <span>可抽取</span>
-        <strong class="font-mono text-foreground font-bold">{{ resourceReadyCount }}</strong>
-      </span>
-      <span class="text-border">·</span>
-      <span class="inline-flex items-center gap-1.5 font-medium">
-        <span>抽取任务</span>
-        <strong class="font-mono text-foreground font-bold">{{ taskCount }}</strong>
+        <strong class="font-serif text-foreground font-bold">{{ course.relation_count }}</strong>
       </span>
     </div>
     <div

@@ -12,6 +12,7 @@ const props = defineProps<PrimitiveProps & {
 
 <template>
   <Primitive
+    v-smooth-corner
     data-slot="sidebar-group-action"
     data-sidebar="group-action"
     :as="as"
@@ -22,7 +23,6 @@ const props = defineProps<PrimitiveProps & {
       'group-data-[collapsible=icon]:hidden',
       props.class,
     )"
-    v-smooth-corner
   >
     <slot />
   </Primitive>

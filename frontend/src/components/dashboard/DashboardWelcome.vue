@@ -55,12 +55,12 @@ function handleCreateTask() {
       </p>
 
       <!-- Main Title: 欢迎回到知识构建工作台 -->
-      <h1 class="dashboard-welcome-title mt-2 text-[28px] sm:text-[30px] xl:text-[32px] font-black text-slate-950 tracking-tight leading-[1.18]">
+      <h1 class="dashboard-welcome-title mt-2 text-[28px] sm:text-[30px] xl:text-[32px] font-black text-foreground tracking-tight leading-[1.18]">
         欢迎回到知识构建工作台
       </h1>
 
       <!-- Subtitle Description -->
-      <p class="dashboard-welcome-desc mt-2.5 text-sm text-slate-600 font-normal leading-relaxed">
+      <p class="dashboard-welcome-desc mt-2.5 text-sm text-muted-foreground font-normal leading-relaxed">
         管理课程资源，构建知识图谱，探索课程的知识结构。
       </p>
 

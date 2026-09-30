@@ -1,74 +1,71 @@
+.users-search-control { width: min(100%, calc(var(--swiss-space-16) * 4)); min-width: 0; }
 
-
-@media (max-width: 640px) {
-  .users-page-hero {
-    align-items: flex-start;
-  }
-  .users-page-heading h1 {
-    font-size: 24px;
-  }
-  .users-summary-strip {
-    grid-template-columns: 1fr;
-  }
-  .users-summary-strip > div + div {
+/* User statistics are one strip, not three independently styled cards. */
+.users-summary-strip {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: var(--workspace-border-width) solid var(--border);
+}
+.users-summary-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-group-gap);
+  padding: var(--workspace-panel-padding);
+}
+.users-summary-item + .users-summary-item { border-left: var(--workspace-border-width) solid var(--border); }
+.users-data-table [data-slot='table-head'] { height: var(--swiss-space-8); }
+@media (max-width: 767px) {
+  .users-summary-strip { grid-template-columns: 1fr; }
+  .users-summary-item + .users-summary-item {
     border-left: 0;
-    border-top: 1px solid var(--kg-border);
+    border-top: var(--workspace-border-width) solid var(--border);
   }
-  .users-stat-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
+}
+
+/* UsersDesktopTable and UserList share this responsive boundary. */
+.users-table-scroll { min-width: 0; overflow-x: auto; scrollbar-gutter: auto; }
+.users-mobile-list { display: none; }
+.users-avatar {
+  width: var(--users-table-avatar-size);
+  height: var(--users-table-avatar-size);
+  flex: 0 0 var(--users-table-avatar-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--swiss-font-text);
+  font-weight: var(--swiss-weight-bold);
+}
+@media (max-width: 767px) {
+  .users-table-scroll { display: none; }
+  .users-mobile-list {
+    display: grid;
+    gap: var(--workspace-control-gap);
+    margin: 0;
+    padding: var(--kg-mobile-content-padding);
+    list-style: none;
   }
-  .users-stat-card {
-    min-height: 84px;
+  .users-mobile-item {
+    min-width: 0;
+    display: grid;
+    gap: var(--workspace-control-gap);
+    border-bottom: var(--workspace-border-width) solid var(--border);
+    padding: var(--kg-users-mobile-item-padding) 0;
   }
-  .users-command-bar {
-    display: flex;
-    align-items: stretch;
-    flex-wrap: wrap;
-    padding: 16px;
-  }
-  .users-command-bar > div {
-    width: 100%;
-  }
-  .users-search-field {
-    width: 100%;
-  }
-  .users-list-head {
-    display: none;
-  }
-  .users-row {
-    grid-template-columns: var(--kg-users-avatar-size) minmax(0, 1fr) auto;
-    gap: 8px 12px;
-  }
-  .users-avatar {
-    grid-column: 1;
-    grid-row: 1 / 4;
-    align-self: start;
-  }
-  .users-identity {
-    grid-column: 2 / 4;
-    grid-row: 1;
-  }
-  .users-row > time {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .users-row > :nth-child(4) {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  .users-row > :nth-child(5) {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
-  }
-  .users-row > :nth-child(6) {
-    grid-column: 3;
-    grid-row: 3;
-  }
-  .users-pagination {
-    align-items: flex-start;
-    flex-direction: column;
-    padding-inline: 16px;
-  }
+  .users-mobile-item:first-child { padding-top: 0; }
+  .users-mobile-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .users-mobile-identity { min-width: 0; display: flex; align-items: flex-start; gap: var(--workspace-control-gap); }
+  .users-mobile-identity > div { min-width: 0; display: grid; gap: var(--swiss-space-1); }
+  .users-mobile-identity strong { overflow-wrap: anywhere; font-size: var(--type-title-sm); }
+  .users-mobile-identity small { overflow-wrap: anywhere; color: var(--muted-foreground); font-size: var(--type-caption); }
+  .users-mobile-actions { display: flex; flex-wrap: wrap; gap: var(--workspace-control-gap); }
+  .users-mobile-actions .app-button { min-height: var(--swiss-space-10); }
+  .users-mobile-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--workspace-control-gap); margin: 0; }
+  .users-mobile-facts > div { min-width: 0; display: grid; gap: var(--swiss-space-1); }
+  .users-mobile-facts dt { color: var(--muted-foreground); font-size: var(--type-caption); }
+  .users-mobile-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: var(--type-caption); }
 }

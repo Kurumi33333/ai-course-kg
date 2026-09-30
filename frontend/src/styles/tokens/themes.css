@@ -1,21 +1,20 @@
 .dark {
-  /* Near-black surfaces and quiet slate-blue accents keep hierarchy tactile
-     without turning every boundary into a highlighted state. */
-  --kg-workbench-background: #0e141d;
-  --kg-workbench-sidebar: #0c121b;
-  --kg-workbench-header: #0a1119;
-  --kg-workbench-surface: #151c25;
-  --kg-workbench-surface-strong: #181f29;
-  --kg-workbench-surface-soft: #111821;
-  --kg-workbench-interactive-surface: #202b3a;
-  --kg-workbench-border: #2a3442;
-  --kg-workbench-border-soft: #212b38;
-  --kg-workbench-border-strong: #354256;
-  --kg-workbench-foreground: #f5f7fb;
-  --kg-workbench-muted: #98a6ba;
-  --kg-workbench-accent: #bdd6ff;
-  --kg-workbench-primary: #2f82ff;
-  --kg-workbench-primary-foreground: #ffffff;
+  /* One blue-charcoal palette feeds shell, controls, and routed workspaces. */
+  --kg-workbench-background: #111923;
+  --kg-workbench-sidebar: #0d151f;
+  --kg-workbench-header: #111a24;
+  --kg-workbench-surface: #18232f;
+  --kg-workbench-surface-strong: #202c39;
+  --kg-workbench-surface-soft: #1c2936;
+  --kg-workbench-interactive-surface: #253548;
+  --kg-workbench-border: #334251;
+  --kg-workbench-border-soft: #293642;
+  --kg-workbench-border-strong: #45596e;
+  --kg-workbench-foreground: #edf2f7;
+  --kg-workbench-muted: #a3b0bf;
+  --kg-workbench-accent: #9bb5d0;
+  --kg-workbench-primary: #90abc8;
+  --kg-workbench-primary-foreground: #122031;
 
   --background: var(--kg-workbench-background);
   --foreground: var(--kg-workbench-foreground);
@@ -32,12 +31,12 @@
   --accent: var(--kg-workbench-interactive-surface);
   --accent-foreground: var(--kg-workbench-foreground);
   --destructive: var(--swiss-red);
-  --destructive-foreground: var(--kg-workbench-primary-foreground);
+  --destructive-foreground: #251816;
   --border: var(--kg-workbench-border);
   --input: var(--kg-workbench-border);
   --ring: var(--kg-workbench-accent);
 
-  --task-line: rgba(255, 255, 255, 0.08);
+  --task-line: color-mix(in srgb, var(--kg-workbench-border) 76%, transparent);
   --task-surface: var(--kg-workbench-surface);
   --task-surface-subtle: var(--kg-workbench-surface-soft);
   --task-surface-blue: var(--kg-workbench-surface-soft);
@@ -61,12 +60,14 @@
   --chart-3: var(--kg-workbench-muted);
   --chart-4: var(--kg-workbench-border-strong);
   --chart-5: var(--kg-workbench-border);
+  --kg-skeleton-surface: var(--kg-workbench-surface-soft);
+  --kg-skeleton-highlight: rgb(255 255 255 / 12%);
 
   /* Legacy Swiss names remain aliases so dark routes share one palette. */
   --swiss-ink: var(--kg-workbench-foreground);
   --swiss-ink-soft: var(--kg-workbench-foreground);
   --swiss-ink-muted: var(--kg-workbench-muted);
-  --swiss-ink-faint: #8292a9;
+  --swiss-ink-faint: var(--kg-workbench-muted);
   --swiss-blue: var(--kg-workbench-primary);
   --swiss-blue-mid: var(--kg-workbench-accent);
   --swiss-blue-light: var(--kg-workbench-accent);
@@ -80,13 +81,14 @@
   --swiss-sand: var(--kg-workbench-border);
   --swiss-sand-light: var(--kg-workbench-border-soft);
   --swiss-sand-deep: var(--kg-workbench-border-strong);
-  --swiss-red: #ef4444;
-  --swiss-red-soft: rgba(239, 68, 68, 0.15);
-  --swiss-red-on: #fca5a5;
-  --swiss-green: #10b981;
-  --swiss-green-soft: rgba(16, 185, 129, 0.15);
-  --swiss-green-on: #6ee7b7;
-  --swiss-amber: #f59e0b;
-  --swiss-amber-soft: rgba(245, 158, 11, 0.15);
-  --swiss-amber-on: #fcd34d;
+  --swiss-red: #c3837b;
+  --swiss-red-soft: rgb(195 131 123 / 14%);
+  --swiss-red-on: #e4b0a9;
+  --swiss-green: #91b19d;
+  --swiss-green-soft: rgb(145 177 157 / 14%);
+  --swiss-green-on: #b8d0bd;
+  --swiss-amber: #c7a56a;
+  --swiss-amber-soft: rgb(199 165 106 / 14%);
+  --swiss-amber-on: #e2c995;
+
 }

@@ -257,16 +257,16 @@ onMounted(load)
           >
             <div class="dashboard-quote-callout__content">
               <div
-                class="dashboard-quote-callout__mark text-amber-500/80 dark:text-amber-400/60 font-bold leading-none"
+                class="dashboard-quote-callout__mark font-bold leading-none"
                 aria-hidden="true"
               >
                 “
               </div>
-              <p class="dashboard-quote-callout__copy mt-2 text-slate-700 dark:text-slate-200">
+              <p class="dashboard-quote-callout__copy mt-2">
                 知识不是信息的堆积，<br>
                 而是理解世界的方式。
               </p>
-              <div class="dashboard-quote-callout__meta mt-4 text-slate-400 dark:text-slate-400">
+              <div class="dashboard-quote-callout__meta mt-4">
                 构建 · 连接 · 启发
               </div>
             </div>
@@ -302,54 +302,3 @@ onMounted(load)
     </main>
   </MotionPage>
 </template>
-
-<style scoped>
-.dashboard-workbench-layout {
-  width: 100%;
-}
-
-.dashboard-quote-callout {
-  flex: 1 1 auto;
-  min-height: var(--dashboard-home-quote-min-height);
-  margin-top: 0.25rem;
-  padding: var(--dashboard-home-quote-padding-block) 0 var(--dashboard-home-quote-padding-block) var(--dashboard-home-quote-padding-inline);
-  font-family: var(--dashboard-home-quote-font-family);
-}
-
-.dashboard-quote-callout__content {
-  width: 100%;
-  padding-bottom: var(--dashboard-home-quote-rule-gap);
-  border-bottom: 1px solid var(--dashboard-home-quote-divider);
-}
-
-.dashboard-quote-callout__mark {
-  font-size: 1.75rem;
-  opacity: 0.78;
-}
-
-.dashboard-quote-callout__copy {
-  max-width: 18ch;
-  font-size: var(--dashboard-home-quote-copy-size);
-  font-weight: 500;
-  line-height: var(--dashboard-home-quote-copy-leading);
-  letter-spacing: 0.01em;
-}
-
-.dashboard-quote-callout__meta {
-  font-size: var(--dashboard-home-quote-meta-size);
-  letter-spacing: 0.12em;
-}
-
-@media (max-width: 767px) {
-  .dashboard-quote-callout {
-    flex: initial;
-    min-height: 0;
-    margin-top: 0;
-    padding: 1rem 0;
-  }
-
-  .dashboard-quote-callout__copy {
-    font-size: 1rem;
-  }
-}
-</style>

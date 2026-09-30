@@ -42,9 +42,9 @@ function handleStatusTab(value: unknown) {
 </script>
 
 <template>
-  <div class="space-y-3 border-b border-border/50 pb-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-h-[44px]">
-      <div class="space-y-0.5 min-h-[40px] flex flex-col justify-center">
+  <div class="review-queue-command">
+    <div class="review-queue-command-heading">
+      <div class="review-queue-command-copy">
         <h2 class="text-base font-bold tracking-tight text-foreground leading-snug">
           {{ status === 'pending' ? '逐条确认候选内容' : `${reviewStatuses.find((item) => item.value === status)?.label}记录` }}
         </h2>
@@ -53,7 +53,7 @@ function handleStatusTab(value: unknown) {
         </p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0 text-xs">
+      <div class="review-queue-scope">
         <span class="text-muted-foreground font-medium">审核范围</span>
         <Select
           :key="`review-task-scope-${taskId ?? 'all'}-${tasks.length}-${pendingCount}`"
@@ -62,7 +62,7 @@ function handleStatusTab(value: unknown) {
         >
           <SelectTrigger
             aria-label="选择审核任务范围"
-            class="h-8 text-xs rounded-lg min-w-[200px]"
+            class="review-task-scope"
           >
             <SelectValue placeholder="全部任务" />
           </SelectTrigger>
@@ -84,25 +84,25 @@ function handleStatusTab(value: unknown) {
       </div>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+    <div class="review-queue-filters">
       <Tabs
         :model-value="kind"
-        class="w-auto"
+        class="review-kind-tabs w-auto"
         @update:model-value="handleKindTab"
       >
         <TabsList
           aria-label="候选类型"
-          class="h-8 p-0.5 rounded-lg bg-muted"
+          class="review-tabs-list"
         >
           <TabsTrigger
             value="nodes"
-            class="h-7 rounded-md text-xs px-3 font-semibold"
+            class="review-tab"
           >
             知识点
           </TabsTrigger>
           <TabsTrigger
             value="relations"
-            class="h-7 rounded-md text-xs px-3 font-semibold"
+            class="review-tab"
           >
             关系
           </TabsTrigger>
@@ -111,23 +111,23 @@ function handleStatusTab(value: unknown) {
 
       <Tabs
         :model-value="status"
-        class="w-auto"
+        class="review-status-tabs"
         @update:model-value="handleStatusTab"
       >
         <TabsList
           aria-label="审核状态"
-          class="h-8 p-0.5 rounded-lg bg-muted"
+          class="review-tabs-list"
         >
           <TabsTrigger
             v-for="item in reviewStatuses"
             :key="item.value"
             :value="item.value"
-            class="h-7 rounded-md text-xs px-3 font-semibold flex items-center gap-1.5"
+            class="review-tab"
           >
             <span>{{ item.label }}</span>
             <span
               v-if="counts[item.value]"
-              class="text-2xs font-mono px-1 rounded-full bg-muted-foreground/20 text-foreground"
+              class="review-status-count"
             >
               {{ counts[item.value] }}
             </span>

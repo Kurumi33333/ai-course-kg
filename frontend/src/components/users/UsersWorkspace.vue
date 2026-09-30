@@ -2,14 +2,13 @@
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconSearch,
 } from '@tabler/icons-vue'
 import type { User } from '../../types'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import UsersDesktopTable from './UsersDesktopTable.vue'
 import UserList from './UserList.vue'
 import { Button } from '../ui/button'
-import { Input } from '../ui/input'
+import SearchField from '../search/SearchField.vue'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 defineProps<{
@@ -56,16 +55,15 @@ function updateFilterRole(value: unknown) {
       </div>
 
       <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-        <div class="relative flex items-center min-w-[200px] sm:w-64">
-          <IconSearch class="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
-          <Input
-            :model-value="filterQuery"
-            aria-label="搜索用户"
-            placeholder="搜索用户名或邮箱..."
-            class="w-full h-8 pl-9 pr-3 text-xs bg-muted/40 rounded-(--kg-apple-radius-control) border border-border/70 outline-none text-foreground placeholder:text-muted-foreground/60 focus:bg-background focus:border-foreground/30 transition-all"
-            @update:model-value="updateFilterQuery"
-          />
-        </div>
+        <SearchField
+          :model-value="filterQuery"
+          aria-label="搜索用户"
+          placeholder="搜索用户名或邮箱..."
+          size="compact"
+          :clearable="false"
+          class="users-search-control"
+          @update:model-value="updateFilterQuery"
+        />
 
         <Select
           :model-value="filterRole"

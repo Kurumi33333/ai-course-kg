@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BubbleEngine } from '../../lib/bubble/bubbleEngine'
 import { dashboardHomeDesign } from '../../design/tokens'
+import { useReducedMotion } from '../../composables/useReducedMotion'
 
 const props = withDefaults(defineProps<{
   showTypography?: boolean
@@ -19,12 +20,13 @@ const props = withDefaults(defineProps<{
 
 const containerRef = ref<HTMLDivElement | null>(null)
 const canvas2dRef = ref<HTMLCanvasElement | null>(null)
+const reducedMotion = useReducedMotion()
 
 // Dynamic Staggered Typography Transform State
 const sloganTransform = ref({
   tx: 0,
   ty: 0,
-  rot: -16,
+  rot: -8,
   l1x: 0,
   l1y: 0,
   l2x: 0,
@@ -58,22 +60,43 @@ let sloganVelY = 0
 let sloganElapsed = 0
 let isReducedMotion = false
 let isPausedState = false
+let oilPalette: { accent: string; gold: string; reflection: string } | null = null
 
 const use2dFallback = ref(false)
 let intersectionObserver: IntersectionObserver | null = null
-let mediaQueryList: MediaQueryList | null = null
-let motionChangeHandler: ((e: MediaQueryListEvent) => void) | null = null
 let time = 0
+
+function rgbToken(token: string): string | null {
+  const element = containerRef.value
+  if (!element || typeof window === 'undefined') return null
+  const styles = window.getComputedStyle(element)
+  let value = styles.getPropertyValue(token).trim()
+  if (value.startsWith('var(')) value = styles.getPropertyValue('--kg-workbench-accent').trim()
+  const hex = value.match(/^#([\da-f]{6})$/i)
+  if (hex?.[1]) {
+    const color = Number.parseInt(hex[1], 16)
+    return `${color >> 16}, ${(color >> 8) & 255}, ${color & 255}`
+  }
+  const rgb = value.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i)
+  return rgb ? `${rgb[1]}, ${rgb[2]}, ${rgb[3]}` : null
+}
+
+function updateOilPalette(): void {
+  const accent = rgbToken('--dashboard-home-oil-accent')
+  const gold = rgbToken('--dashboard-home-oil-gold')
+  const reflection = rgbToken('--dashboard-home-oil-reflection')
+  if (accent) oilPalette = { accent, gold: gold || accent, reflection: reflection || accent }
+}
 
 let targetX = 0
 let targetY = 0
 let currentX = 0
 let currentY = 0
-let lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0
 
 watch(() => props.theme, (newTheme) => {
   engine?.setTheme(newTheme)
-})
+  if (use2dFallback.value) updateOilPalette()
+}, { flush: 'post' })
 
 watch(() => [props.mouseX, props.mouseY], ([x, y]) => {
   targetX = x || 0
@@ -81,6 +104,11 @@ watch(() => [props.mouseX, props.mouseY], ([x, y]) => {
   if (engine && typeof x === 'number' && typeof y === 'number') {
     engine.updatePointer(x, y, true)
   }
+})
+
+watch(reducedMotion, (reduce) => {
+  isReducedMotion = reduce
+  engine?.setReducedMotion(reduce)
 })
 
 function handlePointerMove(e: { clientX: number; clientY: number }, isHovering = true): void {
@@ -129,7 +157,7 @@ function updateTypographyPhysics(dt: number): void {
     sloganTransform.value = {
       tx: 0,
       ty: 0,
-      rot: -16,
+      rot: -8,
       l1x: 0,
       l1y: 0,
       l2x: 0,
@@ -146,9 +174,9 @@ function updateTypographyPhysics(dt: number): void {
   const pullX = engine ? engine.pullOffset.x : targetX * 0.35
   const pullY = engine ? engine.pullOffset.y : -targetY * 0.35
 
-  // 2. Targeted physical displacement (~46px responsive travel matching the bubble)
-  const targetPxX = pullX * 46.0
-  const targetPxY = -pullY * 42.0
+  // Keep the oil-film movement present but quiet enough to sit behind work content.
+  const targetPxX = pullX * 18.0
+  const targetPxY = -pullY * 16.0
 
   // 3. Smooth spring-damper tracking with gentle fluid feel
   const springStiffness = 30.0
@@ -161,11 +189,11 @@ function updateTypographyPhysics(dt: number): void {
   sloganY += sloganVelY * dt
 
   // 4. Ambient idle breathing drift
-  const driftX = Math.sin(sloganElapsed * 0.42) * 4.5 + Math.sin(sloganElapsed * 0.20 + 0.8) * 1.8
-  const driftY = Math.cos(sloganElapsed * 0.34) * 4.0 + Math.sin(sloganElapsed * 0.16 + 0.5) * 1.5
+  const driftX = Math.sin(sloganElapsed * 0.24) * 1.7 + Math.sin(sloganElapsed * 0.12 + 0.8) * 0.7
+  const driftY = Math.cos(sloganElapsed * 0.20) * 1.5 + Math.sin(sloganElapsed * 0.10 + 0.5) * 0.6
 
   // 5. Dynamic organic tilt
-  const dynamicRot = -16.0 + sloganX * 0.16 - sloganY * 0.10
+  const dynamicRot = -8.0 + sloganX * 0.08 - sloganY * 0.05
 
   // 6. Asynchronous staggered line parallax ("不要太统一" — layered fluid drag)
   // Line 1: Knowledge (Anchor layer)
@@ -173,12 +201,12 @@ function updateTypographyPhysics(dt: number): void {
   const l1y = driftY * 0.85
 
   // Line 2: Connects (Slightly larger amplitude with inertia lag)
-  const l2x = driftX * 1.08 + Math.sin(sloganElapsed * 0.55 + 0.5) * 2.8 - sloganVelX * 0.04
-  const l2y = driftY * 1.08 + Math.cos(sloganElapsed * 0.48 + 0.5) * 2.4 - sloganVelY * 0.04
+  const l2x = driftX * 1.04 + Math.sin(sloganElapsed * 0.32 + 0.5) * 1.1 - sloganVelX * 0.02
+  const l2y = driftY * 1.04 + Math.cos(sloganElapsed * 0.28 + 0.5) * 0.9 - sloganVelY * 0.02
 
   // Line 3: Everything (Greatest elasticity and trailing motion)
-  const l3x = driftX * 1.28 + Math.sin(sloganElapsed * 0.65 + 1.1) * 4.2 - sloganVelX * 0.08
-  const l3y = driftY * 1.28 + Math.cos(sloganElapsed * 0.58 + 1.1) * 3.6 - sloganVelY * 0.08
+  const l3x = driftX * 1.12 + Math.sin(sloganElapsed * 0.36 + 1.1) * 1.5 - sloganVelX * 0.04
+  const l3y = driftY * 1.12 + Math.cos(sloganElapsed * 0.32 + 1.1) * 1.2 - sloganVelY * 0.04
 
   sloganTransform.value = {
     tx: sloganX + driftX,
@@ -247,21 +275,6 @@ function handleWindowBlur(): void {
   handlePointerLeave()
 }
 
-function handleGlobalScroll(): void {
-  if (isReducedMotion || isPausedState || typeof window === 'undefined') return
-  const currentScrollY = window.scrollY
-  const delta = currentScrollY - lastScrollY
-  lastScrollY = currentScrollY
-
-  // 将滚动加速度作为微冲量注入流体弹簧系统
-  const scrollImpulse = Math.max(-1.8, Math.min(1.8, delta * 0.015))
-  sloganVelY += scrollImpulse * 32.0
-
-  if (engine) {
-    engine.updatePointer(targetX, targetY - scrollImpulse * 0.35, true)
-  }
-}
-
 defineExpose({
   handlePointerMove,
   handlePointerLeave,
@@ -291,10 +304,10 @@ function initEngine() {
     try {
       engine = new BubbleEngine({
         theme: props.theme,
-        stiffness: 96,
-        damping: 18,
-        maxPull: 0.58,
-        attractionStrength: 0.36,
+        stiffness: 68,
+        damping: 20,
+        maxPull: 0.34,
+        attractionStrength: 0.2,
         visualScale: props.visualScale,
       })
       engine.init(container)
@@ -329,6 +342,7 @@ function setupCanvas2D() {
   const h = rect.height || 340
   canvas.width = w * dpr
   canvas.height = h * dpr
+  updateOilPalette()
 }
 
 function render2D() {
@@ -345,6 +359,9 @@ function render2D() {
   currentY += (targetY - currentY) * 0.08
   time += 0.02
   const breath = Math.sin(time) * 0.03
+  const accent = oilPalette?.accent ?? '255, 255, 255'
+  const gold = oilPalette?.gold ?? accent
+  const reflection = oilPalette?.reflection ?? accent
 
   ctx.save()
   ctx.scale(dpr, dpr)
@@ -356,15 +373,14 @@ function render2D() {
   const centerY = h * 0.52 + idleY + currentY * 10
   const radius = Math.min(w, h) * (0.35 + breath)
 
-  // 1. Cool cyan-violet atmospheric refraction. Keep it soft around the sphere
-  // so the shader remains the source of the material, not a second hard halo.
+  // 1. A cool oil wash separates the glass from the paper canvas.
   const glow = ctx.createRadialGradient(
     centerX - radius * 0.25, centerY - radius * 0.35, radius * 0.1,
     centerX, centerY, radius * 1.55,
   )
-  glow.addColorStop(0, 'rgba(168, 222, 255, 0.16)')
-  glow.addColorStop(0.3, 'rgba(151, 132, 255, 0.24)')
-  glow.addColorStop(0.65, 'rgba(117, 203, 255, 0.22)')
+  glow.addColorStop(0, `rgba(${reflection}, 0.14)`)
+  glow.addColorStop(0.3, `rgba(${accent}, 0.11)`)
+  glow.addColorStop(0.65, `rgba(${accent}, 0.07)`)
   glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
 
   ctx.beginPath()
@@ -372,20 +388,7 @@ function render2D() {
   ctx.fillStyle = glow
   ctx.fill()
 
-  // 2. Back half of orbital ring
-  ctx.save()
-  ctx.translate(centerX, centerY)
-  ctx.rotate(-0.46 + currentX * 0.08)
-  ctx.scale(1, 0.28)
-  ctx.beginPath()
-  ctx.arc(0, 0, radius * 1.45, Math.PI, Math.PI * 2)
-  ctx.lineWidth = 2.2
-  ctx.strokeStyle = 'rgba(199, 210, 254, 0.65)'
-  ctx.stroke()
-  ctx.restore()
-
-  // 3. Translucent glass body: a cool blue/lavender core with a warm
-  // upper-right reflection, closer to the reference than a single pastel blob.
+  // 2. The glass body blends the shared blue accent into its cool reflection.
   const body = ctx.createRadialGradient(
     centerX - radius * 0.34 + currentX * 10,
     centerY - radius * 0.28 + currentY * 10,
@@ -394,17 +397,17 @@ function render2D() {
     centerY,
     radius,
   )
-  body.addColorStop(0, 'rgba(185, 225, 255, 0.30)')
-  body.addColorStop(0.25, 'rgba(128, 176, 255, 0.34)')
-  body.addColorStop(0.62, 'rgba(139, 111, 245, 0.54)')
-  body.addColorStop(1, 'rgba(72, 198, 255, 0.72)')
+  body.addColorStop(0, `rgba(${reflection}, 0.13)`)
+  body.addColorStop(0.25, `rgba(${accent}, 0.15)`)
+  body.addColorStop(0.62, `rgba(${accent}, 0.19)`)
+  body.addColorStop(1, `rgba(${accent}, 0.22)`)
 
   ctx.beginPath()
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2)
   ctx.fillStyle = body
   ctx.fill()
 
-  // Warm peach lobe in the upper-right quadrant.
+  // A restrained paper-gold reflection keeps the blue from feeling clinical.
   const warmLobe = ctx.createRadialGradient(
     centerX + radius * 0.34,
     centerY - radius * 0.40,
@@ -413,9 +416,9 @@ function render2D() {
     centerY - radius * 0.16,
     radius * 0.86,
   )
-  warmLobe.addColorStop(0, 'rgba(255, 193, 148, 0.34)')
-  warmLobe.addColorStop(0.34, 'rgba(255, 215, 177, 0.18)')
-  warmLobe.addColorStop(1, 'rgba(255, 223, 190, 0)')
+  warmLobe.addColorStop(0, `rgba(${gold}, 0.13)`)
+  warmLobe.addColorStop(0.34, `rgba(${gold}, 0.06)`)
+  warmLobe.addColorStop(1, `rgba(${gold}, 0)`)
   ctx.fillStyle = warmLobe
   ctx.fill()
 
@@ -425,9 +428,9 @@ function render2D() {
     centerX - radius, centerY - radius,
     centerX + radius, centerY + radius,
   )
-  rim.addColorStop(0, 'rgba(172, 233, 255, 0.82)')
-  rim.addColorStop(0.35, 'rgba(207, 190, 255, 0.78)')
-  rim.addColorStop(0.7, 'rgba(117, 214, 255, 0.88)')
+  rim.addColorStop(0, `rgba(${accent}, 0.32)`)
+  rim.addColorStop(0.35, `rgba(${reflection}, 0.42)`)
+  rim.addColorStop(0.7, `rgba(${accent}, 0.34)`)
   rim.addColorStop(1, 'rgba(255, 255, 255, 0.76)')
   ctx.strokeStyle = rim
   ctx.stroke()
@@ -438,8 +441,8 @@ function render2D() {
   ctx.rotate(-0.55)
   ctx.beginPath()
   ctx.ellipse(0, 0, radius * 0.32, radius * 0.13, 0, 0, Math.PI * 2)
-  ctx.fillStyle = 'rgba(235, 248, 255, 0.26)'
-  ctx.shadowColor = 'rgba(117, 180, 255, 0.34)'
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)'
+  ctx.shadowColor = `rgba(${accent}, 0.16)`
   ctx.shadowBlur = 12
   ctx.fill()
   ctx.restore()
@@ -449,26 +452,12 @@ function render2D() {
   ctx.rotate(-0.55)
   const glint = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.14)
   glint.addColorStop(0, 'rgba(255, 255, 255, 0.95)')
-  glint.addColorStop(0.22, 'rgba(230, 249, 255, 0.78)')
-  glint.addColorStop(1, 'rgba(200, 224, 255, 0)')
+  glint.addColorStop(0.22, `rgba(${reflection}, 0.42)`)
+  glint.addColorStop(1, `rgba(${reflection}, 0)`)
   ctx.fillStyle = glint
   ctx.beginPath()
   ctx.arc(0, 0, radius * 0.14, 0, Math.PI * 2)
   ctx.fill()
-  ctx.restore()
-
-  // 4. Front half of orbital ring
-  ctx.save()
-  ctx.translate(centerX, centerY)
-  ctx.rotate(-0.46 + currentX * 0.08)
-  ctx.scale(1, 0.28)
-  ctx.beginPath()
-  ctx.arc(0, 0, radius * 1.45, 0, Math.PI)
-  ctx.lineWidth = 2.1
-  ctx.strokeStyle = 'rgba(242, 250, 255, 0.86)'
-  ctx.shadowColor = 'rgba(165, 212, 255, 0.68)'
-  ctx.shadowBlur = 8
-  ctx.stroke()
   ctx.restore()
 
   ctx.restore()
@@ -483,21 +472,10 @@ onMounted(() => {
     window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true })
     window.addEventListener('pointerout', handleGlobalPointerOut)
     window.addEventListener('blur', handleWindowBlur)
-    window.addEventListener('scroll', handleGlobalScroll, { passive: true })
   }
 
-  // Accessibility: Listen to prefers-reduced-motion
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    mediaQueryList = window.matchMedia('(prefers-reduced-motion: reduce)')
-    isReducedMotion = mediaQueryList.matches
-    engine?.setReducedMotion(isReducedMotion)
-
-    motionChangeHandler = (event: MediaQueryListEvent) => {
-      isReducedMotion = event.matches
-      engine?.setReducedMotion(event.matches)
-    }
-    mediaQueryList.addEventListener('change', motionChangeHandler)
-  }
+  isReducedMotion = reducedMotion.value
+  engine?.setReducedMotion(isReducedMotion)
 
   // Start continuous fluid typography motion
   startTypographyLoop()
@@ -527,12 +505,6 @@ onBeforeUnmount(() => {
     window.removeEventListener('pointermove', handleGlobalPointerMove)
     window.removeEventListener('pointerout', handleGlobalPointerOut)
     window.removeEventListener('blur', handleWindowBlur)
-    window.removeEventListener('scroll', handleGlobalScroll)
-  }
-  if (mediaQueryList && motionChangeHandler) {
-    mediaQueryList.removeEventListener('change', motionChangeHandler)
-    mediaQueryList = null
-    motionChangeHandler = null
   }
   if (intersectionObserver) {
     intersectionObserver.disconnect()
@@ -628,13 +600,13 @@ onBeforeUnmount(() => {
 
 .slogan-text {
   display: inline-block;
-  font-family: 'Caveat', 'Dancing Script', 'Brush Script MT', 'Bradley Hand', 'Segoe Script', cursive, serif;
+  font-family: var(--swiss-font-art);
   font-size: calc(19px * var(--bubble-slogan-scale));
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: 0.02em;
-  color: #818cf8;
-  text-shadow: 0 4px 14px rgba(129, 140, 248, 0.25);
+  color: var(--dashboard-home-oil-accent);
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--dashboard-home-oil-accent) 20%, transparent);
 }
 
 .slogan-line {

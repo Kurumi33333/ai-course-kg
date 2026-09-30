@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
 
 <template>
   <Primitive
+    v-smooth-corner
     data-slot="sidebar-menu-sub-button"
     data-sidebar="menu-sub-button"
     :as="as"
@@ -31,7 +32,6 @@ const props = withDefaults(defineProps<PrimitiveProps & {
       'group-data-[collapsible=icon]:hidden',
       props.class,
     )"
-    v-smooth-corner
   >
     <slot />
   </Primitive>

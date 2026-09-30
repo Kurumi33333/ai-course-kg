@@ -200,10 +200,10 @@ function updateQuery(value: string | number) {
   min-height: 20px;
   padding: 0 6px;
   border: 1px solid var(--workbench-header-border);
-  border-radius: 6px;
+  border-radius: var(--kg-apple-radius-compact);
   background: var(--workbench-header-surface-hover);
   color: var(--workbench-header-muted);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--swiss-font-mono);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -276,7 +276,7 @@ function updateQuery(value: string | number) {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--kg-apple-radius-pill);
   background: transparent;
   color: var(--workbench-header-muted);
   box-shadow: none;

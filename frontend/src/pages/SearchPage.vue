@@ -70,31 +70,34 @@ async function handleCourseScope(value: unknown) {
 
 <template>
   <MotionPage>
-    <main class="workspace-page">
-      <!-- Page Header -->
+    <main class="workspace-page search-discovery-page">
       <PageHeader
-        eyebrow="知识发现"
+        class="search-page-header"
         title="智能搜索"
-        description="输入关键词，搜索当前课程的正式知识图谱，查看关联关系与学习资源。"
+        description="从课程知识图谱中快速定位概念，再沿着关联关系继续探索。"
       />
 
-      <!-- Spotlight Command Search Bar -->
       <form
         v-smooth-corner
-        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-(--kg-apple-radius-floating) border border-border/80 bg-card shadow-xs transition-all focus-within:ring-2 focus-within:ring-ring/20 focus-within:border-foreground/40"
+        class="search-query-form workspace-section"
         role="search"
         @submit.prevent="search"
       >
-        <!-- Course Selector Badge/Pill -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-(--kg-apple-radius-pill) border border-border/60 bg-muted/40 shrink-0 text-xs">
-          <IconBook class="size-4 text-muted-foreground shrink-0" />
-          <span class="text-muted-foreground font-medium shrink-0">课程:</span>
+        <div class="search-query-scope">
+          <div class="search-query-label">
+            <IconBook
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>课程范围</span>
+          </div>
           <Select
             :model-value="selectedCourseId ? String(selectedCourseId) : undefined"
             @update:model-value="handleCourseScope"
           >
             <SelectTrigger
               aria-label="切换搜索课程"
+              class="search-course-select-control"
             >
               <SelectValue placeholder="选择课程" />
             </SelectTrigger>
@@ -112,22 +115,20 @@ async function handleCourseScope(value: unknown) {
           </Select>
         </div>
 
-        <!-- Text Input Field -->
         <SearchField
           ref="searchInput"
           v-model="query"
           embedded
-          :clearable="false"
           aria-label="搜索内容"
-          placeholder="输入知识点名称、章节或关键词..."
-          class="h-10 min-w-0 flex-1"
-          input-class="h-full text-sm text-foreground placeholder:text-muted-foreground/60"
+          placeholder="搜索知识点、章节或关键词…"
+          class="search-query-input"
+          input-class="search-query-input-control"
         />
 
-        <!-- Submit Button -->
         <Button
           type="submit"
           size="default"
+          class="search-submit-button"
           :disabled="loading"
         >
           <Spinner
@@ -142,22 +143,25 @@ async function handleCourseScope(value: unknown) {
         </Button>
       </form>
 
-      <!-- Recent Search Tags -->
       <div
         v-if="recentSearches.length"
-        class="flex items-center gap-2 flex-wrap text-xs pt-0.5"
+        class="search-recent-row"
       >
-        <div class="flex items-center gap-1 text-muted-foreground font-medium">
-          <IconClock class="size-3.5" />
-          <span>最近搜索：</span>
+        <div class="search-recent-label">
+          <IconClock
+            class="size-3.5"
+            aria-hidden="true"
+          />
+          <span>最近搜索</span>
         </div>
 
         <Button
           v-for="suggestion in searchSuggestions"
           :key="suggestion"
-          variant="outline"
+          variant="ghost"
           size="sm"
           type="button"
+          class="search-recent-item"
           @click="applySuggestion(suggestion)"
         >
           {{ suggestion }}
@@ -165,7 +169,9 @@ async function handleCourseScope(value: unknown) {
 
         <Button
           variant="ghost"
-          size="xs"
+          size="sm"
+          type="button"
+          class="search-history-clear"
           aria-label="清除最近搜索"
           @click="clearRecentSearches"
         >
@@ -174,7 +180,6 @@ async function handleCourseScope(value: unknown) {
         </Button>
       </div>
 
-      <!-- Error & Loading States -->
       <ErrorState
         v-if="error"
         class="mt-4"
@@ -211,42 +216,22 @@ async function handleCourseScope(value: unknown) {
         description="尝试缩短关键词、搜索章节名称，或切换当前课程。"
       />
 
-      <!-- Initial Discovery Hub (When query is empty) -->
       <section
         v-else-if="!searched"
-        v-smooth-corner
-        class="workspace-section flex flex-col items-center justify-center py-20 px-4 text-center space-y-4"
+        class="search-discovery-start"
       >
-        <div class="flex size-14 items-center justify-center rounded-(--kg-apple-radius-floating) border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
-          <IconSearch class="size-7" />
-        </div>
-
-        <div class="space-y-1">
-          <h2 class="text-base font-bold text-foreground">
-            输入关键词开始搜索
+        <div class="search-discovery-copy">
+          <h2>
+            先定位一个知识点
           </h2>
-          <p class="text-xs text-muted-foreground max-w-sm leading-relaxed">
-            输入知识点名称或章节关键词，查看正式图谱节点列表与关联关系。
+          <p>
+            搜索范围：{{ currentCourse?.name || '当前课程' }}。结果来自正式图谱，打开后可继续查看说明、关联关系与学习资源。
           </p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-center gap-2 max-w-md pt-1">
-          <span class="text-xs text-muted-foreground font-medium mr-1">快捷探索：</span>
-          <Button
-            v-for="keyword in ['神经网络', '梯度下降', '数据结构', '线性表', '知识抽取']"
-            :key="keyword"
-            variant="outline"
-            size="sm"
-            type="button"
-            @click="query = keyword; search()"
-          >
-            {{ keyword }}
-          </Button>
         </div>
 
         <div
           v-if="selectedCourseId"
-          class="pt-2"
+          class="search-discovery-action"
         >
           <AppActionLink
             :to="`/courses/${selectedCourseId}/graph`"
@@ -259,50 +244,47 @@ async function handleCourseScope(value: unknown) {
         </div>
       </section>
 
-      <!-- Search Results View -->
       <template v-else-if="searched">
-        <!-- Type Filter Tabs -->
-        <Tabs
-          :model-value="activeType"
-          class="w-full"
-          @update:model-value="activeType = String($event)"
-        >
-          <TabsList
-            aria-label="搜索结果类型"
-          >
-            <TabsTrigger
-              v-for="item in typeTabs"
-              :key="item.label"
-              :value="item.label"
-            >
-              {{ item.label }}（{{ item.count }}）
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <!-- 2-Column Search Workspace -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <!-- Left: Result List (7 cols) -->
+        <div class="search-discovery-workspace">
           <section
-            v-smooth-corner
-            class="workspace-section lg:col-span-7 xl:col-span-7 flex flex-col space-y-4"
+            class="search-discovery-results"
           >
-            <div class="flex items-center justify-between border-b border-border/50 pb-3">
-              <div class="space-y-0.5">
-                <h2 class="text-base font-bold tracking-tight text-foreground truncate">
-                  “{{ query.trim() }}” 搜索结果
+            <div class="search-results-heading">
+              <div class="search-results-title">
+                <h2>
+                  检索结果
                 </h2>
-                <p class="text-xs text-muted-foreground">
-                  当前课程的正式知识点
+                <p>
+                  <span class="search-results-query">“{{ query.trim() }}”</span>
+                  <span>{{ currentCourse?.name || '当前课程' }}</span>
                 </p>
               </div>
-              <span class="text-xs font-mono text-muted-foreground font-medium">
-                {{ visibleResults.length }} 个知识点
+              <span class="search-results-count">
+                <strong>{{ visibleResults.length }}</strong>
+                <span>条匹配</span>
               </span>
             </div>
 
-            <!-- List Entries -->
-            <div class="space-y-2.5">
+            <Tabs
+              :model-value="activeType"
+              class="search-result-filters"
+              @update:model-value="activeType = String($event)"
+            >
+              <TabsList
+                class="search-result-filter-list"
+                aria-label="搜索结果类型"
+              >
+                <TabsTrigger
+                  v-for="item in typeTabs"
+                  :key="item.label"
+                  :value="item.label"
+                >
+                  {{ item.label }}（{{ item.count }}）
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div class="search-results-list">
               <AppCardLink
                 v-for="item in visibleResults"
                 :key="item.node_id"
@@ -310,56 +292,48 @@ async function handleCourseScope(value: unknown) {
                 :to="`/nodes/${item.node_id}`"
                 :label="`查看知识点：${item.name}`"
               >
-                <article class="flex flex-col border-b border-border/70 py-3 transition-colors duration-150 group-hover:bg-muted/20 space-y-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <span class="text-2xs font-mono text-muted-foreground block truncate">
-                        {{ item.chapter || currentCourse?.name || '课程知识预览' }}
-                      </span>
-                      <h3 class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
-                        {{ item.name }}
-                      </h3>
-                    </div>
-
+                <article class="search-result-entry">
+                  <div class="search-result-heading">
+                    <h3>{{ item.name }}</h3>
                     <StatusBadge
                       :value="item.relation_type || item.type"
-                      :tone="item.relation_type ? 'success' : 'info'"
+                      tone="info"
+                    />
+                    <IconArrowRight
+                      class="size-4"
+                      aria-hidden="true"
                     />
                   </div>
-
-                  <p class="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                  <small class="search-result-context">
+                    {{ item.chapter || currentCourse?.name || '课程知识预览' }}
+                  </small>
+                  <p class="line-clamp-2">
                     {{ nodeMap.get(item.node_id)?.description || '查看该知识点的详细说明、关联关系和学习资源。' }}
                   </p>
-
-                  <div class="flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-foreground pt-0.5 transition-colors">
-                    <span>打开知识点</span>
-                    <IconArrowRight class="size-3" />
-                  </div>
                 </article>
               </AppCardLink>
             </div>
           </section>
 
-          <!-- Right: Mini Graph Preview Panel (5 cols) -->
           <aside
             v-smooth-corner
-            class="workspace-section lg:col-span-5 xl:col-span-5 space-y-4"
+            class="workspace-section search-discovery-graph"
           >
-            <div class="flex items-center justify-between border-b border-border/50 pb-3">
-              <div class="space-y-0.5">
-                <h2 class="text-base font-bold tracking-tight text-foreground">
+            <div class="search-graph-heading">
+              <div>
+                <h2>
                   图谱预览
                 </h2>
-                <p class="text-xs text-muted-foreground">
+                <p>
                   查看结果之间的关系网络
                 </p>
               </div>
-              <span class="text-xs font-mono text-muted-foreground font-medium">
-                {{ miniGraph.nodes.length }} 个节点
+              <span class="search-graph-count">
+                {{ miniGraph.nodes.length }} 节点 · {{ miniGraph.edges.length }} 关系
               </span>
             </div>
 
-            <div class="rounded-(--kg-apple-radius-floating) border border-border/60 overflow-hidden bg-muted/20">
+            <div class="search-graph-canvas">
               <KnowledgeGraph
                 v-if="miniGraph.nodes.length"
                 :nodes="miniGraph.nodes"
@@ -375,13 +349,14 @@ async function handleCourseScope(value: unknown) {
                 v-else
                 icon="relation"
                 title="暂无关系上下文"
-                class="py-12"
+                class="search-graph-empty"
               />
             </div>
 
             <Button
-              variant="outline"
-              size="default"
+              variant="ghost"
+              size="sm"
+              class="search-graph-action"
               @click="openGraph"
             >
               <IconGraph class="size-4" />

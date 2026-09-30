@@ -52,7 +52,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>
-  <Teleport to="body" :disabled="true">
+  <Teleport
+    to="body"
+    :disabled="true"
+  >
     <div
       v-if="props.open"
       class="workbench-command-palette"

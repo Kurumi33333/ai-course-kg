@@ -7,6 +7,7 @@ import PageContainer from '../components/layout/PageContainer.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
+import AppButton from '../components/primitives/AppButton.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
@@ -16,8 +17,8 @@ import NodeDetailSkeleton from '../components/node/NodeDetailSkeleton.vue'
 import { Badge } from '../components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { withMinDelay } from '../lib/utils'
-import { vSmoothCorner } from '../directives/smoothCorner'
 import { openUrlInNewTab } from '../lib/open-url'
+import { formatResourceSize, resourceActionLabel } from '../domain/resourceModel'
 import type { Course, KnowledgeNode, Resource } from '../types'
 
 type NodeDetail = KnowledgeNode & {
@@ -54,18 +55,6 @@ const successorItems = computed(() => [
 ].filter((item, index, values) => values.findIndex((candidate) => candidate.id === item.id) === index))
 const sortedResources = computed(() => [...resources.value].sort((a, b) => b.created_at.localeCompare(a.created_at)))
 const nodeTone = computed(() => NODE_TONES[node.value?.type || ''] || 'default')
-
-function formatSize(bytes: number) {
-  if (!bytes) return '—'
-  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`
-}
-
-function resourceAction(resource: Resource) {
-  if (resource.file_type === 'mp4') return '播放'
-  if (resource.file_type === 'link') return '访问'
-  return '预览'
-}
 
 function resourceTypeLabel(fileType: string) {
   if (fileType === 'link') return '网页链接'
@@ -202,11 +191,10 @@ onMounted(load)
           </template>
         </PageHeader>
 
-        <section
-          v-smooth-corner
-          class="node-learning-flow"
-        >
-          <div class="node-primary-column">
+        <section class="node-learning-flow">
+          <div
+            class="node-primary-column"
+          >
             <section class="node-learning-section node-definition-panel">
               <div class="node-learning-content">
                 <h2>知识说明</h2>
@@ -248,7 +236,7 @@ onMounted(load)
                     class="node-resource-action"
                     size="block"
                     variant="secondary-outline"
-                    :label="`${resourceAction(resource)}资源 ${resource.original_filename}`"
+                    :label="`${resourceActionLabel(resource.file_type)}资源 ${resource.original_filename}`"
                     :loading="openingResourceId === resource.id"
                     @click="openResource(resource)"
                   >
@@ -259,7 +247,7 @@ onMounted(load)
                       >
                         <AppIcon :name="resource.file_type === 'mp4' ? 'play' : resource.file_type === 'link' ? 'arrowUpRight' : 'file'" />
                       </span>
-                      <span><strong>{{ resource.original_filename }}</strong><small>{{ resourceTypeLabel(resource.file_type) }} · {{ formatSize(resource.file_size) }}</small></span>
+                      <span><strong>{{ resource.original_filename }}</strong><small>{{ resourceTypeLabel(resource.file_type) }} · {{ formatResourceSize(resource.file_size) }}</small></span>
                       <AppIcon
                         name="next"
                         :size="14"
@@ -276,7 +264,9 @@ onMounted(load)
             </section>
           </div>
 
-          <aside class="node-context-column">
+          <aside
+            class="node-context-column"
+          >
             <section class="node-learning-section">
               <div class="node-learning-content">
                 <div class="node-panel-heading">

@@ -29,12 +29,12 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   >
     <SearchIcon class="size-4 shrink-0 opacity-50" />
     <ComboboxInput
+      v-smooth-corner
       data-slot="command-input"
       :class="cn(
         'placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
         props.class,
       )"
-      v-smooth-corner
 
       v-bind="{ ...$attrs, ...forwarded }"
     >

@@ -11,15 +11,15 @@ export interface BubbleShaderUniforms {
   u_noiseFrequency: { value: number }
   u_elasticity: { value: number }
   u_opacity: { value: number }
-  u_colorPeach: { value: THREE.Color }
-  u_colorWarm: { value: THREE.Color }
-  u_colorRim: { value: THREE.Color }
+  u_colorReflection: { value: THREE.Color }
+  u_colorAccent: { value: THREE.Color }
+  u_colorGold: { value: THREE.Color }
   u_lightPos: { value: THREE.Vector3 }
   [key: string]: THREE.IUniform
 }
 
 /**
- * Creates default uniform values aligned with the reference design.
+ * Creates neutral uniforms; the engine applies the shared CSS accent at runtime.
  */
 export function createBubbleUniforms(): BubbleShaderUniforms {
   return {
@@ -32,12 +32,11 @@ export function createBubbleUniforms(): BubbleShaderUniforms {
     u_noiseSpeed: { value: 0.0 },
     u_noiseFrequency: { value: 1.25 },
     u_elasticity: { value: 1.0 },
-    // Keep the jewel tones present on the light dashboard instead of washing
-    // them out against the ambient glow.
+    // Theme colors are read from the shared CSS oil tokens on mount.
     u_opacity: { value: 1.0 },
-    u_colorPeach: { value: new THREE.Color('#FDBA74') }, // Peach Gold
-    u_colorWarm: { value: new THREE.Color('#FED7AA') },  // Light Amber
-    u_colorRim: { value: new THREE.Color('#BCE6FF') },   // Cyan Fresnel rim
+    u_colorReflection: { value: new THREE.Color('#FFFFFF') },
+    u_colorAccent: { value: new THREE.Color('#FFFFFF') },
+    u_colorGold: { value: new THREE.Color('#FFFFFF') },
     u_lightPos: { value: new THREE.Vector3(2.4, 2.6, 2.0) },
   }
 }
@@ -206,20 +205,18 @@ void main() {
 
 /**
  * Bubble Fragment Shader:
- * - A translucent blue/lavender body so the bubble reads as glass rather than a
- *   pale radial blob over the page
+ * - A translucent oil-tinted body and restrained Fresnel reflection
  * - Fresnel edge transparency and luminescence
- * - Restrained thin-film iridescence at grazing angles
- * - Warm Peach Gold (#FDBA74) radiance from the upper-right and cool cyan
- *   counter-light from the lower-left
+ * - Subtle blue film with restrained paper-gold caustics at grazing angles
+ * - Reflection, gold, and accent colors from shared CSS oil tokens
  * - Pin-point specular highlights with a soft crystal halo
  */
 export const bubbleFragmentShader = /* glsl */ `
 uniform float u_time;
 uniform float u_opacity;
-uniform vec3 u_colorPeach;
-uniform vec3 u_colorWarm;
-uniform vec3 u_colorRim;
+uniform vec3 u_colorReflection;
+uniform vec3 u_colorAccent;
+uniform vec3 u_colorGold;
 uniform vec3 u_lightPos;
 
 varying vec3 vNormal;
@@ -227,18 +224,6 @@ varying vec3 vViewPosition;
 varying vec3 vWorldPosition;
 varying vec3 vBubblePosition;
 varying float vNoise;
-
-// Vivid cosine-based rainbow spectrum for multi-layer thin-film iridescence.
-// Higher amplitude b pushes the colour swing further from the mid-tone a,
-// producing deeper cyans, richer violets and warmer pinks than a subtle
-// pastel version.
-vec3 spectralPalette(float t) {
-  vec3 a = vec3(0.56, 0.66, 0.90);
-  vec3 b = vec3(0.44, 0.36, 0.42);
-  vec3 c = vec3(1.0, 0.94, 1.06);
-  vec3 d = vec3(0.00, 0.28, 0.64);
-  return clamp(a + b * cos(6.2831853 * (c * t + d)), 0.0, 1.0);
-}
 
 void main() {
   vec3 normal = normalize(vNormal);
@@ -253,72 +238,48 @@ void main() {
   float outerEdge = pow(1.0 - NdotV, 4.0);
   float ultraEdge = pow(1.0 - NdotV, 7.5);
 
-  // 2. Dual-layer thin-film iridescence. Two interference films with
-  //    different spatial frequency and phase create the rich, complex colour
-  //    bands seen on real soap bubbles instead of a single monotone rainbow.
+  // 2. A slow blue tonal film gives the surface depth without rainbow banding.
   float filmCoord = fract(
-    0.38 + (1.0 - NdotV) * 1.08 + surface.x * 0.14 + surface.y * 0.12
-      + vNoise * 0.08 + u_time * 0.012
+    0.38 + (1.0 - NdotV) * 0.62 + surface.x * 0.10 + surface.y * 0.08
+      + vNoise * 0.04 + u_time * 0.006
   );
-  float filmCoord2 = fract(
-    0.72 + (1.0 - NdotV) * 0.66 - surface.z * 0.18 + surface.y * 0.10
-      + vNoise * 0.14 + u_time * 0.009
-  );
-  vec3 iridColor = mix(spectralPalette(filmCoord), spectralPalette(filmCoord2), 0.30);
 
-  // 3. Directional body lighting: deeper jewel tones so the bubble body
-  //    carries its colour even on a nearly-white page background.
+  // 3. Directional body lighting moves between the shared blue accent and its cool reflection.
   vec3 lightDir = normalize(u_lightPos);
   float diff = max(dot(normal, lightDir), 0.0);
   float halfLambert = pow(diff * 0.5 + 0.5, 3.0);
-  float warmField = smoothstep(0.0, 0.92, surface.x * 0.56 + surface.y * 0.72);
-  float coolField = smoothstep(0.08, 0.95, surface.z * 0.72 - surface.x * 0.20 - surface.y * 0.28);
+  float reflectionField = smoothstep(0.0, 0.92, surface.x * 0.56 + surface.y * 0.72);
+  vec3 bodyColor = mix(u_colorAccent, u_colorReflection, reflectionField * 0.48);
+  vec3 bodyRadiance = bodyColor * (0.15 + halfLambert * 0.25);
+  float oilGlint = pow(diff, 2.4) * (0.05 + broadFresnel * 0.20);
+  vec3 oilGlow = mix(u_colorReflection, u_colorAccent, diff) * oilGlint;
 
-  vec3 coolBody = vec3(0.035, 0.34, 1.00);
-  vec3 lavenderBody = vec3(0.54, 0.10, 1.00);
-  vec3 peachBody = mix(u_colorPeach, u_colorWarm, 0.35);
-  float lavenderField = 0.36 + smoothstep(-0.42, 0.62, surface.y) * 0.42;
-  vec3 bodyColor = mix(coolBody, lavenderBody, lavenderField);
-  bodyColor = mix(bodyColor, peachBody, warmField * 0.52);
-  bodyColor = mix(bodyColor, coolBody, coolField * 0.06);
-  float bodyLuma = dot(bodyColor, vec3(0.2126, 0.7152, 0.0722));
-  // Deliberately push chroma above neutral: the surrounding page is bright,
-  // so the bubble needs a denser cyan/lavender body to read as glass.
-  bodyColor = clamp(mix(vec3(bodyLuma), bodyColor, 1.52), 0.0, 1.0);
-
-  vec3 bodyRadiance = bodyColor * (0.96 + halfLambert * 0.50);
-  float peachGlint = pow(diff, 2.4) * (0.08 + broadFresnel * 0.36);
-  vec3 peachGlow = mix(u_colorPeach, u_colorWarm, diff) * peachGlint;
-
-  // 4. Counter-light from the lower-left — boosted for depth.
+  // 4. A soft counter-light gives the glass volume without a second hue.
   vec3 counterLightDir = normalize(vec3(-1.8, -1.6, 1.2));
   float counterDiff = max(dot(normal, counterLightDir), 0.0);
-  vec3 counterColor = vec3(0.52, 0.68, 1.0) * (pow(counterDiff, 1.8) * (0.12 + broadFresnel * 0.50));
+  vec3 counterColor = u_colorReflection * (pow(counterDiff, 1.8) * (0.08 + broadFresnel * 0.22));
 
-  // 5. Specular with prismatic tint from the iridescence film. The bright
-  //    pinpoints carry a subtle rainbow edge instead of being pure white,
-  //    which reads as premium glass optics.
+  // 5. Tight white reflections stay crisp against the muted oil surface.
   vec3 halfVector = normalize(lightDir + viewDir);
   float NdotH = max(dot(normal, halfVector), 0.0);
   float specSharp = pow(NdotH, 120.0) * 0.88;
   float specHalo = pow(NdotH, 28.0) * 0.09;
-  vec3 specTint = mix(vec3(1.0), iridColor, 0.22);
-  vec3 specularColor = mix(specTint, u_colorRim, 0.28) * (specSharp + specHalo);
+  vec3 specTint = mix(vec3(1.0), u_colorReflection, 0.08);
+  vec3 specularColor = mix(specTint, u_colorReflection, 0.16) * (specSharp + specHalo);
 
   // Crystal glint at upper-left, separate from the warm highlight.
   vec3 crystalDir = normalize(vec3(-0.42, 0.58, 0.70));
   float crystalDot = max(dot(normal, crystalDir), 0.0);
   float crystalGlint = pow(crystalDot, 180.0) * 0.92;
   float crystalHalo = pow(crystalDot, 34.0) * 0.08;
-  vec3 crystalColor = vec3(0.92, 0.98, 1.0) * (crystalGlint + crystalHalo);
+  vec3 crystalColor = vec3(1.0) * (crystalGlint + crystalHalo);
 
   // Counter specular.
   vec3 counterHalf = normalize(counterLightDir + viewDir);
   float counterSpec = pow(max(dot(normal, counterHalf), 0.0), 36.0) * 0.22;
-  specularColor += vec3(0.54, 0.64, 1.0) * counterSpec;
+  specularColor += u_colorReflection * counterSpec * 0.45;
 
-  // 6. Cinematic light sweep — more dramatic core with spectral colour tint
-  //    that rotates slowly for a living-glass feel.
+  // 6. A slow reflective sweep keeps the surface alive without hue cycling.
   float sweepTime = u_time * 0.28;
   vec3 sweepDir = normalize(vec3(
     0.72 + sin(sweepTime) * 0.34,
@@ -328,56 +289,40 @@ void main() {
   float sweepDot = max(dot(normal, sweepDir), 0.0);
   float sweepCore = pow(sweepDot, 80.0) * (0.44 + 0.14 * (0.5 + 0.5 * sin(u_time * 0.62)));
   float sweepHalo = pow(sweepDot, 16.0) * 0.20;
-  vec3 sweepTint = mix(vec3(1.0), spectralPalette(fract(u_time * 0.025)), 0.20);
-  vec3 sweepColor = mix(sweepTint, u_colorRim, 0.14) * (sweepCore + sweepHalo);
+  vec3 sweepTint = mix(vec3(1.0), u_colorReflection, 0.10);
+  vec3 sweepColor = mix(sweepTint, u_colorReflection, 0.18) * (sweepCore * 0.34 + sweepHalo * 0.28);
 
-  // 7. Dual caustic bands — a second, slower set at a complementary angle
-  //    adds depth and internal energy the single band could not.
-  float causticPhase = surface.x * 5.4 + surface.y * 3.6 - surface.z * 2.1 + u_time * 0.34;
-  float caustic = pow(max(sin(causticPhase), 0.0), 12.0) * (0.12 + fresnel * 0.26);
-  float causticPhase2 = surface.z * 4.2 - surface.x * 2.6 + surface.y * 1.4 + u_time * 0.22;
-  float caustic2 = pow(max(sin(causticPhase2), 0.0), 14.0) * (0.06 + fresnel * 0.14);
-  vec3 causticColor = mix(vec3(0.30, 0.82, 1.0), vec3(0.82, 0.52, 1.0),
-    0.5 + 0.5 * sin(causticPhase + 1.2)) * caustic;
-  causticColor += mix(vec3(0.90, 0.42, 0.82), vec3(0.38, 0.88, 1.0),
-    0.5 + 0.5 * sin(causticPhase2 + 0.8)) * caustic2;
+  // 7. One restrained oil-film caustic replaces the old dual rainbow bands.
+  float causticPhase = surface.x * 4.0 + surface.y * 2.8 - surface.z * 1.7 + u_time * 0.18;
+  float caustic = pow(max(sin(causticPhase), 0.0), 14.0) * (0.04 + fresnel * 0.12);
+  vec3 causticColor = mix(u_colorAccent, u_colorGold, filmCoord) * caustic;
 
-  // 8. Chromatic edge fringing — prismatic RGB separation at grazing
-  //    angles makes the rim shimmer like a lens flare on crystal glass.
-  vec3 chromaticFringe = vec3(
-    pow(1.0 - clamp(NdotV + 0.035, 0.0, 1.0), 6.5),
-    pow(1.0 - NdotV, 6.5),
-    pow(1.0 - clamp(NdotV - 0.035, 0.0, 1.0), 6.5)
-  ) * ultraEdge * 0.58 * vec3(1.0, 0.72, 0.92);
+  // 8. The glass edge stays in the same hue family as its body.
+  float chromaticFringe = pow(1.0 - NdotV, 6.5) * ultraEdge * 0.12;
 
-  // 9. Composition: dual-layer iridescence is now three times stronger on
-  //    the body and much stronger at the rim, making the rainbow clearly
-  //    visible while the jewel-tone base keeps the sphere solid.
+  // 9. Composition keeps the body translucent and gives only the rim a clear glint.
   float lowerLayer = smoothstep(-0.58, 0.36, -surface.y);
-  vec3 lowerIridescence = mix(vec3(0.08, 0.62, 1.0), vec3(0.50, 0.24, 1.0), filmCoord)
-    * (lowerLayer * (0.28 + fresnel * 0.54));
-  vec3 fresnelColor = mix(u_colorRim, vec3(0.62, 0.48, 1.0),
-    clamp(0.28 + lowerLayer * 0.62, 0.0, 1.0));
+  vec3 lowerIridescence = mix(u_colorAccent, mix(u_colorReflection, u_colorGold, 0.18), filmCoord)
+    * (lowerLayer * (0.05 + fresnel * 0.10));
+  vec3 fresnelColor = mix(u_colorReflection, vec3(1.0),
+    clamp(0.24 + lowerLayer * 0.36, 0.0, 1.0));
   float rimBand = smoothstep(0.04, 0.82, 1.0 - NdotV);
 
   vec3 compositeColor = bodyRadiance;
-  compositeColor += iridColor * (0.16 + fresnel * 0.44);
-  compositeColor += mix(fresnelColor, vec3(1.0), 0.18) * (rimBand * 0.64 + outerEdge * 0.38);
-  compositeColor += peachGlow + counterColor + lowerIridescence;
+  compositeColor += mix(fresnelColor, vec3(1.0), 0.12) * (rimBand * 0.34 + outerEdge * 0.18);
+  compositeColor += oilGlow + counterColor + lowerIridescence;
   compositeColor += specularColor + crystalColor;
   compositeColor += sweepColor + causticColor;
-  compositeColor += chromaticFringe;
-  compositeColor = clamp(compositeColor, 0.0, 2.0);
+  compositeColor += u_colorReflection * chromaticFringe;
+  compositeColor = clamp(compositeColor, 0.0, 1.25);
 
-  // 10. Alpha — balanced crystal lens transparency: keeping the central volume
-  //     pure and translucent so the internal knowledge constellation shines
-  //     through with crystalline clarity, while the grazing angles retain
-  //     opulent thin-film iridescence and prismatic rim contours.
-  float bodyAlpha = 0.14 + 0.22 * NdotV + 0.08 * coolField + 0.05 * warmField;
-  float alpha = bodyAlpha + broadFresnel * 0.48 + outerEdge * 0.22
-    + specSharp * 0.24 + crystalGlint * 0.26 + peachGlint * 0.07
-    + sweepCore * 0.22 + sweepHalo * 0.06 + ultraEdge * 0.10;
-  alpha = clamp(alpha * u_opacity, 0.0, 0.90);
+  // 10. Alpha keeps the center translucent and lets the restrained blue rim
+  //     catch the light without obscuring the page behind it.
+  float bodyAlpha = 0.07 + 0.10 * NdotV + 0.03 * reflectionField;
+  float alpha = bodyAlpha + broadFresnel * 0.28 + outerEdge * 0.14
+    + specSharp * 0.18 + crystalGlint * 0.12 + oilGlint * 0.04
+    + sweepCore * 0.10 + sweepHalo * 0.04 + ultraEdge * 0.06;
+  alpha = clamp(alpha * u_opacity, 0.0, 0.62);
 
   gl_FragColor = vec4(compositeColor, alpha);
 }

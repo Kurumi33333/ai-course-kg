@@ -26,7 +26,6 @@ const loading = ref(true)
 const error = ref('')
 const detailError = ref('')
 const query = ref('')
-const filterOpen = ref(false)
 const layoutMode = ref<GraphLayoutMode>('antv-dagre')
 const showEdgeLabels = ref(false)
 const selectedTypes = ref<string[]>([])
@@ -52,7 +51,6 @@ const layoutOptions = [
   { value: 'circular', label: '环形星状' },
 ] as const
 const nodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
-const filterLabel = computed(() => selectedTypes.value.length ? `筛选 ${selectedTypes.value.length}` : '筛选')
 const highlighted = computed(() => {
   const keyword = query.value.trim().toLowerCase()
   const ids = graph.value.nodes
@@ -250,7 +248,7 @@ onBeforeUnmount(() => {
         v-if="!error"
         ref="graphShell"
         v-smooth-corner
-        class="graph-workspace"
+        class="graph-workspace app-frosted-surface"
       >
         <GraphCommandBar
           :course-options="courseOptions"
@@ -260,14 +258,11 @@ onBeforeUnmount(() => {
           :highlighted-count="highlighted.length"
           :layout-mode="layoutMode"
           :layout-options="layoutOptions"
-          :filter-open="filterOpen"
-          :filter-label="filterLabel"
           :node-types="nodeTypes"
           :selected-types="selectedTypes"
           :loading="loading"
           :show-edge-labels="showEdgeLabels"
           @update:query="query = $event"
-          @update:filter-open="filterOpen = $event"
           @change-course="changeCourse"
           @change-layout="changeLayout"
           @toggle-type="toggleType"
@@ -286,6 +281,8 @@ onBeforeUnmount(() => {
           :loading="loading"
           :selected-node="selectedNode"
           :selected-node-detail="selectedNodeDetail"
+          :detail-loading="detailLoading"
+          :detail-error="detailError"
           @node-click="openNode"
           @canvas-click="handleCanvasClick"
         />

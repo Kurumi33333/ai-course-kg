@@ -5,11 +5,15 @@ import typescriptEslint from 'typescript-eslint'
 
 export default typescriptEslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**', 'public/assets/shader-worker-*.js'],
   },
   eslint.configs.recommended,
   ...typescriptEslint.configs.recommended,
   ...pluginVue.configs['flat/recommended'],
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
   {
     files: ['src/**/*.{ts,vue}'],
     languageOptions: {

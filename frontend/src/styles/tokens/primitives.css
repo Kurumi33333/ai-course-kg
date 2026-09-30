@@ -12,15 +12,15 @@
   --kg-workbench-border-strong: #d4d9e0;
   --kg-workbench-foreground: #283248;
   --kg-workbench-muted: #667085;
-  --kg-workbench-accent: #56718f;
-  --kg-workbench-primary: #496b91;
+  --kg-workbench-accent: #587595;
+  --kg-workbench-primary: #456482;
   --kg-workbench-primary-foreground: #ffffff;
 
   /* Legacy Swiss names remain aliases so existing domain styles share the palette. */
   --swiss-ink: var(--kg-workbench-foreground);
   --swiss-ink-soft: var(--kg-workbench-foreground);
   --swiss-ink-muted: var(--kg-workbench-muted);
-  --swiss-ink-faint: #8a8b91;
+  --swiss-ink-faint: var(--kg-workbench-muted);
   --swiss-blue: var(--kg-workbench-primary);
   --swiss-blue-mid: var(--kg-workbench-accent);
   --swiss-blue-light: var(--kg-workbench-accent);
@@ -34,20 +34,22 @@
   --swiss-sand: var(--kg-workbench-border);
   --swiss-sand-light: var(--kg-workbench-border-soft);
   --swiss-sand-deep: var(--kg-workbench-border-strong);
-  --swiss-red: #ef4444;
-  --swiss-red-soft: #fef2f2;
-  --swiss-red-on: #991b1b;
-  --swiss-green: #10b981;
-  --swiss-green-soft: #ecfdf5;
-  --swiss-green-on: #065f46;
-  --swiss-amber: #f59e0b;
-  --swiss-amber-soft: #fffbeb;
-  --swiss-amber-on: #92400e;
+  --swiss-red: #a84f4a;
+  --swiss-red-soft: #f4e9e7;
+  --swiss-red-on: #793c39;
+  --swiss-green: #56775e;
+  --swiss-green-soft: #eaf1eb;
+  --swiss-green-on: #3f6048;
+  --swiss-amber: #8a6a25;
+  --swiss-amber-soft: #f3eddd;
+  --swiss-amber-on: #705425;
   --swiss-violet: var(--kg-workbench-primary);
   --swiss-violet-soft: var(--kg-workbench-surface-soft);
   --swiss-violet-on: var(--kg-workbench-foreground);
-  --swiss-font-sans: "Inter", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  --swiss-font-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --swiss-font-text: "Microsoft YaHei", sans-serif;
+  --swiss-font-serif: "SimSun", serif;
+  --swiss-font-art: "Segoe Script", cursive;
+  --swiss-font-mono: "Consolas", monospace;
   /* Canonical typography scale: no page-specific font-size drift. */
   --type-overline: 10px;
   --type-caption: 12px;
@@ -93,14 +95,14 @@
   --swiss-space-16: 64px;
   /* --radius is declared once above; keep this layer for legacy Swiss aliases. */
   --swiss-radius-none: 0px;
-  --swiss-radius-xs: 8px;
-  --swiss-radius-sm: 10px;
-  --swiss-radius-md: 10px;
+  --swiss-radius-xs: var(--kg-apple-radius-compact);
+  --swiss-radius-sm: var(--kg-apple-radius-compact);
+  --swiss-radius-md: var(--kg-apple-radius-control);
   --swiss-radius-lg: var(--radius);
-  --swiss-radius-xl: 16px;
-  --swiss-radius-2xl: 20px;
-  --swiss-radius-3xl: 24px;
-  --swiss-radius-full: 9999px;
+  --swiss-radius-xl: var(--kg-apple-radius-surface);
+  --swiss-radius-2xl: var(--kg-apple-radius-surface);
+  --swiss-radius-3xl: var(--kg-apple-radius-surface);
+  --swiss-radius-full: var(--kg-apple-radius-pill);
   --swiss-shadow-none: none;
   --swiss-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --swiss-shadow-sm: 0 2px 5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
@@ -108,17 +110,17 @@
   --swiss-shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
   --swiss-shadow-xl: 0 20px 32px -6px rgba(0, 0, 0, 0.1), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
   --swiss-border-width: 1px;
-  --swiss-border-color: #e4e4e7;
-  --swiss-border-strong: #d4d4d8;
-  --swiss-border-subtle: #f4f4f5;
-  --swiss-border-focus: #18181b;
-  --swiss-border-error: #ef4444;
+  --swiss-border-color: var(--border);
+  --swiss-border-strong: var(--kg-workbench-border-strong);
+  --swiss-border-subtle: var(--kg-workbench-border-soft);
+  --swiss-border-focus: var(--ring);
+  --swiss-border-error: var(--destructive);
   --swiss-duration-fast: 150ms;
   --swiss-duration-normal: 180ms;
   --swiss-duration-slow: 220ms;
   --swiss-easing-default: cubic-bezier(0.16, 1, 0.3, 1);
   --swiss-easing-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --swiss-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
-  --swiss-focus-ring-error: 0 0 0 2px #ffffff, 0 0 0 4px #ef4444;
+  --swiss-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  --swiss-focus-ring-error: 0 0 0 2px var(--background), 0 0 0 4px var(--destructive);
 }
 

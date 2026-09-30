@@ -20,8 +20,8 @@ const bootstrapping = ref(true)
 const bubbleTheme = computed(() => theme.isDark.value ? 'dark' : 'light')
 const isDashboardPath = computed(() => (
   route.path === '/dashboard'
-  || (typeof window !== 'undefined' && window.location.pathname === '/dashboard')
 ))
+
 
 async function initializeApp() {
   try {
@@ -48,8 +48,10 @@ void initializeApp()
     class="app-canvas-scene"
     aria-hidden="true"
   >
-    <div class="app-canvas-scene__glow" />
-    <div class="app-canvas-scene__bubble">
+    <div
+      v-if="isDashboardPath"
+      class="app-canvas-scene__bubble"
+    >
       <GlassBubbleCanvas
         class="h-full w-full"
         :show-typography="isDashboardPath"

@@ -103,7 +103,7 @@ function formatValue(value: unknown) {
                 {{ itemConfig?.label || value }}
               </span>
             </div>
-            <span v-if="value" class="text-foreground font-mono font-medium tabular-nums">
+            <span v-if="value" class="text-foreground font-serif font-medium tabular-nums">
               {{ formatValue(value) }}
             </span>
           </div>

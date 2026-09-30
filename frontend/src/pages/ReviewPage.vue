@@ -7,11 +7,11 @@ import {
 import { useEventListener } from '@vueuse/core'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
-import ReviewCandidateTable from '../components/review/ReviewCandidateTable.vue'
+import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
 import ReviewCommandBar from '../components/review/ReviewCommandBar.vue'
 import ReviewDetailDialog from '../components/review/ReviewDetailDialog.vue'
 import ReviewProgressPanel from '../components/review/ReviewProgressPanel.vue'
-import ReviewTableSkeleton from '../components/review/ReviewTableSkeleton.vue'
+import ReviewQueueSkeleton from '../components/review/ReviewQueueSkeleton.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
@@ -87,6 +87,16 @@ const { selectedIndex, reset: resetKeyboardSelection } = useListKeyboardNavigati
 })
 watch(() => [status.value, kind.value, taskId.value], resetKeyboardSelection)
 
+function getShortcutCandidate() {
+  const editingCandidate = editingNode.value || editingRelation.value
+  if (editingCandidate) return editingCandidate
+
+  const selectedCandidate = rows.value[selectedIndex.value]
+  if (selectedCandidate && canReviewCandidate(selectedCandidate)) return selectedCandidate
+
+  return rows.value.find((item) => canReviewCandidate(item))
+}
+
 function handleDetail(candidate: ReviewCandidate) {
   lastDetailTrigger.value = document.activeElement instanceof HTMLElement
     ? document.activeElement
@@ -131,7 +141,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
 
   if ((event.key === 'a' || event.key === 'A') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = editingNode.value || editingRelation.value || rows.value.find((item) => canReviewCandidate(item))
+    const candidate = getShortcutCandidate()
     if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
       event.preventDefault()
       void decide(true, candidate)
@@ -139,7 +149,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   }
 
   if ((event.key === 'r' || event.key === 'R') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = editingNode.value || editingRelation.value || rows.value.find((item) => canReviewCandidate(item))
+    const candidate = getShortcutCandidate()
     if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
       event.preventDefault()
       void decide(false, candidate)
@@ -150,14 +160,14 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
 <template>
   <MotionPage>
-    <main class="workspace-page">
+    <main class="workspace-page review-decision-page">
       <PageHeader
         :eyebrow="`${course?.name || `课程 #${courseId}`} · ${taskId ? `任务 #${taskId}` : '全部审核任务'}`"
         title="审核候选知识"
         description="先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。"
       >
         <template #actions>
-          <div class="flex items-center gap-3">
+          <div class="review-page-actions">
             <span
               v-if="isAggregate"
               class="text-xs text-muted-foreground"
@@ -178,21 +188,12 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         </template>
       </PageHeader>
 
-      <ReviewProgressPanel
-        :pending="overallCounts.pending"
-        :reviewed="reviewedCount"
-        :total="reviewTotal"
-        :progress="reviewProgress"
-        :accepted="overallCounts.accepted"
-        :rejected="overallCounts.rejected"
-      />
-
       <div
         v-if="bulkResult"
-        class="flex items-center gap-2 p-3.5 rounded-(--kg-apple-radius-control) border border-emerald-500/20 bg-emerald-500/10 text-xs text-foreground"
+        class="review-bulk-result"
         role="status"
       >
-        <IconCheck class="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <IconCheck class="size-4 shrink-0" />
         <span>批量通过 {{ bulkResult.accepted_nodes }} 个知识点、{{ bulkResult.accepted_relations }} 个关系。</span>
         <span
           v-if="bulkResult.failed_nodes.length || bulkResult.failed_relations.length"
@@ -208,46 +209,61 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         :message="error"
       />
 
-      <section
-        v-smooth-corner
-        class="w-full flex flex-col rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
-      >
-        <ReviewCommandBar
-          :kind="kind"
-          :status="status"
-          :counts="counts"
-          :task-id="taskId"
-          :tasks="tasks"
-          :resource-map="resourceMap"
-          :pending-count="overallCounts.pending"
-          @kind-change="handleKindChange"
-          @status-change="handleStatusChange"
-          @task-change="handleTaskSelect"
-        />
+      <div class="review-decision-workspace">
+        <aside
+          class="review-decision-summary"
+          aria-label="审核队列概况"
+        >
+          <ReviewProgressPanel
+            :pending="overallCounts.pending"
+            :reviewed="reviewedCount"
+            :total="reviewTotal"
+            :progress="reviewProgress"
+            :accepted="overallCounts.accepted"
+            :rejected="overallCounts.rejected"
+          />
+        </aside>
+        <section
+          v-smooth-corner
+          class="workspace-section review-decision-queue"
+        >
+          <ReviewCommandBar
+            :kind="kind"
+            :status="status"
+            :counts="counts"
+            :task-id="taskId"
+            :tasks="tasks"
+            :resource-map="resourceMap"
+            :pending-count="overallCounts.pending"
+            @kind-change="handleKindChange"
+            @status-change="handleStatusChange"
+            @task-change="handleTaskSelect"
+          />
 
-        <ReviewTableSkeleton v-if="loading" />
+          <ReviewQueueSkeleton v-if="loading" />
 
-        <EmptyState
-          v-else-if="!rows.length"
-          :title="`当前状态下暂无${kindLabel}`"
-          description="从课程资源抽取或切换审核范围/状态后即可查看。"
-        />
+          <EmptyState
+            v-else-if="!rows.length"
+            :title="`当前状态下暂无${kindLabel}`"
+            description="从课程资源抽取或切换审核范围/状态后即可查看。"
+          />
 
-        <ReviewCandidateTable
-          v-else
-          :rows="rows"
-          :status="status"
-          :busy="busy"
-          :resource-map="resourceMap"
-          :selected-index="selectedIndex"
-          :page="page"
-          :page-count="pageCount"
-          :total="total"
-          @decide="decide"
-          @detail="handleDetail"
-          @page-change="setPage"
-        />
-      </section>
+          <ReviewCandidateQueue
+            v-else
+            :rows="rows"
+            :status="status"
+            :busy="busy"
+            :resource-map="resourceMap"
+            :selected-index="selectedIndex"
+            :page="page"
+            :page-count="pageCount"
+            :total="total"
+            @decide="decide"
+            @detail="handleDetail"
+            @page-change="setPage"
+          />
+        </section>
+      </div>
 
       <ReviewDetailDialog
         :open="detailOpen"
