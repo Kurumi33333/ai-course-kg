@@ -112,79 +112,6 @@
   box-shadow: none !important;
 }
 
-/* Review controls stay in their own columns; tabs do not become nested pills. */
-.review-command-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: end;
-}
-
-.review-command-bar > :first-child {
-  min-width: 0;
-}
-
-.review-task-filter {
-  width: max-content;
-  max-width: 100%;
-  display: flex;
-  align-items: center;
-}
-
-.review-task-select {
-  width: var(--kg-review-task-filter-width);
-  max-width: 100%;
-}
-
-.review-kind-tabs {
-  min-width: max-content;
-  align-self: end;
-}
-
-.review-kind-tabs .review-tabs-list {
-  width: auto;
-}
-
-.review-workspace .review-tabs-list {
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.review-workspace .review-tab {
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-.review-workspace .review-tab[data-state="active"] {
-  background: transparent !important;
-  color: var(--swiss-blue) !important;
-  box-shadow: inset 0 -2px 0 var(--swiss-blue) !important;
-}
-
-@media (max-width: 960px) {
-  .review-command-bar {
-    display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .review-task-filter {
-    width: 100%;
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .review-task-select {
-    width: 100%;
-  }
-
-  .review-kind-tabs {
-    width: 100%;
-  }
-}
-
 /* Course management uses one page canvas; controls must not recreate a
    second surface inside it. */
 .app-shell[data-dashboard-01-business] .course-management-content,
@@ -200,9 +127,6 @@
   .app-shell[data-dashboard-01-business] .course-library-card,
   .app-shell[data-dashboard-01-business] .resource-row,
   .app-shell[data-dashboard-01-business] .extraction-task-row,
-  .app-shell[data-dashboard-01-business] .review-row,
-  .app-shell[data-dashboard-01-business] .search-result-row,
-  .app-shell[data-dashboard-01-business] .node-resource-row,
   .app-shell[data-dashboard-01-business] .users-row,
   .app-shell[data-dashboard-01-business] .graph-node-detail-panel,
   .app-shell[data-dashboard-01-business] .path-step-list::before {
@@ -213,9 +137,6 @@
   .app-shell[data-dashboard-01-business] .course-library-link:hover .course-library-card,
   .app-shell[data-dashboard-01-business] .resource-row:hover,
   .app-shell[data-dashboard-01-business] .extraction-task-row:hover,
-  .app-shell[data-dashboard-01-business] .review-row:hover,
-  .app-shell[data-dashboard-01-business] .search-result-row:hover,
-  .app-shell[data-dashboard-01-business] .node-resource-row:hover,
   .app-shell[data-dashboard-01-business] .users-row:hover {
     transform: none !important;
   }
@@ -227,11 +148,6 @@
 .error-state-description { min-width: 0; }
 .error-state-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--kg-acceptance-action-gap); }
 .review-bulk-hint { color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-meta-size); }
-.review-task-filter { min-width: 0; display: flex; align-items: center; gap: var(--kg-acceptance-action-gap); }
-.review-task-filter > span { color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-meta-size); white-space: nowrap; }
-.review-task-select { width: var(--kg-review-task-filter-width); max-width: 100%; }
-.review-mobile-list,
-.users-mobile-list { display: none; }
 .review-detail-panel[data-empty='true'] { min-height: var(--kg-review-detail-empty-min-height); }
 .review-detail-panel[data-empty='true'] .review-detail-content { display: grid; place-items: center; }
 .review-detail-panel[data-empty='true'] .empty-state { min-height: 0; }
@@ -249,18 +165,12 @@
 .graph-page-container .knowledge-graph-accessible-node {
   scroll-margin-top: var(--kg-graph-scroll-margin-top);
 }
-.review-table-scroll,
-.users-table-scroll { scrollbar-gutter: auto; }
 .resource-row-copy,
 .extraction-task-copy { min-width: 0; }
 .resource-row-copy > strong { overflow-wrap: anywhere; }
 .extraction-task-copy > small { overflow-wrap: anywhere; }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .review-table-scroll,
-  .users-table-scroll { position: relative; }
-  .review-table th:first-child,
-  .review-table td:first-child,
   .users-table th:first-child,
   .users-table td:first-child {
     position: sticky;
@@ -268,8 +178,6 @@
     z-index: 2;
     background: var(--card);
   }
-  .review-table th:last-child,
-  .review-table td:last-child,
   .users-table th:last-child,
   .users-table td:last-child {
     position: sticky;
@@ -283,44 +191,6 @@
 
 @media (max-width: 767px) {
   .review-bulk-hint { width: 100%; }
-  .review-task-filter { width: 100%; align-items: stretch; flex-direction: column; }
-  .review-task-select { width: 100%; }
-  .review-table-scroll,
-  .users-table-scroll > [data-slot='table-container'] { display: none; }
-  .users-table-scroll { overflow: visible; }
-  .review-mobile-list,
-  .users-mobile-list { display: grid; gap: var(--kg-review-mobile-list-gap); margin: 0; padding: var(--kg-mobile-content-padding); list-style: none; }
-  .review-mobile-item,
-  .users-mobile-item { min-width: 0; display: grid; gap: var(--kg-review-mobile-list-gap); border-bottom: 1px solid var(--border); padding: var(--kg-review-mobile-item-padding) 0; }
-  .review-mobile-item:first-child,
-  .users-mobile-item:first-child { padding-top: 0; }
-  .review-mobile-item:last-child,
-  .users-mobile-item:last-child { border-bottom: 0; padding-bottom: 0; }
-  .review-mobile-item-heading,
-  .users-mobile-identity { min-width: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--kg-acceptance-mobile-heading-gap); }
-  .review-mobile-item-copy,
-  .users-mobile-identity > div { min-width: 0; display: grid; gap: var(--kg-acceptance-copy-gap); }
-  .review-mobile-item-copy strong,
-  .users-mobile-identity strong { overflow-wrap: anywhere; font-size: var(--kg-acceptance-mobile-title-size); }
-  .review-mobile-item-copy small,
-  .users-mobile-identity small { overflow-wrap: anywhere; color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-meta-size); }
-  .review-mobile-confidence { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--kg-acceptance-action-gap); color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-meta-size); }
-  .review-mobile-confidence > div { height: var(--kg-acceptance-mobile-confidence-height); overflow: hidden; border-radius: var(--kg-radius-pill); background: var(--muted); }
-  .review-mobile-confidence i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
-  .review-mobile-confidence strong { color: var(--foreground); font-size: var(--kg-acceptance-mobile-meta-size); }
-  .review-mobile-evidence { color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-meta-size); line-height: var(--kg-acceptance-mobile-leading); }
-  .review-mobile-evidence summary { color: var(--primary); cursor: pointer; font-weight: var(--swiss-weight-medium); }
-  .review-mobile-evidence p { margin: var(--kg-acceptance-mobile-evidence-margin) 0 0; overflow-wrap: anywhere; }
-  .review-mobile-actions,
-  .users-mobile-actions { display: flex; flex-wrap: wrap; gap: var(--kg-acceptance-action-gap); }
-  .review-mobile-actions .app-button,
-  .users-mobile-actions .app-button { min-height: var(--kg-review-mobile-touch-height); }
-  .users-mobile-identity { justify-content: flex-start; }
-  .users-mobile-identity .users-avatar { flex: 0 0 var(--users-table-avatar-size); }
-  .users-mobile-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kg-acceptance-action-gap); margin: 0; }
-  .users-mobile-facts > div { min-width: 0; display: grid; gap: var(--kg-acceptance-copy-gap); }
-  .users-mobile-facts dt { color: var(--muted-foreground); font-size: var(--kg-acceptance-mobile-label-size); }
-  .users-mobile-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: var(--kg-acceptance-mobile-meta-size); }
   .review-detail-panel[data-empty='true'],
   .graph-node-detail-panel[data-empty='true'] { min-height: 0; }
   .review-detail-panel[data-empty='true'] .empty-state,
@@ -329,7 +199,7 @@
   .review-form .span-2 { grid-column: auto; }
   .knowledge-graph-accessible-list { max-height: var(--kg-graph-accessible-list-max-height-mobile); }
   .graph-mobile-pan-hint { display: none; }
-  .course-detail-workspace-grid { gap: var(--kg-review-mobile-list-gap); }
+  .course-detail-workspace-grid { gap: var(--workspace-control-gap); }
   .resource-workspace,
   .extraction-workspace { min-width: 0; }
 }

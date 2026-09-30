@@ -112,7 +112,7 @@ async function submit() {
         />
         <Button
           type="submit"
-          class="w-full rounded-(--kg-apple-radius-control) gap-2 font-medium"
+          class="w-full"
           :disabled="loading"
         >
           <IconUserCheck

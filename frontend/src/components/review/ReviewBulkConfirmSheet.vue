@@ -57,7 +57,7 @@ const emit = defineEmits<{
             <dt class="text-muted-foreground">
               最低置信度
             </dt>
-            <dd class="font-mono font-bold text-foreground">
+            <dd class="font-serif font-bold text-foreground">
               {{ Math.round(minimumConfidence * 100) }}%
             </dd>
           </div>
@@ -65,7 +65,7 @@ const emit = defineEmits<{
             <dt class="text-muted-foreground">
               当前待审核
             </dt>
-            <dd class="font-mono font-bold text-foreground">
+            <dd class="font-serif font-bold text-foreground">
               {{ pendingCount }} 条候选
             </dd>
           </div>
@@ -74,15 +74,13 @@ const emit = defineEmits<{
         <div class="flex items-center justify-end gap-2 pt-2">
           <Button
             variant="secondary"
-            size="sm"
-            class="rounded-lg h-8 text-xs"
+            size="default"
             @click="emit('update:open', false)"
           >
             取消
           </Button>
           <Button
-            size="sm"
-            class="rounded-lg h-8 text-xs gap-1 shadow-2xs"
+            size="default"
             :disabled="bulkLoading"
             @click="emit('confirm')"
           >

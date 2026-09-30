@@ -3,6 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: var(--swiss-font-text);
+  --font-serif: var(--swiss-font-serif);
+  --font-mono: var(--swiss-font-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -88,7 +91,6 @@
     [class*="rounded-[var(--kg-apple-radius-pill)]"],
     .is-pill,
     [data-shape="pill"],
-    .course-management-tab-pill,
     .course-management-course-code,
     .course-management-course-status,
     .dashboard-header-search,

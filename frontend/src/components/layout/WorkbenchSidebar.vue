@@ -180,7 +180,7 @@ function selectCourse(courseId: number) {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover p-1 shadow-md"
+                class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56"
                 align="start"
                 :side="isMobile ? 'bottom' : 'right'"
                 :side-offset="4"
@@ -294,7 +294,7 @@ function selectCourse(courseId: number) {
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-(--kg-apple-radius-surface) border border-border bg-popover shadow-md"
+              class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56"
               :side="isMobile ? 'bottom' : 'right'"
               :side-offset="4"
               align="end"

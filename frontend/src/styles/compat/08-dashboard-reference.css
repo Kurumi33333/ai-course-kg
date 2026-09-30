@@ -26,7 +26,7 @@
 .dashboard-reference-page .page-header-eyebrow::before {
   width: 0.5rem;
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   background: var(--primary);
   content: "";
 }
@@ -136,11 +136,11 @@
   width: fit-content;
   margin-top: 1.5rem;
   border: 1px solid color-mix(in srgb, var(--swiss-white) 24%, transparent);
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   padding: 0.375rem 0.625rem;
   color: color-mix(in srgb, var(--swiss-white) 92%, transparent);
   background: color-mix(in srgb, var(--swiss-white) 12%, transparent);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--swiss-font-mono);
   font-size: 0.6875rem;
   font-weight: var(--swiss-weight-medium);
   letter-spacing: 0.08em;
@@ -315,7 +315,7 @@
   width: var(--dashboard-tile-icon-size);
   height: var(--dashboard-tile-icon-size);
   flex: 0 0 var(--dashboard-tile-icon-size);
-  border-radius: 0.75rem;
+  border-radius: var(--kg-apple-radius-control);
   background: var(--dashboard-surface-low);
   color: var(--dashboard-tone);
 }
@@ -352,7 +352,7 @@
 
 .dashboard-insight-bars span {
   width: 0.375rem;
-  border-radius: 999px 999px 0 0;
+  border-radius: var(--kg-apple-radius-pill) var(--kg-apple-radius-pill) 0 0;
   background: currentColor;
   opacity: 0.7;
 }
@@ -395,7 +395,7 @@
 .dashboard-insight-resource-bars span {
   display: block;
   height: 0.25rem;
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   background: currentColor;
   opacity: 0.42;
 }
@@ -608,7 +608,7 @@
 .dashboard-task-dialog-content {
   max-width: 34rem;
   border-color: var(--dashboard-outline-variant);
-  border-radius: 1.25rem;
+  border-radius: var(--kg-apple-radius-surface);
 }
 
 .dashboard-task-dialog-form {

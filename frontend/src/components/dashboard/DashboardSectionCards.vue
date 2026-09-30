@@ -36,7 +36,7 @@ const emit = defineEmits<{
 const router = useRouter()
 const { scope: paintStage, hoverCard } = useDashboardMotion()
 const paintFilterPrefix = useId()
-const paintDriftScale = 0.5
+const paintDriftScale = 0.38
 
 function paintFilterId(stepId: number, dropIndex: number) {
   return `${paintFilterPrefix}-paint-${stepId}-${dropIndex}`
@@ -93,7 +93,7 @@ onMounted(() => {
       drop,
       displacementOffset: displacementOffsets?.[index],
       phase: Math.random() * Math.PI * 2,
-      speed: 3.6 + Math.random() * 0.4,
+      speed: 0.85 + Math.random() * 0.18,
     }
   })
 
@@ -106,8 +106,8 @@ onMounted(() => {
       const x = (drop.base.x + wave(drop.px, t)) * paintDriftScale
       const y = (drop.base.y + wave(drop.py, t)) * paintDriftScale
       element.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`
-      displacementOffset?.setAttribute('dx', `${Math.sin(time * 0.1 * speed + phase) * 1.2}`)
-      displacementOffset?.setAttribute('dy', `${Math.cos(time * 0.085 * speed + phase) * 1.2}`)
+      displacementOffset?.setAttribute('dx', `${Math.sin(time * 0.1 * speed + phase) * 0.55}`)
+      displacementOffset?.setAttribute('dy', `${Math.cos(time * 0.085 * speed + phase) * 0.55}`)
     })
     if (!paintMotionQuery?.matches) paintFrameId = requestAnimationFrame(frame)
   }
@@ -144,7 +144,6 @@ const steps = computed(() => [
     line1: '支持 PDF / DOCX / TXT',
     line2: '自动识别内容',
     icon: IconFileText,
-    tone: 'blue',
     route: props.course ? `/courses/${props.course.id}/resources` : '/courses',
   },
   {
@@ -153,7 +152,6 @@ const steps = computed(() => [
     line1: '自动识别知识点、概念',
     line2: '及其关系',
     icon: IconShare,
-    tone: 'purple',
     route: props.course ? `/courses/${props.course.id}/extraction` : '/courses',
   },
   {
@@ -162,7 +160,6 @@ const steps = computed(() => [
     line1: '人工审核抽取结果',
     line2: '确保准确性',
     icon: IconSearch,
-    tone: 'orange',
     route: props.course ? `/courses/${props.course.id}/review` : '/courses',
   },
 ].map((step) => ({
@@ -209,7 +206,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           >
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.025 0.032"
+              baseFrequency="0.016 0.021"
               numOctaves="1"
               :seed="step.id * 3 + dropIndex"
               result="oilNoise"
@@ -224,7 +221,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
             <feDisplacementMap
               in="SourceGraphic"
               in2="movingOilNoise"
-              scale="3.2"
+              scale="1.8"
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -236,7 +233,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
     <!-- Section Title: 从课程资料开始，构建知识图谱 -->
     <h2
       id="dashboard-home-build-title"
-      class="text-base sm:text-lg font-bold text-slate-900 tracking-tight"
+      class="text-base sm:text-lg font-bold text-foreground tracking-tight"
     >
       从课程资料开始，构建知识图谱
     </h2>
@@ -262,10 +259,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           @keydown.space.prevent="handleStepClick(step)"
         >
           <!-- Icon -->
-          <div
-            class="stepper-step__icon rounded-full size-9 shrink-0 flex items-center justify-center relative"
-            :data-tone="step.tone"
-          >
+          <div class="stepper-step__icon rounded-full size-9 shrink-0 flex items-center justify-center relative">
             <span
               class="stepper-step__paint"
               aria-hidden="true"
@@ -291,10 +285,10 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 
           <!-- Text Content -->
           <div class="flex flex-col min-w-0 pr-2">
-            <span class="text-[13px] font-bold text-slate-800 dark:text-slate-100 tracking-tight truncate">
+            <span class="text-[13px] font-bold text-foreground tracking-tight truncate">
               {{ step.title }}
             </span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <span class="text-[11px] text-muted-foreground truncate mt-0.5">
               {{ step.line1 }} · {{ step.line2 }}
             </span>
           </div>
@@ -303,7 +297,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
         <!-- Flow Connector Arrow -->
         <div
           v-if="index < steps.length - 1"
-          class="connector-arrow hidden sm:flex items-center justify-center px-0.5 shrink-0 select-none text-slate-300 dark:text-slate-600"
+          class="connector-arrow hidden sm:flex items-center justify-center px-0.5 shrink-0 select-none text-muted-foreground/55"
           aria-hidden="true"
         >
           <IconChevronRight class="size-4 stroke-[2]" />
@@ -342,9 +336,9 @@ function handleStepClick(step: (typeof steps.value)[0]) {
   display: block;
   background: radial-gradient(
     circle at 50% 50%,
-    rgb(var(--stepper-paint-color) / 0.92) 0%,
-    rgb(var(--stepper-paint-color) / 0.72) 48%,
-    rgb(var(--stepper-paint-color) / 0.28) 80%,
+    color-mix(in srgb, var(--stepper-paint-color) 78%, transparent) 0%,
+    color-mix(in srgb, var(--stepper-paint-color) 52%, transparent) 48%,
+    color-mix(in srgb, var(--stepper-paint-color) 20%, transparent) 80%,
     rgb(var(--stepper-paint-color) / 0) 100%
   );
   border-radius: 50%;
@@ -367,30 +361,15 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 }
 .stepper-step__icon {
   --stepper-paint-ink: var(--dashboard-home-step-paint-ink);
-}
-.stepper-step__icon[data-tone='blue'] {
-  --stepper-paint-one: var(--dashboard-home-step-paint-blue-one);
-  --stepper-paint-two: var(--dashboard-home-step-paint-blue-two);
-  --stepper-paint-three: var(--dashboard-home-step-paint-blue-three);
-  --stepper-paint-ink: var(--dashboard-home-step-paint-ink);
-}
-.stepper-step__icon[data-tone='purple'] {
-  --stepper-paint-one: var(--dashboard-home-step-paint-purple-one);
-  --stepper-paint-two: var(--dashboard-home-step-paint-purple-two);
-  --stepper-paint-three: var(--dashboard-home-step-paint-purple-three);
-  --stepper-paint-ink: var(--dashboard-home-step-paint-ink);
-}
-.stepper-step__icon[data-tone='orange'] {
-  --stepper-paint-one: var(--dashboard-home-step-paint-orange-one);
-  --stepper-paint-two: var(--dashboard-home-step-paint-orange-two);
-  --stepper-paint-three: var(--dashboard-home-step-paint-orange-three);
-  --stepper-paint-ink: var(--dashboard-home-step-paint-ink);
+  --stepper-paint-one: var(--dashboard-home-step-paint-one);
+  --stepper-paint-two: var(--dashboard-home-step-paint-two);
+  --stepper-paint-three: var(--dashboard-home-step-paint-three);
 }
 .stepper-step--active .stepper-step__icon {
   box-shadow: none;
 }
 .stepper-step:focus-visible {
-  outline: 2px solid rgb(var(--dashboard-home-brand-purple-rgb) / 50%);
+  outline: 2px solid color-mix(in srgb, var(--dashboard-home-oil-accent) 50%, transparent);
   outline-offset: 3px;
   box-shadow: none;
 }

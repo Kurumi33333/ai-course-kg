@@ -103,7 +103,7 @@ export function createGraphNodeTheme(
     nodeFill: active ? nodeState.activeFill : nodeState.surfaceFill,
     nodeStroke: active
       ? category.accent
-      : (state.soft && !state.central ? graphPalette.softNodeStroke : category.stroke),
+      : (state.soft && !state.central ? nodeState.softNodeStroke : category.stroke),
     lineWidth: active ? 2.5 : 1.5,
     labelFill: active ? nodeState.activeLabelFill : nodeState.labelFill,
     shadowColor: active ? category.glow : nodeState.inactiveShadow,

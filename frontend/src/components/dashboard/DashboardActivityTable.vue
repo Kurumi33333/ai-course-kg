@@ -132,12 +132,12 @@ function taskAction(task: ExtractionTask) {
       content-class="flex flex-col min-h-0"
       paper-tone="task"
     >
-      <header class="flex items-center justify-between gap-2 px-3 pb-2 border-b border-black/[0.04] dark:border-white/[0.06]">
-        <h2 class="text-[14px] font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+      <header class="flex items-center justify-between gap-2 px-3 pb-2 border-b border-border">
+        <h2 class="text-[14px] font-bold text-foreground tracking-tight">
           待处理任务
         </h2>
         <RouterLink
-          class="dashboard-action-link inline-flex items-center gap-0.5 text-xs font-normal text-slate-400"
+          class="dashboard-action-link inline-flex items-center gap-0.5 text-xs font-normal text-muted-foreground"
           :to="`/courses/${props.courseId}/extraction`"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
@@ -163,19 +163,19 @@ function taskAction(task: ExtractionTask) {
           :to="taskAction(task)"
         >
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="size-7 rounded-lg bg-amber-500/10 dark:bg-amber-400/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div class="task-board-row-icon size-7 rounded-lg flex items-center justify-center shrink-0">
               <IconFileText class="size-3.5 stroke-[1.8]" />
             </div>
             <div class="min-w-0">
-              <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
+              <h3 class="text-xs font-bold text-foreground tracking-tight truncate">
                 抽取任务 #{{ task.id }}
               </h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p class="text-[11px] text-muted-foreground truncate">
                 {{ task.candidate_node_count }} 知识点 · {{ task.candidate_relation_count }} 关系
               </p>
             </div>
           </div>
-          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#FEF3C7] text-[#D97706] dark:bg-amber-950/60 dark:text-amber-300">
+          <span class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium">
             {{ taskStatus(task) }}
           </span>
         </RouterLink>
@@ -386,6 +386,16 @@ function taskAction(task: ExtractionTask) {
   align-items: flex-start;
   justify-content: center;
   padding: 10px 12px 4px;
+}
+
+.task-board-row-icon,
+.task-board-status {
+  color: var(--dashboard-home-warning);
+  background: color-mix(in srgb, var(--dashboard-home-warning) 10%, transparent);
+}
+
+.task-board-status {
+  background: color-mix(in srgb, var(--dashboard-home-warning) 14%, transparent);
 }
 
 .task-board-empty__icon {

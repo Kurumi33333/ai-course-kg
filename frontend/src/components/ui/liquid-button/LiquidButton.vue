@@ -145,12 +145,12 @@ function handleClick(event: MouseEvent) {
 <style scoped>
 .liquid-button-root {
   vertical-align: middle;
-  border-radius: 9999px;
+  border-radius: var(--kg-apple-radius-pill);
   corner-shape: round;
 }
 
 .liquid-button-root :deep(.glass) {
-  border-radius: 9999px;
+  border-radius: var(--kg-apple-radius-pill);
   corner-shape: round;
 }
 

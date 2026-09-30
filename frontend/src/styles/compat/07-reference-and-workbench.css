@@ -98,16 +98,11 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 .course-management-controls,
 .resource-workspace,
 .extraction-workspace,
-.graph-workspace,
-.review-workspace,
 .review-detail-panel,
 .path-workspace,
 .path-guide-panel,
-.search-results-panel,
-.search-graph-panel,
 .users-workspace,
-.profile-account-panel,
-.node-learning-section {
+.profile-account-panel {
   border-color: var(--border);
   border-radius: var(--radius-xl);
   background: var(--card);
@@ -115,7 +110,6 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 }
 
 .course-management-controls,
-.review-progress-panel,
 .path-progress-panel,
 .path-meta-strip {
   border-color: var(--border);
@@ -124,19 +118,14 @@ html:has([data-dashboard-01-business])::-webkit-scrollbar {
 }
 
 .resource-workspace-header,
-.review-command-bar,
-.review-status-tabs,
-.review-list-head,
 .path-workspace-header,
 .profile-session-panel,
 .profile-settings-section,
-.resource-summary > span,
-.review-progress-counts > div {
+.resource-summary > span {
   border-color: var(--border);
 }
 
 .resource-workspace-header p,
-.review-command-bar small,
 .path-workspace-header small,
 .profile-session-panel p {
   color: var(--muted-foreground);

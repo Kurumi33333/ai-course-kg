@@ -23,6 +23,7 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
 
 <template>
   <Primitive
+    v-smooth-corner
     data-slot="sidebar-menu-button"
     data-sidebar="menu-button"
     :data-size="size"
@@ -31,7 +32,6 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
     :as="as"
     :as-child="asChild"
     v-bind="$attrs"
-    v-smooth-corner
   >
     <slot />
   </Primitive>

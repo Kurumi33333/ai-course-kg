@@ -27,10 +27,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
 <template>
   <Toggle
     v-slot="slotProps"
+    v-smooth-corner
     data-slot="toggle"
     v-bind="forwarded"
     :class="cn(toggleVariants({ variant, size }), props.class)"
-    v-smooth-corner
   >
     <slot v-bind="slotProps" />
   </Toggle>

@@ -104,7 +104,7 @@
 .app-shell[data-dashboard-01-business] .page-chrome-action [data-slot="avatar"] {
   width: 2.875rem;
   height: 2.875rem;
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page {
@@ -445,7 +445,7 @@
   flex: 0 0 var(--dashboard-reference-step-size);
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   color: var(--muted-foreground);
   background: var(--muted);
   font-size: 0.875rem;

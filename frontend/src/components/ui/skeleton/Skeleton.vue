@@ -21,7 +21,7 @@ const props = defineProps<SkeletonProps>()
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background-color: var(--muted);
+  background-color: var(--kg-skeleton-surface);
   transform: translateZ(0);
 }
 
@@ -32,38 +32,12 @@ const props = defineProps<SkeletonProps>()
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
+    var(--kg-skeleton-highlight) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: skeleton-shimmer-wave 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   content: '';
   will-change: transform;
-}
-
-:root:not(.dark) .skeleton-shimmer {
-  background-color: #f1f5f9;
-}
-
-:root:not(.dark) .skeleton-shimmer::after {
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.75) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
-.dark .skeleton-shimmer {
-  background-color: #27272a;
-}
-
-.dark .skeleton-shimmer::after {
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
 }
 
 @keyframes skeleton-shimmer-wave {

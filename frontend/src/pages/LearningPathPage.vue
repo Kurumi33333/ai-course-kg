@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IconBookmark } from '@tabler/icons-vue'
+import { IconBookmark, IconDownload } from '@tabler/icons-vue'
 import { graphApi } from '../api'
 import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
@@ -164,39 +164,35 @@ onBeforeUnmount(() => {
 
 <template>
   <MotionPage>
-    <main class="workspace-page">
+    <main class="workspace-page learning-path-page">
       <PageHeader
-        eyebrow="学习规划"
-        :title="`掌握${targetNode?.label || '课程知识'}`"
-        :description="pathSummary"
+        class="learning-path-page-header"
+        title="学习路径"
       >
         <template #actions>
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-              系统推荐
-            </span>
-            <template v-if="pathNodes.length">
-              <AppActionLink
-                :to="`/nodes/${pathNodes[0].node_id}`"
-                label="开始学习路径"
-                icon="play"
-                size="default"
-              >
-                开始第一步
-              </AppActionLink>
-              <Button
-                variant="outline"
-                size="default"
-                :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
-                @click="toggleSavedState"
-              >
-                <IconBookmark
-                  class="size-4"
-                  :class="{ 'fill-current text-foreground': saved }"
-                />
-                <span>{{ saved ? '已标记' : '标记路径' }}</span>
-              </Button>
-            </template>
+          <div
+            v-if="pathNodes.length"
+            class="learning-path-actions"
+          >
+            <Button
+              variant="ghost"
+              :aria-label="saved ? '已标记本次学习路径' : '标记本次学习路径'"
+              :aria-pressed="saved"
+              @click="toggleSavedState"
+            >
+              <IconBookmark
+                class="size-4"
+                :class="{ 'fill-current': saved }"
+              />
+              <span>{{ saved ? '已标记' : '标记路径' }}</span>
+            </Button>
+            <Button
+              variant="ghost"
+              @click="exportPath"
+            >
+              <IconDownload class="size-4" />
+              <span>导出路径</span>
+            </Button>
           </div>
         </template>
       </PageHeader>
@@ -231,18 +227,28 @@ onBeforeUnmount(() => {
           :path-length="pathNodes.length"
           :prerequisite-count="prerequisiteCount"
           :chapter-count="chapterCount"
-          :target-type="targetNode?.type"
-        />
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <LearningPathTimeline
-            :path-nodes="pathNodes"
-            :target-node-id="targetNode?.node_id"
-          />
+          :target-node="targetNode"
+          :summary="pathSummary"
+        >
+          <template #actions>
+            <AppActionLink
+              :to="`/nodes/${pathNodes[0].node_id}`"
+              label="开始学习路径"
+              icon="play"
+              size="lg"
+            >
+              开始第一步
+            </AppActionLink>
+          </template>
+        </LearningPathOverview>
+        <div class="learning-path-workspace-grid">
           <LearningPathGuide
             :prerequisite-nodes="prerequisiteNodes"
             :target-node="targetNode"
-            :course-id="courseId"
-            @export="exportPath"
+          />
+          <LearningPathTimeline
+            :path-nodes="pathNodes"
+            :target-node-id="targetNode?.node_id"
           />
         </div>
       </template>

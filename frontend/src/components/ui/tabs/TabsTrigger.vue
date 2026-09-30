@@ -15,13 +15,13 @@ const forwardedProps = useForwardProps(delegatedProps)
 
 <template>
   <TabsTrigger
+    v-smooth-corner
     data-slot="tabs-trigger"
     :class="cn(
       `workspace-tabs-trigger`,
       props.class,
     )"
     v-bind="forwardedProps"
-    v-smooth-corner
   >
     <slot />
   </TabsTrigger>

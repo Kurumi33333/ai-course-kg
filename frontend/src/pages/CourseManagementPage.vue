@@ -88,17 +88,6 @@ const {
         v-else
         class="course-management-content w-full"
       >
-        <CourseManagementFeatured
-          v-if="featuredCourse"
-          :course="featuredCourse"
-          :art-src="featuredArtSrc"
-          :is-empty="featuredCourseIsEmpty"
-          :metrics="featuredMetrics"
-          :actions="quickActions"
-          :exporting="exporting"
-          @export="exportReport"
-        />
-
         <CourseManagementLibrary
           :courses="displayCourses"
           :visible-courses="visibleCourses"
@@ -117,6 +106,21 @@ const {
           @change-page="changePage"
           @open-create="openCreateSheet"
         />
+        <aside
+          v-if="featuredCourse"
+          class="course-management-context"
+          aria-label="当前课程档案"
+        >
+          <CourseManagementFeatured
+            :course="featuredCourse"
+            :art-src="featuredArtSrc"
+            :is-empty="featuredCourseIsEmpty"
+            :metrics="featuredMetrics"
+            :actions="quickActions"
+            :exporting="exporting"
+            @export="exportReport"
+          />
+        </aside>
       </div>
     </main>
 

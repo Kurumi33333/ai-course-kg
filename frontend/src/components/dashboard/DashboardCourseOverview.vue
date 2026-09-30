@@ -76,12 +76,12 @@ const lastUpdatedLabel = computed(() => {
 
       <!-- Header Row -->
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-[14px] font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+        <h2 class="text-[14px] font-bold text-foreground tracking-tight">
           数据概览
         </h2>
         <RouterLink
           :to="`/courses/${props.course.id}`"
-          class="dashboard-action-link inline-flex items-center gap-1 text-xs font-normal text-slate-500 dark:text-slate-400"
+          class="dashboard-action-link inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
         >
@@ -95,62 +95,62 @@ const lastUpdatedLabel = computed(() => {
 
       <!-- Four metrics keep the overview aligned with the workflow and pending work. -->
       <dl class="mt-2.5 grid grid-cols-4 gap-1 items-center text-center">
-        <!-- Metric 1: Course Resources (Blue) -->
-        <div class="metric-item flex flex-col items-center border-l border-slate-100/80 dark:border-slate-800/80 first:border-l-0">
-          <div class="size-6 rounded-lg text-blue-500 dark:text-blue-400 flex items-center justify-center">
+        <!-- Metric 1: Course Resources -->
+        <div class="metric-item flex flex-col items-center border-l border-border first:border-l-0">
+          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
             <IconFolder class="size-5 stroke-[1.8]" />
           </div>
-          <dd class="mt-1 text-[22px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
+          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
             {{ props.course.resource_count }}
           </dd>
-          <dt class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-300 font-normal">
+          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
             课程资源
           </dt>
         </div>
 
-        <!-- Metric 2: Knowledge Points (Green) -->
-        <div class="metric-item flex flex-col items-center border-l border-slate-100/80 dark:border-slate-800/80">
-          <div class="size-6 rounded-lg text-emerald-500 dark:text-emerald-400 flex items-center justify-center">
+        <!-- Metric 2: Knowledge Points -->
+        <div class="metric-item flex flex-col items-center border-l border-border">
+          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
             <IconShare class="size-5 stroke-[1.8]" />
           </div>
-          <dd class="mt-1 text-[22px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
+          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
             {{ props.course.node_count }}
           </dd>
-          <dt class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-300 font-normal">
+          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
             知识点
           </dt>
         </div>
 
-        <!-- Metric 3: Relations (Purple) -->
-        <div class="metric-item flex flex-col items-center border-l border-slate-100/80 dark:border-slate-800/80">
-          <div class="size-6 rounded-lg text-purple-500 dark:text-purple-400 flex items-center justify-center">
+        <!-- Metric 3: Relations -->
+        <div class="metric-item flex flex-col items-center border-l border-border">
+          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
             <IconGitBranch class="size-5 stroke-[1.8]" />
           </div>
-          <dd class="mt-1 text-[22px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
+          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
             {{ props.course.relation_count }}
           </dd>
-          <dt class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-300 font-normal">
+          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
             知识关系
           </dt>
         </div>
 
         <!-- Metric 4: Pending Review (Amber) -->
-        <div class="metric-item flex flex-col items-center border-l border-slate-100/80 dark:border-slate-800/80">
-          <div class="size-6 rounded-lg text-amber-500 dark:text-amber-400 flex items-center justify-center">
+        <div class="metric-item flex flex-col items-center border-l border-border">
+          <div class="dashboard-metric-icon dashboard-metric-icon--warning size-6 rounded-lg flex items-center justify-center">
             <IconUserCheck class="size-5 stroke-[1.8]" />
           </div>
-          <dd class="mt-1 text-[22px] font-black text-slate-950 dark:text-slate-50 tracking-tight leading-none">
+          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
             {{ props.pendingCandidateCount }}
           </dd>
-          <dt class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-300 font-normal">
+          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
             待审核
           </dt>
         </div>
       </dl>
 
       <!-- Footer: Last updated time -->
-      <div class="mt-2 pt-2 border-t border-slate-100/80 dark:border-slate-800/80 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-        <IconClock class="size-3 text-slate-500 dark:text-slate-400 stroke-[1.8]" />
+      <div class="mt-2 pt-2 border-t border-border flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <IconClock class="size-3 text-muted-foreground stroke-[1.8]" />
         <span>最近更新</span>
         <time
           v-if="lastUpdatedLabel"
@@ -162,3 +162,13 @@ const lastUpdatedLabel = computed(() => {
     </aside>
   </AppMaterialCard>
 </template>
+
+<style scoped>
+.dashboard-metric-icon {
+  color: var(--dashboard-home-accent);
+}
+
+.dashboard-metric-icon--warning {
+  color: var(--dashboard-home-warning);
+}
+</style>

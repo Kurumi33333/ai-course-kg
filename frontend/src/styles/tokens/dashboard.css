@@ -4,13 +4,13 @@
   --kg-dashboard-illustration-width: 38%;
   --kg-dashboard-hero-height: 127px;
   --kg-dashboard-illustration-scale: 1.18;
-  --kg-dashboard-panel-radius: 12px;
-  --kg-dashboard-tile-radius: 8px;
+  --kg-dashboard-panel-radius: var(--kg-apple-radius-surface);
+  --kg-dashboard-tile-radius: var(--kg-apple-radius-compact);
   --kg-dashboard-content-inset-start: 24px;
   --kg-dashboard-content-inset-end: 16px;
   --kg-dashboard-artwork-fade-width: 58%;
-  --kg-dashboard-option2-radius: 16px;
-  --kg-dashboard-option2-control-radius: 8px;
+  --kg-dashboard-option2-radius: var(--kg-apple-radius-surface);
+  --kg-dashboard-option2-control-radius: var(--kg-apple-radius-control);
   /* Keep the overview rail and the lower utility rail on one shared column. */
   --kg-dashboard-option2-side-width: clamp(310px, 26%, 380px);
   --kg-dashboard-option2-rail-width: var(--kg-dashboard-option2-side-width);
@@ -27,22 +27,23 @@
 
   /* Dashboard homepage reference geometry and semantic palette. */
   --dashboard-home-background: var(--kg-workbench-background);
-  --dashboard-home-ambient-lavender: rgb(161 123 255 / 15%);
-  --dashboard-home-ambient-blue: rgb(93 173 255 / 11%);
-  --dashboard-home-ambient-cyan: rgb(77 218 218 / 10%);
-  --dashboard-home-ambient-peach: rgb(255 184 128 / 12%);
+  --dashboard-home-oil-wash: rgb(86 119 158 / 16%);
+  --dashboard-home-oil-gold: #b59769;
+  --dashboard-home-oil-highlight: color-mix(in srgb, var(--dashboard-home-oil-gold) 12%, transparent);
+  --dashboard-home-oil-reflection: #d8e5f2;
+  --dashboard-home-oil-drop-saturation: 0.86;
   --dashboard-home-light-canvas:
-    radial-gradient(circle, rgb(105 87 64 / 3%) 0 0.5px, transparent 0.9px) 0 0 / 11px 11px,
-    radial-gradient(circle, rgb(255 255 255 / 38%) 0 0.5px, transparent 0.9px) 6px 5px / 13px 13px,
-    radial-gradient(ellipse 42rem 34rem at 18% 10%, rgb(224 177 100 / 17%), transparent 76%),
-    radial-gradient(ellipse 38rem 32rem at 86% 46%, rgb(149 131 190 / 11%), transparent 78%),
-    radial-gradient(ellipse 40rem 28rem at 65% 100%, rgb(230 183 143 / 8%), transparent 78%),
-    linear-gradient(158deg, #faf8f4 0%, #f7f3ed 52%, #f3f0ec 100%);
+    radial-gradient(circle, rgb(91 99 109 / 4%) 0 0.5px, transparent 0.9px) 0 0 / 11px 11px,
+    radial-gradient(circle, rgb(255 255 255 / 34%) 0 0.5px, transparent 0.9px) 6px 5px / 13px 13px,
+    radial-gradient(ellipse 38rem 27rem at 81% 14%, var(--dashboard-home-oil-wash), transparent 76%),
+    radial-gradient(ellipse 24rem 20rem at 48% 68%, color-mix(in srgb, var(--dashboard-home-oil-reflection) 18%, transparent), transparent 80%),
+    radial-gradient(ellipse 25rem 18rem at 8% 88%, var(--dashboard-home-oil-highlight), transparent 78%),
+    linear-gradient(152deg, #faf8f4 0%, #f6f3ee 48%, #eef2f5 100%);
   --dashboard-home-sidebar: var(--kg-workbench-sidebar);
   --dashboard-home-header: var(--kg-workbench-header);
   --dashboard-home-foreground: var(--kg-workbench-foreground);
   --dashboard-home-muted: var(--kg-workbench-muted);
-  --dashboard-home-faint: #8a8b91;
+  --dashboard-home-faint: var(--swiss-ink-faint);
   --dashboard-home-accent: var(--kg-workbench-accent);
   --dashboard-home-primary: var(--kg-workbench-primary);
   --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
@@ -53,17 +54,15 @@
   --dashboard-paper-drop-shadow: drop-shadow(0 8px 16px rgb(78 65 46 / 11%)) drop-shadow(0 1px 3px rgb(78 65 46 / 7%));
   --dashboard-paper-drop-shadow-hover: drop-shadow(0 10px 18px rgb(78 65 46 / 13%)) drop-shadow(0 2px 4px rgb(78 65 46 / 8%));
   --dashboard-paper-tape-background: repeating-linear-gradient(135deg, rgb(255 255 255 / 36%) 0 0.7px, rgb(148 132 105 / 13%) 0.7px 1.35px, rgb(255 255 255 / 20%) 1.35px 1.9px, transparent 1.9px 2.8px), linear-gradient(108deg, rgb(255 255 255 / 48%) 0%, rgb(248 243 231 / 26%) 24%, rgb(255 255 255 / 38%) 53%, rgb(225 218 203 / 20%) 78%, rgb(255 255 255 / 42%) 100%);
+  --dashboard-paper-tape-radius: 3px 5px 2px 4px;
   --dashboard-paper-tape-border: rgb(255 255 255 / 72%);
-  --dashboard-home-brand-purple: #6540cf;
-  --dashboard-home-brand-purple-hover: #5531b9;
-  --dashboard-home-brand-purple-rgb: 101 64 207;
-  --dashboard-home-brand-purple-soft: rgb(var(--dashboard-home-brand-purple-rgb) / 13%);
-  --dashboard-home-display-font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  --dashboard-home-oil-accent: var(--kg-workbench-accent);
+  --dashboard-home-oil-accent-soft: color-mix(in srgb, var(--kg-workbench-accent) 13%, transparent);
   --dashboard-home-surface: rgb(255 255 255 / 72%);
-  --dashboard-home-surface-soft: rgb(21 61 106 / 7%);
-  --dashboard-home-border-soft: rgb(21 61 106 / 16%);
-  --dashboard-glass-focus-ring: 0 0 0 2px rgb(59 130 246 / 40%);
-  --dashboard-home-warning: #b87b16;
+  --dashboard-home-surface-soft: var(--kg-workbench-surface-soft);
+  --dashboard-home-border-soft: var(--kg-workbench-border-soft);
+  --dashboard-glass-focus-ring: 0 0 0 2px color-mix(in srgb, var(--kg-workbench-accent) 40%, transparent);
+  --dashboard-home-warning: var(--warning);
   --dashboard-home-header-height: var(--page-chrome-height);
   --dashboard-home-content-max: var(--workspace-content-max);
   --dashboard-home-page-gap: var(--workspace-section-gap);
@@ -139,45 +138,38 @@
   --dashboard-home-header-edge-height: 72px;
   --dashboard-home-step-track-size: 56px;
   --dashboard-home-side-row-height: 56px;
-  --dashboard-home-step-active-surface: rgb(37 99 235 / 8%);
-  --dashboard-home-step-active-border: rgb(37 99 235 / 24%);
-  --dashboard-home-step-active-shadow: rgb(37 99 235 / 10%);
-  --dashboard-home-step-active-text: #14243a;
-  --dashboard-home-step-complete-surface: rgb(37 99 235 / 5%);
-  --dashboard-home-step-complete-border: rgb(37 99 235 / 18%);
-  --dashboard-home-step-complete-icon: #2563eb;
-  --dashboard-home-step-complete-text: #294867;
-  --dashboard-home-step-upcoming-border: rgb(82 101 124 / 24%);
-  --dashboard-home-step-upcoming-icon: #8a9bb0;
-  --dashboard-home-step-upcoming-text: #71839a;
+  --dashboard-home-step-active-surface: color-mix(in srgb, var(--kg-workbench-accent) 8%, transparent);
+  --dashboard-home-step-active-border: color-mix(in srgb, var(--kg-workbench-accent) 24%, transparent);
+  --dashboard-home-step-active-shadow: color-mix(in srgb, var(--kg-workbench-accent) 10%, transparent);
+  --dashboard-home-step-active-text: var(--dashboard-home-foreground);
+  --dashboard-home-step-complete-surface: color-mix(in srgb, var(--kg-workbench-accent) 5%, transparent);
+  --dashboard-home-step-complete-border: color-mix(in srgb, var(--kg-workbench-accent) 18%, transparent);
+  --dashboard-home-step-complete-icon: var(--kg-workbench-accent);
+  --dashboard-home-step-complete-text: var(--dashboard-home-foreground);
+  --dashboard-home-step-upcoming-border: var(--kg-workbench-border);
+  --dashboard-home-step-upcoming-icon: var(--kg-workbench-muted);
+  --dashboard-home-step-upcoming-text: var(--kg-workbench-muted);
   --dashboard-home-step-icon-radius: var(--kg-apple-radius-control);
   --dashboard-home-step-icon-border: rgb(82 101 124 / 14%);
-  --dashboard-home-step-paint-blue-one: 70 154 240;
-  --dashboard-home-step-paint-blue-two: 66 198 207;
-  --dashboard-home-step-paint-blue-three: 150 119 232;
-  --dashboard-home-step-paint-purple-one: 145 87 221;
-  --dashboard-home-step-paint-purple-two: 221 96 177;
-  --dashboard-home-step-paint-purple-three: 91 132 229;
-  --dashboard-home-step-paint-orange-one: 245 149 58;
-  --dashboard-home-step-paint-orange-two: 237 85 89;
-  --dashboard-home-step-paint-orange-three: 247 196 61;
+  --dashboard-home-step-paint-one: var(--dashboard-home-oil-accent);
+  --dashboard-home-step-paint-two: var(--dashboard-home-oil-gold);
+  --dashboard-home-step-paint-three: var(--dashboard-home-oil-reflection);
   --dashboard-home-step-paint-blend-mode: multiply;
   --dashboard-home-step-paint-ink: #ffffff;
-  --dashboard-home-step-hover-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 18%);
-  --dashboard-home-step-press-surface: rgb(var(--dashboard-home-brand-purple-rgb) / 26%);
+  --dashboard-home-step-hover-surface: color-mix(in srgb, var(--kg-workbench-accent) 18%, transparent);
+  --dashboard-home-step-press-surface: color-mix(in srgb, var(--kg-workbench-accent) 26%, transparent);
   --dashboard-home-step-motion-duration: 220ms;
   --dashboard-home-step-motion-ease: cubic-bezier(.22, 1, .36, 1);
   --dashboard-home-task-card-max-height: clamp(220px, 34vh, 320px);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
-  --dashboard-home-quote-min-height: 220px;
-  --dashboard-home-quote-padding-block: 24px;
-  --dashboard-home-quote-padding-inline: 24px;
-  --dashboard-home-quote-copy-size: 23px;
-  --dashboard-home-quote-copy-leading: 1.45;
-  --dashboard-home-quote-meta-size: 12px;
-  --dashboard-home-quote-font-family: "Tiempos Text", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
-  --dashboard-home-quote-rule-gap: 20px;
-  --dashboard-home-quote-divider: rgb(82 101 124 / 18%);
+  --dashboard-home-quote-min-height: 112px;
+  --dashboard-home-quote-padding-block: 12px;
+  --dashboard-home-quote-padding-inline: 16px;
+  --dashboard-home-quote-copy-size: 16px;
+  --dashboard-home-quote-copy-leading: 1.5;
+  --dashboard-home-quote-meta-size: 10px;
+  --dashboard-home-quote-rule-gap: 8px;
+  --dashboard-home-quote-divider: color-mix(in srgb, var(--border) 70%, transparent);
 
   /* Shared shell vocabulary: the sidebar stays quiet, but speaks the same
      surface, color, and state language as the dashboard home. */
@@ -214,7 +206,92 @@
   --dashboard-shell-cream-active-foreground: var(--kg-workbench-primary);
   --dashboard-shell-cream-active-icon-foreground: var(--kg-workbench-accent);
   --dashboard-shell-cream-nav-icon: #91877a;
-  --dashboard-shell-cream-brand-wash: linear-gradient(135deg, rgb(141 108 225 / 10%), rgb(255 205 148 / 9%) 70%, transparent);
-  --dashboard-shell-cream-avatar-ring: linear-gradient(135deg, #7a55d0 0%, #e7b96d 100%);
-  --dashboard-shell-cream-course-wash: linear-gradient(135deg, rgb(141 108 225 / 9%), rgb(255 205 148 / 8%) 72%, transparent);
+  --dashboard-shell-cream-brand-wash: linear-gradient(135deg, color-mix(in srgb, var(--dashboard-home-oil-accent) 9%, transparent), color-mix(in srgb, var(--dashboard-home-oil-gold) 8%, transparent) 70%, transparent);
+  --dashboard-shell-cream-avatar-ring: linear-gradient(135deg, var(--dashboard-home-oil-accent) 0%, var(--dashboard-home-oil-gold) 100%);
+  --dashboard-shell-cream-course-wash: linear-gradient(135deg, color-mix(in srgb, var(--dashboard-home-oil-accent) 8%, transparent), color-mix(in srgb, var(--dashboard-home-oil-gold) 7%, transparent) 72%, transparent);
+}
+
+.app-shell[data-dashboard-01-business] {
+  --dashboard-home-background: var(--background);
+  --dashboard-home-header: var(--background);
+  --dashboard-home-surface: var(--card);
+  --dashboard-home-surface-strong: var(--popover);
+  --dashboard-home-surface-soft: var(--muted);
+  --dashboard-home-border: var(--border);
+  --dashboard-home-border-soft: var(--border);
+  --dashboard-home-foreground: var(--foreground);
+  --dashboard-home-muted: var(--muted-foreground);
+  --dashboard-home-accent: var(--ring);
+  --dashboard-home-primary: var(--primary);
+  --dashboard-home-primary-foreground: var(--primary-foreground);
+  --dashboard-shell-surface: var(--dashboard-home-sidebar);
+  --dashboard-shell-surface-raised: var(--dashboard-home-surface);
+  --dashboard-shell-surface-soft: var(--dashboard-home-surface-soft);
+  --dashboard-shell-border: var(--dashboard-home-border-soft);
+  --dashboard-shell-foreground: var(--dashboard-home-foreground);
+  --dashboard-shell-muted: var(--dashboard-home-muted);
+  --dashboard-shell-faint: var(--dashboard-home-faint);
+  --dashboard-shell-accent: var(--dashboard-home-accent);
+  --dashboard-shell-active-surface: var(--dashboard-home-step-active-surface);
+  --dashboard-shell-active-border: var(--dashboard-home-step-active-border);
+  --dashboard-shell-active-foreground: var(--dashboard-home-step-active-text);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-home-accent);
+  --dashboard-shell-nav-icon: var(--dashboard-home-muted);
+  --dashboard-shell-radius: var(--kg-apple-radius-control);
+  --dashboard-shell-card-radius: var(--kg-apple-radius-surface);
+  --dashboard-shell-brand-wash: transparent;
+  --dashboard-shell-avatar-ring: linear-gradient(135deg, var(--dashboard-home-accent), var(--dashboard-home-warning));
+  --dashboard-shell-course-wash: none;
+}
+
+html:not(.dark) body .app-shell[data-dashboard-01-business] {
+  --sidebar-background: var(--kg-workbench-sidebar);
+  --sidebar-foreground: var(--dashboard-shell-cream-foreground);
+  --sidebar-primary: var(--kg-workbench-primary);
+  --sidebar-primary-foreground: var(--kg-workbench-primary-foreground);
+  --sidebar-accent: var(--dashboard-shell-cream-surface-soft);
+  --sidebar-accent-foreground: var(--dashboard-shell-cream-foreground);
+  --sidebar-border: var(--dashboard-shell-cream-border);
+  --sidebar-ring: var(--dashboard-shell-cream-accent);
+  --dashboard-shell-surface-raised: var(--dashboard-shell-cream-surface-raised);
+  --dashboard-shell-surface-soft: var(--dashboard-shell-cream-surface-soft);
+  --dashboard-shell-border: var(--dashboard-shell-cream-border);
+  --dashboard-shell-foreground: var(--dashboard-shell-cream-foreground);
+  --dashboard-shell-muted: var(--dashboard-shell-cream-muted);
+  --dashboard-shell-faint: var(--dashboard-shell-cream-faint);
+  --dashboard-shell-accent: var(--dashboard-shell-cream-accent);
+  --dashboard-shell-active-surface: var(--dashboard-shell-cream-active-surface);
+  --dashboard-shell-active-border: var(--dashboard-shell-cream-active-border);
+  --dashboard-shell-active-foreground: var(--dashboard-shell-cream-active-foreground);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-cream-active-icon-foreground);
+  --dashboard-shell-nav-icon: var(--dashboard-shell-cream-nav-icon);
+  --dashboard-shell-brand-wash: var(--dashboard-shell-cream-brand-wash);
+  --dashboard-shell-avatar-ring: var(--dashboard-shell-cream-avatar-ring);
+  --dashboard-shell-course-wash: var(--dashboard-shell-cream-course-wash);
+  --dashboard-glass-surface-shadow: 0 1px 2px rgb(71 52 35 / 5%), 0 14px 32px rgb(71 52 35 / 10%);
+}
+
+html:not(.dark) body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+  --dashboard-home-background: var(--kg-workbench-background);
+  --dashboard-home-header: var(--kg-workbench-header);
+  --dashboard-home-foreground: var(--kg-workbench-foreground);
+  --dashboard-home-muted: var(--kg-workbench-muted);
+  --dashboard-home-accent: var(--kg-workbench-accent);
+  --dashboard-home-primary: var(--kg-workbench-primary);
+  --dashboard-home-surface-soft: var(--kg-workbench-surface-soft);
+  --dashboard-home-border-soft: var(--kg-workbench-border-soft);
+  --background: var(--dashboard-home-background);
+  --foreground: var(--dashboard-home-foreground);
+  --card: transparent;
+  --card-foreground: var(--dashboard-home-foreground);
+  --muted: var(--dashboard-home-surface-soft);
+  --muted-foreground: var(--dashboard-home-muted);
+  --border: var(--dashboard-home-border-soft);
+  --input: var(--dashboard-home-border-soft);
+  --ring: var(--dashboard-home-accent);
+  --dashboard-glass-blur: 18px;
+  --dashboard-glass-surface: rgb(255 253 249 / 84%);
+  --dashboard-glass-surface-hover: rgb(255 254 251 / 94%);
+  --dashboard-glass-border: rgb(128 110 92 / 15%);
+  --dashboard-glass-border-hover: color-mix(in srgb, var(--dashboard-home-oil-accent) 28%, transparent);
 }

@@ -39,6 +39,7 @@ const size = computed<ButtonVariants['size']>(() => {
       props.size === 'block' && 'w-full',
       (props.size === 'wide' || props.size === 'hero') && 'min-w-[var(--kg-hero-action-min-width)]',
     ]"
+    :data-outline-tone="props.variant === 'success-outline' ? 'success' : props.variant === 'danger-outline' ? 'danger' : undefined"
     :type="type"
     :disabled="disabled || loading"
     :variant="variant"

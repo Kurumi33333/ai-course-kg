@@ -1,5 +1,3 @@
-/* global Buffer, URL, console, process */
-
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'

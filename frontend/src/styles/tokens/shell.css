@@ -71,3 +71,17 @@
   --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
 
 }
+
+/* Workbench spacing, migrated from legacy compositions without changing values. */
+.app-shell[data-dashboard-01-business] {
+  --workspace-section-gap: 14px;
+  --workspace-group-gap: 10px;
+  --workspace-panel-padding: 14px
+}
+@media (max-width: 767px) {
+  .app-shell[data-dashboard-01-business] {
+    --workspace-section-gap: 12px;
+    --workspace-group-gap: 8px;
+    --workspace-panel-padding: 12px
+  }
+}

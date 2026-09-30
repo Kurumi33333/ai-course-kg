@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
 
 <template>
   <Primitive
+    v-smooth-corner
     data-slot="sidebar-menu-action"
     data-sidebar="menu-action"
     :class="cn(
@@ -27,7 +28,6 @@ const props = withDefaults(defineProps<PrimitiveProps & {
     )"
     :as="as"
     :as-child="asChild"
-    v-smooth-corner
   >
     <slot />
   </Primitive>

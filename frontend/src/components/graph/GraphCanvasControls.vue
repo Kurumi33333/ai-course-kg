@@ -5,6 +5,7 @@ import { getGraphNodeCategoryColor, getGraphRelationLegend } from './graphTheme'
 import KnowledgeGraph from './KnowledgeGraph.vue'
 import AppIcon from '../primitives/AppIcon.vue'
 import AppIconButton from '../primitives/AppIconButton.vue'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
 defineProps<{
   nodes: GraphNode[]
@@ -14,8 +15,12 @@ defineProps<{
   fitView: () => void
 }>()
 
-const legendOpen = ref(false)
-const miniMapOpen = ref(false)
+const activePanel = ref<'legend' | 'mini-map' | null>(null)
+
+function updatePanel(panel: 'legend' | 'mini-map', open: boolean) {
+  if (open) activePanel.value = panel
+  else if (activePanel.value === panel) activePanel.value = null
+}
 
 const graphLegend = [
   { label: '概念', color: getGraphNodeCategoryColor('概念') },
@@ -54,81 +59,88 @@ const graphRelationLegend = getGraphRelationLegend()
       @click="fitView"
     />
   </div>
-  <div
-    v-if="legendOpen"
-    class="graph-legend"
-    aria-label="图谱图例"
+  <Popover
+    :open="activePanel === 'legend'"
+    @update:open="updatePanel('legend', $event)"
   >
-    <div class="graph-legend-group">
-      <strong>节点</strong>
-      <span
-        v-for="item in graphLegend"
-        :key="item.label"
-      ><i :style="{ background: item.color }" />{{ item.label }}</span>
-    </div>
-    <div class="graph-legend-group">
-      <strong>关系</strong>
-      <span
-        v-for="item in graphRelationLegend"
-        :key="item.label"
-      ><i
-        class="graph-legend-line"
-        :style="{ borderTopColor: item.color }"
-      />{{ item.label }}</span>
-    </div>
-    <AppIconButton
-      icon="chevronDown"
-      label="收起图例"
-      variant="ghost"
-      @click="legendOpen = false"
-    />
-  </div>
-  <AppIconButton
-    v-else
-    class="graph-legend-toggle"
-    icon="list"
-    label="展开图例"
-    variant="secondary"
-    @click="legendOpen = true"
-  />
-  <div
-    v-if="miniMapOpen"
-    class="graph-mini-map"
-  >
-    <div class="graph-mini-map-header">
-      <span><AppIcon
-        name="relation"
-        :size="14"
-      /> 缩略图</span>
+    <PopoverTrigger as-child>
       <AppIconButton
-        icon="x"
-        label="隐藏缩略图"
-        variant="ghost"
-        @click="miniMapOpen = false"
+        class="graph-legend-toggle"
+        icon="list"
+        :label="activePanel === 'legend' ? '收起图例' : '展开图例'"
+        title="图例"
+        variant="secondary"
       />
-    </div>
-    <div
-      class="graph-mini-map-visual"
-      aria-hidden="true"
-      inert
+    </PopoverTrigger>
+    <PopoverContent
+      class="graph-legend"
+      side="top"
+      align="start"
+      :side-offset="10"
+      :collision-padding="12"
+      aria-label="图谱图例"
     >
-      <KnowledgeGraph
-        :nodes="nodes"
-        :edges="edges"
-        layout-mode="circular"
-        appearance="soft"
-        :interactive="false"
-        :accessible-nodes="false"
-        class="graph-mini-map-canvas"
+      <div class="graph-legend-group">
+        <strong>节点</strong>
+        <span
+          v-for="item in graphLegend"
+          :key="item.label"
+        ><i :style="{ background: item.color }" />{{ item.label }}</span>
+      </div>
+      <div class="graph-legend-group">
+        <strong>关系</strong>
+        <span
+          v-for="item in graphRelationLegend"
+          :key="item.label"
+        ><i
+          class="graph-legend-line"
+          :style="{ borderTopColor: item.color }"
+        />{{ item.label }}</span>
+      </div>
+    </PopoverContent>
+  </Popover>
+  <Popover
+    :open="activePanel === 'mini-map'"
+    @update:open="updatePanel('mini-map', $event)"
+  >
+    <PopoverTrigger as-child>
+      <AppIconButton
+        class="graph-mini-map-toggle"
+        icon="relation"
+        :label="activePanel === 'mini-map' ? '隐藏缩略图' : '显示缩略图'"
+        title="缩略图"
+        variant="secondary"
       />
-    </div>
-  </div>
-  <AppIconButton
-    v-else
-    class="graph-mini-map-toggle"
-    icon="relation"
-    label="显示缩略图"
-    variant="secondary"
-    @click="miniMapOpen = true"
-  />
+    </PopoverTrigger>
+    <PopoverContent
+      class="graph-mini-map"
+      side="top"
+      align="start"
+      :side-offset="10"
+      :collision-padding="12"
+      aria-label="图谱缩略图"
+    >
+      <div class="graph-mini-map-header">
+        <span><AppIcon
+          name="relation"
+          :size="14"
+        /> 缩略图</span>
+      </div>
+      <div
+        class="graph-mini-map-visual"
+        aria-hidden="true"
+        inert
+      >
+        <KnowledgeGraph
+          :nodes="nodes"
+          :edges="edges"
+          layout-mode="circular"
+          appearance="soft"
+          :interactive="false"
+          :accessible-nodes="false"
+          class="graph-mini-map-canvas"
+        />
+      </div>
+    </PopoverContent>
+  </Popover>
 </template>

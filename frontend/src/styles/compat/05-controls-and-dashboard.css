@@ -1,13 +1,10 @@
 /* Official control shells own their border and focus ring. Keep business wrappers as layout only. */
 /* Compatibility registry: 1 legacy override remains until review candidate wrapping is owned. */
-.search-course-context,
 .users-search-field,
-.course-sort-control,
-.graph-course-select {
+.course-sort-control {
   background: var(--muted);
 }
 
-.search-course-context .search-course-select,
 .graph-course-select .app-select-control {
   width: 100%;
   min-width: 0;
@@ -18,21 +15,15 @@
   box-shadow: none;
 }
 
-.search-course-context .search-course-select:focus-visible,
 .graph-course-select .app-select-control:focus-visible {
   border-color: transparent;
   box-shadow: none;
 }
 
-.search-command-input,
 .users-search-field {
   border: 0;
   padding: 0;
   background: transparent;
-}
-
-.search-command-action {
-  padding: 2px;
 }
 
 .graph-search {
@@ -59,17 +50,6 @@
   flex: 0 0 auto;
   white-space: nowrap;
 }
-
-@media (min-width: 768px) and (max-width: 1100px) {
-  .graph-command-bar {
-    grid-template-columns: minmax(190px, 0.9fr) minmax(220px, 1.1fr) auto auto auto;
-  }
-
-  .graph-layout-select {
-    display: none;
-  }
-}
-
 
 /* Dashboard command center: one primary work surface, one activity surface. */
 
@@ -295,7 +275,7 @@
   gap: var(--dashboard-activity-tab-count-gap);
 }
 
-.dashboard-activity-tab-count {
+.dashboard-activity-tab-count { font-family: var(--swiss-font-serif);
   min-width: var(--dashboard-activity-tab-count-size);
   height: var(--dashboard-activity-tab-count-size);
   display: inline-flex;
@@ -573,41 +553,20 @@ body {
 .dashboard-fact-list dd { margin: 0; font-size: 0.875rem; font-weight: var(--swiss-weight-medium); }
 .dashboard-data-note { margin: 1rem 0 0; color: var(--muted-foreground); font-size: 0.6875rem; line-height: 1.5; }
 
-/* Official table/progress primitives keep Review dense without hiding evidence or actions. */
-.review-progress-track { min-width: 0; }
-.review-progress-bar { width: 100%; }
-.review-progress-track > strong { display: block; margin-top: var(--review-table-tight-gap); }
-.review-table-scroll { min-width: 0; overflow-x: auto; }
-.review-table { min-width: var(--review-table-min-width); }
-.review-table [data-slot="table-head"] { height: var(--review-table-head-height); color: var(--muted-foreground); background: var(--muted); font-size: 0.6875rem; }
-.review-table [data-slot="table-cell"] { padding: var(--review-table-cell-padding); vertical-align: middle; }
-.review-table [data-slot="table-row"] { min-height: var(--review-table-row-min-height); }
-.review-table [data-slot="table-row"]:last-child { border-bottom: 0; }
-.review-candidate { min-width: var(--review-table-candidate-min-width); display: grid; gap: 0.25rem; white-space: normal !important; }
-.review-candidate strong { overflow: hidden; font-size: 0.8125rem; font-weight: var(--swiss-weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.review-candidate small { max-width: var(--review-table-candidate-max-width); overflow: hidden; color: var(--muted-foreground); font-size: 0.6875rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
-.review-confidence { min-width: var(--review-table-confidence-min-width); display: grid; grid-template-columns: minmax(var(--review-table-confidence-bar-min-width), 1fr) auto; align-items: center; gap: var(--review-table-gap); }
-.review-confidence > span { height: var(--review-table-confidence-height); overflow: hidden; border-radius: 999px; background: var(--muted); }
-.review-confidence i { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
-.review-confidence strong { color: var(--foreground); font-size: 0.6875rem; }
-.review-source { max-width: var(--review-table-source-max-width); overflow: hidden; color: var(--muted-foreground); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
-.review-actions { display: flex; justify-content: flex-end; gap: var(--review-table-tight-gap); }
 .path-progress-panel { min-height: var(--path-progress-min-height); display: grid; grid-template-columns: var(--path-progress-mark-size) minmax(0, 1fr); align-items: center; gap: var(--path-progress-gap); margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); padding: 1rem; }
 .path-progress-ring { display: grid; place-items: center; width: var(--path-progress-mark-size); height: var(--path-progress-mark-size); border-radius: 50%; color: var(--muted-foreground); background: var(--muted); }
 .path-progress-copy { min-width: 0; display: grid; gap: 0.25rem; }
 .path-progress-copy strong { font-size: 0.9375rem; font-weight: var(--swiss-weight-medium); }
 .path-progress-copy small { color: var(--muted-foreground); font-size: 0.6875rem; }
 .path-progress-bar { margin-top: 0.25rem; max-width: 20rem; }
-.users-table-scroll { min-width: 0; overflow-x: auto; }
 .users-table { min-width: var(--users-table-min-width); }
-.users-table [data-slot="table-head"] { height: var(--review-table-head-height); color: var(--muted-foreground); background: var(--muted); font-size: 0.6875rem; }
+.users-table [data-slot="table-head"] { height: var(--control-height); color: var(--muted-foreground); background: var(--muted); font-size: 0.6875rem; }
 .users-table [data-slot="table-cell"] { padding: var(--users-table-cell-padding); vertical-align: middle; }
 .users-table [data-slot="table-row"].users-row { display: table-row; min-height: 0; border-bottom: 1px solid var(--border); padding: 0; }
 .users-user-cell { display: flex; align-items: center; gap: 0.75rem; }
-.users-avatar { width: var(--users-table-avatar-size); height: var(--users-table-avatar-size); flex: 0 0 var(--users-table-avatar-size); }
 .users-identity { min-width: 12rem; }
 .users-row time { color: var(--muted-foreground); font-size: 0.6875rem; white-space: nowrap; }
-.users-row-actions { display: flex; justify-content: flex-end; gap: var(--review-table-tight-gap); }
+.users-row-actions { display: flex; justify-content: flex-end; gap: var(--workspace-control-gap); }
 .users-filter-empty { height: 8rem; color: var(--muted-foreground); text-align: center; }
 
 @media (max-width: 1100px) {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { vSmoothCorner } from '../directives/smoothCorner'
 import { Button } from '../components/ui/button'
 import CourseCover from '../components/course/CourseCover.vue'
 import CourseDetailSkeleton from '../components/course/CourseDetailSkeleton.vue'
@@ -52,6 +54,10 @@ const {
   goToCourses,
 } = useCourseDetailWorkspace()
 
+const sectionOrder = computed(() => activeSection.value === 'extraction'
+  ? ['extraction', 'resources'] as const
+  : ['resources', 'extraction'] as const)
+
 function retryUpload() {
   if (selectedFile.value) void upload(selectedFile.value)
 }
@@ -65,18 +71,14 @@ function retryUpload() {
     >
       <PageHeader
         class="course-detail-reference-header"
-        :eyebrow="activeSection === 'resources' ? '课程资源' : '知识抽取'"
         :title="pageCourse?.name || '课程详情'"
         :description="activeSection === 'resources' ? '集中管理课程文档、课件与媒体，为知识抽取准备可靠来源。' : '跟踪资源抽取进度，检查候选知识点与关系。'"
       >
         <template #leading>
-          <div class="size-12 shrink-0 overflow-hidden rounded-(--kg-apple-radius-control) border border-border/80 bg-muted shadow-2xs">
-            <CourseCover
-              v-if="pageCourse"
-              class="size-full object-cover"
-              :course="pageCourse"
-            />
-          </div>
+          <CourseCover
+            v-if="pageCourse"
+            :course="pageCourse"
+          />
         </template>
         <template #actions>
           <AppFilePicker
@@ -96,9 +98,6 @@ function retryUpload() {
         :course="pageCourse"
         :course-id="courseId"
         :active-section="activeSection"
-        :resource-count="resourceTotal"
-        :resource-ready-count="resourceSummary.ready"
-        :task-count="taskSummary.total"
       />
 
       <ErrorState
@@ -122,46 +121,51 @@ function retryUpload() {
       <CourseDetailSkeleton v-if="loading" />
 
       <template v-else-if="!loadError">
-        <div class="workspace-stack">
-          <CourseResourceWorkspace
-            class="course-detail-reference-workspace course-detail-resource-workspace"
-            :resources="resources"
-            :summary="resourceSummary"
-            :extracting-id="extractingId"
-            :opening-id="openingResourceId"
-            :upload-error="uploadError"
-            :page-error="resourcePageError"
-            :page="resourcePage"
-            :page-count="resourcePageCount"
-            :total="resourceTotal"
-            :loading="resourceLoading"
-            :is-admin="isAdmin"
-            :upload-accept="resourceUploadAccept"
-            :selected-file-name="selectedFile?.name"
-            :uploading="uploading"
-            @retry-upload="retryUpload"
-            @select-file="upload"
-            @retry-page="retryResourcePage"
-            @change-page="changeResourcePage"
-            @extract="extract"
-            @open="openResource"
-          />
+        <div
+          v-smooth-corner
+          class="workspace-stack course-detail-content app-frosted-surface"
+        >
+          <template
+            v-for="section in sectionOrder"
+            :key="section"
+          >
+            <CourseResourceWorkspace
+              v-if="section === 'resources'"
+              class="course-detail-reference-workspace course-detail-resource-workspace"
+              :resources="resources"
+              :summary="resourceSummary"
+              :extracting-id="extractingId"
+              :opening-id="openingResourceId"
+              :upload-error="uploadError"
+              :page-error="resourcePageError"
+              :page="resourcePage"
+              :page-count="resourcePageCount"
+              :total="resourceTotal"
+              :loading="resourceLoading"
+              @retry-upload="retryUpload"
+              @retry-page="retryResourcePage"
+              @change-page="changeResourcePage"
+              @extract="extract"
+              @open="openResource"
+            />
 
-          <CourseExtractionWorkspace
-            class="course-detail-reference-workspace course-detail-extraction-workspace"
-            :tasks="tasks"
-            :summary="taskSummary"
-            :operation-error="operationError"
-            :page-error="taskPageError"
-            :retrying-id="retryingTaskId"
-            :page="taskPage"
-            :page-count="taskPageCount"
-            :total="taskTotal"
-            :loading="taskLoading"
-            @retry-page="retryTaskPage"
-            @change-page="changeTaskPage"
-            @retry="retry"
-          />
+            <CourseExtractionWorkspace
+              v-else
+              class="course-detail-reference-workspace course-detail-extraction-workspace"
+              :tasks="tasks"
+              :summary="taskSummary"
+              :operation-error="operationError"
+              :page-error="taskPageError"
+              :retrying-id="retryingTaskId"
+              :page="taskPage"
+              :page-count="taskPageCount"
+              :total="taskTotal"
+              :loading="taskLoading"
+              @retry-page="retryTaskPage"
+              @change-page="changeTaskPage"
+              @retry="retry"
+            />
+          </template>
         </div>
       </template>
     </main>

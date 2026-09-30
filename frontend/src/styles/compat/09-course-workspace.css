@@ -27,7 +27,7 @@
   width: var(--dashboard-focus-indicator-size);
   height: var(--dashboard-focus-indicator-size);
   flex: 0 0 var(--dashboard-focus-indicator-size);
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   background: currentColor;
   content: "";
 }
@@ -107,11 +107,11 @@
   max-width: 100%;
   overflow: hidden;
   border: var(--dashboard-border-width) solid var(--dashboard-divider);
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   padding: var(--dashboard-focus-code-padding);
   color: var(--muted-foreground);
   background: var(--dashboard-soft-surface);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--swiss-font-mono);
   font-size: var(--dashboard-label-size);
   font-weight: var(--swiss-weight-medium);
   letter-spacing: 0.04em;
@@ -195,7 +195,7 @@
   width: var(--dashboard-focus-indicator-size);
   height: var(--dashboard-focus-indicator-size);
   flex: 0 0 var(--dashboard-focus-indicator-size);
-  border-radius: 999px;
+  border-radius: var(--kg-apple-radius-pill);
   background: currentColor;
 }
 

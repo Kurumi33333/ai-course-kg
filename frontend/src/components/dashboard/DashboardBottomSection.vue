@@ -21,7 +21,7 @@ interface ActivityItem {
   title: string
   meta: string
   route: string
-  tone: 'blue' | 'amber'
+  tone: 'accent' | 'amber'
 }
 
 function taskState(task: ExtractionTask) {
@@ -39,7 +39,7 @@ const recentActivities = computed<ActivityItem[]>(() => {
     title: `${node.label} ${node.chapter || ''}`.trim(),
     meta: index === 0 ? '最近确认 · 知识点' : '课程知识点',
     route: `/nodes/${node.node_id}`,
-    tone: 'blue' as const,
+    tone: 'accent' as const,
   }))
 
   const taskItems = props.tasks.slice(0, 2).map((task) => ({
@@ -73,17 +73,17 @@ const recentActivityLastRowStart = computed(() => {
         <div>
           <h2
             id="recent-activity-title"
-            class="text-[13px] font-bold text-slate-800 dark:text-slate-100 tracking-tight"
+            class="text-[13px] font-bold text-foreground tracking-tight"
           >
             最近动态
           </h2>
-          <p class="mt-1 text-[10.5px] text-slate-400">
+          <p class="mt-1 text-[10.5px] text-muted-foreground">
             课程资源、抽取任务与知识点
           </p>
         </div>
         <RouterLink
           v-if="course?.id"
-          class="dashboard-action-link inline-flex items-center gap-0.5 text-[11px] text-slate-400"
+          class="dashboard-action-link inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"
           :to="`/courses/${course.id}/graph`"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
@@ -127,7 +127,7 @@ const recentActivityLastRowStart = computed(() => {
           :key="item.id"
           :to="item.route"
           :data-last-row="index >= recentActivityLastRowStart ? 'true' : undefined"
-          class="activity-row group flex min-w-0 items-center gap-2.5 border-b border-black/[0.06] py-2.5 first:pt-0 last:border-b-0 dark:border-white/[0.08]"
+          class="activity-row group flex min-w-0 items-center gap-2.5 border-b py-2.5 first:pt-0 last:border-b-0"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
         >
@@ -138,16 +138,16 @@ const recentActivityLastRowStart = computed(() => {
             <IconFileText class="size-3.5 stroke-[1.8]" />
           </div>
           <div class="min-w-0 flex-1">
-            <h3 class="text-xs font-semibold text-slate-800 dark:text-slate-200 tracking-tight truncate">
+            <h3 class="text-xs font-semibold text-foreground tracking-tight truncate">
               {{ item.title }}
             </h3>
-            <p class="text-[10.5px] text-slate-400 truncate">
+            <p class="text-[10.5px] text-muted-foreground truncate">
               {{ item.meta }}
             </p>
           </div>
           <IconChevronRight
             data-motion-arrow
-            class="size-3.5 text-slate-300 dark:text-slate-600"
+            class="size-3.5 text-muted-foreground/60"
           />
         </RouterLink>
       </div>
@@ -158,9 +158,10 @@ const recentActivityLastRowStart = computed(() => {
 <style scoped>
 .activity-row {
   outline: none;
+  border-bottom-color: var(--dashboard-home-border-soft);
 }
 .activity-row:focus-visible {
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+  box-shadow: var(--dashboard-glass-focus-ring);
 }
 
 .dashboard-activity-empty {
@@ -217,14 +218,14 @@ const recentActivityLastRowStart = computed(() => {
   }
 }
 
-.activity-row__icon[data-tone='blue'] {
-  color: rgb(37 99 235);
-  background: rgb(59 130 246 / 10%);
+.activity-row__icon[data-tone='accent'] {
+  color: var(--dashboard-home-accent);
+  background: color-mix(in srgb, var(--dashboard-home-accent) 10%, transparent);
 }
 
 .activity-row__icon[data-tone='amber'] {
-  color: rgb(217 119 6);
-  background: rgb(245 158 11 / 12%);
+  color: var(--dashboard-home-warning);
+  background: color-mix(in srgb, var(--dashboard-home-warning) 12%, transparent);
 }
 
 </style>

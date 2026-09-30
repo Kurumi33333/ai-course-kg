@@ -109,6 +109,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </div>
     <div class="workspace-chrome-actions">
       <WorkbenchSearchControl
+        v-if="!props.hideTopSearch"
         :open="searchOpen"
         :query="searchQuery"
         @open="openSearch"
@@ -133,7 +134,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="workbench-menu w-56 rounded-(--kg-apple-radius-floating) border border-border bg-popover shadow-md"
+          class="workbench-menu w-56"
           align="end"
         >
           <DropdownMenuLabel class="p-0 font-normal">
@@ -162,7 +163,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               </RouterLink>
             </DropdownMenuItem>
             <DropdownMenuItem
-              class="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10"
+              variant="destructive"
+              class="cursor-pointer"
               @select="emit('logout')"
             >
               退出登录

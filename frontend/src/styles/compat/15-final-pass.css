@@ -1,10 +1,5 @@
 /* Impeccable distill pass: one quiet workbench, with hierarchy carried by
    spacing and grouping instead of repeated cards and decorative elevation. */
-.app-shell[data-dashboard-01-business] {
-  --workspace-section-gap: 14px;
-  --workspace-group-gap: 10px;
-  --workspace-panel-padding: 14px;
-}
 
 .app-shell[data-dashboard-01-business] .workspace-page,
 .app-shell[data-dashboard-01-business] .page-container {
@@ -26,14 +21,6 @@
   width: min(100%, var(--workspace-content-max));
   max-width: none;
   padding-inline: var(--workspace-page-padding-x);
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page-header {
-  padding-bottom: 0;
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-copy h1 {
-  font-size: 38px;
 }
 
 .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(
@@ -79,12 +66,9 @@
   .workspace-workflow,
   .resource-workspace,
   .extraction-workspace,
-  .review-workspace,
   .review-detail-panel,
   .path-workspace,
-  .graph-workspace,
   .node-panel,
-  .node-learning-flow,
   .profile-account-panel,
   .users-workspace
 ) {
@@ -93,97 +77,17 @@
 
 /* Review keeps every decision available, but removes the extra frame around
    the command queue and table so the candidate becomes the visual unit. */
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section {
-  gap: var(--workspace-section-gap);
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table {
-  border-top: var(--workspace-border-width) solid var(--border);
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table + * {
-  border-top: 0;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) :is([data-slot="tabs-list"], [data-slot="tabs-trigger"]) {
-  border-radius: 0;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) [data-slot="tabs-list"] {
-  background: transparent;
-  padding-inline: 0;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) [data-slot="tabs-trigger"] {
-  background: transparent;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section > div.hidden.md\:block {
-  border: 0;
-  border-radius: 0;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) .review-table [data-slot="table-head"] {
-  background: var(--muted);
-}
 
 /* Search is a command surface, not a card containing a second card. */
-.app-shell[data-dashboard-01-business] .workspace-page form[role="search"] {
-  border: 0;
-  border-bottom: var(--workspace-border-width) solid var(--border);
-  border-radius: 0;
-  padding: 0 0 var(--workspace-group-gap);
-  background: transparent;
-  box-shadow: none;
-}
-
-.app-shell[data-dashboard-01-business] .workspace-page form[role="search"] > div:first-child {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding-inline: 0;
-}
-
-.app-shell[data-dashboard-01-business] .graph-workspace {
-  border-radius: var(--workspace-panel-radius);
-}
-
-.app-shell[data-dashboard-01-business] .users-summary-strip {
-  gap: 0;
-  border-block: var(--workspace-border-width) solid var(--border);
-}
-
-.app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: var(--workspace-panel-padding);
-}
-
-.app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section + .workspace-section {
-  border-left: var(--workspace-border-width) solid var(--border);
-}
 
 @media (max-width: 767px) {
   .app-shell[data-dashboard-01-business] {
-    --workspace-section-gap: 12px;
-    --workspace-group-gap: 8px;
-    --workspace-panel-padding: 12px;
     --dashboard-home-page-inset-y: 10px;
     --dashboard-home-build-visual-min-height: 184px;
   }
 
   .app-shell[data-dashboard-01-business] :is(.workspace-page, .page-container) {
     gap: var(--workspace-section-gap);
-  }
-
-  .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .workspace-copy h1 {
-    font-size: var(--type-heading);
   }
 
   .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build {
@@ -193,14 +97,5 @@
   .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-build-visual {
     order: 0;
     min-height: var(--dashboard-home-build-visual-min-height);
-  }
-
-  .app-shell[data-dashboard-01-business] .users-summary-strip > .workspace-section + .workspace-section {
-    border-top: var(--workspace-border-width) solid var(--border);
-    border-left: 0;
-  }
-
-  .app-shell[data-dashboard-01-business] .workspace-page > div.w-full:has(.review-table) > section {
-    gap: var(--workspace-group-gap);
   }
 }

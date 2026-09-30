@@ -180,6 +180,8 @@ export function useKnowledgeGraphRenderer(
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     if (!container.value || !container.value.isConnected || version !== renderVersion) return
     graph?.destroy()
+    const fontFamily = getComputedStyle(container.value).getPropertyValue('--swiss-font-text').trim() || 'sans-serif'
+    const headingFontFamily = getComputedStyle(container.value).getPropertyValue('--swiss-font-serif').trim() || 'serif'
     const highlighted = new Set((props.highlightedNodeIds || []).map((id) => `node-${id}`))
     const selectedGraphNodeId = props.selectedNodeId ? `node-${props.selectedNodeId}` : null
     const isPreset = props.layoutMode === 'preset'
@@ -236,10 +238,11 @@ export function useKnowledgeGraphRenderer(
               stroke: categoryTheme.nodeStroke,
               lineWidth: categoryTheme.lineWidth,
               labelFill: categoryTheme.labelFill,
+              labelFontFamily: headingFontFamily,
               labelFontSize: graphDesign.labelSize,
               labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
               labelPlacement: 'center',
-              labelOffsetY: 0,
+              labelOffsetY: graphDesign.labelOpticalOffsetY,
               labelTextAlign: 'center',
               labelTextBaseline: 'middle',
               labelZIndex: 3,
@@ -272,7 +275,7 @@ export function useKnowledgeGraphRenderer(
             target: edge.target,
             type: isDagre ? 'cubic-horizontal' : 'line',
             data: edge,
-            style: edgeStyle,
+            style: { ...edgeStyle, labelFontFamily: fontFamily },
           }
         }),
       },

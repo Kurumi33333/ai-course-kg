@@ -38,10 +38,10 @@ export function createStarSparkleTexture(): THREE.CanvasTexture {
   // 1. Soft atmospheric halo
   const haloGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 115)
   haloGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)')
-  haloGrad.addColorStop(0.15, 'rgba(224, 231, 255, 0.8)')
-  haloGrad.addColorStop(0.4, 'rgba(165, 180, 252, 0.35)')
-  haloGrad.addColorStop(0.7, 'rgba(129, 140, 248, 0.08)')
-  haloGrad.addColorStop(1, 'rgba(99, 102, 241, 0.0)')
+  haloGrad.addColorStop(0.15, 'rgba(255, 255, 255, 0.8)')
+  haloGrad.addColorStop(0.4, 'rgba(255, 255, 255, 0.35)')
+  haloGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.08)')
+  haloGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)')
 
   ctx.fillStyle = haloGrad
   ctx.beginPath()
@@ -85,7 +85,7 @@ export function createStarSparkleTexture(): THREE.CanvasTexture {
   const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 20)
   coreGrad.addColorStop(0, 'rgba(255, 255, 255, 1.0)')
   coreGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.95)')
-  coreGrad.addColorStop(0.8, 'rgba(224, 231, 255, 0.4)')
+  coreGrad.addColorStop(0.8, 'rgba(255, 255, 255, 0.4)')
   coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)')
 
   ctx.fillStyle = coreGrad
@@ -111,20 +111,20 @@ export function createBubbleGlowTexture(): THREE.CanvasTexture {
   if (!ctx) return new THREE.CanvasTexture(canvas)
 
   const glow = ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
-  glow.addColorStop(0, 'rgba(232, 242, 255, 0.56)')
-  glow.addColorStop(0.18, 'rgba(178, 210, 255, 0.42)')
-  glow.addColorStop(0.40, 'rgba(158, 128, 255, 0.30)')
-  glow.addColorStop(0.62, 'rgba(128, 188, 255, 0.18)')
-  glow.addColorStop(0.82, 'rgba(170, 140, 255, 0.08)')
-  glow.addColorStop(1, 'rgba(117, 203, 255, 0)')
+  glow.addColorStop(0, 'rgba(255, 255, 255, 0.30)')
+  glow.addColorStop(0.18, 'rgba(255, 255, 255, 0.22)')
+  glow.addColorStop(0.40, 'rgba(255, 255, 255, 0.14)')
+  glow.addColorStop(0.62, 'rgba(255, 255, 255, 0.08)')
+  glow.addColorStop(0.82, 'rgba(255, 255, 255, 0.03)')
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
 
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, 256, 256)
 
   const highlight = ctx.createRadialGradient(93, 79, 0, 93, 79, 72)
   highlight.addColorStop(0, 'rgba(255, 255, 255, 0.36)')
-  highlight.addColorStop(0.30, 'rgba(210, 230, 255, 0.18)')
-  highlight.addColorStop(0.65, 'rgba(180, 160, 255, 0.06)')
+  highlight.addColorStop(0.30, 'rgba(255, 255, 255, 0.12)')
+  highlight.addColorStop(0.65, 'rgba(255, 255, 255, 0.04)')
   highlight.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = highlight
   ctx.fillRect(0, 0, 256, 256)
@@ -148,11 +148,11 @@ export function createParticleStreakTexture(): THREE.CanvasTexture {
 
   const streak = ctx.createLinearGradient(0, 0, 512, 0)
   streak.addColorStop(0, 'rgba(255, 255, 255, 0)')
-  streak.addColorStop(0.18, 'rgba(190, 235, 255, 0.16)')
-  streak.addColorStop(0.42, 'rgba(209, 222, 255, 0.78)')
+  streak.addColorStop(0.18, 'rgba(255, 255, 255, 0.16)')
+  streak.addColorStop(0.42, 'rgba(255, 255, 255, 0.78)')
   streak.addColorStop(0.50, 'rgba(255, 255, 255, 1.0)')
-  streak.addColorStop(0.62, 'rgba(190, 220, 255, 0.62)')
-  streak.addColorStop(0.84, 'rgba(186, 164, 255, 0.18)')
+  streak.addColorStop(0.62, 'rgba(255, 255, 255, 0.62)')
+  streak.addColorStop(0.84, 'rgba(255, 255, 255, 0.18)')
   streak.addColorStop(1, 'rgba(255, 255, 255, 0)')
 
   ctx.save()
@@ -169,9 +169,9 @@ export function createParticleStreakTexture(): THREE.CanvasTexture {
 
   const core = ctx.createLinearGradient(0, 0, 512, 0)
   core.addColorStop(0, 'rgba(255, 255, 255, 0)')
-  core.addColorStop(0.36, 'rgba(220, 241, 255, 0.18)')
+  core.addColorStop(0.36, 'rgba(255, 255, 255, 0.18)')
   core.addColorStop(0.50, 'rgba(255, 255, 255, 0.72)')
-  core.addColorStop(0.64, 'rgba(217, 222, 255, 0.14)')
+  core.addColorStop(0.64, 'rgba(255, 255, 255, 0.14)')
   core.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = core
   ctx.fillRect(0, 59, 512, 10)
@@ -195,10 +195,10 @@ export function createParticleSparkTexture(): THREE.CanvasTexture {
 
   const spark = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
   spark.addColorStop(0, 'rgba(255, 255, 255, 1.0)')
-  spark.addColorStop(0.10, 'rgba(230, 250, 255, 0.92)')
-  spark.addColorStop(0.30, 'rgba(132, 222, 255, 0.48)')
-  spark.addColorStop(0.62, 'rgba(160, 132, 255, 0.14)')
-  spark.addColorStop(1, 'rgba(160, 132, 255, 0)')
+  spark.addColorStop(0.10, 'rgba(255, 255, 255, 0.92)')
+  spark.addColorStop(0.30, 'rgba(255, 255, 255, 0.48)')
+  spark.addColorStop(0.62, 'rgba(255, 255, 255, 0.14)')
+  spark.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = spark
   ctx.fillRect(0, 0, 128, 128)
 
@@ -220,24 +220,24 @@ export function createLensFlareTexture(): THREE.CanvasTexture {
   if (!ctx) return new THREE.CanvasTexture(canvas)
 
   const horizontal = ctx.createLinearGradient(0, 0, 512, 0)
-  horizontal.addColorStop(0, 'rgba(185, 224, 255, 0)')
-  horizontal.addColorStop(0.28, 'rgba(105, 211, 255, 0.14)')
-  horizontal.addColorStop(0.47, 'rgba(145, 229, 255, 0.70)')
+  horizontal.addColorStop(0, 'rgba(255, 255, 255, 0)')
+  horizontal.addColorStop(0.28, 'rgba(255, 255, 255, 0.14)')
+  horizontal.addColorStop(0.47, 'rgba(255, 255, 255, 0.70)')
   horizontal.addColorStop(0.50, 'rgba(255, 255, 255, 1.0)')
-  horizontal.addColorStop(0.53, 'rgba(145, 229, 255, 0.70)')
-  horizontal.addColorStop(0.72, 'rgba(164, 130, 255, 0.14)')
-  horizontal.addColorStop(1, 'rgba(190, 168, 255, 0)')
+  horizontal.addColorStop(0.53, 'rgba(255, 255, 255, 0.70)')
+  horizontal.addColorStop(0.72, 'rgba(255, 255, 255, 0.14)')
+  horizontal.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = horizontal
   ctx.fillRect(0, 246, 512, 20)
 
   const vertical = ctx.createLinearGradient(0, 0, 0, 512)
   vertical.addColorStop(0, 'rgba(255, 255, 255, 0)')
-  vertical.addColorStop(0.32, 'rgba(160, 219, 255, 0.10)')
-  vertical.addColorStop(0.48, 'rgba(180, 228, 255, 0.68)')
+  vertical.addColorStop(0.32, 'rgba(255, 255, 255, 0.10)')
+  vertical.addColorStop(0.48, 'rgba(255, 255, 255, 0.68)')
   vertical.addColorStop(0.50, 'rgba(255, 255, 255, 1.0)')
-  vertical.addColorStop(0.52, 'rgba(180, 228, 255, 0.68)')
-  vertical.addColorStop(0.68, 'rgba(194, 156, 255, 0.10)')
-  vertical.addColorStop(1, 'rgba(215, 197, 255, 0)')
+  vertical.addColorStop(0.52, 'rgba(255, 255, 255, 0.68)')
+  vertical.addColorStop(0.68, 'rgba(255, 255, 255, 0.10)')
+  vertical.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = vertical
   ctx.fillRect(246, 0, 20, 512)
 
@@ -247,21 +247,21 @@ export function createLensFlareTexture(): THREE.CanvasTexture {
   ctx.translate(256, 256)
   ctx.rotate(Math.PI / 4)
   const diagonal = ctx.createLinearGradient(-256, 0, 256, 0)
-  diagonal.addColorStop(0, 'rgba(185, 224, 255, 0)')
-  diagonal.addColorStop(0.44, 'rgba(105, 211, 255, 0.12)')
+  diagonal.addColorStop(0, 'rgba(255, 255, 255, 0)')
+  diagonal.addColorStop(0.44, 'rgba(255, 255, 255, 0.12)')
   diagonal.addColorStop(0.50, 'rgba(255, 255, 255, 0.64)')
-  diagonal.addColorStop(0.56, 'rgba(165, 131, 255, 0.12)')
-  diagonal.addColorStop(1, 'rgba(190, 168, 255, 0)')
+  diagonal.addColorStop(0.56, 'rgba(255, 255, 255, 0.12)')
+  diagonal.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = diagonal
   ctx.fillRect(-256, -6, 512, 12)
   ctx.restore()
 
   const core = ctx.createRadialGradient(256, 256, 0, 256, 256, 104)
   core.addColorStop(0, 'rgba(255, 255, 255, 1.0)')
-  core.addColorStop(0.08, 'rgba(240, 250, 255, 0.92)')
-  core.addColorStop(0.26, 'rgba(197, 224, 255, 0.34)')
-  core.addColorStop(0.62, 'rgba(184, 164, 255, 0.08)')
-  core.addColorStop(1, 'rgba(184, 164, 255, 0)')
+  core.addColorStop(0.08, 'rgba(255, 255, 255, 0.92)')
+  core.addColorStop(0.26, 'rgba(255, 255, 255, 0.34)')
+  core.addColorStop(0.62, 'rgba(255, 255, 255, 0.08)')
+  core.addColorStop(1, 'rgba(255, 255, 255, 0)')
   ctx.fillStyle = core
   ctx.fillRect(128, 128, 256, 256)
 
@@ -283,10 +283,10 @@ export function createCoreNodeAuraTexture(): THREE.CanvasTexture {
 
   const aura = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
   aura.addColorStop(0, 'rgba(255, 255, 255, 1.0)')
-  aura.addColorStop(0.18, 'rgba(235, 245, 255, 0.95)')
-  aura.addColorStop(0.42, 'rgba(180, 215, 255, 0.55)')
-  aura.addColorStop(0.70, 'rgba(160, 140, 255, 0.18)')
-  aura.addColorStop(1, 'rgba(140, 130, 255, 0)')
+  aura.addColorStop(0.18, 'rgba(255, 255, 255, 0.95)')
+  aura.addColorStop(0.42, 'rgba(255, 255, 255, 0.55)')
+  aura.addColorStop(0.70, 'rgba(255, 255, 255, 0.18)')
+  aura.addColorStop(1, 'rgba(255, 255, 255, 0)')
 
   ctx.fillStyle = aura
   ctx.fillRect(0, 0, 128, 128)
@@ -336,6 +336,7 @@ export class BubbleEngine {
   private lastTimestamp: number = 0
   private elapsedTime: number = 0
   private resizeObserver: ResizeObserver | null = null
+  private theme: 'light' | 'dark' = 'light'
 
   // Meshes & Materials
   private bubbleMesh: THREE.Mesh | null = null
@@ -392,6 +393,7 @@ export class BubbleEngine {
   private reducedMotion: boolean = false
 
   constructor(options?: BubbleEngineOptions) {
+    if (options?.theme) this.theme = options.theme
     if (options?.stiffness !== undefined) this.stiffness = options.stiffness
     if (options?.damping !== undefined) this.damping = options.damping
     if (options?.maxPull !== undefined) this.maxPull = options.maxPull
@@ -454,6 +456,7 @@ export class BubbleEngine {
     this.bubbleMaterial = createBubbleMaterial({
       u_elasticity: { value: this.elasticity },
     })
+    this.setTheme(this.theme)
     this.bubbleMesh = new THREE.Mesh(this.bubbleGeometry, this.bubbleMaterial)
     this.bubbleMesh.position.set(0.38, 0.05, 0)
     this.bubbleMesh.renderOrder = 1
@@ -493,8 +496,9 @@ export class BubbleEngine {
     this.bubbleGlowTexture = createBubbleGlowTexture()
     this.bubbleGlowMaterial = new THREE.SpriteMaterial({
       map: this.bubbleGlowTexture,
+      color: this.readOilAccent(),
       transparent: true,
-      opacity: 0.48,
+      opacity: this.theme === 'dark' ? 0.20 : 0.16,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       depthTest: false,
@@ -590,17 +594,42 @@ export class BubbleEngine {
    * Sets theme (light / dark). Adjusts colors if necessary.
    */
   public setTheme(theme: 'light' | 'dark'): void {
-    if (!this.bubbleMaterial) return
-    const uniforms = this.bubbleMaterial.uniforms as BubbleShaderUniforms
-    if (theme === 'dark') {
-      uniforms.u_opacity.value = 0.94
-      uniforms.u_colorPeach.value.set('#FBA24C')
-      uniforms.u_colorWarm.value.set('#FDC78E')
-    } else {
-      uniforms.u_opacity.value = 0.92
-      uniforms.u_colorPeach.value.set('#FDBA74')
-      uniforms.u_colorWarm.value.set('#FED7AA')
+    this.theme = theme
+    const accent = this.readOilAccent()
+    const reflection = this.readOilReflection()
+    const gold = this.readOilGold()
+    if (this.bubbleMaterial) {
+      const uniforms = this.bubbleMaterial.uniforms as BubbleShaderUniforms
+      uniforms.u_opacity.value = theme === 'dark' ? 0.68 : 0.56
+      uniforms.u_colorReflection.value.copy(reflection)
+      uniforms.u_colorAccent.value.copy(accent)
+      uniforms.u_colorGold.value.copy(gold)
     }
+    if (this.bubbleGlowMaterial) {
+      this.bubbleGlowMaterial.color.copy(accent)
+      this.bubbleGlowMaterial.opacity = theme === 'dark' ? 0.20 : 0.16
+    }
+  }
+
+  private readOilAccent(): THREE.Color {
+    return this.readOilColor('--dashboard-home-oil-accent')
+  }
+
+  private readOilReflection(): THREE.Color {
+    return this.readOilColor('--dashboard-home-oil-reflection')
+  }
+
+  private readOilGold(): THREE.Color {
+    return this.readOilColor('--dashboard-home-oil-gold')
+  }
+
+  private readOilColor(token: string): THREE.Color {
+    const styles = this.container && typeof getComputedStyle !== 'undefined'
+      ? getComputedStyle(this.container)
+      : null
+    let value = styles?.getPropertyValue(token).trim() || ''
+    if (value.startsWith('var(')) value = styles?.getPropertyValue('--kg-workbench-accent').trim() || ''
+    return new THREE.Color(value || 0xffffff)
   }
 
   /**
@@ -691,9 +720,10 @@ export class BubbleEngine {
         0.05 + idleY + this.pullOffset.y * 0.10,
         -0.16 + idleZ + this.pullOffset.z * 0.06,
       )
-      const glowPulse = 1.0 + Math.sin(elapsedTime * 0.46) * 0.050 * idleMotion
+      const glowPulse = 1.0 + Math.sin(elapsedTime * 0.46) * 0.06 * idleMotion
       this.bubbleGlow.scale.setScalar(4.65 * this.visualScale * glowPulse)
-      this.bubbleGlowMaterial.opacity = 0.50 + Math.sin(elapsedTime * 0.62) * 0.065 * idleMotion
+      const baseOpacity = this.theme === 'dark' ? 0.20 : 0.16
+      this.bubbleGlowMaterial.opacity = baseOpacity + Math.sin(elapsedTime * 0.62) * 0.02 * idleMotion
     }
 
     // 4. Big Dipper Celestial Constellation: Secondary Fluid Physics, Twinkling, and Traveling Pulse

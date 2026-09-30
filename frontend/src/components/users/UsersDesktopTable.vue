@@ -6,7 +6,7 @@ import {
 } from '@tabler/icons-vue'
 import type { User } from '../../types'
 import StatusBadge from '../primitives/StatusBadge.vue'
-import { Button } from '../ui/button'
+import AppButton from '../primitives/AppButton.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 
 defineProps<{
@@ -58,25 +58,24 @@ function initials(username: string) {
         >
           <TableCell class="py-2 px-3">
             <div class="flex items-center gap-3">
-              <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground font-mono shrink-0">
+              <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground shrink-0">
                 {{ initials(user.username) }}
               </div>
               <div class="min-w-0 space-y-0.5">
                 <div class="flex items-center gap-2">
                   <strong class="font-semibold text-sm text-foreground truncate">{{ user.username }}</strong>
-                  <span
+                  <StatusBadge
                     v-if="user.id === currentUserId"
-                    class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-2xs font-medium text-primary"
-                  >
-                    当前账号
-                  </span>
+                    value="当前账号"
+                    tone="info"
+                  />
                 </div>
-                <small class="text-muted-foreground font-mono block truncate">{{ user.email }}</small>
+                <small class="text-muted-foreground block truncate">{{ user.email }}</small>
               </div>
             </div>
           </TableCell>
 
-          <TableCell class="py-2 px-3 font-mono text-muted-foreground">
+          <TableCell class="py-2 px-3 font-serif text-muted-foreground">
             <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
           </TableCell>
 
@@ -97,23 +96,22 @@ function initials(username: string) {
           <TableCell class="py-2 px-3 text-right">
             <div class="flex items-center justify-end gap-1.5">
               <div class="users-role-action inline-flex">
-                <Button
-                  variant="outline"
-                  size="xs"
+                <AppButton
+                  variant="secondary-outline"
+                  size="sm"
                   :disabled="user.id === currentUserId"
                   :aria-label="user.id === currentUserId ? '当前账号' : '变更角色'"
                   @click="emit('role', user)"
                 >
                   <IconUserCheck class="size-3.5 text-muted-foreground" />
                   <span>{{ user.id === currentUserId ? '当前账号' : '变更角色' }}</span>
-                </Button>
+                </AppButton>
               </div>
 
               <div class="users-status-action inline-flex">
-                <Button
-                  variant="outline"
-                  size="xs"
-                  :class="user.is_active ? 'text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30' : 'text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/30'"
+                <AppButton
+                  size="sm"
+                  :variant="user.is_active ? 'danger-outline' : 'success-outline'"
                   :disabled="user.id === currentUserId"
                   :aria-label="user.id === currentUserId ? '不可操作' : user.is_active ? '停用' : '启用'"
                   @click="emit('status', user)"
@@ -127,7 +125,7 @@ function initials(username: string) {
                     class="size-3.5"
                   />
                   <span>{{ user.id === currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
-                </Button>
+                </AppButton>
               </div>
             </div>
           </TableCell>

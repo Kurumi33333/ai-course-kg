@@ -21,6 +21,7 @@ const forwardedProps = useForwardProps(delegatedProps)
 
 <template>
   <SelectItem
+    v-smooth-corner
     data-slot="select-item"
     v-bind="forwardedProps"
     :class="
@@ -29,7 +30,6 @@ const forwardedProps = useForwardProps(delegatedProps)
         props.class,
       )
     "
-    v-smooth-corner
   >
     <span class="absolute right-2 flex size-3.5 items-center justify-center">
       <SelectItemIndicator>

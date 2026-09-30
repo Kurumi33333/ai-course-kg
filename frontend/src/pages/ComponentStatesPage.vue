@@ -105,19 +105,31 @@ const buttonStates = [
 
             <!-- 官方 Logout 灵感按钮 -->
             <LiquidButton>
-              <AppIcon name="logout" :size="16" />
+              <AppIcon
+                name="logout"
+                :size="16"
+              />
               <span>退出登录</span>
             </LiquidButton>
 
             <!-- 探索/AI 重点按钮 -->
             <LiquidButton size="lg">
-              <AppIcon name="sparkles" :size="18" />
+              <AppIcon
+                name="sparkles"
+                :size="18"
+              />
               <span>AI 深度探索</span>
             </LiquidButton>
 
             <!-- 图标正圆按钮 -->
-            <LiquidButton size="icon" :corner-radius="999">
-              <AppIcon name="refresh" :size="16" />
+            <LiquidButton
+              size="icon"
+              :corner-radius="999"
+            >
+              <AppIcon
+                name="refresh"
+                :size="16"
+              />
             </LiquidButton>
 
             <!-- 小尺寸按钮 -->

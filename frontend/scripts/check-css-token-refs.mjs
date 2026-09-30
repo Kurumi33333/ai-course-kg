@@ -11,6 +11,7 @@ const definitions = new Set();
 // ChartStyle.vue emits --color-<series-key> from user-provided chart config.
 const dynamicPrefixes = new Set();
 const references = [];
+const radiusViolations = [];
 
 function maskComments(source) {
   return source
@@ -60,6 +61,21 @@ for (const file of files) {
   const raw = await readFile(file, "utf8");
   const source = maskComments(raw);
   const relativeFile = path.relative(process.cwd(), file).replaceAll(path.sep, "/");
+
+  // UI corner lengths belong to tokens; zero and percentage geometry remain valid.
+  // Canvas drawing and standalone report HTML are outside this CSS/Vue contract.
+  if ([".css", ".vue"].includes(path.extname(file)) && !relativeFile.startsWith("src/styles/tokens/")) {
+    const patterns = [
+      /border(?:-[a-z]+)*-radius\s*:[^;\n}]*?\b\d+(?:\.\d+)?(?:px|rem|em)\b/g,
+      /rounded(?:-[a-z]+)*-\[\d+(?:\.\d+)?(?:px|rem|em)\]/g,
+      /--[a-zA-Z0-9_-]*radius\s*:\s*\d+(?:\.\d+)?(?:px|rem|em)\b/g,
+    ];
+    for (const pattern of patterns) {
+      for (const match of source.matchAll(pattern)) {
+        radiusViolations.push({ file: relativeFile, line: lineAt(source, match.index) });
+      }
+    }
+  }
 
   for (const match of source.matchAll(/(--[a-zA-Z0-9_-]+)(?:['"])?\s*:/g)) {
     definitions.add(match[1]);
@@ -115,4 +131,13 @@ if (missing.length > 0) {
   process.stdout.write(
     "CSS token check passed: " + references.length + " reference(s), " + definitions.size + " definition(s).\n",
   );
+}
+
+if (radiusViolations.length > 0) {
+  for (const item of radiusViolations) {
+    process.stderr.write(item.file + ":" + item.line + " must use a radius token instead of a literal length.\n");
+  }
+  process.exitCode = 1;
+} else {
+  process.stdout.write("UI radius source check passed.\n");
 }

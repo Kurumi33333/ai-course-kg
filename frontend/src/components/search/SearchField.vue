@@ -52,8 +52,8 @@ const fieldAttrs = computed(() => {
 
 const fieldClass = computed(() => cn(
   props.embedded
-    ? 'search-field-group h-full min-h-0 rounded-none border-0 bg-transparent shadow-none focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-transparent'
-    : 'search-field-group h-11 rounded-(--kg-apple-radius-floating) border-border bg-background dark:bg-background',
+    ? 'search-field-group h-full min-h-0 rounded-none border-0 bg-transparent shadow-none focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0'
+    : 'search-field-group h-11 rounded-(--kg-apple-radius-floating) border-border bg-background',
   attrs.class as HTMLAttributes['class'],
 ))
 

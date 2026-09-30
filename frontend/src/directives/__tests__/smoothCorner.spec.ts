@@ -93,6 +93,8 @@ describe('vSmoothCorner', () => {
   })
 
   it('does not infer pill exclusion from a large radius on a short control', async () => {
+    // jsdom may discard corner-shape even when CSS.supports is stubbed as true.
+    const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty')
     vi.stubGlobal('CSS', {
       supports: (property: string) => property === 'corner-shape',
     })
@@ -115,7 +117,7 @@ describe('vSmoothCorner', () => {
     await vi.waitFor(() => {
       expect(wrapper.attributes('data-squircle-mode')).toBe('native')
     })
-    expect(wrapper.element.style.getPropertyValue('corner-shape')).toBe('squircle')
+    expect(setProperty).toHaveBeenCalledWith('corner-shape', 'squircle')
     expect(wrapper.element.style.clipPath).toBe('')
   })
 

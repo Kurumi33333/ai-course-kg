@@ -4,6 +4,7 @@ import {
   IconArrowUpRight,
   IconCheck,
   IconClock,
+  IconLoader2,
   IconRefresh,
   IconX,
 } from '@tabler/icons-vue'
@@ -41,89 +42,56 @@ function modeLabel(mode: string) {
     <article
       v-for="task in tasks"
       :key="task.id"
-      class="workspace-resource-row"
+      class="course-extraction-task-row"
+      :data-status="task.status"
       :title="task.error_message || `抽取任务 #${task.id}`"
     >
-      <!-- Task Status & Info -->
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div
-          class="flex size-8 shrink-0 items-center justify-center rounded-(--kg-apple-radius-control) border shadow-2xs"
-          :class="[
-            task.status === 'completed'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-              : task.status === 'failed'
-                ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                : 'border-border/60 bg-muted/60 text-muted-foreground',
-          ]"
-        >
-          <IconCheck
-            v-if="task.status === 'completed'"
-            class="size-4.5 stroke-[2.5]"
-          />
-          <IconX
-            v-else-if="task.status === 'failed'"
-            class="size-4.5 stroke-[2.5]"
-          />
-          <IconClock
-            v-else
-            class="size-4.5 animate-spin duration-3000"
-          />
+      <span
+        class="course-extraction-task-row__icon"
+        aria-hidden="true"
+      >
+        <IconCheck v-if="task.status === 'completed'" />
+        <IconX v-else-if="task.status === 'failed'" />
+        <IconLoader2
+          v-else-if="task.status === 'running'"
+          class="animate-spin"
+        />
+        <IconClock v-else />
+      </span>
+
+      <div class="course-extraction-task-row__copy">
+        <div class="course-extraction-task-row__heading">
+          <h3>抽取任务 #{{ task.id }}</h3>
+          <span class="course-extraction-task-row__status">{{ statusLabel(task.status) }}</span>
         </div>
-
-        <div class="min-w-0 flex-1 space-y-1">
-          <div class="flex items-center gap-2">
-            <h4 class="text-xs font-semibold text-foreground">
-              抽取任务 #{{ task.id }}
-            </h4>
-            <span
-              class="inline-flex items-center rounded-full px-2 py-0.2 text-2xs font-medium"
-              :class="[
-                task.status === 'completed'
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                  : task.status === 'running'
-                    ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
-                    : task.status === 'failed'
-                      ? 'bg-destructive/10 text-destructive border border-destructive/20'
-                      : 'bg-muted text-muted-foreground border border-border/60',
-              ]"
-            >
-              {{ statusLabel(task.status) }}
-            </span>
-            <span class="inline-flex items-center rounded-md border border-border/60 bg-muted/60 px-1.5 py-0.2 text-2xs font-mono text-muted-foreground">
-              {{ modeLabel(task.mode) }}
-            </span>
-          </div>
-
-          <div class="flex items-center gap-3 text-xs text-muted-foreground">
-            <span
-              v-if="task.status === 'failed' && task.error_message"
-              class="text-destructive truncate max-w-xs font-medium"
-            >
-              {{ task.error_message }}
-            </span>
-            <template v-else>
-              <span>{{ task.candidate_node_count }} 个候选知识点</span>
-              <span class="text-border">·</span>
-              <span>{{ task.candidate_relation_count }} 个候选关系</span>
-            </template>
-          </div>
+        <div class="course-extraction-task-row__meta">
+          <span>{{ modeLabel(task.mode) }}</span>
+          <template v-if="task.status === 'failed' && task.error_message">
+            <span class="course-extraction-task-row__error">{{ task.error_message }}</span>
+          </template>
+          <template v-else>
+            <span>{{ task.candidate_node_count }} 候选知识点</span>
+            <span>{{ task.candidate_relation_count }} 候选关系</span>
+          </template>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+      <div
+        v-if="task.status === 'completed' || task.status === 'failed'"
+        class="course-extraction-task-row__action"
+      >
         <Button
           v-if="task.status === 'completed'"
+          variant="ghost"
           size="sm"
           @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
         >
-          <span>进入 Review</span>
+          进入审核
           <IconArrowUpRight class="size-3.5" />
         </Button>
-
         <Button
           v-else-if="task.status === 'failed'"
-          variant="destructive"
+          variant="outline"
           size="sm"
           :disabled="props.retryingId === task.id"
           :aria-busy="props.retryingId === task.id ? 'true' : undefined"
@@ -133,17 +101,9 @@ function modeLabel(mode: string) {
             class="size-3.5"
             :class="{ 'animate-spin': props.retryingId === task.id }"
           />
-          <span>重试抽取</span>
+          重试抽取
         </Button>
-
-        <span
-          v-else
-          class="text-xs text-muted-foreground font-medium px-2 py-1 bg-muted/50 rounded-(--kg-apple-radius-control)"
-        >
-          {{ statusLabel(task.status) }}
-        </span>
       </div>
     </article>
   </div>
 </template>
-

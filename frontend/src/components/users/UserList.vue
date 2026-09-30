@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconCheck, IconLoader2, IconRefresh, IconX } from '@tabler/icons-vue'
-import { Button } from '../ui/button'
+import AppButton from '../primitives/AppButton.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import type { User } from '../../types'
 
@@ -71,7 +71,7 @@ function initials(username: string) {
         </div>
       </dl>
       <div class="users-mobile-actions">
-        <Button
+        <AppButton
           size="sm"
           variant="secondary"
           class="text-xs gap-1.5"
@@ -87,10 +87,10 @@ function initials(username: string) {
             class="size-3.5 animate-spin"
           />
           <span>{{ user.id === props.currentUserId ? '当前账号' : '变更角色' }}</span>
-        </Button>
-        <Button
+        </AppButton>
+        <AppButton
           size="sm"
-          :variant="user.is_active ? 'destructive' : 'outline'"
+          :variant="user.is_active ? 'danger-outline' : 'success-outline'"
           class="text-xs gap-1.5"
           :disabled="user.id === props.currentUserId"
           @click="emit('status', user)"
@@ -108,7 +108,7 @@ function initials(username: string) {
             class="size-3.5 animate-spin"
           />
           <span>{{ user.id === props.currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
-        </Button>
+        </AppButton>
       </div>
     </li>
   </ul>
