@@ -33,6 +33,8 @@ const props = withDefaults(defineProps<{
 const router = useRouter()
 const { bindScope, hoverArrow } = useDashboardMotion()
 const activeTab = ref<'nodes' | 'tasks'>('nodes')
+type TaskFilter = 'all' | 'review' | 'processing'
+const taskFilter = ref<TaskFilter>('all')
 
 const allLink = computed(() => {
   if (activeTab.value === 'tasks' || props.courseNodeCount === 0) return `/courses/${props.courseId}/extraction`
@@ -65,7 +67,7 @@ const displayedNodeEmptyDescription = computed(() => isFreshCourse.value
     ? '从现有资源发起抽取，并完成候选审核后，知识点会显示在这里。'
   : nodeEmptyDescription.value)
 const displayedNodeEmptyAction = computed(() => hasResourcesWithoutKnowledge.value
-  ? '查看抽取任务'
+  ? '查看识别任务'
   : nodeEmptyAction.value)
 const nodeEmptyLink = computed(() => props.courseNodeCount > 0
   ? `/courses/${props.courseId}/graph`
@@ -73,7 +75,18 @@ const nodeEmptyLink = computed(() => props.courseNodeCount > 0
     ? `/courses/${props.courseId}/extraction`
     : `/courses/${props.courseId}/resources`)
 
-const activeItems = computed(() => activeTab.value === 'nodes' ? props.nodes : props.tasks)
+const taskFilterCounts = computed(() => ({
+  all: props.tasks.length,
+  review: props.tasks.filter(hasPendingReview).length,
+  processing: props.tasks.filter(isProcessingTask).length,
+}))
+const filteredTasks = computed(() => {
+  if (taskFilter.value === 'review') return props.tasks.filter(hasPendingReview)
+  if (taskFilter.value === 'processing') return props.tasks.filter(isProcessingTask)
+  return props.tasks
+})
+
+const activeItems = computed(() => activeTab.value === 'nodes' ? props.nodes : filteredTasks.value)
 const { selectedIndex, reset } = useListKeyboardNavigation({
   itemCount: computed(() => activeItems.value.length),
   enabled: computed(() => activeItems.value.length > 0),
@@ -92,24 +105,36 @@ watch(
   { immediate: true },
 )
 watch(activeTab, () => reset())
+watch(taskFilter, () => reset())
+watch(() => props.tasks.length, (taskCount) => {
+  if (taskCount < 2) taskFilter.value = 'all'
+})
 
 function go(path: string) {
   void router.push(path)
 }
 
 function taskStatus(task: ExtractionTask) {
-  if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
-  if (task.status === 'running') return '抽取中'
+  if (hasPendingReview(task)) return '待审核'
+  if (task.status === 'running') return '识别中'
   if (task.status === 'failed') return '失败'
   if (task.status === 'completed') return '已完成'
   return '排队中'
+}
+
+function hasPendingReview(task: ExtractionTask) {
+  return Boolean(task.pending_candidate_node_count || task.pending_candidate_relation_count)
+}
+
+function isProcessingTask(task: ExtractionTask) {
+  return !hasPendingReview(task) && (task.status === 'pending' || task.status === 'running')
 }
 
 function taskAction(task: ExtractionTask) {
   if (
     props.canReview
     && task.status === 'completed'
-    && (task.pending_candidate_node_count || task.pending_candidate_relation_count)
+    && hasPendingReview(task)
   ) {
     return `/courses/${task.course_id}/review/${task.id}`
   }
@@ -149,14 +174,51 @@ function taskAction(task: ExtractionTask) {
         </RouterLink>
       </header>
 
+      <p
+        v-if="props.tasks.length"
+        class="mt-2 text-xs text-muted-foreground"
+      >
+        候选内容经人工审核通过后，才会进入正式图谱。
+      </p>
+
+      <Tabs
+        v-if="props.tasks.length >= 2"
+        v-model="taskFilter"
+        class="mt-2"
+      >
+        <TabsList
+          class="w-full"
+          aria-label="按状态筛选任务"
+        >
+          <TabsTrigger
+            value="all"
+            :aria-label="`全部 ${taskFilterCounts.all} 项`"
+          >
+            全部 <span aria-hidden="true">（{{ taskFilterCounts.all }}）</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="review"
+            :aria-label="`待审核 ${taskFilterCounts.review} 项`"
+          >
+            待审核 <span aria-hidden="true">（{{ taskFilterCounts.review }}）</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="processing"
+            :aria-label="`处理中 ${taskFilterCounts.processing} 项`"
+          >
+            处理中 <span aria-hidden="true">（{{ taskFilterCounts.processing }}）</span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       <!-- Task List -->
       <div
-        v-if="props.tasks.length"
+        v-if="filteredTasks.length"
         class="task-board-list space-y-1.5 mt-2.5 min-h-0 overflow-y-auto pr-1"
         aria-label="待处理任务列表"
       >
         <RouterLink
-          v-for="task in props.tasks"
+          v-for="task in filteredTasks"
           :key="task.id"
           class="task-row flex items-center justify-between gap-2 p-1.5 rounded-lg"
           :to="taskAction(task)"
@@ -167,18 +229,25 @@ function taskAction(task: ExtractionTask) {
             </div>
             <div class="min-w-0">
               <h3 class="text-xs font-bold text-foreground tracking-tight truncate">
-                抽取任务 #{{ task.id }}
+                识别任务 #{{ task.id }}
               </h3>
-              <p class="text-[11px] text-muted-foreground truncate">
+              <p class="text-muted-foreground truncate">
                 {{ task.candidate_node_count }} 知识点 · {{ task.candidate_relation_count }} 关系
               </p>
             </div>
           </div>
-          <span class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium">
+          <span class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-medium">
             {{ taskStatus(task) }}
           </span>
         </RouterLink>
       </div>
+      <p
+        v-else-if="props.tasks.length"
+        class="mt-2.5 text-xs text-muted-foreground"
+        role="status"
+      >
+        当前筛选下暂无任务。
+      </p>
       <div
         v-else
         class="task-board-empty"
@@ -193,13 +262,13 @@ function taskAction(task: ExtractionTask) {
           暂无待处理任务
         </p>
         <p class="task-board-empty__description">
-          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从抽取任务继续。' : '上传第一份课程资料后，即可发起抽取。' }}
+          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从识别任务继续。' : '上传第一份课程资料后，即可发起抽取。' }}
         </p>
         <RouterLink
           class="task-board-empty__link"
           :to="`/courses/${props.courseId}/${props.courseResourceCount > 0 ? 'extraction' : 'resources'}`"
         >
-          {{ props.courseResourceCount > 0 ? '查看抽取任务' : '上传课程资料' }}
+          {{ props.courseResourceCount > 0 ? '查看识别任务' : '上传课程资料' }}
           <IconArrowRight class="size-3.5" />
         </RouterLink>
       </div>
@@ -334,7 +403,7 @@ function taskAction(task: ExtractionTask) {
               :tabindex="selectedIndex === index ? 0 : -1"
               :class="selectedIndex === index ? 'bg-muted/70' : undefined"
             >
-              <TableCell>抽取任务 #{{ task.id }}</TableCell>
+              <TableCell>识别任务 #{{ task.id }}</TableCell>
               <TableCell>{{ task.mode }}</TableCell>
               <TableCell>
                 <StatusBadge
@@ -347,7 +416,7 @@ function taskAction(task: ExtractionTask) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-label="查看抽取任务"
+                  aria-label="查看识别任务"
                   @click="go(taskAction(task))"
                 >
                   {{ props.canReview && taskStatus(task) === '待审核' ? '进入审核' : '查看任务' }}<IconArrowUpRight data-icon="inline-end" />
@@ -359,7 +428,7 @@ function taskAction(task: ExtractionTask) {
         <EmptyState
           v-else
           icon="extraction"
-          title="暂无待处理抽取任务"
+          title="暂无待处理识别任务"
           description="从课程资源发起抽取后，任务和待审核候选会显示在这里。"
         >
           <Button
