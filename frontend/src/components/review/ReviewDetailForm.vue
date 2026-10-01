@@ -259,7 +259,7 @@ const relationEvidence = computed({
             :disabled="props.busy === props.editingNode.id"
           >
             <IconCheck class="size-3.5" />
-            <span>保存并确认</span>
+            <span>保存并通过</span>
           </Button>
         </div>
       </form>
@@ -389,7 +389,7 @@ const relationEvidence = computed({
             :disabled="props.busy === props.editingRelation.id"
           >
             <IconCheck class="size-3.5" />
-            <span>保存并确认</span>
+            <span>保存并通过</span>
           </Button>
         </div>
       </form>

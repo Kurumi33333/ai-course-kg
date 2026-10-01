@@ -31,13 +31,28 @@ type VisualGraphNode = GraphNode & {
 
 type VisualGraphEdge = GraphEdge & { lineWidth?: number }
 
-function fitGraphView(instance: Graph | null) {
+function readCssNumber(style: CSSStyleDeclaration, token: string) {
+  const value = Number.parseFloat(style.getPropertyValue(token))
+  return Number.isFinite(value) ? value : undefined
+}
+
+async function fitGraphView(instance: Graph | null, capZoom = false) {
   if (!instance) return
-  if (typeof instance.fitView === 'function') {
-    void instance.fitView()
-  }
-  if (typeof instance.fitCenter === 'function') {
-    instance.fitCenter()
+  try {
+    await instance.fitView()
+    if (instance.destroyed) return
+    if (
+      capZoom
+      && typeof instance.getZoom === 'function'
+      && typeof instance.zoomTo === 'function'
+      && instance.getZoom() > 1
+    ) {
+      await instance.zoomTo(1)
+      if (instance.destroyed) return
+    }
+    await instance.fitCenter()
+  } catch (error) {
+    if (!instance.destroyed) throw error
   }
 }
 
@@ -180,14 +195,22 @@ export function useKnowledgeGraphRenderer(
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     if (!container.value || !container.value.isConnected || version !== renderVersion) return
     graph?.destroy()
-    const fontFamily = getComputedStyle(container.value).getPropertyValue('--swiss-font-text').trim() || 'sans-serif'
-    const headingFontFamily = getComputedStyle(container.value).getPropertyValue('--swiss-font-serif').trim() || 'serif'
+    const computedStyles = getComputedStyle(container.value)
+    const fontFamily = computedStyles.getPropertyValue('--swiss-font-text').trim() || 'sans-serif'
+    const headingFontFamily = computedStyles.getPropertyValue('--swiss-font-serif').trim() || 'serif'
+    const edgeStroke = computedStyles.getPropertyValue('--kg-graph-edge-stroke').trim()
+    const edgeLabelColor = computedStyles.getPropertyValue('--kg-graph-edge-label-color').trim()
+    const edgeLabelSize = readCssNumber(computedStyles, '--kg-graph-edge-label-size')
+    const edgeWidth = readCssNumber(computedStyles, '--kg-graph-edge-width')
+    const edgeOpacity = readCssNumber(computedStyles, '--kg-graph-edge-opacity')
+    const dagRankGap = readCssNumber(computedStyles, '--kg-graph-dag-rank-gap') ?? graphDesign.dagRankGap
     const highlighted = new Set((props.highlightedNodeIds || []).map((id) => `node-${id}`))
     const selectedGraphNodeId = props.selectedNodeId ? `node-${props.selectedNodeId}` : null
     const isPreset = props.layoutMode === 'preset'
     const isSoft = props.appearance === 'soft' || props.appearance === 'cluster'
     const viewportWidth = container.value.clientWidth || graphDesign.layoutReferenceWidth
     const viewportHeight = container.value.clientHeight || 560
+    const capAutomaticZoom = !isPreset && (!props.appearance || props.appearance === 'default')
     const viewportScale = Math.min(1, Math.max(0.62, viewportWidth / graphDesign.layoutReferenceWidth))
     const viewportPadding = viewportWidth < graphDesign.compactViewportWidth
       ? graphDesign.compactViewportPadding
@@ -201,7 +224,6 @@ export function useKnowledgeGraphRenderer(
       : computeSmartInitialLayout(props.nodes, props.edges, viewportWidth / 2, viewportHeight / 2)
     const localGraph = new Graph({
       container: container.value,
-      autoFit: 'view',
       padding: viewportPadding,
       data: {
         nodes: props.nodes.map((node) => {
@@ -269,13 +291,27 @@ export function useKnowledgeGraphRenderer(
             lineWidth: visualEdge.lineWidth,
             showLabel: props.appearance !== 'soft' && (props.showEdgeLabels || selectedEdge),
           })
+          const visibleEdgeStyle = {
+            ...edgeStyle,
+            stroke: selectedEdge ? edgeStyle.stroke : edgeStroke || edgeStyle.stroke,
+            lineWidth: edgeWidth ?? edgeStyle.lineWidth,
+            opacity: edgeOpacity ?? edgeStyle.opacity,
+            labelFill: selectedEdge ? edgeStyle.labelFill : edgeLabelColor || edgeStyle.labelFill,
+            labelFontSize: edgeLabelSize ?? edgeStyle.labelFontSize,
+          }
           return {
             id: edge.id,
             source: edge.source,
             target: edge.target,
             type: isDagre ? 'cubic-horizontal' : 'line',
             data: edge,
-            style: { ...edgeStyle, labelFontFamily: fontFamily },
+            style: {
+              ...visibleEdgeStyle,
+              labelText: edgeStyle.labelText
+                ? edge.label || edge.relation_type || edgeStyle.labelText
+                : '',
+              labelFontFamily: fontFamily,
+            },
           }
         }),
       },
@@ -343,7 +379,7 @@ export function useKnowledgeGraphRenderer(
                 type: 'antv-dagre',
                 rankdir: 'LR',
                 nodesep: graphDesign.dagNodeGap,
-                ranksep: graphDesign.dagRankGap,
+                ranksep: capAutomaticZoom ? dagRankGap : graphDesign.dagRankGap,
                 controlPoints: true,
                 nodeSize: [120, 36],
               },
@@ -352,7 +388,15 @@ export function useKnowledgeGraphRenderer(
     })
     graph = localGraph
     await localGraph.render()
-    fitGraphView(localGraph)
+    if (version !== renderVersion) {
+      localGraph.destroy()
+      return
+    }
+    await fitGraphView(localGraph, capAutomaticZoom)
+    if (version !== renderVersion) {
+      localGraph.destroy()
+      return
+    }
     if (props.appearance === 'cluster') await localGraph.translateBy([0, graphDesign.clusterViewportOffsetY], false)
     if (version !== renderVersion) {
       localGraph.destroy()
@@ -379,15 +423,15 @@ export function useKnowledgeGraphRenderer(
   }
 
   function zoomIn() {
-    ;(graph as unknown as { zoomBy?: (ratio: number) => void })?.zoomBy?.(1.16)
+    void graph?.zoomBy(1.16)
   }
 
   function zoomOut() {
-    ;(graph as unknown as { zoomBy?: (ratio: number) => void })?.zoomBy?.(0.86)
+    void graph?.zoomBy(0.86)
   }
 
   function fitView() {
-    fitGraphView(graph)
+    void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'))
   }
 
   function focusNode(nodeId: number) {
@@ -426,7 +470,7 @@ export function useKnowledgeGraphRenderer(
             const height = container.value.clientHeight
             if (width > 0 && height > 0) {
               graph.setSize(width, height)
-              fitGraphView(graph)
+              void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'))
               return
             }
           }

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import ReviewCandidateActions from './ReviewCandidateActions.vue'
-import { Progress } from '../ui/progress'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import {
   candidateEvidence,
@@ -48,9 +47,15 @@ const emit = defineEmits<{
           />
         </header>
 
-        <p class="review-candidate-evidence">
-          {{ candidateEvidence(candidate) }}
-        </p>
+        <span
+          class="review-candidate-rating"
+          role="note"
+          title="参考评分不代表正确率，请核对原文"
+          :aria-label="`抽取参考评分 ${confidencePercent(candidate)}%。参考评分不代表正确率，请核对原文。`"
+        >
+          <span>抽取参考评分</span>
+          <strong>{{ confidencePercent(candidate) }}%</strong>
+        </span>
 
         <p
           v-if="!canReviewCandidate(candidate)"
@@ -59,26 +64,27 @@ const emit = defineEmits<{
         >
           {{ candidateValidationMessage(candidate) }}
         </p>
+      </div>
 
-        <div class="review-candidate-card-meta">
-          <span
-            class="review-candidate-source"
-            :title="props.resourceMap.get(candidate.resource_id) || '课程资料'"
-          >
-            <span class="review-candidate-meta-label">来源</span>
-            <span class="review-candidate-source-name">{{ props.resourceMap.get(candidate.resource_id) || '课程资料' }}</span>
-          </span>
-
-          <div class="review-candidate-confidence">
-            <span class="review-candidate-meta-label">置信度</span>
-            <Progress
-              :model-value="confidencePercent(candidate)"
-              class="review-candidate-confidence-meter"
-              :aria-label="'置信度 ' + confidencePercent(candidate) + '%'"
-            />
-            <strong class="review-candidate-confidence-value">{{ confidencePercent(candidate) }}%</strong>
-          </div>
-        </div>
+      <div class="review-candidate-proof">
+        <span class="review-candidate-proof-label">原文依据</span>
+        <blockquote
+          v-if="candidate.evidence_text?.trim()"
+          class="review-candidate-evidence"
+        >
+          {{ candidateEvidence(candidate) }}
+        </blockquote>
+        <p
+          v-else
+          class="review-candidate-evidence-missing"
+          role="note"
+        >
+          当前未提供原文依据，请打开详情核对候选内容后再决定。
+        </p>
+        <p class="review-candidate-source">
+          <span class="review-candidate-meta-label">来源文件</span>
+          <span class="review-candidate-source-name">{{ props.resourceMap.get(candidate.resource_id) || '来源文件名暂不可用' }}</span>
+        </p>
       </div>
 
       <ReviewCandidateActions

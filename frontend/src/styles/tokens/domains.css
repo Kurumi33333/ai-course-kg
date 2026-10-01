@@ -72,6 +72,7 @@
   --kg-users-action-size: 32px;
   --kg-users-row-columns: var(--kg-users-avatar-size) minmax(180px, 1fr) 100px 74px 80px var(--kg-users-actions-width);
   --kg-review-section-gap: 20px;
+  --kg-review-candidate-columns: minmax(0, 0.82fr) minmax(0, 1.7fr) auto;
   --kg-review-confidence-height: 5px;
   --kg-review-progress-bar-width: 240px;
   --kg-review-progress-track-max-width: 30rem;
@@ -95,6 +96,13 @@
   --kg-path-step-index-size: var(--swiss-space-12);
   --kg-path-step-padding: var(--swiss-space-6) var(--swiss-space-3);
   --kg-graph-control-width: 240px;
+  /* Canvas relations share the workbench's readable ink hierarchy. */
+  --kg-graph-edge-stroke: #7b8493;
+  --kg-graph-edge-label-color: var(--foreground);
+  --kg-graph-edge-label-size: var(--type-caption);
+  --kg-graph-edge-width: 1.5;
+  --kg-graph-edge-opacity: 0.9;
+  --kg-graph-dag-rank-gap: 100px;
   --kg-graph-inspector-width: 280px;
   --kg-graph-inspector-mobile-height: 280px;
   --kg-graph-toolbar-height: 40px;

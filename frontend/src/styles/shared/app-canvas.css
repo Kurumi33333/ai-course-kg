@@ -1,4 +1,4 @@
-/* All routes share the fixed ambient canvas; only Dashboard mounts the bubble shader. */
+/* All routes share the fixed ambient canvas. */
 html:not(.dark) {
   background: var(--dashboard-home-light-canvas);
   background-attachment: fixed;
@@ -53,34 +53,4 @@ body,
 .app-canvas-scene::after {
   background-image: radial-gradient(ellipse 28% 22% at 9% 88%, var(--dashboard-home-oil-highlight), transparent 72%);
   opacity: 0.86;
-}
-
-.app-canvas-scene__bubble {
-  position: absolute;
-  pointer-events: none;
-}
-
-.app-canvas-scene__bubble {
-  top: 15px;
-  right: clamp(80px, 14vw, 260px);
-  width: var(--dashboard-home-upload-canvas-width);
-  height: 660px;
-  filter: saturate(var(--dashboard-home-oil-drop-saturation));
-}
-
-@media (min-width: 1600px) {
-  .app-canvas-scene__bubble { width: 900px; height: 700px; }
-}
-
-@media (max-width: 1199px) {
-  .app-canvas-scene__bubble { top: 8px; right: -224px; width: 380px; height: 500px; opacity: 0.32; }
-}
-
-@media (max-width: 1023px) {
-  .app-canvas-scene__bubble { top: 4px; right: -168px; width: var(--dashboard-home-compact-bubble-width); height: var(--dashboard-home-compact-bubble-height); opacity: var(--dashboard-home-compact-bubble-opacity); }
-}
-
-@media (max-width: 767px) {
-  .app-canvas-scene__bubble { top: 4px; right: -190px; width: 360px; height: 460px; opacity: var(--dashboard-home-bubble-mobile-opacity); }
-  .app-canvas-scene .bubble-decorative-typography { display: none; }
 }

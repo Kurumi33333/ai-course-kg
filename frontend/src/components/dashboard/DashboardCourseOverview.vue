@@ -59,7 +59,6 @@ const lastUpdatedLabel = computed(() => {
 <template>
   <AppMaterialCard
     class="dashboard-course-overview-card dashboard-course-overview-glass block w-full shrink-0"
-    paper-tone="overview"
   >
     <aside
       :ref="bindScope"
@@ -74,9 +73,8 @@ const lastUpdatedLabel = computed(() => {
         {{ course.name }} / {{ nextAction.label }}
       </div>
 
-      <!-- Header Row -->
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-[14px] font-bold text-foreground tracking-tight">
+      <header class="dashboard-overview-header flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-foreground tracking-tight">
           数据概览
         </h2>
         <RouterLink
@@ -91,71 +89,80 @@ const lastUpdatedLabel = computed(() => {
             class="size-3.5 stroke-[2]"
           />
         </RouterLink>
-      </div>
+      </header>
 
-      <!-- Four metrics keep the overview aligned with the workflow and pending work. -->
-      <dl class="mt-2.5 grid grid-cols-4 gap-1 items-center text-center">
-        <!-- Metric 1: Course Resources -->
+      <dl class="dashboard-overview-metrics mt-4 grid grid-cols-4 gap-0 items-center text-center">
         <div class="metric-item flex flex-col items-center border-l border-border first:border-l-0">
-          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
-            <IconFolder class="size-5 stroke-[1.8]" />
+          <div
+            class="dashboard-metric-icon size-5 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <IconFolder class="size-4.5 stroke-[1.8]" />
           </div>
-          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
-            {{ props.course.resource_count }}
-          </dd>
-          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
+          <dt class="mt-2 text-xs text-muted-foreground font-normal">
             课程资源
           </dt>
+          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
+            {{ props.course.resource_count }}
+          </dd>
         </div>
 
-        <!-- Metric 2: Knowledge Points -->
         <div class="metric-item flex flex-col items-center border-l border-border">
-          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
-            <IconShare class="size-5 stroke-[1.8]" />
+          <div
+            class="dashboard-metric-icon size-5 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <IconShare class="size-4.5 stroke-[1.8]" />
           </div>
-          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
-            {{ props.course.node_count }}
-          </dd>
-          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
+          <dt class="mt-2 text-xs text-muted-foreground font-normal">
             知识点
           </dt>
+          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
+            {{ props.course.node_count }}
+          </dd>
         </div>
 
-        <!-- Metric 3: Relations -->
         <div class="metric-item flex flex-col items-center border-l border-border">
-          <div class="dashboard-metric-icon size-6 rounded-lg flex items-center justify-center">
-            <IconGitBranch class="size-5 stroke-[1.8]" />
+          <div
+            class="dashboard-metric-icon size-5 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <IconGitBranch class="size-4.5 stroke-[1.8]" />
           </div>
-          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
-            {{ props.course.relation_count }}
-          </dd>
-          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
+          <dt class="mt-2 text-xs text-muted-foreground font-normal">
             知识关系
           </dt>
+          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
+            {{ props.course.relation_count }}
+          </dd>
         </div>
 
-        <!-- Metric 4: Pending Review (Amber) -->
         <div class="metric-item flex flex-col items-center border-l border-border">
-          <div class="dashboard-metric-icon dashboard-metric-icon--warning size-6 rounded-lg flex items-center justify-center">
-            <IconUserCheck class="size-5 stroke-[1.8]" />
+          <div
+            class="dashboard-metric-icon dashboard-metric-icon--warning size-5 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            <IconUserCheck class="size-4.5 stroke-[1.8]" />
           </div>
-          <dd class="font-serif mt-1 text-[22px] font-black text-foreground tracking-tight leading-none">
-            {{ props.pendingCandidateCount }}
-          </dd>
-          <dt class="mt-0.5 text-[11px] text-muted-foreground font-normal">
+          <dt class="mt-2 text-xs text-muted-foreground font-normal">
             待审核
           </dt>
+          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
+            {{ props.pendingCandidateCount }}
+          </dd>
         </div>
       </dl>
 
-      <!-- Footer: Last updated time -->
-      <div class="mt-2 pt-2 border-t border-border flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <IconClock class="size-3 text-muted-foreground stroke-[1.8]" />
+      <div class="dashboard-overview-updated mt-4 pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground">
+        <IconClock
+          class="size-3.5 text-muted-foreground stroke-[1.8]"
+          aria-hidden="true"
+        />
         <span>最近更新</span>
         <time
           v-if="lastUpdatedLabel"
           :datetime="props.course.updated_at"
-          class="font-normal"
+          class="font-medium tabular-nums"
         >{{ lastUpdatedLabel }}</time>
         <span v-else>暂无记录</span>
       </div>

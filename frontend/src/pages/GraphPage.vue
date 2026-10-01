@@ -27,8 +27,14 @@ const error = ref('')
 const detailError = ref('')
 const query = ref('')
 const layoutMode = ref<GraphLayoutMode>('antv-dagre')
-const showEdgeLabels = ref(false)
-const selectedTypes = ref<string[]>([])
+const showEdgeLabels = ref(true)
+const defaultNodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
+const nodeTypes = computed(() => {
+  const types = new Set<string>(defaultNodeTypes)
+  graph.value.nodes.forEach((node) => types.add(node.type))
+  return [...types]
+})
+const selectedTypes = ref<string[]>([...defaultNodeTypes])
 const selectedNode = ref<GraphNode | null>(null)
 const selectedNodeDetail = ref<GraphNodeDetail | null>(null)
 const detailLoading = ref(false)
@@ -50,7 +56,9 @@ const layoutOptions = [
   { value: 'radial', label: '辐射向心' },
   { value: 'circular', label: '环形星状' },
 ] as const
-const nodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
+const nodeTypeCounts = computed(() => Object.fromEntries(
+  nodeTypes.value.map((type) => [type, graph.value.nodes.filter((node) => node.type === type).length]),
+))
 const highlighted = computed(() => {
   const keyword = query.value.trim().toLowerCase()
   const ids = graph.value.nodes
@@ -60,9 +68,7 @@ const highlighted = computed(() => {
   return ids
 })
 const displayGraph = computed<GraphResponse>(() => {
-  const nodes = selectedTypes.value.length
-    ? graph.value.nodes.filter((node) => selectedTypes.value.includes(node.type))
-    : graph.value.nodes
+  const nodes = graph.value.nodes.filter((node) => selectedTypes.value.includes(node.type))
   const nodeIds = new Set(nodes.map((node) => node.id))
   return {
     nodes,
@@ -112,6 +118,7 @@ async function load() {
   error.value = ''
   courseStore.currentCourse = null
   graph.value = { nodes: [], edges: [] }
+  selectedTypes.value = [...nodeTypes.value]
   selectedNode.value = null
   selectedNodeDetail.value = null
   try {
@@ -124,7 +131,7 @@ async function load() {
     const graphResponse = await withMinDelay(graphApi.graph(requestedCourseId, { signal: controller.signal }), 350)
     if (!isCurrentCourseLoad(version, requestedCourseId) || controller.signal.aborted) return
     graph.value = graphResponse
-    selectedTypes.value = []
+    selectedTypes.value = [...nodeTypes.value]
   } catch (caught) {
     if (isCurrentCourseLoad(version, requestedCourseId) && !controller.signal.aborted) error.value = errorText(caught)
   } finally {
@@ -149,6 +156,12 @@ function toggleType(type: string) {
   selectedTypes.value = selectedTypes.value.includes(type)
     ? selectedTypes.value.filter((item) => item !== type)
     : [...selectedTypes.value, type]
+}
+
+function toggleAllTypes() {
+  selectedTypes.value = nodeTypes.value.every((type) => selectedTypes.value.includes(type))
+    ? []
+    : [...nodeTypes.value]
 }
 
 async function fullscreen() {
@@ -256,6 +269,9 @@ onBeforeUnmount(() => {
           :course-name="currentCourse?.name"
           :query="query"
           :highlighted-count="highlighted.length"
+          :node-type-counts="nodeTypeCounts"
+          :total-node-count="graph.nodes.length"
+          :visible-node-count="displayGraph.nodes.length"
           :layout-mode="layoutMode"
           :layout-options="layoutOptions"
           :node-types="nodeTypes"
@@ -266,6 +282,7 @@ onBeforeUnmount(() => {
           @change-course="changeCourse"
           @change-layout="changeLayout"
           @toggle-type="toggleType"
+          @toggle-all-types="toggleAllTypes"
           @reload="load"
           @fullscreen="fullscreen"
           @toggle-edge-labels="showEdgeLabels = !showEdgeLabels"
@@ -275,6 +292,7 @@ onBeforeUnmount(() => {
           :course-id="courseId"
           :nodes="displayGraph.nodes"
           :edges="displayGraph.edges"
+          :has-graph-data="graph.nodes.length > 0"
           :highlighted-node-ids="highlighted"
           :layout-mode="layoutMode"
           :show-edge-labels="showEdgeLabels"
