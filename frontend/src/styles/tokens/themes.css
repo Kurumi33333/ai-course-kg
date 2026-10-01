@@ -1,4 +1,5 @@
 .dark {
+  --kg-graph-edge-stroke: #98a7bc;
   /* One blue-charcoal palette feeds shell, controls, and routed workspaces. */
   --kg-workbench-background: #111923;
   --kg-workbench-sidebar: #0d151f;

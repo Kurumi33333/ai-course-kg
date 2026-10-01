@@ -15,6 +15,7 @@ defineProps<{
   courseId: number
   nodes: GraphNode[]
   edges: GraphEdge[]
+  hasGraphData: boolean
   highlightedNodeIds: number[]
   layoutMode: GraphLayoutMode
   showEdgeLabels: boolean
@@ -76,7 +77,7 @@ defineExpose({ fitView, focusNode })
         横向滑动画布查看完整图谱
       </p>
       <EmptyState
-        v-if="!nodes.length"
+        v-if="!hasGraphData"
         icon="relation"
         title="暂无正式图谱"
         description="先完成候选知识审核，正式知识点和关系会显示在这里。"
@@ -90,6 +91,14 @@ defineExpose({ fitView, focusNode })
           前往抽取审核
         </AppActionLink>
       </EmptyState>
+      <div
+        v-else-if="!nodes.length"
+        class="graph-filter-empty-state"
+        role="status"
+      >
+        <strong>当前筛选没有匹配的知识点</strong>
+        <p>调整节点类型筛选，图谱会显示匹配的知识点和关系。</p>
+      </div>
       <template v-else>
         <KnowledgeGraph
           ref="graphRef"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useId } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IconChevronRight,
@@ -34,96 +34,7 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-const { scope: paintStage, hoverCard } = useDashboardMotion()
-const paintFilterPrefix = useId()
-const paintDriftScale = 0.38
-
-function paintFilterId(stepId: number, dropIndex: number) {
-  return `${paintFilterPrefix}-paint-${stepId}-${dropIndex}`
-}
-
-type WaveTerm = { a: number; w: number; p: number }
-
-// Scaled from 颜料滴 2D 效果.html; the phases differ for each step so they do
-// not move in lockstep.
-const paintDrops: {
-  size: number
-  base: { x: number; y: number }
-  px: WaveTerm[]
-  py: WaveTerm[]
-}[] = [
-  {
-    size: 58, base: { x: -4, y: -2 },
-    px: [{ a: 2.75, w: 0.21, p: 0.3 }, { a: 1.5, w: 0.50, p: 2.1 }],
-    py: [{ a: 2.25, w: 0.27, p: 1.4 }, { a: 1.25, w: 0.58, p: 0.6 }],
-  },
-  {
-    size: 50, base: { x: 3, y: -1 },
-    px: [{ a: 2.5, w: 0.24, p: 1.9 }, { a: 1.25, w: 0.55, p: 0.2 }],
-    py: [{ a: 2.75, w: 0.19, p: 0.5 }, { a: 1.5, w: 0.62, p: 2.4 }],
-  },
-  {
-    size: 46, base: { x: 0, y: 4 },
-    px: [{ a: 2.25, w: 0.29, p: 0.8 }, { a: 1.5, w: 0.47, p: 1.6 }],
-    py: [{ a: 2.5, w: 0.22, p: 2.0 }, { a: 1.25, w: 0.60, p: 0.1 }],
-  },
-]
-
-function wave(terms: WaveTerm[], t: number) {
-  return terms.reduce((sum, term) => sum + term.a * Math.sin(t * term.w + term.p), 0)
-}
-
-let paintFrameId = 0
-let paintMotionQuery: MediaQueryList | null = null
-let onPaintMotionChange: (() => void) | null = null
-
-onMounted(() => {
-  const layers = paintStage.value?.querySelectorAll<HTMLElement>('.stepper-step__paint-drop')
-  const displacementOffsets = paintStage.value?.querySelectorAll<SVGElement>('.stepper-step__paint-displacement-offset')
-  if (!layers?.length) return
-
-  const paints = Array.from(layers, (element, index) => {
-    const drop = paintDrops[index % paintDrops.length]!
-    element.style.width = `${drop.size}px`
-    element.style.height = `${drop.size}px`
-    element.style.left = '50%'
-    element.style.top = '48%'
-    return {
-      element,
-      drop,
-      displacementOffset: displacementOffsets?.[index],
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.85 + Math.random() * 0.18,
-    }
-  })
-
-  paintMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-  function frame(now: number) {
-    const time = now / 1000
-    paints.forEach(({ element, drop, displacementOffset, phase, speed }) => {
-      const t = time * speed + phase
-      const x = (drop.base.x + wave(drop.px, t)) * paintDriftScale
-      const y = (drop.base.y + wave(drop.py, t)) * paintDriftScale
-      element.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`
-      displacementOffset?.setAttribute('dx', `${Math.sin(time * 0.1 * speed + phase) * 0.55}`)
-      displacementOffset?.setAttribute('dy', `${Math.cos(time * 0.085 * speed + phase) * 0.55}`)
-    })
-    if (!paintMotionQuery?.matches) paintFrameId = requestAnimationFrame(frame)
-  }
-
-  onPaintMotionChange = () => {
-    cancelAnimationFrame(paintFrameId)
-    frame(paintMotionQuery?.matches ? 0 : performance.now())
-  }
-  paintMotionQuery.addEventListener('change', onPaintMotionChange)
-  frame(paintMotionQuery.matches ? 0 : performance.now())
-})
-
-onBeforeUnmount(() => {
-  cancelAnimationFrame(paintFrameId)
-  if (onPaintMotionChange) paintMotionQuery?.removeEventListener('change', onPaintMotionChange)
-})
+const { hoverCard } = useDashboardMotion()
 
 const activeStepId = computed(() => {
   const resourceCount = Number(props.items[0]?.value || 0)
@@ -179,67 +90,19 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 
 <template>
   <section
-    ref="paintStage"
-    class="dashboard-home-build relative z-10 mt-4 w-full"
-    aria-labelledby="dashboard-home-build-title"
+    class="dashboard-flow-section relative z-10 mt-4 w-full"
+    aria-labelledby="dashboard-flow-section-title"
   >
-    <svg
-      class="stepper-step__filter-defs"
-      width="0"
-      height="0"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <template
-          v-for="step in steps"
-          :key="step.id"
-        >
-          <filter
-            v-for="dropIndex in paintDrops.length"
-            :id="paintFilterId(step.id, dropIndex - 1)"
-            :key="`${step.id}-${dropIndex}`"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.016 0.021"
-              numOctaves="1"
-              :seed="step.id * 3 + dropIndex"
-              result="oilNoise"
-            />
-            <feOffset
-              class="stepper-step__paint-displacement-offset"
-              in="oilNoise"
-              dx="0"
-              dy="0"
-              result="movingOilNoise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="movingOilNoise"
-              scale="1.8"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </template>
-      </defs>
-    </svg>
-
-    <!-- Section Title: 从课程资料开始，构建知识图谱 -->
+    <!-- Keep the process label separate from the current next action above. -->
     <h2
-      id="dashboard-home-build-title"
+      id="dashboard-flow-section-title"
       class="text-base sm:text-lg font-bold text-foreground tracking-tight"
     >
-      从课程资料开始，构建知识图谱
+      课程建设流程
     </h2>
 
     <!-- 3-step strip: only the current action owns a surface; the other steps stay open. -->
-    <div class="dashboard-home-build-steps-grid grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:gap-2 w-full mt-3">
+    <div class="dashboard-flow-steps grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 sm:gap-2 w-full mt-3">
       <template
         v-for="(step, index) in steps"
         :key="step.id"
@@ -249,8 +112,8 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           tabindex="0"
           :aria-current="step.state === 'active' ? 'step' : undefined"
           :data-state="step.state"
-          class="stepper-step group relative flex items-center gap-3 p-3 cursor-pointer select-none"
-          :class="`stepper-step--${step.state}`"
+          class="dashboard-flow-step group relative flex items-center gap-3 p-3 cursor-pointer select-none"
+          :class="`dashboard-flow-step--${step.state}`"
           content-class="flex items-center gap-3 min-w-0"
           @click="handleStepClick(step)"
           @pointerenter="hoverCard($event, true)"
@@ -259,27 +122,10 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           @keydown.space.prevent="handleStepClick(step)"
         >
           <!-- Icon -->
-          <div class="stepper-step__icon rounded-full size-9 shrink-0 flex items-center justify-center relative">
-            <span
-              class="stepper-step__paint"
-              aria-hidden="true"
-            >
-              <span
-                class="stepper-step__paint-drop rounded-full stepper-step__paint-drop--one"
-                :style="{ filter: `url(#${paintFilterId(step.id, 0)})` }"
-              />
-              <span
-                class="stepper-step__paint-drop rounded-full stepper-step__paint-drop--two"
-                :style="{ filter: `url(#${paintFilterId(step.id, 1)})` }"
-              />
-              <span
-                class="stepper-step__paint-drop rounded-full stepper-step__paint-drop--three"
-                :style="{ filter: `url(#${paintFilterId(step.id, 2)})` }"
-              />
-            </span>
+          <div class="dashboard-flow-step__icon rounded-md size-9 shrink-0 flex items-center justify-center">
             <component
               :is="step.icon"
-              class="stepper-step__glyph size-4 stroke-[1.8]"
+              class="dashboard-flow-step__glyph size-4.5 stroke-[1.8]"
             />
           </div>
 
@@ -288,7 +134,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
             <span class="text-[13px] font-bold text-foreground tracking-tight truncate">
               {{ step.title }}
             </span>
-            <span class="text-[11px] text-muted-foreground truncate mt-0.5">
+            <span class="text-[11px] text-muted-foreground mt-0.5">
               {{ step.line1 }} · {{ step.line2 }}
             </span>
           </div>
@@ -308,75 +154,19 @@ function handleStepClick(step: (typeof steps.value)[0]) {
 </template>
 
 <style scoped>
-.stepper-step {
+.dashboard-flow-step {
   outline: none;
 }
-.stepper-step__icon {
-  color: var(--stepper-paint-ink);
-  background: transparent;
-  border-radius: 50%;
-  box-shadow: none;
+.dashboard-flow-step__icon {
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  background: var(--dashboard-home-surface-soft);
+  color: var(--dashboard-home-accent);
 }
-.stepper-step__filter-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
+.dashboard-flow-step__glyph {
+  color: currentColor;
 }
-.stepper-step__paint {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  isolation: isolate;
-  pointer-events: none;
-}
-.stepper-step__paint-drop {
-  position: absolute;
-  display: block;
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in srgb, var(--stepper-paint-color) 78%, transparent) 0%,
-    color-mix(in srgb, var(--stepper-paint-color) 52%, transparent) 48%,
-    color-mix(in srgb, var(--stepper-paint-color) 20%, transparent) 80%,
-    rgb(var(--stepper-paint-color) / 0) 100%
-  );
-  border-radius: 50%;
-  mix-blend-mode: var(--dashboard-home-step-paint-blend-mode);
-  will-change: transform;
-}
-.stepper-step__paint-drop--one {
-  --stepper-paint-color: var(--stepper-paint-one);
-}
-.stepper-step__paint-drop--two {
-  --stepper-paint-color: var(--stepper-paint-two);
-}
-.stepper-step__paint-drop--three {
-  --stepper-paint-color: var(--stepper-paint-three);
-}
-.stepper-step__glyph {
-  position: relative;
-  z-index: 1;
-  color: var(--stepper-paint-ink);
-}
-.stepper-step__icon {
-  --stepper-paint-ink: var(--dashboard-home-step-paint-ink);
-  --stepper-paint-one: var(--dashboard-home-step-paint-one);
-  --stepper-paint-two: var(--dashboard-home-step-paint-two);
-  --stepper-paint-three: var(--dashboard-home-step-paint-three);
-}
-.stepper-step--active .stepper-step__icon {
-  box-shadow: none;
-}
-.stepper-step:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--dashboard-home-oil-accent) 50%, transparent);
-  outline-offset: 3px;
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stepper-step__paint-drop {
-    will-change: auto;
-  }
+.dashboard-flow-step:focus-visible {
+  outline: none;
+  box-shadow: var(--kg-dashboard-focus-ring);
 }
 </style>

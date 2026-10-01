@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const statusDescriptionMap: Record<ReviewStatus, string> = {
-  pending: '建议先处理高置信内容，详情中可核对原文证据。',
+  pending: '先核对原文依据，再决定是否写入知识图谱。',
   accepted: '已确认并通过的候选内容，支持在此查阅或修改。',
   rejected: '已拒绝的候选内容，支持在此查阅原因或重新审核。',
 }

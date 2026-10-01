@@ -200,11 +200,11 @@ onMounted(load)
         class="dashboard-workbench-layout relative isolate grid grid-cols-1 items-start w-full min-w-0"
       >
         <div class="dashboard-main-column min-w-0 w-full flex flex-col">
-          <!-- 1. Hero Welcome Card -->
+          <!-- 1. Current next action -->
           <DashboardWelcome
-            :username="auth.user?.username || '当前用户'"
             :course-name="currentCourse.name"
             :course-id="currentCourse.id"
+            :next-action="nextAction"
             @create-task="taskDialogOpen = true"
           />
 
@@ -217,7 +217,7 @@ onMounted(load)
             @open-task="taskDialogOpen = true"
           />
 
-          <!-- 3. Open activity stream and philosophy callout -->
+          <!-- 3. Recent course activity -->
           <DashboardBottomSection
             :course="currentCourse"
             :nodes="featuredNodes"
@@ -248,29 +248,6 @@ onMounted(load)
             :course-resource-count="currentCourse.resource_count"
             :can-review="auth.isAdmin"
           />
-
-          <!-- Keep the philosophy copy in the rail's lower visual field, below
-               the bounded task list, instead of making it compete with the feed. -->
-          <aside
-            class="dashboard-quote-callout flex flex-1 flex-col justify-center select-none"
-            aria-label="知识哲学寄语"
-          >
-            <div class="dashboard-quote-callout__content">
-              <div
-                class="dashboard-quote-callout__mark font-bold leading-none"
-                aria-hidden="true"
-              >
-                “
-              </div>
-              <p class="dashboard-quote-callout__copy mt-2">
-                知识不是信息的堆积，<br>
-                而是理解世界的方式。
-              </p>
-              <div class="dashboard-quote-callout__meta mt-4">
-                构建 · 连接 · 启发
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
 

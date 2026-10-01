@@ -62,7 +62,7 @@ const recentActivityLastRowStart = computed(() => {
 <template>
   <div
     :ref="bindScope"
-    class="dashboard-bottom-section relative z-10 mt-3.5 w-full select-none"
+    class="dashboard-bottom-section relative z-10 mt-3.5 w-full"
   >
     <!-- One open activity stream replaces the duplicated bottom and rail lists. -->
     <section
@@ -73,17 +73,17 @@ const recentActivityLastRowStart = computed(() => {
         <div>
           <h2
             id="recent-activity-title"
-            class="text-[13px] font-bold text-foreground tracking-tight"
+            class="text-base font-bold text-foreground tracking-tight"
           >
             最近动态
           </h2>
-          <p class="mt-1 text-[10.5px] text-muted-foreground">
+          <p class="mt-1 text-xs text-muted-foreground">
             课程资源、抽取任务与知识点
           </p>
         </div>
         <RouterLink
           v-if="course?.id"
-          class="dashboard-action-link inline-flex items-center gap-0.5 text-[11px] text-muted-foreground"
+          class="dashboard-action-link inline-flex items-center gap-1 text-xs text-muted-foreground"
           :to="`/courses/${course.id}/graph`"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
@@ -120,28 +120,28 @@ const recentActivityLastRowStart = computed(() => {
       </div>
       <div
         v-else
-        class="dashboard-activity-feed__list grid grid-cols-1 sm:grid-cols-2 gap-x-5 mt-3"
+        class="dashboard-activity-feed__list grid grid-cols-1 sm:grid-cols-2 gap-x-6 mt-4"
       >
         <RouterLink
           v-for="(item, index) in recentActivities"
           :key="item.id"
           :to="item.route"
           :data-last-row="index >= recentActivityLastRowStart ? 'true' : undefined"
-          class="activity-row group flex min-w-0 items-center gap-2.5 border-b py-2.5 first:pt-0 last:border-b-0"
+          class="activity-row group flex min-w-0 items-center gap-3 border-b py-3 first:pt-0 last:border-b-0"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
         >
           <div
-            class="activity-row__icon size-7 rounded-lg flex items-center justify-center shrink-0"
+            class="activity-row__icon size-8 rounded-md flex items-center justify-center shrink-0"
             :data-tone="item.tone"
           >
             <IconFileText class="size-3.5 stroke-[1.8]" />
           </div>
           <div class="min-w-0 flex-1">
-            <h3 class="text-xs font-semibold text-foreground tracking-tight truncate">
+            <h3 class="text-sm font-semibold text-foreground tracking-tight truncate">
               {{ item.title }}
             </h3>
-            <p class="text-[10.5px] text-muted-foreground truncate">
+            <p class="text-xs text-muted-foreground truncate">
               {{ item.meta }}
             </p>
           </div>

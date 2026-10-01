@@ -63,22 +63,23 @@
 .review-task-scope [data-slot="select-value"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .review-candidate-queue { display: grid; min-width: 0; gap: var(--workspace-section-gap); }
 .review-candidate-list { display: grid; min-width: 0; gap: var(--workspace-control-gap); margin: 0; padding: 0; list-style: none; }
-.review-candidate-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--workspace-section-gap); min-width: 0; border: var(--workspace-border-width) solid var(--border); border-radius: var(--kg-apple-radius-compact); background: var(--card); padding: var(--workspace-panel-padding); transition: border-color var(--swiss-duration-fast) var(--swiss-easing-default), background-color var(--swiss-duration-fast) var(--swiss-easing-default); }
+.review-candidate-card { display: grid; grid-template-columns: var(--kg-review-candidate-columns); align-items: start; gap: var(--workspace-section-gap); min-width: 0; border: var(--workspace-border-width) solid var(--border); border-radius: var(--kg-apple-radius-compact); background: var(--card); padding: var(--workspace-panel-padding); transition: border-color var(--swiss-duration-fast) var(--swiss-easing-default), background-color var(--swiss-duration-fast) var(--swiss-easing-default); }
 .review-candidate-card:hover:not([data-keyboard-selected="true"]) { border-color: var(--kg-workbench-border-strong); }
 .review-candidate-card[data-keyboard-selected="true"] { border-color: var(--ring); background: var(--kg-selected-surface); }
 .review-candidate-card-main { display: grid; min-width: 0; gap: var(--workspace-control-gap); }
 .review-candidate-card-heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--workspace-control-gap); }
 .review-candidate-card-title { min-width: 0; color: var(--foreground); font-size: var(--type-title-sm); font-weight: var(--swiss-weight-semibold); line-height: var(--swiss-leading-snug); overflow-wrap: anywhere; }
-.review-candidate-evidence { display: -webkit-box; margin: 0; overflow: hidden; color: var(--muted-foreground); font-size: var(--type-body-sm); line-height: var(--swiss-leading-normal); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.review-candidate-rating { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--swiss-space-1); width: fit-content; color: var(--muted-foreground); font-size: var(--type-caption); line-height: var(--swiss-leading-normal); }
+.review-candidate-rating strong { color: var(--foreground); font-size: var(--type-body-sm); font-weight: var(--swiss-weight-semibold); font-variant-numeric: tabular-nums; }
 .review-candidate-validation { margin: 0; border: var(--workspace-border-width) solid var(--kg-danger-border); border-radius: var(--kg-apple-radius-small); background: var(--kg-danger-soft-surface); padding: var(--swiss-space-2) var(--swiss-space-3); color: var(--kg-danger-soft-foreground); font-size: var(--type-label); line-height: var(--swiss-leading-normal); }
-.review-candidate-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--workspace-section-gap); border-top: var(--workspace-border-width) solid var(--border); padding-top: var(--workspace-control-gap); }
-.review-candidate-source { display: flex; min-width: 0; align-items: baseline; gap: var(--workspace-control-gap); color: var(--muted-foreground); font-size: var(--type-caption); }
+.review-candidate-proof { display: grid; min-width: 0; gap: var(--workspace-control-gap); }
+.review-candidate-proof-label { color: var(--primary); font-size: var(--type-caption); font-weight: var(--swiss-weight-semibold); }
+.review-candidate-evidence { margin: 0; color: var(--foreground); font-size: var(--type-body); line-height: var(--swiss-leading-relaxed); white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-candidate-evidence-missing { margin: 0; color: var(--muted-foreground); font-size: var(--type-body-sm); line-height: var(--swiss-leading-normal); overflow-wrap: anywhere; }
+.review-candidate-source { display: flex; flex-wrap: wrap; min-width: 0; align-items: baseline; gap: var(--workspace-control-gap); border-top: var(--workspace-border-width) solid var(--border); padding-top: var(--workspace-control-gap); color: var(--muted-foreground); font-size: var(--type-caption); }
 .review-candidate-meta-label { flex: none; color: var(--foreground); font-size: var(--type-caption); font-weight: var(--swiss-weight-medium); }
-.review-candidate-source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.review-candidate-confidence { display: flex; flex: 0 1 var(--kg-review-progress-bar-width); min-width: 0; align-items: center; gap: var(--workspace-control-gap); color: var(--muted-foreground); font-size: var(--type-caption); }
-.review-candidate-confidence-meter { height: var(--kg-review-confidence-height); flex: 1; background: var(--muted); }
-.review-candidate-confidence-value { color: var(--foreground); font-family: var(--swiss-font-serif); font-size: var(--type-body-sm); font-weight: var(--swiss-weight-semibold); font-variant-numeric: tabular-nums; }
-.review-candidate-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--workspace-control-gap); }
+.review-candidate-source-name { min-width: 0; overflow-wrap: anywhere; }
+.review-candidate-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; align-self: center; gap: var(--workspace-control-gap); }
 .review-action-reject { border-color: var(--border); color: var(--muted-foreground); }
 .review-action-reject:hover { border-color: var(--kg-danger-border); background: var(--kg-danger-soft-surface); color: var(--kg-danger-soft-foreground); }
 .review-action-detail { color: var(--muted-foreground); }
@@ -91,6 +92,4 @@
   .review-task-scope { flex: 1; width: auto; }
   .review-candidate-card { grid-template-columns: minmax(0, 1fr); gap: var(--workspace-control-gap); }
   .review-candidate-actions { justify-content: flex-start; border-top: var(--workspace-border-width) solid var(--border); padding-top: var(--workspace-control-gap); }
-  .review-candidate-source { flex: 1 1 100%; }
-  .review-candidate-confidence { flex: 1 1 100%; min-width: 0; }
 }

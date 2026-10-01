@@ -3,10 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import DashboardSkeleton from '@/components/dashboard/DashboardSkeleton.vue'
-import GlassBubbleCanvas from '@/components/dashboard/GlassBubbleCanvas.vue'
 import LoadingState from '@/components/primitives/LoadingState.vue'
-import { dashboardHomeDesign } from '@/design/tokens'
-import { useTheme } from '@/composables/useTheme'
 import { router } from '@/router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useCourseStore } from '@/stores/course.store'
@@ -15,9 +12,7 @@ import { Spinner } from '@/components/ui/spinner'
 const route = useRoute()
 const auth = useAuthStore()
 const courseStore = useCourseStore()
-const theme = useTheme()
 const bootstrapping = ref(true)
-const bubbleTheme = computed(() => theme.isDark.value ? 'dark' : 'light')
 const isDashboardPath = computed(() => (
   route.path === '/dashboard'
 ))
@@ -47,19 +42,7 @@ void initializeApp()
     v-if="!bootstrapping"
     class="app-canvas-scene"
     aria-hidden="true"
-  >
-    <div
-      v-if="isDashboardPath"
-      class="app-canvas-scene__bubble"
-    >
-      <GlassBubbleCanvas
-        class="h-full w-full"
-        :show-typography="isDashboardPath"
-        :theme="bubbleTheme"
-        :visual-scale="dashboardHomeDesign.heroBubbleScale"
-      />
-    </div>
-  </div>
+  />
   <div
     v-if="bootstrapping"
     class="flex min-h-screen items-center justify-center bg-background"

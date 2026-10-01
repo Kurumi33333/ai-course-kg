@@ -130,7 +130,6 @@ function taskAction(task: ExtractionTask) {
     <AppMaterialCard
       class="task-board-card shrink-0 p-4 select-none"
       content-class="flex flex-col min-h-0"
-      paper-tone="task"
     >
       <header class="flex items-center justify-between gap-2 px-3 pb-2 border-b border-border">
         <h2 class="text-[14px] font-bold text-foreground tracking-tight">
