@@ -46,10 +46,13 @@ function handleStatusTab(value: unknown) {
     <div class="review-queue-command-heading">
       <div class="review-queue-command-copy">
         <h2 class="text-base font-bold tracking-tight text-foreground leading-snug">
-          {{ status === 'pending' ? '逐条确认候选内容' : `${reviewStatuses.find((item) => item.value === status)?.label}记录` }}
+          {{ status === 'pending' ? '候选审核队列' : `${reviewStatuses.find((item) => item.value === status)?.label}记录` }}
         </h2>
-        <p class="text-xs text-muted-foreground leading-normal">
-          {{ statusDescriptionMap[status] || statusDescriptionMap.pending }}
+        <p
+          v-if="status !== 'pending'"
+          class="text-xs text-muted-foreground leading-normal"
+        >
+          {{ statusDescriptionMap[status] }}
         </p>
       </div>
 

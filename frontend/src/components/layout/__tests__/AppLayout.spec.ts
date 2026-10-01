@@ -166,7 +166,7 @@ describe('AppLayout', () => {
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
 
     await wrapper.get('[data-search-field-input]').setValue('神经网络')
-    await wrapper.get('.page-chrome-search-form').trigger('submit')
+    await wrapper.get('.dashboard-search-form').trigger('submit')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/search')
     expect(router.currentRoute.value.query.q).toBe('神经网络')

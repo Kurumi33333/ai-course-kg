@@ -377,7 +377,7 @@
   line-height: 26px;
   text-align: center;
   white-space: nowrap;
-  transition: all 120ms ease;
+  transition: border-color var(--swiss-duration-fast) var(--swiss-easing-default), background-color var(--swiss-duration-fast) var(--swiss-easing-default), color var(--swiss-duration-fast) var(--swiss-easing-default);
   cursor: pointer;
 }
 .knowledge-graph-accessible-node:hover,
@@ -515,7 +515,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--foreground) !important;
-  transition: all 120ms ease;
+  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default), color var(--swiss-duration-fast) var(--swiss-easing-default), border-color var(--swiss-duration-fast) var(--swiss-easing-default);
   text-decoration: none;
 }
 .graph-related-chip:hover {
@@ -538,7 +538,7 @@
   color: var(--primary-foreground) !important;
   font-size: 12px;
   font-weight: 600;
-  transition: all 120ms ease;
+  transition: opacity var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 .graph-view-full-btn:hover {
   opacity: 0.92;

@@ -79,7 +79,7 @@ async function startTask() {
   submitError.value = ''
   const resourceId = Number(selectedResourceId.value)
   if (!resourceId) {
-    submitError.value = '请选择一个可抽取的资源。'
+    submitError.value = '请选择一份可用于识别的课程资料。'
     return
   }
 
@@ -107,9 +107,9 @@ watch(() => props.open, (open) => {
   >
     <DialogContent class="dashboard-task-dialog-content">
       <DialogHeader>
-        <DialogTitle>新建抽取任务</DialogTitle>
+        <DialogTitle>开始识别课程知识</DialogTitle>
         <DialogDescription>
-          选择已完成解析的课程资源，开始构建候选知识点和关系。
+          选择已解析的课程资料来识别知识点和关系；识别结果经人工审核后才会进入正式图谱。
         </DialogDescription>
       </DialogHeader>
 
@@ -126,7 +126,7 @@ watch(() => props.open, (open) => {
         aria-live="polite"
       >
         <Spinner class="text-primary" />
-        <span class="sr-only">正在加载可抽取资源</span>
+        <span class="sr-only">正在加载可识别的课程资料</span>
       </div>
 
       <Empty
@@ -137,9 +137,9 @@ watch(() => props.open, (open) => {
           <EmptyMedia variant="icon">
             <AppIcon name="resource" />
           </EmptyMedia>
-          <EmptyTitle>{{ resources.length ? '暂无可发起抽取的资源' : '暂无课程资源' }}</EmptyTitle>
+          <EmptyTitle>{{ resources.length ? '暂无可识别的课程资料' : '暂无课程资料' }}</EmptyTitle>
           <EmptyDescription>
-            {{ resources.length ? '请确认资源已完成解析，或等待现有任务处理完成。' : '先进入资源与抽取上传课程资料。' }}
+            {{ resources.length ? '请确认资料已解析完成，或等待当前识别任务处理。' : '请先上传课程资料，再从这里开始识别。' }}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -153,7 +153,7 @@ watch(() => props.open, (open) => {
         <FieldGroup>
           <Field :data-invalid="Boolean(submitError) || undefined">
             <FieldLabel for="dashboard-task-resource">
-              抽取资源
+              识别资料
             </FieldLabel>
             <Select
               v-model="selectedResourceId"
@@ -164,7 +164,7 @@ watch(() => props.open, (open) => {
                 class="w-full"
                 :aria-invalid="submitError ? 'true' : undefined"
               >
-                <SelectValue placeholder="选择一个已解析资源" />
+                <SelectValue placeholder="选择一份已解析的资料" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
@@ -215,7 +215,7 @@ watch(() => props.open, (open) => {
               name="extraction"
               data-icon="inline-start"
             />
-            {{ submitting ? '启动中…' : '开始抽取' }}
+            {{ submitting ? '启动中…' : '开始识别' }}
           </Button>
         </DialogFooter>
       </form>

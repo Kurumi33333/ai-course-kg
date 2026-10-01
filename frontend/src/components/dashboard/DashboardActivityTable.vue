@@ -64,7 +64,7 @@ const displayedNodeEmptyTitle = computed(() => isFreshCourse.value
 const displayedNodeEmptyDescription = computed(() => isFreshCourse.value
   ? '上传 PDF、DOCX 或 TXT 后，这里会显示知识点、任务与审核进度。'
   : hasResourcesWithoutKnowledge.value
-    ? '从现有资源发起抽取，并完成候选审核后，知识点会显示在这里。'
+    ? '使用已有课程资料识别知识点；人工审核通过后，知识点会显示在这里。'
   : nodeEmptyDescription.value)
 const displayedNodeEmptyAction = computed(() => hasResourcesWithoutKnowledge.value
   ? '查看识别任务'
@@ -176,9 +176,9 @@ function taskAction(task: ExtractionTask) {
 
       <p
         v-if="props.tasks.length"
-        class="mt-2 text-xs text-muted-foreground"
+        class="task-board-guidance mt-2 text-xs text-muted-foreground"
       >
-        候选内容经人工审核通过后，才会进入正式图谱。
+        抽取结果需人工审核，确认后才进入图谱。
       </p>
 
       <Tabs
@@ -188,25 +188,38 @@ function taskAction(task: ExtractionTask) {
       >
         <TabsList
           class="w-full"
+          data-dashboard-task-filters
           aria-label="按状态筛选任务"
         >
           <TabsTrigger
             value="all"
+            class="task-board-filter"
             :aria-label="`全部 ${taskFilterCounts.all} 项`"
           >
-            全部 <span aria-hidden="true">（{{ taskFilterCounts.all }}）</span>
+            <span>全部</span><span
+              class="task-board-filter__count"
+              aria-hidden="true"
+            >{{ taskFilterCounts.all }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="review"
+            class="task-board-filter"
             :aria-label="`待审核 ${taskFilterCounts.review} 项`"
           >
-            待审核 <span aria-hidden="true">（{{ taskFilterCounts.review }}）</span>
+            <span>待审核</span><span
+              class="task-board-filter__count"
+              aria-hidden="true"
+            >{{ taskFilterCounts.review }}</span>
           </TabsTrigger>
           <TabsTrigger
             value="processing"
+            class="task-board-filter"
             :aria-label="`处理中 ${taskFilterCounts.processing} 项`"
           >
-            处理中 <span aria-hidden="true">（{{ taskFilterCounts.processing }}）</span>
+            <span>处理中</span><span
+              class="task-board-filter__count"
+              aria-hidden="true"
+            >{{ taskFilterCounts.processing }}</span>
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -229,10 +242,10 @@ function taskAction(task: ExtractionTask) {
             </div>
             <div class="min-w-0">
               <h3 class="text-xs font-bold text-foreground tracking-tight truncate">
-                识别任务 #{{ task.id }}
+                抽取任务 #{{ task.id }}
               </h3>
               <p class="text-muted-foreground truncate">
-                {{ task.candidate_node_count }} 知识点 · {{ task.candidate_relation_count }} 关系
+                {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
               </p>
             </div>
           </div>
@@ -262,7 +275,7 @@ function taskAction(task: ExtractionTask) {
           暂无待处理任务
         </p>
         <p class="task-board-empty__description">
-          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从识别任务继续。' : '上传第一份课程资料后，即可发起抽取。' }}
+          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从识别任务继续。' : '上传第一份课程资料后，即可开始识别。' }}
         </p>
         <RouterLink
           class="task-board-empty__link"
@@ -388,7 +401,7 @@ function taskAction(task: ExtractionTask) {
               <TableHead>任务</TableHead>
               <TableHead>模式</TableHead>
               <TableHead>状态</TableHead>
-              <TableHead>候选内容</TableHead>
+              <TableHead>待确认内容</TableHead>
               <TableHead class="text-right">
                 操作
               </TableHead>
@@ -429,7 +442,7 @@ function taskAction(task: ExtractionTask) {
           v-else
           icon="extraction"
           title="暂无待处理识别任务"
-          description="从课程资源发起抽取后，任务和待审核候选会显示在这里。"
+          description="开始识别后，任务进度和待确认内容会显示在这里。"
         >
           <Button
             as-child

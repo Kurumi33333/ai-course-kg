@@ -84,7 +84,7 @@
   color: var(--swiss-ink-soft);
   font-size: var(--kg-nav-link-label-size);
   font-weight: var(--swiss-weight-medium);
-  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition: color var(--swiss-duration-fast) var(--swiss-easing-default), background-color var(--swiss-duration-fast) var(--swiss-easing-default), transform var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
 .side-nav-link.is-active {
@@ -253,7 +253,7 @@
   .app-sidebar {
     width: min(300px, 86vw);
     transform: translateX(-105%);
-    transition: transform 220ms ease;
+    transition: transform var(--swiss-duration-normal) var(--swiss-easing-default);
     box-shadow: var(--kg-shadow-floating);
   }
   .app-sidebar.is-open {
@@ -343,23 +343,6 @@
   .app-sheet-content {
     padding: 0 var(--kg-sheet-mobile-padding) var(--kg-sheet-mobile-padding);
   }
-}
-
-/* Portalled menus keep their current opacity if opening reverses a close. */
-.workbench-menu {
-  visibility: visible;
-  transition: opacity var(--swiss-duration-normal) var(--swiss-easing-default);
-}
-
-.workbench-menu[data-state='open'] { opacity: 1; }
-
-.workbench-menu[data-state='closed'] {
-  opacity: 0;
-  animation: workbench-presence-exit var(--swiss-duration-normal) linear both;
-}
-
-@starting-style {
-  .workbench-menu[data-state='open'] { opacity: 0; }
 }
 
 @media (min-width: 768px) {

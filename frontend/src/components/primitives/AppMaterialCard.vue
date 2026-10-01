@@ -9,9 +9,11 @@ const props = withDefaults(defineProps<{
   contentClass?: string
   paperTone?: 'overview' | 'task'
   paperInDark?: boolean
+  clipContent?: boolean
 }>(), {
   contentClass: '',
   paperTone: undefined,
+  clipContent: true,
 })
 
 const attrs = useAttrs()
@@ -80,7 +82,7 @@ const paperClipStyle = computed<CSSProperties | undefined>(() => paperActive.val
     <div
       class="dashboard-glass-card__content"
       :class="props.contentClass"
-      :style="paperClipStyle"
+      :style="props.clipContent ? paperClipStyle : undefined"
     >
       <slot />
     </div>

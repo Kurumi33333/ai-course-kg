@@ -4,23 +4,20 @@ import { RouterLink } from 'vue-router'
 import {
   IconArrowRight,
   IconClock,
-  IconFolder,
-  IconGitBranch,
-  IconShare,
-  IconUserCheck,
 } from '@tabler/icons-vue'
+import { VisAxis, VisGroupedBar, VisXYContainer } from '@unovis/vue'
+import type { ChartConfig } from '@/components/ui/chart'
+import { ChartContainer } from '@/components/ui/chart'
 import type { Course, DashboardNextAction } from '../../types'
-import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
+import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 
 const props = withDefaults(defineProps<{
   course: Course
-  pendingCandidateCount?: number
   recentExtractionStatus?: string
   nextAction?: DashboardNextAction
   exportDisabled?: boolean
 }>(), {
-  pendingCandidateCount: 0,
   recentExtractionStatus: '暂无记录',
   nextAction: () => ({
     kind: 'link',
@@ -54,16 +51,48 @@ const lastUpdatedLabel = computed(() => {
   }).format(date)
 })
 
+type OverviewMetric = {
+  index: number
+  label: string
+  value: number
+  barColor: string
+}
+
+const overviewMetrics = computed<OverviewMetric[]>(() => [
+  { index: 0, label: '课程资源', value: props.course.resource_count, barColor: 'var(--dashboard-overview-resource-bar)' },
+  { index: 1, label: '知识点', value: props.course.node_count, barColor: 'var(--dashboard-overview-knowledge-bar)' },
+  { index: 2, label: '知识关系', value: props.course.relation_count, barColor: 'var(--dashboard-overview-relation-bar)' },
+])
+const chartMax = computed(() => Math.max(5, Math.ceil(Math.max(...overviewMetrics.value.map(({ value }) => value), 0) / 5) * 5))
+const chartTicks = computed(() => [...new Set([0, Math.ceil(chartMax.value / 2), chartMax.value])])
+const chartConfig = {
+  count: {
+    label: '数量',
+    color: 'var(--chart-1)',
+  },
+} satisfies ChartConfig
+const metricIndex = (metric: OverviewMetric) => metric.index
+const metricValue = (metric: OverviewMetric) => metric.value
+const metricColor = (metric: OverviewMetric) => metric.barColor
+const hideXAxisTickLabel = () => ''
+const metricTickLabel = (index: number) => {
+  const metric = overviewMetrics.value[Math.round(index)]
+  return metric ? `${metric.label}  ${metric.value}` : ''
+}
+const chartAriaLabel = computed(() => `${overviewMetrics.value.map(({ label, value }) => `${label}${value}项`).join('，')}，横向柱状图`)
+
 </script>
 
 <template>
   <AppMaterialCard
-    class="dashboard-course-overview-card dashboard-course-overview-glass block w-full shrink-0"
+    role="region"
+    aria-label="课程数据概览"
+    class="dashboard-overview-card w-full shrink-0"
+    content-class="dashboard-overview-card__content"
   >
-    <aside
+    <div
       :ref="bindScope"
-      class="dashboard-course-overview-card-content h-full flex flex-col justify-between rounded-none border-0 bg-transparent p-4 shadow-none select-none"
-      aria-label="课程数据概览"
+      class="dashboard-overview-card__body h-full flex flex-col select-none"
     >
       <!-- Hidden hook for existing test compatibility -->
       <div
@@ -91,67 +120,44 @@ const lastUpdatedLabel = computed(() => {
         </RouterLink>
       </header>
 
-      <dl class="dashboard-overview-metrics mt-4 grid grid-cols-4 gap-0 items-center text-center">
-        <div class="metric-item flex flex-col items-center border-l border-border first:border-l-0">
-          <div
-            class="dashboard-metric-icon size-5 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <IconFolder class="size-4.5 stroke-[1.8]" />
-          </div>
-          <dt class="mt-2 text-xs text-muted-foreground font-normal">
-            课程资源
-          </dt>
-          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
-            {{ props.course.resource_count }}
-          </dd>
-        </div>
-
-        <div class="metric-item flex flex-col items-center border-l border-border">
-          <div
-            class="dashboard-metric-icon size-5 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <IconShare class="size-4.5 stroke-[1.8]" />
-          </div>
-          <dt class="mt-2 text-xs text-muted-foreground font-normal">
-            知识点
-          </dt>
-          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
-            {{ props.course.node_count }}
-          </dd>
-        </div>
-
-        <div class="metric-item flex flex-col items-center border-l border-border">
-          <div
-            class="dashboard-metric-icon size-5 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <IconGitBranch class="size-4.5 stroke-[1.8]" />
-          </div>
-          <dt class="mt-2 text-xs text-muted-foreground font-normal">
-            知识关系
-          </dt>
-          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
-            {{ props.course.relation_count }}
-          </dd>
-        </div>
-
-        <div class="metric-item flex flex-col items-center border-l border-border">
-          <div
-            class="dashboard-metric-icon dashboard-metric-icon--warning size-5 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <IconUserCheck class="size-4.5 stroke-[1.8]" />
-          </div>
-          <dt class="mt-2 text-xs text-muted-foreground font-normal">
-            待审核
-          </dt>
-          <dd class="dashboard-metric-value mt-1 font-semibold text-foreground tracking-tight leading-none tabular-nums">
-            {{ props.pendingCandidateCount }}
-          </dd>
-        </div>
-      </dl>
+      <ChartContainer
+        role="img"
+        :aria-label="chartAriaLabel"
+        :config="chartConfig"
+        class="dashboard-overview-chart"
+      >
+        <VisXYContainer
+          :data="overviewMetrics"
+          :x-domain="[0, chartMax]"
+          :y-domain="[-0.5, 2.5]"
+          y-direction="south"
+        >
+          <VisAxis
+            type="x"
+            :tick-values="chartTicks"
+            :tick-format="hideXAxisTickLabel"
+            :tick-line="false"
+            :domain-line="false"
+            :grid-line="true"
+          />
+          <VisAxis
+            type="y"
+            :tick-values="[0, 1, 2]"
+            :tick-format="metricTickLabel"
+            :tick-line="false"
+            :domain-line="false"
+            :grid-line="false"
+          />
+          <VisGroupedBar
+            :x="metricIndex"
+            :y="metricValue"
+            :color="metricColor"
+            orientation="horizontal"
+            :bar-width="12"
+            :rounded-corners="4"
+          />
+        </VisXYContainer>
+      </ChartContainer>
 
       <div class="dashboard-overview-updated mt-4 pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground">
         <IconClock
@@ -166,16 +172,6 @@ const lastUpdatedLabel = computed(() => {
         >{{ lastUpdatedLabel }}</time>
         <span v-else>暂无记录</span>
       </div>
-    </aside>
+    </div>
   </AppMaterialCard>
 </template>
-
-<style scoped>
-.dashboard-metric-icon {
-  color: var(--dashboard-home-accent);
-}
-
-.dashboard-metric-icon--warning {
-  color: var(--dashboard-home-warning);
-}
-</style>

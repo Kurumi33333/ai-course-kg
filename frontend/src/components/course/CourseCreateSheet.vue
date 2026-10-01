@@ -54,7 +54,7 @@ function updateDescription(event: string | number) {
   >
     <SheetContent
       side="right"
-      class="w-full sm:max-w-md border-l border-border bg-card p-4"
+      class="w-full sm:max-w-[var(--kg-sheet-width)] border-l border-border bg-[var(--kg-sheet-surface)] p-[var(--kg-sheet-padding)]"
     >
       <SheetHeader class="space-y-1 text-left">
         <SheetTitle class="text-lg font-bold text-foreground">
@@ -84,13 +84,17 @@ function updateDescription(event: string | number) {
               <Input
                 id="course-name"
                 :model-value="name"
-                class="rounded-(--kg-apple-radius-control) border-border text-xs"
+                class="border-border text-xs"
                 placeholder="例如：人工智能基础"
                 required
                 :aria-invalid="Boolean(nameError)"
+                :aria-describedby="nameError ? 'course-name-error' : undefined"
                 @update:model-value="updateName"
               />
-              <FieldError :errors="[nameError]" />
+              <FieldError
+                id="course-name-error"
+                :errors="[nameError]"
+              />
             </Field>
             <Field class="space-y-1.5">
               <FieldLabel
@@ -102,7 +106,7 @@ function updateDescription(event: string | number) {
               <Input
                 id="course-code"
                 :model-value="code"
-                class="rounded-(--kg-apple-radius-control) border-border text-xs font-mono"
+                class="border-border text-xs font-mono"
                 placeholder="例如：AI-101"
                 @update:model-value="updateCode"
               />
@@ -117,13 +121,13 @@ function updateDescription(event: string | number) {
               <Textarea
                 id="course-description"
                 :model-value="description"
-                class="rounded-(--kg-apple-radius-control) border-border text-xs min-h-24 resize-none leading-relaxed"
+                class="border-border text-xs min-h-24 resize-none leading-relaxed"
                 placeholder="简要说明课程目标、主要内容与涉及的学科领域..."
                 @update:model-value="updateDescription"
               />
             </Field>
           </FieldGroup>
-          <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-border/60">
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-border/60">
             <Button
               type="button"
               variant="outline"

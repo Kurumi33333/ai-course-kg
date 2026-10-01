@@ -92,6 +92,7 @@
   --swiss-space-8: 32px;
   --swiss-space-10: 40px;
   --swiss-space-12: 48px;
+  --swiss-space-14: 56px;
   --swiss-space-16: 64px;
   /* --radius is declared once above; keep this layer for legacy Swiss aliases. */
   --swiss-radius-none: 0px;
@@ -115,11 +116,21 @@
   --swiss-border-subtle: var(--kg-workbench-border-soft);
   --swiss-border-focus: var(--ring);
   --swiss-border-error: var(--destructive);
-  --swiss-duration-fast: 150ms;
-  --swiss-duration-normal: 180ms;
-  --swiss-duration-slow: 220ms;
-  --swiss-easing-default: cubic-bezier(0.16, 1, 0.3, 1);
-  --swiss-easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --swiss-duration-fast: var(--motion-duration-quick);
+  --swiss-duration-normal: var(--motion-duration-fast);
+  --swiss-duration-slow: var(--motion-duration-slow);
+  --kg-menu-morph-size: var(--swiss-space-7);
+  --kg-menu-morph-width: 220px;
+  --kg-menu-morph-radius-closed: var(--kg-apple-radius-pill);
+  --kg-menu-morph-radius-open: var(--kg-apple-radius-control);
+  --kg-menu-morph-radius-item: var(--kg-radius-indicator);
+  --kg-menu-morph-gap: 2px;
+  --kg-menu-morph-bar-width: 3px;
+  --kg-menu-morph-icon-size: var(--swiss-space-4);
+  --kg-menu-morph-separator-space: 6px;
+  --kg-menu-morph-font-size: var(--swiss-text-sm);
+  --swiss-easing-default: var(--motion-ease-out);
+  --swiss-easing-out: var(--motion-ease-out);
   --swiss-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
   --swiss-focus-ring-error: 0 0 0 2px var(--background), 0 0 0 4px var(--destructive);
 }

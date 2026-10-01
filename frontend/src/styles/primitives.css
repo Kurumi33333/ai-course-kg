@@ -62,7 +62,7 @@ a { color: inherit; text-decoration: none; }
   padding: 10px 14px;
   outline: none;
   color: var(--foreground);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--swiss-duration-fast) var(--swiss-easing-default), box-shadow var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
 .field:focus {
@@ -71,7 +71,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .app-field { display: grid; gap: 8px; color: var(--kg-secondary-foreground); font-size: var(--type-label); font-weight: var(--swiss-weight-medium); }
-.app-field-control { min-height: var(--kg-auth-field-height); display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: var(--kg-radius-md); background: var(--card); padding: 0 15px; color: var(--muted-foreground); box-shadow: var(--swiss-shadow-xs); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.app-field-control { min-height: var(--kg-auth-field-height); display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); border-radius: var(--kg-radius-md); background: var(--card); padding: 0 15px; color: var(--muted-foreground); box-shadow: var(--swiss-shadow-xs); transition: border-color var(--swiss-duration-fast) var(--swiss-easing-default), box-shadow var(--swiss-duration-fast) var(--swiss-easing-default); }
 .app-field-control:focus-within { border-color: var(--ring); box-shadow: var(--kg-dashboard-focus-ring); }
 .app-field-control input { min-width: 0; height: 100%; flex: 1; border: 0; outline: 0; background: transparent; color: var(--foreground); font-size: var(--type-body); font-weight: var(--swiss-weight-medium); }
 .app-field-control input::placeholder { color: var(--muted-foreground); }

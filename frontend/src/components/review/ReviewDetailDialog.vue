@@ -25,8 +25,8 @@ defineProps<{
 
 const emit = defineEmits<{
   close: []
-  saveNode: []
-  saveRelation: []
+  'save-node': []
+  'save-relation': []
   'update:node-edit': [value: Partial<NodeEditDraft>]
   'update:relation-edit': [value: Partial<CandidateRelationEdit>]
 }>()
@@ -69,8 +69,8 @@ const emit = defineEmits<{
           :relation-types="relationTypes"
           :show-header="false"
           @close="emit('close')"
-          @save-node="emit('saveNode')"
-          @save-relation="emit('saveRelation')"
+          @save-node="emit('save-node')"
+          @save-relation="emit('save-relation')"
           @update:node-edit="emit('update:node-edit', $event)"
           @update:relation-edit="emit('update:relation-edit', $event)"
         />

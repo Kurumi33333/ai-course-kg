@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import {
   IconArrowRight,
   IconFileText,
@@ -7,64 +9,117 @@ import {
 } from '@tabler/icons-vue'
 import { Badge } from '@/components/ui/badge'
 import type { Course } from '../../types'
-import AppCardLink from '../primitives/AppCardLink.vue'
 import CourseCover from './CourseCover.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
-import { statusTone } from '@/design/tokens'
-withDefaults(defineProps<{ course: Course; featured?: boolean }>(), { featured: false })
+
+const props = withDefaults(defineProps<{
+  course: Course
+  featured?: boolean
+}>(), {
+  featured: false,
+})
+
+defineEmits<{
+  select: [id: number]
+}>()
+
+const isUninitialized = computed(() => {
+  return props.course.resource_count === 0 && props.course.node_count === 0 && props.course.relation_count === 0
+})
 </script>
+
 <template>
-  <AppCardLink
-    :to="`/courses/${course.id}`"
-    :label="`打开课程${course.name}`"
-    class="workspace-course-link group"
+  <div
+    v-smooth-corner
+    class="workspace-course-card course-management-course-card group cursor-pointer"
+    :class="{ 'is-selected': featured }"
+    role="region"
+    :aria-label="`课程：${course.name}`"
+    tabindex="0"
+    @click="$emit('select', course.id)"
+    @keydown.enter.prevent="$emit('select', course.id)"
   >
-    <article
-      v-smooth-corner
-      class="workspace-course-card course-management-course-card"
-    >
-      <div class="course-management-course-media">
-        <CourseCover
-          :course="course"
-          class="workspace-course-cover course-management-course-cover"
-        />
+    <div class="course-management-course-media">
+      <CourseCover
+        :course="course"
+        class="workspace-course-cover course-management-course-cover"
+      />
+    </div>
+    <div class="workspace-course-copy course-management-course-copy">
+      <span class="course-management-course-code-line">{{ course.code || '课程空间' }}</span>
+      <div class="workspace-title-row">
+        <h3>
+          <RouterLink
+            :to="`/courses/${course.id}`"
+            class="hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xs"
+            @click.stop
+          >
+            {{ course.name }}
+          </RouterLink>
+        </h3>
+        <Badge
+          v-if="featured"
+          variant="secondary"
+          shape="pill"
+          class="course-management-current-badge font-normal"
+        >
+          当前课程
+        </Badge>
       </div>
-      <div class="workspace-course-copy course-management-course-copy">
-        <span class="course-management-course-code-line">{{ course.code || '课程空间' }}</span>
-        <div class="workspace-title-row">
-          <h3>{{ course.name }}</h3>
-          <Badge
-            v-if="featured"
-            variant="secondary"
-            class="course-management-current-badge rounded-(--kg-apple-radius-pill)"
+      <p>{{ course.description || '上传资料，开始建设课程知识图谱。' }}</p>
+      <div class="workspace-context-line">
+        <Badge
+          v-if="isUninitialized"
+          variant="warning"
+          shape="pill"
+          class="px-2 font-normal"
+        >
+          未初始化
+        </Badge>
+        <div class="course-card-stats inline-flex items-center gap-2.5 text-muted-foreground text-xs">
+          <span
+            class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            :aria-label="'课程资源: ' + course.resource_count"
           >
-            当前课程
-          </Badge>
-        </div>
-        <p>{{ course.description || '上传资料，开始建设课程知识图谱。' }}</p>
-        <div class="workspace-context-line">
-          <Badge
-            v-if="course.resource_count === 0 && course.node_count === 0 && course.relation_count === 0"
-            :variant="statusTone.pending"
-            class="h-[22px] px-2 font-normal"
-          >
-            <span
-              class="size-1.5 rounded-full bg-current opacity-80 mr-1.5"
+            <IconFileText
+              class="size-3 shrink-0"
               aria-hidden="true"
             />
-            未初始化
-          </Badge>
-          <span class="course-card-stats inline-flex items-center gap-2 text-muted-foreground text-xs">
-            <span class="inline-flex items-center gap-0.5"><IconFileText class="size-3" /> {{ course.resource_count }}</span>
-            <span class="inline-flex items-center gap-0.5"><IconSparkles class="size-3" /> {{ course.node_count }}</span>
-            <span class="inline-flex items-center gap-0.5"><IconGitBranch class="size-3" /> {{ course.relation_count }}</span>
+            <span>{{ course.resource_count }}</span>
           </span>
+          <span
+            class="course-card-stat course-card-stat-nodes inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            :aria-label="'知识点: ' + course.node_count"
+          >
+            <IconSparkles
+              class="size-3 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{{ course.node_count }}</span>
+          </span>
+          <span
+            class="course-card-stat course-card-stat-relations inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            :aria-label="'知识关系: ' + course.relation_count"
+          >
+            <IconGitBranch
+              class="size-3 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{{ course.relation_count }}</span>
+          </span>
+        </div>
+        <RouterLink
+          :to="`/courses/${course.id}`"
+          class="ml-auto inline-flex items-center text-muted-foreground group-hover:text-foreground transition-colors"
+          :aria-label="`进入课程 ${course.name}`"
+          @click.stop
+        >
           <IconArrowRight
-            class="ml-auto size-3.5 text-muted-foreground group-hover:text-foreground transition-colors"
+            class="size-3.5 group-hover:translate-x-0.5 transition-transform"
             aria-hidden="true"
           />
-        </div>
+        </RouterLink>
       </div>
-    </article>
-  </AppCardLink>
+    </div>
+  </div>
 </template>

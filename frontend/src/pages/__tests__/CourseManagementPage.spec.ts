@@ -115,4 +115,66 @@ describe('CourseManagementPage', () => {
     expect(wrapper.text()).not.toContain('旧第二页')
     wrapper.unmount()
   })
+
+  it('selects a course when clicking on its card and renders accessible stat labels', async () => {
+    const course1 = {
+      id: 1,
+      name: '操作系统基础',
+      code: 'UIQA-OS',
+      description: '深入理解计算机系统底层机制',
+      cover_url: null,
+      resource_count: 5,
+      node_count: 42,
+      relation_count: 18,
+    }
+    const course2 = {
+      id: 2,
+      name: '计算机网络',
+      code: 'UIQA-NET',
+      description: '网络体系结构与协议',
+      cover_url: null,
+      resource_count: 2,
+      node_count: 15,
+      relation_count: 6,
+    }
+    vi.mocked(courseApi.list).mockResolvedValue({
+      items: [course1, course2],
+      total: 2,
+      page: 1,
+      page_size: 20,
+    })
+
+    const wrapper = mount(CourseManagementPage, {
+      global: {
+        plugins: [createPinia()],
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          PageContainer: { template: '<div><slot /></div>' },
+          MotionPage: { template: '<div><slot /></div>' },
+          RouterLink: { template: '<a><slot /></a>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('#course-management-featured-title').text()).toBe('操作系统基础')
+
+    const cards = wrapper.findAll('.workspace-course-card')
+    expect(cards).toHaveLength(2)
+
+    const resourceStat = wrapper.find('[aria-label="课程资源: 5"]')
+    const nodeStat = wrapper.find('[aria-label="知识点: 42"]')
+    const relationStat = wrapper.find('[aria-label="知识关系: 18"]')
+    expect(resourceStat.exists()).toBe(true)
+    expect(nodeStat.exists()).toBe(true)
+    expect(relationStat.exists()).toBe(true)
+
+    await cards[1].trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('#course-management-featured-title').text()).toBe('计算机网络')
+    expect(cards[1].classes()).toContain('is-selected')
+
+    wrapper.unmount()
+  })
 })

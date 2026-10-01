@@ -35,9 +35,16 @@ const props = defineProps<SkeletonProps>()
     var(--kg-skeleton-highlight) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: skeleton-shimmer-wave 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: skeleton-shimmer-wave var(--motion-duration-pulse) var(--motion-ease-linear) infinite;
   content: '';
   will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+    will-change: auto;
+  }
 }
 
 @keyframes skeleton-shimmer-wave {

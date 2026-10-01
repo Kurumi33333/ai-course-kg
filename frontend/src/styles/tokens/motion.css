@@ -1,0 +1,17 @@
+/* transitions.dev scale. CSS is the sole source for interaction timing. */
+:root {
+  --motion-duration-stagger: 40ms;
+  --motion-duration-micro: 80ms;
+  --motion-duration-quick: 150ms;
+  --motion-duration-fast: 250ms;
+  --motion-duration-medium: 350ms;
+  --motion-duration-slow: 400ms;
+  --motion-duration-tooltip-exit: 50ms;
+  --motion-duration-pulse: 1000ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-linear: linear;
+  --motion-scale-menu-enter: 0.97;
+  --motion-scale-menu-exit: 0.99;
+  --motion-scale-modal: 0.96;
+  --motion-scale-tooltip: 0.98;
+}

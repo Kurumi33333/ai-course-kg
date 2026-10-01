@@ -25,7 +25,7 @@ export function resolveDashboardNodeEmptyState(courseNodeCount: number): Dashboa
 
   return {
     title: '还没有正式知识点',
-    description: '完成候选审核后的知识点会显示在这里。',
+      description: '人工审核通过后的知识点会显示在这里。',
     action: '去准备资源',
   }
 }
@@ -45,7 +45,7 @@ export function resolveDashboardNextAction(options: {
       return {
         kind: 'link',
         label: '去审核',
-        description: `${pendingCandidateCount} 个候选知识点或关系等待确认。`,
+        description: '待确认的知识点和关系需要人工审核，通过后才会进入正式图谱。',
         href: `/courses/${course.id}/review`,
         tone: 'warning',
       }
@@ -53,8 +53,8 @@ export function resolveDashboardNextAction(options: {
 
     return {
       kind: 'link',
-      label: '查看抽取任务',
-      description: '抽取结果正在等待课程建设流程继续推进。',
+      label: '查看识别进度',
+      description: '课程知识正在等待管理员确认后进入正式图谱。',
       href: `/courses/${course.id}/extraction`,
       tone: 'info',
     }
@@ -63,8 +63,8 @@ export function resolveDashboardNextAction(options: {
   if (activeTask) {
     return {
       kind: 'link',
-      label: '查看抽取任务',
-      description: activeTask.status === 'running' ? '课程资料正在生成候选知识点。' : '抽取任务已排队，等待处理。',
+      label: '查看识别进度',
+      description: activeTask.status === 'running' ? '正在从课程资料中识别知识点和关系。' : '识别任务已排队，处理后会显示结果。',
       href: `/courses/${course.id}/extraction`,
       tone: 'info',
     }
@@ -83,8 +83,8 @@ export function resolveDashboardNextAction(options: {
   if (!latestTask || latestTask.status === 'failed') {
     return {
       kind: 'task',
-      label: '开始抽取',
-      description: '使用已上传的课程资源生成候选知识点和关系。',
+      label: '开始识别',
+      description: '使用已上传的课程资料识别知识点和关系。',
       tone: 'primary',
     }
   }

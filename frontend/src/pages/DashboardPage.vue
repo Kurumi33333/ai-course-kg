@@ -7,13 +7,14 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
 import DashboardBottomSection from '../components/dashboard/DashboardBottomSection.vue'
+import DashboardContentNote from '../components/dashboard/DashboardContentNote.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
 import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue'
 import DashboardWelcome from '../components/dashboard/DashboardWelcome.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import { extractionApi, graphApi, reviewApi } from '../api'
+import { extractionApi, graphApi, resourceApi, reviewApi } from '../api'
 import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { resolveDashboardNextAction } from '../lib/dashboardState'
@@ -21,7 +22,7 @@ import { uiConfig } from '../design/tokens'
 import { withMinDelay } from '../lib/utils'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, ReviewSummary } from '../types'
+import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, Resource, ReviewSummary } from '../types'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
@@ -29,6 +30,7 @@ const router = useRouter()
 const loading = ref(!courseStore.currentCourse && courseStore.courses.length === 0)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
+const recentResources = ref<Resource[]>([])
 const extractionTasks = ref<ExtractionTask[]>([])
 const reviewSummary = ref<ReviewSummary | null>(null)
 const taskDialogOpen = ref(false)
@@ -48,12 +50,17 @@ const dashboardPendingCandidateCount = computed(() => (
   auth.isAdmin && reviewSummary.value ? reviewSummary.value.counts.pending : pendingCandidateCount.value
 ))
 const latestTask = computed(() => extractionTasks.value[0])
+const showConstructionGuide = computed(() => (
+  Boolean(currentCourse.value)
+  && currentCourse.value!.resource_count === 0
+  && currentCourse.value!.node_count === 0
+))
 
 const recentExtractionStatus = computed(() => {
   const task = latestTask.value
   if (!task) return '暂无记录'
   if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
-  if (task.status === 'running') return '抽取中'
+  if (task.status === 'running') return '识别中'
   if (task.status === 'pending') return '排队中'
   if (task.status === 'failed') return '失败'
   return '已完成'
@@ -101,13 +108,6 @@ const sectionCards = computed<DashboardMetricItem[]>(() => [
     note: '已建立',
     tone: 'info',
   },
-  {
-    icon: 'userCheck',
-    label: '待审核',
-    value: dashboardPendingCandidateCount.value,
-    note: dashboardPendingCandidateCount.value > 0 ? '需要处理' : '暂无候选',
-    tone: dashboardPendingCandidateCount.value > 0 ? 'warning' : 'success',
-  },
 ])
 
 async function load() {
@@ -121,18 +121,24 @@ async function load() {
     const course = courseStore.currentCourse
     if (!course) {
       featuredNodes.value = []
+      recentResources.value = []
       extractionTasks.value = []
       reviewSummary.value = null
       return
     }
 
+    const recentResourcesPromise = resourceApi.list(course.id, { pageSize: uiConfig.dashboardActivityLimit })
+      .then((resourcePage) => resourcePage.items.slice(0, uiConfig.dashboardActivityLimit))
+      .catch(() => [])
     const fetchPromise = Promise.all([
       graphApi.graph(course.id),
       extractionApi.list(course.id, { pageSize: uiConfig.dashboardExtractionPageSize }),
       auth.isAdmin ? reviewApi.summary(course.id) : Promise.resolve(null),
+      recentResourcesPromise,
     ])
-    const [graph, taskPage, summary] = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
+    const [graph, taskPage, summary, resourceItems] = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
     featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
+    recentResources.value = resourceItems
     extractionTasks.value = taskPage.items
     reviewSummary.value = summary
   } catch (caught) {
@@ -198,17 +204,39 @@ onMounted(load)
       <div
         v-else-if="currentCourse"
         class="dashboard-workbench-layout relative isolate grid grid-cols-1 items-start w-full min-w-0"
+        :data-dashboard-guidance="showConstructionGuide ? 'true' : 'false'"
       >
-        <div class="dashboard-main-column min-w-0 w-full flex flex-col">
-          <!-- 1. Current next action -->
-          <DashboardWelcome
-            :course-name="currentCourse.name"
-            :course-id="currentCourse.id"
-            :next-action="nextAction"
-            @create-task="taskDialogOpen = true"
-          />
+        <section
+          class="dashboard-course-spotlight"
+          aria-label="当前课程"
+        >
+          <div class="dashboard-workbench-welcome">
+            <DashboardWelcome
+              :course-name="currentCourse.name"
+              :next-action="nextAction"
+              @create-task="taskDialogOpen = true"
+            />
+          </div>
+          <div class="dashboard-workbench-note">
+            <DashboardContentNote />
+          </div>
+        </section>
 
-          <!-- 2. Process Flow: one focal step with quieter completed/upcoming steps -->
+        <div class="dashboard-workbench-overview">
+          <DashboardCourseOverview
+            :course="currentCourse"
+            :recent-extraction-status="recentExtractionStatus"
+            :next-action="nextAction"
+            :export-disabled="loading"
+            @open-task="taskDialogOpen = true"
+            @export-report="exportReport"
+          />
+        </div>
+
+        <div
+          v-if="showConstructionGuide"
+          class="dashboard-workbench-flow"
+        >
           <DashboardSectionCards
             :course="currentCourse"
             :items="sectionCards"
@@ -216,29 +244,16 @@ onMounted(load)
             :next-action="nextAction"
             @open-task="taskDialogOpen = true"
           />
+        </div>
 
-          <!-- 3. Recent course activity -->
+        <div class="dashboard-workbench-content">
           <DashboardBottomSection
             :course="currentCourse"
-            :nodes="featuredNodes"
-            :tasks="extractionTasks"
+            :resources="recentResources"
           />
         </div>
 
-        <!-- Right Rail Column: overview and pending work stay together -->
-        <div class="dashboard-rail-column relative z-10 self-stretch min-w-0 flex flex-col">
-          <!-- 4. Data Overview (数据概览) -->
-          <DashboardCourseOverview
-            :course="currentCourse"
-            :pending-candidate-count="dashboardPendingCandidateCount"
-            :recent-extraction-status="recentExtractionStatus"
-            :next-action="nextAction"
-            :export-disabled="loading"
-            @open-task="taskDialogOpen = true"
-            @export-report="exportReport"
-          />
-
-          <!-- 5. Pending Tasks (待处理任务); recent updates are merged below -->
+        <div class="dashboard-workbench-tasks">
           <DashboardActivityTable
             variant="sidebar"
             :nodes="featuredNodes"

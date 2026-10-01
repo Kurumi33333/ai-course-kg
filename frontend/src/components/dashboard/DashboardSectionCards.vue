@@ -39,12 +39,10 @@ const { hoverCard } = useDashboardMotion()
 const activeStepId = computed(() => {
   const resourceCount = Number(props.items[0]?.value || 0)
   const nodeCount = Number(props.items[1]?.value || 0)
-  const pendingCount = Number(props.items[3]?.value || 0)
-  const nextActionLabel = props.nextAction?.label || ''
+  const nextActionHref = props.nextAction?.href || ''
 
-  if (resourceCount === 0 || nextActionLabel.includes('资源')) return 1
-  if (nodeCount === 0 || props.nextAction?.kind === 'task' || nextActionLabel.includes('抽取')) return 2
-  if (pendingCount > 0 || nextActionLabel.includes('审核')) return 3
+  if (resourceCount === 0 || nextActionHref.includes('/resources')) return 1
+  if (nodeCount === 0 || props.nextAction?.kind === 'task' || nextActionHref.includes('/extraction')) return 2
   return 3
 })
 
@@ -59,17 +57,17 @@ const steps = computed(() => [
   },
   {
     id: 2,
-    title: '抽取实体与关系',
-    line1: '自动识别知识点、概念',
-    line2: '及其关系',
+    title: '识别课程知识',
+    line1: '自动找出知识点和概念',
+    line2: '整理它们之间的关系',
     icon: IconShare,
     route: props.course ? `/courses/${props.course.id}/extraction` : '/courses',
   },
   {
     id: 3,
-    title: '审核并优化',
-    line1: '人工审核抽取结果',
-    line2: '确保准确性',
+    title: '人工审核',
+    line1: '检查知识点和关系',
+    line2: '审核通过后进入正式知识图谱',
     icon: IconSearch,
     route: props.course ? `/courses/${props.course.id}/review` : '/courses',
   },
@@ -134,7 +132,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
             <span class="text-[13px] font-bold text-foreground tracking-tight truncate">
               {{ step.title }}
             </span>
-            <span class="text-[11px] text-muted-foreground mt-0.5">
+            <span class="text-muted-foreground mt-0.5">
               {{ step.line1 }} · {{ step.line2 }}
             </span>
           </div>

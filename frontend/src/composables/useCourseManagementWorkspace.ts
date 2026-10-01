@@ -73,16 +73,26 @@ export function useCourseManagementWorkspace() {
   const pageTotal = ref(0)
   const pageCount = computed(() => pageSize.value > 0 ? Math.max(1, Math.ceil(pageTotal.value / pageSize.value)) : 1)
   const displayCourses = ref<Course[]>([])
+  const selectedCourseId = ref<number | null>(null)
+
+  function selectCourse(id: number) {
+    selectedCourseId.value = id
+  }
 
   let loadVersion = 0
   let loadController: AbortController | null = null
 
-  const featuredCourse = computed(() => courseStore.currentCourse || displayCourses.value[0] || null)
+  const featuredCourse = computed(() => (
+    displayCourses.value.find((c) => c.id === selectedCourseId.value)
+    || courseStore.currentCourse
+    || displayCourses.value[0]
+    || null
+  ))
   const currentCourseId = computed(() => featuredCourse.value?.id ?? null)
   const featuredArtSrc = computed(() => {
     const course = featuredCourse.value
-    if (!course) return '/images/course-operating-systems-v2.png'
-    return generatedCoverByCode[(course.code || '').toUpperCase()] || course.cover_url || '/images/course-operating-systems-v2.png'
+    if (!course) return ''
+    return generatedCoverByCode[(course.code || '').toUpperCase()] || course.cover_url || ''
   })
   const featuredCourseIsEmpty = computed(() => {
     const course = featuredCourse.value
@@ -257,6 +267,8 @@ export function useCourseManagementWorkspace() {
     quickActions,
     saving,
     search,
+    selectCourse,
+    selectedCourseId,
     sort,
     sortOptions,
     visibleCourses,

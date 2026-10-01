@@ -55,6 +55,12 @@ watch([bottom, height], ([titleBottom, titleHeight]) => {
         <slot name="leading" />
       </div>
       <div class="workspace-copy">
+        <span
+          v-if="eyebrow"
+          class="workspace-page-eyebrow text-xs text-muted-foreground font-medium mb-1 block"
+        >
+          {{ eyebrow }}
+        </span>
         <h1
           ref="titleElement"
           data-page-large-title

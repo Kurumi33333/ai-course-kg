@@ -69,6 +69,7 @@ describe('DashboardActivityTable tabs', () => {
       makeTask({
         id: 7,
         status: 'completed',
+        candidate_node_count: 2,
         pending_candidate_node_count: 2,
       }),
       makeTask({ id: 8, status: 'running' }),
@@ -102,6 +103,7 @@ describe('DashboardActivityTable tabs', () => {
       makeTask({
         id: 7,
         status: 'completed',
+        candidate_node_count: 2,
         pending_candidate_node_count: 2,
       }),
       makeTask({ id: 8, status: 'running' }),
@@ -123,7 +125,8 @@ describe('DashboardActivityTable tabs', () => {
 
     const reviewRows = wrapper.findAll('.task-row')
     expect(reviewRows).toHaveLength(1)
-    expect(reviewRows[0].text()).toContain('识别任务 #7')
+    expect(reviewRows[0].text()).toContain('抽取任务 #7')
+    expect(reviewRows[0].get('p').text()).toBe('2 个知识点 · 0 条关系')
     expect(reviewRows[0].attributes('href')).toBe('/courses/1/review/7')
 
     await wrapper.get('[aria-label="处理中 2 项"]').trigger('mousedown', { button: 0 })
@@ -132,8 +135,8 @@ describe('DashboardActivityTable tabs', () => {
     const processingRows = wrapper.findAll('.task-row')
     expect(processingRows).toHaveLength(2)
     expect(processingRows.map((row) => row.text())).toEqual([
-      expect.stringContaining('识别任务 #8'),
-      expect.stringContaining('识别任务 #9'),
+      expect.stringContaining('抽取任务 #8'),
+      expect.stringContaining('抽取任务 #9'),
     ])
     expect(processingRows[0].text()).toContain('识别中')
     expect(processingRows.every((row) => row.attributes('href') === '/courses/1/extraction')).toBe(true)

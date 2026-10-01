@@ -33,4 +33,11 @@ describe('PageHeader', () => {
     expect(isPageTitleCollapsed(57, 40, 56)).toBe(false)
     expect(isPageTitleCollapsed(0, 0, 56)).toBe(false)
   })
+
+  it('renders eyebrow when provided', () => {
+    const wrapper = mount(PageHeader, {
+      props: { title: '课程管理', eyebrow: '知识工作台 / 课程' },
+    })
+    expect(wrapper.get('.workspace-page-eyebrow').text()).toBe('知识工作台 / 课程')
+  })
 })

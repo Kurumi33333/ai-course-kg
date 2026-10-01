@@ -1,7 +1,7 @@
 import type { CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit } from '../types'
 
 export type ReviewStatus = 'pending' | 'accepted' | 'rejected'
-export type ReviewKind = 'nodes' | 'relations'
+export type ReviewKind = 'all' | 'nodes' | 'relations'
 export type ReviewCandidate = CandidateNode | CandidateRelation
 
 export const reviewStatuses: Array<{

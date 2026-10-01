@@ -406,7 +406,19 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
   box-sizing: border-box;
 }
 
-/* Dashboard home: an open course workbench with the next action in view. */
+/* Dashboard home: course identity and its next action share one visual anchor. */
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-spotlight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: center;
+  gap: var(--workspace-section-gap) var(--swiss-space-8);
+  grid-area: spotlight;
+  min-width: 0;
+  padding: var(--swiss-space-4) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
   --dashboard-home-page-inset-x: var(--kg-dashboard-option2-content-inset);
   --dashboard-home-page-inset-start: var(--kg-dashboard-option2-content-inset);
@@ -435,122 +447,122 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   width: 100%;
   min-width: 0;
   align-items: start;
+  grid-template-areas:
+    "spotlight"
+    "overview"
+    "tasks"
+    "content";
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-main-column, .dashboard-rail-column) {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout :is(h1, h2, h3) {
+  font-family: var(--swiss-font-text);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout[data-dashboard-guidance="true"] {
+  grid-template-areas:
+    "spotlight"
+    "flow"
+    "overview"
+    "tasks"
+    "content";
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-welcome {
   min-width: 0;
-  width: 100%;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-main-column,
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-rail-column {
-  display: flex;
-  flex-direction: column;
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-note {
+  min-width: 0;
+  align-self: center;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-main-column {
-  gap: var(--workspace-section-gap);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-overview {
+  grid-area: overview;
+  min-width: 0;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-rail-column {
-  gap: var(--workspace-section-gap);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-flow {
+  grid-area: flow;
+  min-width: 0;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-content {
+  grid-area: content;
+  min-width: 0;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-tasks {
+  grid-area: tasks;
+  min-width: 0;
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-hero {
-  min-height: 0;
-  padding: 0 0 var(--swiss-space-5);
-  border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
-  overflow: visible;
+  display: flex;
+  gap: var(--swiss-space-6);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dashboard-home-foreground);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-content {
-  width: min(100%, var(--dashboard-course-description-measure));
-  max-width: 100%;
-  padding: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--swiss-space-3) 0;
 }
 
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-title {
-  max-width: 100%;
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout h1.dashboard-welcome-title {
   margin: var(--swiss-space-2) 0 0;
   color: var(--dashboard-home-foreground);
-  font-family: var(--swiss-font-serif);
   font-size: var(--type-workspace-title);
-  font-weight: var(--swiss-weight-semibold);
+  font-family: var(--swiss-font-serif);
+  font-weight: var(--swiss-weight-normal);
   line-height: var(--swiss-leading-tight);
   letter-spacing: var(--swiss-tracking-tight);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-course {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--swiss-space-2);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-desc {
   margin: var(--swiss-space-3) 0 0;
   color: var(--dashboard-home-muted);
-  font-size: var(--type-label);
-  line-height: var(--swiss-leading-snug);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-course strong {
-  min-width: 0;
-  color: var(--dashboard-home-foreground);
-  font-size: var(--type-title-sm);
-  font-weight: var(--swiss-weight-semibold);
-  overflow-wrap: anywhere;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-desc {
-  max-width: var(--workspace-copy-max);
-  margin: var(--swiss-space-2) 0 0;
-  color: var(--dashboard-home-muted);
   font-size: var(--type-body);
-  font-weight: var(--swiss-weight-normal);
   line-height: var(--swiss-leading-normal);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-actions {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--swiss-space-2);
-  margin-top: var(--swiss-space-4);
+  margin-top: var(--swiss-space-5);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-btn-primary, .dashboard-btn-secondary) {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--kg-control-height);
   gap: var(--swiss-space-2);
-  padding-inline: var(--swiss-space-4);
+  padding-inline: var(--swiss-space-5);
   border-radius: var(--workspace-control-radius);
   font-size: var(--type-body);
   font-weight: var(--swiss-weight-semibold);
-  line-height: var(--swiss-leading-snug);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-primary {
   border: var(--workspace-border-width) solid var(--dashboard-home-primary);
   background: var(--dashboard-home-primary);
   color: var(--dashboard-home-primary-foreground);
   box-shadow: none;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-secondary {
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
-  background: var(--dashboard-home-surface);
-  color: var(--dashboard-home-foreground);
-  box-shadow: none;
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-primary:hover {
+  background: color-mix(in srgb, var(--dashboard-home-primary) 88%, var(--dashboard-home-foreground));
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-primary:hover {
-  background: var(--kg-primary-hover);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-btn-secondary:hover {
-  background: var(--dashboard-home-surface-soft);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-btn-primary, .dashboard-btn-secondary):focus-visible {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-primary:focus-visible {
   outline: var(--workspace-border-width) solid var(--ring);
   outline-offset: var(--swiss-space-1);
 }
@@ -675,25 +687,57 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .c
   color: var(--dashboard-home-muted);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-overview-card {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-card {
+  display: block;
   width: 100%;
+  height: var(--kg-dashboard-option2-overview-height);
   min-width: 0;
-  min-height: 0;
+  margin: 0;
   padding: 0;
-  border: var(--workspace-border-width) solid var(--dashboard-paper-edge);
-  border-radius: var(--workspace-panel-radius);
-  background: var(--dashboard-paper-overview);
-  box-shadow: none;
+  transform: none;
+  overflow: hidden;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-dashboard-option2-radius);
+  background: var(--dashboard-home-surface);
+  box-shadow: var(--dashboard-glass-surface-shadow);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-overview-card-content {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-card__content {
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
   min-width: 0;
-  padding: var(--kg-dashboard-panel-padding);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: var(--swiss-space-5);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--swiss-space-3);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-chart {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  --vis-axis-font-family: var(--swiss-font-text);
+  --vis-axis-tick-color: transparent;
+  --vis-axis-grid-color: var(--dashboard-home-border-soft);
+  --vis-axis-grid-opacity: 0.72;
+  --vis-axis-tick-label-color: var(--dashboard-home-muted);
+  --vis-axis-tick-label-font-size: var(--type-caption);
+  --vis-axis-tick-label-weight: var(--swiss-weight-medium);
+  --vis-grouped-bar-fill-color: var(--chart-1);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-header h2 {
   color: var(--dashboard-home-foreground);
-  font-size: var(--type-body);
+  font-size: var(--type-title-sm);
   font-weight: var(--swiss-weight-semibold);
 }
 
@@ -702,42 +746,11 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   font-size: var(--type-caption);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-metrics .metric-item {
-  min-width: 0;
-  padding-inline: var(--swiss-space-1);
-  border-color: var(--dashboard-home-border-soft);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-metric-icon {
-  color: var(--dashboard-home-accent);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-metric-icon--warning {
-  color: var(--dashboard-home-warning);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-metrics dt {
-  color: var(--dashboard-home-muted);
-  font-size: var(--type-caption);
-  line-height: var(--swiss-leading-snug);
-  white-space: nowrap;
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-metrics dd {
-  color: var(--dashboard-home-foreground);
-  font-size: var(--type-heading);
-  font-weight: var(--swiss-weight-semibold);
-  line-height: var(--swiss-leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-updated {
-  border-color: var(--dashboard-home-border-soft);
+  flex: 0 0 auto;
+  margin: 0;
+  padding-top: var(--swiss-space-3);
+  border-top: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   color: var(--dashboard-home-muted);
   font-size: var(--type-caption);
   line-height: var(--swiss-leading-snug);
@@ -752,15 +765,17 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .t
   width: 100%;
   min-width: 0;
   min-height: 0;
-  padding: var(--kg-dashboard-panel-padding);
-  border: var(--workspace-border-width) solid var(--dashboard-paper-edge);
-  border-radius: var(--workspace-panel-radius);
-  background: var(--dashboard-paper-note);
-  box-shadow: none;
+  overflow: hidden;
+  padding: 0;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-dashboard-option2-radius);
+  background: var(--dashboard-home-surface);
+  box-shadow: var(--dashboard-glass-surface-shadow);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card > .dashboard-glass-card__content {
   min-height: 0;
+  padding: var(--swiss-space-5);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card header {
@@ -770,13 +785,53 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .t
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card h2 {
   color: var(--dashboard-home-foreground);
-  font-size: var(--type-body);
+  font-size: var(--type-title-sm);
   font-weight: var(--swiss-weight-semibold);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-card header a {
   color: var(--dashboard-home-muted);
   font-size: var(--type-caption);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-guidance {
+  margin-block: var(--swiss-space-2);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] [data-dashboard-task-filters] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--swiss-space-1);
+  width: 100%;
+  padding: var(--swiss-space-1);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-home-surface-soft);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-filter {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--swiss-space-1);
+  padding-inline: var(--swiss-space-1);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+  white-space: nowrap;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-filter[data-state="active"] {
+  background: var(--dashboard-paper-overview);
+  color: var(--dashboard-home-foreground);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-filter__count {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-board-list {
@@ -794,14 +849,15 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .t
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-row {
   min-width: 0;
-  padding: var(--swiss-space-2);
-  border-radius: var(--workspace-control-radius);
+  padding: var(--swiss-space-3) 0;
+  border-radius: 0;
+  border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   color: var(--dashboard-home-foreground);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-row h3 {
   color: var(--dashboard-home-foreground);
-  font-size: var(--type-caption);
+  font-size: var(--type-body-sm);
   font-weight: var(--swiss-weight-semibold);
 }
 
@@ -833,78 +889,142 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   margin-top: 0;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-feed__header h2 {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--swiss-space-8);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-panel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dashboard-home-foreground);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-panel__header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swiss-space-2);
+  padding-bottom: var(--swiss-space-3);
+  border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-panel__header h3 {
   color: var(--dashboard-home-foreground);
   font-size: var(--type-title-sm);
   font-weight: var(--swiss-weight-semibold);
   line-height: var(--swiss-leading-snug);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-feed__header p {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-more {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--swiss-space-1);
   color: var(--dashboard-home-muted);
   font-size: var(--type-caption);
-  line-height: var(--swiss-leading-snug);
+  white-space: nowrap;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-feed__list {
-  column-gap: var(--swiss-space-6);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-more svg {
+  width: var(--type-caption);
+  height: var(--type-caption);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--swiss-space-1);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row {
+  display: flex;
   min-width: 0;
   min-height: var(--kg-dashboard-node-row-min-height);
-  padding-block: var(--swiss-space-3);
-  border-color: var(--dashboard-home-border-soft);
+  align-items: center;
+  gap: var(--swiss-space-2);
+  padding-block: var(--swiss-space-2);
+  border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   color: var(--dashboard-home-foreground);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row h3 {
-  color: var(--dashboard-home-foreground);
-  font-size: var(--type-body);
-  font-weight: var(--swiss-weight-semibold);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row:last-child {
+  border-bottom: 0;
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row p {
-  color: var(--dashboard-home-muted);
-  font-size: var(--type-caption);
-  line-height: var(--swiss-leading-snug);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row__icon {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__icon {
+  display: grid;
+  width: var(--kg-dashboard-metric-icon-size);
+  height: var(--kg-dashboard-metric-icon-size);
+  flex: 0 0 var(--kg-dashboard-metric-icon-size);
+  place-items: center;
   border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   border-radius: var(--kg-apple-radius-compact);
   background: var(--dashboard-home-surface-soft);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row__icon[data-tone="accent"] {
   color: var(--dashboard-home-accent);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row__icon[data-tone="amber"] {
-  color: var(--dashboard-home-warning);
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__icon svg {
+  width: var(--type-body-sm);
+  height: var(--type-body-sm);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .activity-row:focus-visible,
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__copy {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: var(--swiss-space-1);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__title {
+  overflow: hidden;
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-medium);
+  line-height: var(--swiss-leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__meta {
+  overflow: hidden;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row__arrow {
+  width: var(--type-caption);
+  height: var(--type-caption);
+  flex: 0 0 auto;
+  color: var(--dashboard-home-muted);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-empty {
+  display: flex;
+  min-height: calc(var(--kg-dashboard-node-row-min-height) * 2);
+  align-items: center;
+  margin: 0;
+  padding-block: var(--swiss-space-3);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-normal);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-row:focus-visible,
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-more:focus-visible,
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .task-row:focus-visible,
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-action-link:focus-visible {
   outline: none;
   box-shadow: var(--kg-dashboard-focus-ring);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-empty {
-  border-color: var(--dashboard-home-border-soft);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-empty h3 {
-  color: var(--dashboard-home-foreground);
-  font-size: var(--type-body);
-  font-weight: var(--swiss-weight-semibold);
-}
-
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-empty p {
-  color: var(--dashboard-home-muted);
-  font-size: var(--type-caption);
-  line-height: var(--swiss-leading-snug);
 }
 
 html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-home-empty {
@@ -917,11 +1037,11 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .w
   margin-top: var(--swiss-space-5);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-course-overview-card [data-testid="course-hero"] {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-card [data-testid="course-hero"] {
   color: var(--dashboard-home-foreground);
 }
 
-html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-action-link, .task-row, .activity-row, .dashboard-flow-step) {
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] :is(.dashboard-action-link, .task-row, .dashboard-library-row, .dashboard-flow-step) {
   transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default),
     border-color var(--swiss-duration-fast) var(--swiss-easing-default),
     color var(--swiss-duration-fast) var(--swiss-easing-default);
@@ -931,11 +1051,62 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
   color: var(--dashboard-home-muted);
 }
 
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--swiss-space-2);
+}
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-course {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--swiss-space-2);
+  margin: var(--swiss-space-4) 0 0;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-body);
+}
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-course strong {
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-title);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-content-note {
+  margin-top: 0;
+  min-width: 0;
+}
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-content-note__content {
+  padding: var(--swiss-space-8);
+  color: var(--dashboard-home-foreground);
+}
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout .dashboard-content-note h3 {
+  margin: 0 0 var(--swiss-space-4);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-heading);
+  font-weight: var(--swiss-weight-normal);
+  line-height: var(--swiss-leading-snug);
+}
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-content-note p {
+  margin: var(--swiss-space-3) 0 0;
+  font-size: var(--type-body);
+  line-height: var(--swiss-leading-relaxed);
+}
+
 @media (min-width: 1024px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout {
     grid-template-columns: minmax(0, 1fr) var(--kg-dashboard-option2-rail-width);
+    grid-template-areas:
+      "spotlight overview"
+      "content tasks";
     column-gap: var(--kg-dashboard-optimized-gap);
-    row-gap: 0;
+    row-gap: var(--workspace-section-gap);
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout[data-dashboard-guidance="true"] {
+    grid-template-areas:
+      "spotlight overview"
+      "flow tasks"
+      "content content";
   }
 
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-flow-steps {
@@ -944,16 +1115,50 @@ html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .d
     gap: var(--swiss-space-2);
   }
 
-  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-activity-feed__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 1024px) and (max-width: 1199px) {
   html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--workspace-section-gap);
+    grid-template-areas:
+      "spotlight"
+      "overview"
+      "tasks"
+      "content";
   }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout[data-dashboard-guidance="true"] {
+    grid-template-areas:
+      "spotlight"
+      "flow"
+      "overview"
+      "tasks"
+      "content";
+  }
+}
+
+@media (max-width: 639px) {
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-workbench-layout h1.dashboard-welcome-title {
+    font-size: var(--type-display-sm);
+  }
+html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-hero {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: var(--swiss-space-3);
+  }
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-overview-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  html body .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-library-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
 }
 
 @media (min-width: 1600px) {

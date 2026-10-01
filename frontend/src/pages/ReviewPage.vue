@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import {
   IconCheck,
   IconSparkles,
@@ -8,7 +8,6 @@ import { useEventListener } from '@vueuse/core'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
 import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
-import ReviewCommandBar from '../components/review/ReviewCommandBar.vue'
 import ReviewDetailDialog from '../components/review/ReviewDetailDialog.vue'
 import ReviewProgressPanel from '../components/review/ReviewProgressPanel.vue'
 import ReviewQueueSkeleton from '../components/review/ReviewQueueSkeleton.vue'
@@ -17,16 +16,12 @@ import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import { Button } from '../components/ui/button'
 import { useReviewQueue } from '../composables/useReviewQueue'
-import { useListKeyboardNavigation } from '../composables/useListKeyboardNavigation'
 import {
   candidateNodeTypes as nodeTypes,
   candidateRelationTypes as relationTypes,
   canReviewCandidate,
   type ReviewCandidate,
-  type ReviewKind,
-  type ReviewStatus,
 } from '../domain/reviewModel'
-import { vSmoothCorner } from '../directives/smoothCorner'
 import { uiConfig } from '../design/tokens'
 
 const {
@@ -38,23 +33,18 @@ const {
   closeDetail,
   course,
   courseId,
-  counts,
   decide,
   detailOpen,
   editingNode,
   editingRelation,
   error,
   isAggregate,
-  kind,
-  kindLabel,
   loading,
   nodeEdit,
   nodeEditError,
   nodeFieldErrors,
   openDetail,
   overallCounts,
-  page,
-  pageCount,
   relationEdit,
   relationEditError,
   relationFieldErrors,
@@ -65,36 +55,20 @@ const {
   rows,
   saveNode,
   saveRelation,
-  selectKind,
-  selectStatus,
-  selectTask,
-  setPage,
   status,
   taskId,
-  tasks,
-  total,
 } = useReviewQueue()
 
 const lastDetailTrigger = ref<HTMLElement | null>(null)
-
-const { selectedIndex, reset: resetKeyboardSelection } = useListKeyboardNavigation({
-  itemCount: computed(() => rows.value.length),
-  enabled: computed(() => rows.value.length > 0),
-  onOpen(index) {
-    const candidate = rows.value[index]
-    if (candidate) handleDetail(candidate)
-  },
-})
-watch(() => [status.value, kind.value, taskId.value], resetKeyboardSelection)
 
 function getShortcutCandidate() {
   const editingCandidate = editingNode.value || editingRelation.value
   if (editingCandidate) return editingCandidate
 
-  const selectedCandidate = rows.value[selectedIndex.value]
-  if (selectedCandidate && canReviewCandidate(selectedCandidate)) return selectedCandidate
+  const top = rows.value[0]
+  if (top && canReviewCandidate(top)) return top
 
-  return rows.value.find((item) => canReviewCandidate(item))
+  return null
 }
 
 function handleDetail(candidate: ReviewCandidate) {
@@ -123,18 +97,6 @@ watch(detailOpen, (open, wasOpen) => {
   lastDetailTrigger.value = null
   void nextTick(() => trigger?.focus({ preventScroll: true }))
 })
-
-function handleKindChange(value: ReviewKind) {
-  selectKind(value)
-}
-
-function handleStatusChange(value: ReviewStatus) {
-  selectStatus(value)
-}
-
-function handleTaskSelect(value: unknown) {
-  selectTask(value)
-}
 
 useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null
@@ -223,29 +185,13 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
             :rejected="overallCounts.rejected"
           />
         </aside>
-        <section
-          v-smooth-corner
-          class="workspace-section review-decision-queue"
-        >
-          <ReviewCommandBar
-            :kind="kind"
-            :status="status"
-            :counts="counts"
-            :task-id="taskId"
-            :tasks="tasks"
-            :resource-map="resourceMap"
-            :pending-count="overallCounts.pending"
-            @kind-change="handleKindChange"
-            @status-change="handleStatusChange"
-            @task-change="handleTaskSelect"
-          />
-
+        <div class="review-decision-queue">
           <ReviewQueueSkeleton v-if="loading" />
 
           <EmptyState
             v-else-if="!rows.length"
-            :title="`当前状态下暂无${kindLabel}`"
-            description="从课程资源抽取或切换审核范围/状态后即可查看。"
+            title="全部候选已审核完毕"
+            description="当前课程的所有抽取候选均已处理完成，正式图谱已同步更新。"
           />
 
           <ReviewCandidateQueue
@@ -254,20 +200,15 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
             :status="status"
             :busy="busy"
             :resource-map="resourceMap"
-            :selected-index="selectedIndex"
-            :page="page"
-            :page-count="pageCount"
-            :total="total"
             @decide="decide"
             @detail="handleDetail"
-            @page-change="setPage"
           />
-        </section>
+        </div>
       </div>
 
       <ReviewDetailDialog
         :open="detailOpen"
-        :kind="kind"
+        :kind="editingNode ? 'nodes' : 'relations'"
         :editing-node="editingNode"
         :editing-relation="editingRelation"
         :node-edit="nodeEdit"

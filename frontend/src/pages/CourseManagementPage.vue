@@ -41,6 +41,7 @@ const {
   quickActions,
   saving,
   search,
+  selectCourse,
   sort,
   sortOptions,
   visibleCourses,
@@ -62,11 +63,10 @@ const {
         >
           <Button
             variant="default"
-            shape="pill"
-            class="course-management-create-button"
+            class="course-management-create-button shadow-xs"
             @click="openCreateSheet"
           >
-            <IconPlus class="size-4 mr-1" />
+            <IconPlus class="size-4 mr-1.5" />
             <span>创建课程</span>
           </Button>
         </template>
@@ -86,7 +86,7 @@ const {
 
       <div
         v-else
-        class="course-management-content w-full"
+        class="course-management-content"
       >
         <CourseManagementLibrary
           :courses="displayCourses"
@@ -105,6 +105,7 @@ const {
           @toggle-density="denseGrid = !denseGrid"
           @change-page="changePage"
           @open-create="openCreateSheet"
+          @select-course="selectCourse"
         />
         <aside
           v-if="featuredCourse"

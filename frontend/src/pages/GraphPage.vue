@@ -27,7 +27,7 @@ const error = ref('')
 const detailError = ref('')
 const query = ref('')
 const layoutMode = ref<GraphLayoutMode>('antv-dagre')
-const showEdgeLabels = ref(true)
+const showEdgeLabels = ref(false)
 const defaultNodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
 const nodeTypes = computed(() => {
   const types = new Set<string>(defaultNodeTypes)
