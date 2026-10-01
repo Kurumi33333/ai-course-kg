@@ -223,7 +223,7 @@
   border-radius: var(--dashboard-control-radius);
   background: var(--dashboard-next-tone, var(--primary));
   box-shadow: none;
-  transition: background-color var(--dashboard-feedback-duration) ease, opacity var(--dashboard-feedback-duration) ease, transform var(--dashboard-feedback-duration) ease;
+  transition: background-color var(--dashboard-feedback-duration) var(--swiss-easing-default), opacity var(--dashboard-feedback-duration) var(--swiss-easing-default), transform var(--dashboard-feedback-duration) var(--swiss-easing-default);
 }
 
 .dashboard-course-focus-action:hover {

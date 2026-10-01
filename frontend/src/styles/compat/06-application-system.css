@@ -148,7 +148,7 @@ a.bg-primary,
   color: var(--muted-foreground);
   font-weight: 500;
   border: 1px solid transparent;
-  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
+  transition: color var(--swiss-duration-fast) var(--swiss-easing-default), background-color var(--swiss-duration-fast) var(--swiss-easing-default), border-color var(--swiss-duration-fast) var(--swiss-easing-default), box-shadow var(--swiss-duration-fast) var(--swiss-easing-default), transform var(--motion-duration-micro) var(--swiss-easing-default);
 }
 
 [data-sidebar="menu-button"] svg,
@@ -156,7 +156,7 @@ a.bg-primary,
 [data-sidebar="menu-sub-button"] svg,
 [data-slot="sidebar-menu-sub-button"] svg {
   color: var(--muted-foreground);
-  transition: color 140ms ease;
+  transition: color var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
 [data-sidebar="menu-button"]:hover:not([data-active="true"]),

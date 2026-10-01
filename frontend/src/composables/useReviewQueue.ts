@@ -46,7 +46,7 @@ export function useReviewQueue() {
   const counts = ref<Record<ReviewStatus, number>>({ pending: 0, accepted: 0, rejected: 0 })
   const overallCounts = ref<Record<ReviewStatus, number>>({ pending: 0, accepted: 0, rejected: 0 })
   const status = ref<ReviewStatus>('pending')
-  const kind = ref<ReviewKind>('nodes')
+  const kind = ref<ReviewKind>('all')
   const page = ref(1)
   const total = ref(0)
   const loading = ref(true)
@@ -56,14 +56,20 @@ export function useReviewQueue() {
   const bulkResult = ref<BulkAcceptResponse | null>(null)
   const error = ref('')
 
-  const rows = computed<ReviewCandidate[]>(() => (
-    kind.value === 'nodes' ? nodes.value : relations.value
-  ))
+  const rows = computed<ReviewCandidate[]>(() => {
+    if (kind.value === 'nodes') return nodes.value
+    if (kind.value === 'relations') return relations.value
+    return [...nodes.value, ...relations.value]
+  })
   const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
   const resourceMap = computed(() => new Map(
     resources.value.map((resource) => [resource.id, resource.original_filename]),
   ))
-  const kindLabel = computed(() => kind.value === 'nodes' ? '知识点候选' : '关系候选')
+  const kindLabel = computed(() => {
+    if (kind.value === 'nodes') return '知识点候选'
+    if (kind.value === 'relations') return '关系候选'
+    return '候选知识'
+  })
   const isAggregate = computed(() => taskId.value === null)
   const reviewTotal = computed(() => (
     reviewStatuses.reduce((sum, item) => sum + overallCounts.value[item.value], 0)
@@ -96,7 +102,7 @@ export function useReviewQueue() {
     if (!matchesSnapshot(version, snapshot)) return
     counts.value = Object.fromEntries(result.map(([statusValue, nodeTotal, relationTotal]) => [
       statusValue,
-      snapshot.kind === 'nodes' ? nodeTotal : relationTotal,
+      snapshot.kind === 'nodes' ? nodeTotal : snapshot.kind === 'relations' ? relationTotal : nodeTotal + relationTotal,
     ])) as Record<ReviewStatus, number>
     overallCounts.value = Object.fromEntries(result.map(([statusValue, nodeTotal, relationTotal]) => [
       statusValue,
@@ -104,7 +110,7 @@ export function useReviewQueue() {
     ])) as Record<ReviewStatus, number>
   }
 
-  async function load() {
+  async function load(withCounts = true) {
     const version = ++loadVersion
     activeController?.abort()
     const controller = new AbortController()
@@ -113,17 +119,34 @@ export function useReviewQueue() {
     loading.value = true
     error.value = ''
     try {
-      const data = snapshot.kind === 'nodes'
-        ? await reviewApi.courseNodes(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
-        : await reviewApi.courseRelations(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
+      if (snapshot.kind === 'all') {
+        const [nodeData, relationData] = await Promise.all([
+          reviewApi.courseNodes(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal }),
+          reviewApi.courseRelations(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal }),
+        ])
+        if (!matchesSnapshot(version, snapshot)) return
+        nodes.value = nodeData.items as CandidateNode[]
+        relations.value = relationData.items as CandidateRelation[]
+        total.value = nodeData.total + relationData.total
+      } else {
+        const data = snapshot.kind === 'nodes'
+          ? await reviewApi.courseNodes(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
+          : await reviewApi.courseRelations(courseId, { taskId: snapshot.taskId, status: snapshot.status, page: snapshot.page, pageSize, signal: controller.signal })
 
-      if (!matchesSnapshot(version, snapshot)) return
+        if (!matchesSnapshot(version, snapshot)) return
+        if (snapshot.kind === 'nodes') {
+          nodes.value = data.items as CandidateNode[]
+          relations.value = []
+        } else {
+          relations.value = data.items as CandidateRelation[]
+          nodes.value = []
+        }
+        total.value = data.total
+      }
 
-      if (snapshot.kind === 'nodes') nodes.value = data.items as CandidateNode[]
-      else relations.value = data.items as CandidateRelation[]
-
-      total.value = data.total
-      await refreshCounts(snapshot, version, controller.signal)
+      if (withCounts) {
+        await refreshCounts(snapshot, version, controller.signal)
+      }
     } catch (caught) {
       if (matchesSnapshot(version, snapshot) && !controller.signal.aborted) error.value = errorText(caught)
     } finally {
@@ -164,7 +187,17 @@ export function useReviewQueue() {
       } else {
         await reviewApi[accepted ? 'acceptRelation' : 'rejectRelation'](candidate.id)
       }
-      await load()
+
+      // Optimistically update counts to avoid 6 redundant network round-trips
+      if (counts.value.pending > 0) counts.value.pending -= 1
+      if (accepted) counts.value.accepted += 1
+      else counts.value.rejected += 1
+
+      if (overallCounts.value.pending > 0) overallCounts.value.pending -= 1
+      if (accepted) overallCounts.value.accepted += 1
+      else overallCounts.value.rejected += 1
+
+      await load(false)
     } catch (caught) {
       error.value = errorText(caught)
     } finally {

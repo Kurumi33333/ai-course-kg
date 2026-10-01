@@ -33,7 +33,7 @@
   --dashboard-home-oil-reflection: #d8e5f2;
   --dashboard-home-oil-drop-saturation: 0.86;
   --dashboard-home-light-canvas:
-    radial-gradient(circle, rgb(91 99 109 / 4%) 0 0.5px, transparent 0.9px) 0 0 / 11px 11px,
+    radial-gradient(circle, rgb(64 73 85 / 14%) 0 0.5px, transparent 0.9px) 0 0 / 11px 11px,
     radial-gradient(circle, rgb(255 255 255 / 34%) 0 0.5px, transparent 0.9px) 6px 5px / 13px 13px,
     radial-gradient(ellipse 38rem 27rem at 81% 14%, var(--dashboard-home-oil-wash), transparent 76%),
     radial-gradient(ellipse 24rem 20rem at 48% 68%, color-mix(in srgb, var(--dashboard-home-oil-reflection) 18%, transparent), transparent 80%),
@@ -47,6 +47,9 @@
   --dashboard-home-accent: var(--kg-workbench-accent);
   --dashboard-home-primary: var(--kg-workbench-primary);
   --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
+  --dashboard-overview-resource-bar: var(--kg-workbench-primary);
+  --dashboard-overview-knowledge-bar: var(--swiss-green);
+  --dashboard-overview-relation-bar: #756887;
   --dashboard-paper-overview: #fffdf7;
   --dashboard-paper-note: #fff9e8;
   --dashboard-paper-relief: #85765c58;
@@ -158,8 +161,8 @@
   --dashboard-home-step-paint-ink: #ffffff;
   --dashboard-home-step-hover-surface: color-mix(in srgb, var(--kg-workbench-accent) 18%, transparent);
   --dashboard-home-step-press-surface: color-mix(in srgb, var(--kg-workbench-accent) 26%, transparent);
-  --dashboard-home-step-motion-duration: 220ms;
-  --dashboard-home-step-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --dashboard-home-step-motion-duration: var(--motion-duration-fast);
+  --dashboard-home-step-motion-ease: var(--motion-ease-out);
   --dashboard-home-task-card-max-height: clamp(220px, 34vh, 320px);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
   --dashboard-home-quote-min-height: 112px;

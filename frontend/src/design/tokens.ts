@@ -4,6 +4,7 @@ export const uiConfig = {
   exportReleaseDelayMs: 0,
   dashboardTaskLimit: 5,
   dashboardNodeLimit: 6,
+  dashboardActivityLimit: 4,
   dashboardExtractionPageSize: 100,
   dashboardResourcePageSize: 100,
   graphRelatedNodeLimit: 5,
@@ -24,11 +25,11 @@ export const uiConfig = {
 
 /** Shared geometry contract for the iOS26-like workbench surfaces. */
 export const radiusTokens = {
-  compact: 8,
-  control: 12,
-  panel: 16,
-  floating: 20,
-  workspace: 24,
+  compact: 16,
+  control: 20,
+  panel: 28,
+  floating: 28,
+  workspace: 28,
   pill: 9999,
 } as const
 

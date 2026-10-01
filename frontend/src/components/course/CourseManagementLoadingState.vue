@@ -17,7 +17,7 @@ defineProps<{
     <div class="course-management-library-skeleton">
       <div class="flex items-center justify-between">
         <Skeleton class="h-5 w-24 rounded-md" />
-        <Skeleton class="h-8 w-56 rounded-(--kg-apple-radius-control)" />
+        <Skeleton class="h-8 w-56 rounded-full" />
       </div>
       <div
         class="course-management-course-grid"
@@ -35,9 +35,9 @@ defineProps<{
           <Skeleton class="h-3 w-20 rounded-md" />
           <Skeleton class="h-8 w-56 max-w-full rounded-md" />
           <Skeleton class="h-4 w-72 max-w-full rounded-md" />
-          <Skeleton class="h-9 w-40 rounded-(--kg-apple-radius-control)" />
+          <Skeleton class="h-9 w-40 rounded-full" />
         </div>
-        <Skeleton class="hidden h-56 w-52 rounded-(--kg-apple-radius-control) lg:block" />
+        <Skeleton class="hidden h-16 w-16 rounded-xl lg:block shrink-0" />
       </div>
       <div class="course-management-quick-skeleton">
         <Skeleton

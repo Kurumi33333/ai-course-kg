@@ -1,5 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { graphDesign } from '../design/tokens'
+import { readMotionSeconds } from '../design/motion'
+import { useReducedMotion } from './useReducedMotion'
 import type { GraphEdge, GraphNode } from '../types'
 import { CanvasEvent, EdgeEvent, Graph, NodeEvent } from '../vendor/g6Runtime'
 import { createGraphEdgeStyle, createGraphNodeTheme } from '../components/graph/graphTheme'
@@ -36,10 +38,17 @@ function readCssNumber(style: CSSStyleDeclaration, token: string) {
   return Number.isFinite(value) ? value : undefined
 }
 
-async function fitGraphView(instance: Graph | null, capZoom = false) {
+function viewportAnimation(reduced: boolean) {
+  return reduced ? false : {
+    duration: readMotionSeconds('--motion-duration-fast') * 1000,
+    easing: getComputedStyle(document.documentElement).getPropertyValue('--motion-ease-out').trim(),
+  }
+}
+
+async function fitGraphView(instance: Graph | null, capZoom = false, reduced = false) {
   if (!instance) return
   try {
-    await instance.fitView()
+    await instance.fitView(undefined, viewportAnimation(reduced))
     if (instance.destroyed) return
     if (
       capZoom
@@ -47,10 +56,10 @@ async function fitGraphView(instance: Graph | null, capZoom = false) {
       && typeof instance.zoomTo === 'function'
       && instance.getZoom() > 1
     ) {
-      await instance.zoomTo(1)
+      await instance.zoomTo(1, viewportAnimation(reduced))
       if (instance.destroyed) return
     }
-    await instance.fitCenter()
+    await instance.fitCenter(viewportAnimation(reduced))
   } catch (error) {
     if (!instance.destroyed) throw error
   }
@@ -165,6 +174,8 @@ export function useKnowledgeGraphRenderer(
   container: Ref<HTMLDivElement | null>,
   events: KnowledgeGraphRendererEvents,
 ) {
+  const reducedMotion = useReducedMotion()
+
   const showZoomHint = ref(false)
   let zoomHintTimer: ReturnType<typeof setTimeout> | null = null
   let graph: Graph | null = null
@@ -308,7 +319,9 @@ export function useKnowledgeGraphRenderer(
             style: {
               ...visibleEdgeStyle,
               labelText: edgeStyle.labelText
-                ? edge.label || edge.relation_type || edgeStyle.labelText
+                ? (edge.label && edge.label !== edge.relation_type && edge.label !== `${edgeStyle.labelText}关系`
+                    ? edge.label
+                    : edgeStyle.labelText)
                 : '',
               labelFontFamily: fontFamily,
             },
@@ -392,7 +405,7 @@ export function useKnowledgeGraphRenderer(
       localGraph.destroy()
       return
     }
-    await fitGraphView(localGraph, capAutomaticZoom)
+    await fitGraphView(localGraph, capAutomaticZoom, reducedMotion.value)
     if (version !== renderVersion) {
       localGraph.destroy()
       return
@@ -423,15 +436,15 @@ export function useKnowledgeGraphRenderer(
   }
 
   function zoomIn() {
-    void graph?.zoomBy(1.16)
+    void graph?.zoomBy(1.16, viewportAnimation(reducedMotion.value))
   }
 
   function zoomOut() {
-    void graph?.zoomBy(0.86)
+    void graph?.zoomBy(0.86, viewportAnimation(reducedMotion.value))
   }
 
   function fitView() {
-    void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'))
+    void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'), reducedMotion.value)
   }
 
   function focusNode(nodeId: number) {
@@ -442,7 +455,10 @@ export function useKnowledgeGraphRenderer(
     }
     if (typeof currentGraph.focusElement === 'function') {
       currentGraph.focusElement(id, {
-        animation: { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+        animation: reducedMotion.value ? false : {
+          duration: readMotionSeconds('--motion-duration-slow') * 1000,
+          easing: getComputedStyle(document.documentElement).getPropertyValue('--motion-ease-out').trim(),
+        },
       })
     }
   }
@@ -470,7 +486,7 @@ export function useKnowledgeGraphRenderer(
             const height = container.value.clientHeight
             if (width > 0 && height > 0) {
               graph.setSize(width, height)
-              void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'))
+              void fitGraphView(graph, props.layoutMode !== 'preset' && (!props.appearance || props.appearance === 'default'), reducedMotion.value)
               return
             }
           }

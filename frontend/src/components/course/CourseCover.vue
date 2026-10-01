@@ -90,7 +90,7 @@ watch(
 
 <template>
   <div
-    class="relative size-full overflow-hidden rounded-(--kg-apple-radius-control) bg-muted flex items-center justify-center"
+    class="relative size-full overflow-hidden rounded-md bg-muted flex items-center justify-center"
     aria-hidden="true"
   >
     <img
@@ -98,7 +98,7 @@ watch(
       :src="imageSrc"
       :alt="props.course.name || '课程封面'"
       loading="lazy"
-      class="size-full object-cover transition-transform duration-300 group-hover:scale-104"
+      class="size-full object-cover transition-transform duration-(--motion-duration-medium) group-hover:scale-104"
       @error="handleImageError"
     >
     <div

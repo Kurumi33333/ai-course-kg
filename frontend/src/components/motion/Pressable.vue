@@ -13,7 +13,7 @@ const reducedMotion = useReducedMotion()
     :disabled="disabled ? '' : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :while-tap="disabled || reducedMotion ? {} : motionTokens.press[mode ?? 'button']"
-    :transition="motionTokens.spring.buttonPress"
+    :transition="reducedMotion ? { duration: 0 } : motionTokens.spring.buttonPress"
   >
     <slot />
   </motion.div>

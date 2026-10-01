@@ -57,7 +57,7 @@ describe('resolveDashboardNextAction', () => {
     })
 
     expect(action).toMatchObject({
-      label: '查看抽取任务',
+      label: '查看识别进度',
       href: '/courses/7/extraction',
       tone: 'info',
     })
@@ -71,7 +71,7 @@ describe('resolveDashboardNextAction', () => {
       isAdmin: true,
     })
 
-    expect(action.label).toBe('查看抽取任务')
+    expect(action.label).toBe('查看识别进度')
     expect(action.href).toBe('/courses/7/extraction')
   })
 
@@ -100,7 +100,7 @@ describe('resolveDashboardNextAction', () => {
 
     expect(action).toMatchObject({
       kind: 'task',
-      label: '开始抽取',
+      label: '开始识别',
       tone: 'primary',
     })
   })
@@ -114,7 +114,7 @@ describe('resolveDashboardNextAction', () => {
     })
 
     expect(action.kind).toBe('task')
-    expect(action.label).toBe('开始抽取')
+    expect(action.label).toBe('开始识别')
   })
 
   it('enters the course workspace after a completed task', () => {

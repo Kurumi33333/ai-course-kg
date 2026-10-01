@@ -105,15 +105,16 @@
   --kg-graph-dag-rank-gap: 100px;
   --kg-graph-inspector-width: 280px;
   --kg-graph-inspector-mobile-height: 280px;
-  --kg-graph-toolbar-height: 40px;
-  --kg-graph-default-min-height: 560px;
-  --kg-graph-canvas-height: clamp(560px, calc(100svh - 250px), 820px);
-  --kg-graph-canvas-mobile-height: 620px;
-  --kg-graph-section-gap: 18px;
+  --kg-graph-toolbar-height: 32px;
+  --kg-graph-default-min-height: 400px;
+  --kg-graph-canvas-height: clamp(400px, calc(100dvh - var(--dashboard-home-header-edge-height) - var(--dashboard-home-page-inset-y) - 86px), 860px);
+  --kg-graph-canvas-mobile-height: 520px;
+  --kg-graph-section-gap: var(--swiss-space-3);
   --kg-graph-hero-min-height: 100px;
   --kg-graph-grid-size: 32px;
   --kg-graph-grid-line: color-mix(in srgb, var(--muted-foreground) 20%, transparent);
-  --kg-graph-command-padding: 14px;
+  --kg-graph-command-padding: var(--swiss-space-3);
+  --kg-graph-command-gap: var(--swiss-space-2);
   --kg-graph-workspace-radius: var(--kg-apple-radius-large);
   --kg-graph-mini-map-width: 220px;
   --kg-graph-mini-map-height: 148px;
@@ -162,7 +163,7 @@
   --kg-dashboard-footer-padding: 11px;
   --kg-dashboard-skeleton-gap: 10px;
   --kg-dashboard-skeleton-title-margin: 9px 0 11px;
-  --kg-dashboard-skeleton-duration: 1.4s;
+  --kg-dashboard-skeleton-duration: var(--motion-duration-pulse);
   --kg-dashboard-skeleton-title-width: 132px;
   --kg-dashboard-skeleton-line-height: 14px;
   --kg-dashboard-skeleton-surface: var(--muted);
@@ -175,6 +176,18 @@
   --kg-course-management-border-color: var(--border);
   --kg-course-management-surface: color-mix(in srgb, var(--card) 88%, transparent);
   --kg-course-management-surface-raised: color-mix(in srgb, var(--card) 96%, transparent);
+  --kg-course-management-context-gap: var(--swiss-space-3);
+  --kg-course-management-paper-padding: var(--swiss-space-3) var(--swiss-space-4);
+  --kg-course-management-paper-gap: var(--swiss-space-3);
+  --kg-course-management-featured-thumbnail-size: var(--swiss-space-12);
+  --kg-course-management-metric-padding-y: var(--swiss-space-2);
+  --kg-course-management-metric-tile-padding: 6px var(--swiss-space-2);
+  --kg-course-management-metric-value-size: 16px;
+  --kg-course-management-quick-action-padding: var(--swiss-space-2) var(--swiss-space-3);
+  --kg-course-management-quick-action-gap: var(--swiss-space-2);
+  --kg-course-management-quick-icon-col: var(--swiss-space-7);
+  --kg-course-management-quick-title-size: var(--type-body-sm);
+  --kg-course-management-quick-desc-size: 11px;
   --kg-course-feature-cover-width: 264px;
   --kg-course-feature-min-height: 252px;
   --kg-course-feature-gap: 24px;
@@ -283,6 +296,7 @@
   --workspace-section-gap: 16px;
   --workspace-group-gap: 12px;
   --workspace-control-gap: 8px;
+  --workspace-card-gap: 12px;
   --layout-control-height: 32px;
   --workspace-title-size: var(--type-title);
   --workspace-title-mobile-size: var(--type-section-title);
@@ -368,9 +382,9 @@
   --dashboard-tile-min-height: 5rem;
   --dashboard-tile-padding: 1rem;
   --dashboard-tile-icon-size: 2rem;
-  --dashboard-entry-duration: 260ms;
-  --dashboard-feedback-duration: 160ms;
-  --dashboard-entry-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dashboard-entry-duration: var(--motion-duration-fast);
+  --dashboard-feedback-duration: var(--motion-duration-quick);
+  --dashboard-entry-easing: var(--motion-ease-out);
   --dashboard-panel-border: var(--swiss-sand);
   --dashboard-border-width: 1px;
   --dashboard-divider: var(--swiss-sand-light);
@@ -458,6 +472,44 @@
   --dashboard-course-focus-padding: 2rem;
   --dashboard-course-action-panel-padding: 2rem 1.75rem;
   --dashboard-workflow-padding: 1.5rem;
+}
+
+@media (min-height: 880px) and (min-width: 1200px) {
+  :root {
+    --kg-course-management-context-gap: var(--workspace-section-gap);
+    --kg-course-management-paper-padding: var(--swiss-space-4) var(--swiss-space-5);
+    --kg-course-management-paper-gap: var(--swiss-space-4);
+    --kg-course-management-featured-thumbnail-size: var(--swiss-space-14);
+    --kg-course-management-metric-padding-y: var(--swiss-space-3);
+    --kg-course-management-metric-tile-padding: var(--swiss-space-2);
+    --kg-course-management-metric-value-size: 18px;
+    --kg-course-management-quick-action-padding: var(--swiss-space-3) var(--swiss-space-4);
+    --kg-course-management-quick-action-gap: var(--swiss-space-3);
+    --kg-course-management-quick-icon-col: var(--swiss-space-8);
+    --kg-course-management-quick-title-size: var(--type-body);
+    --kg-course-management-quick-desc-size: var(--type-caption);
+    --kg-graph-toolbar-height: 38px;
+    --kg-graph-command-padding: var(--swiss-space-4);
+    --kg-graph-command-gap: var(--swiss-space-3);
+    --kg-graph-section-gap: var(--swiss-space-4);
+    --kg-graph-canvas-height: clamp(560px, calc(100dvh - var(--dashboard-home-header-edge-height) - var(--dashboard-home-page-inset-y) - 96px), 920px);
+  }
+}
+
+@media (min-height: 1040px) and (min-width: 1440px) {
+  :root {
+    --kg-course-management-workspace-columns: minmax(0, 1fr) 320px;
+    --kg-course-management-paper-padding: var(--swiss-space-6);
+    --kg-course-management-featured-thumbnail-size: var(--swiss-space-16);
+    --kg-course-management-metric-value-size: 20px;
+    --kg-course-management-quick-action-padding: var(--swiss-space-4);
+    --kg-graph-control-width: 260px;
+    --kg-graph-toolbar-height: 40px;
+    --kg-graph-command-padding: var(--swiss-space-5);
+    --kg-graph-command-gap: var(--swiss-space-4);
+    --kg-graph-section-gap: var(--workspace-section-gap);
+    --kg-graph-canvas-height: clamp(680px, calc(100dvh - var(--dashboard-home-header-edge-height) - var(--dashboard-home-page-inset-y) - 110px), 1160px);
+  }
 }
 
 @media (min-width: 1600px) {

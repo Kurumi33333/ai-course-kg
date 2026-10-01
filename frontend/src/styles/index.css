@@ -43,3 +43,5 @@
 @import "./shared/workbench-chrome.css";
 @import "./shared/paper-material.css";
 @import "./shared/app-canvas.css";
+
+@import "./shared/motion.css";

@@ -48,6 +48,9 @@
 }
 
 .dark .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
+  --dashboard-overview-resource-bar: color-mix(in srgb, var(--kg-workbench-primary) 72%, white);
+  --dashboard-overview-knowledge-bar: color-mix(in srgb, var(--swiss-green) 72%, white);
+  --dashboard-overview-relation-bar: color-mix(in srgb, #756887 72%, white);
   --card: transparent;
   --card-foreground: var(--dashboard-home-foreground);
   --muted: var(--dashboard-home-surface-soft);

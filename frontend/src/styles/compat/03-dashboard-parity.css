@@ -579,7 +579,7 @@
   background: transparent;
   color: var(--muted-foreground);
   font-size: 0.875rem;
-  transition: color var(--page-chrome-control-transition-duration) ease;
+  transition: color var(--page-chrome-control-transition-duration) var(--swiss-easing-default);
 }
 
 .app-shell[data-dashboard-01-business] .dashboard-reference-page .dashboard-activity-tabs [data-slot="tabs-trigger"][data-state="active"] {

@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DashboardPage from '../DashboardPage.vue'
-import { courseApi, extractionApi, graphApi } from '../../api'
+import { courseApi, extractionApi, graphApi, resourceApi } from '../../api'
 
 vi.mock('../../api', () => ({
   courseApi: {
@@ -14,6 +14,9 @@ vi.mock('../../api', () => ({
   },
   graphApi: {
     graph: vi.fn(),
+  },
+  resourceApi: {
+    list: vi.fn(),
   },
 }))
 
@@ -39,6 +42,20 @@ describe('DashboardPage', () => {
         { id: 'node-1', node_id: 1, label: '机器学习', type: '概念', chapter: '第二章' },
       ],
       edges: [],
+    })
+    vi.mocked(resourceApi.list).mockResolvedValue({
+      items: [{
+        id: 3,
+        course_id: 1,
+        original_filename: '人工智能导论.pdf',
+        file_type: 'pdf',
+        file_size: 2048,
+        parse_status: 'completed',
+        created_at: '2026-08-10T08:00:00Z',
+      }],
+      total: 1,
+      page: 1,
+      page_size: 4,
     })
     vi.mocked(extractionApi.list).mockResolvedValue({
       items: [
@@ -77,8 +94,10 @@ describe('DashboardPage', () => {
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
-          DashboardCourseOverview: { props: ['course', 'nextAction'], template: '<div data-testid="course-hero">{{ course.name }} / {{ nextAction.label }}</div>' },
+          DashboardCourseOverview: { props: ['course', 'nextAction'], template: '<div data-testid="course-overview"><div data-testid="course-hero">{{ course.name }} / {{ nextAction.label }}</div><div data-testid="course-totals">{{ course.resource_count }} resources / {{ course.node_count }} nodes / {{ course.relation_count }} relations</div></div>' },
+          DashboardContentNote: { template: '<div data-testid="dashboard-content-note" />' },
           DashboardSectionCards: { props: ['items'], template: '<div data-testid="insights">{{ items.map((item) => `${item.label}:${item.value}`).join("|") }}</div>' },
+          DashboardBottomSection: { props: ['resources'], template: '<div data-testid="recent-activity">{{ resources.length }} resources</div>' },
           DashboardActivityTable: { props: ['nodes', 'tasks', 'courseNodeCount', 'courseResourceCount', 'canReview'], template: '<div data-testid="activity">{{ nodes.length }} nodes / {{ tasks.length }} tasks / {{ courseNodeCount }} knowledge points / {{ courseResourceCount }} resources / review {{ canReview }}</div>' },
           DashboardTaskDialog: { template: '<div data-testid="task-dialog" />' },
         },
@@ -104,13 +123,18 @@ describe('DashboardPage', () => {
     expect(wrapper.get('[data-page-large-title]').text()).toBe('工作台')
     expect(wrapper.text()).not.toContain('系统概览')
     expect(wrapper.text()).toContain('人工智能基础')
-    expect(wrapper.get('[data-testid="course-hero"]').text()).toContain('查看抽取任务')
-    expect(wrapper.get('[data-testid="insights"]').text()).toContain('资源:4')
-    expect(wrapper.get('[data-testid="insights"]').text()).toContain('知识点:18')
-    expect(wrapper.get('[data-testid="insights"]').text()).toContain('关系:26')
-    expect(wrapper.get('[data-testid="insights"]').text()).toContain('待审核:3')
-    expect(wrapper.get('[data-testid="insights"]').text()).not.toContain('103')
+    expect(wrapper.get('[data-testid="course-hero"]').text()).toContain('查看识别进度')
+    expect(wrapper.get('[data-testid="course-totals"]').text()).toBe('4 resources / 18 nodes / 26 relations')
+    expect(wrapper.get('[data-testid="course-totals"]').text()).not.toContain('103')
+    expect(wrapper.get('[data-testid="recent-activity"]').text()).toBe('1 resources')
     expect(wrapper.get('[data-testid="activity"]').text()).toBe('1 nodes / 1 tasks / 18 knowledge points / 4 resources / review false')
+    expect(wrapper.get('.dashboard-workbench-layout').attributes('data-dashboard-guidance')).toBe('false')
+    expect(wrapper.get('.dashboard-workbench-overview').element.parentElement).toBe(wrapper.get('.dashboard-workbench-layout').element)
+    expect(wrapper.get('.dashboard-workbench-tasks').element.parentElement).toBe(wrapper.get('.dashboard-workbench-layout').element)
+    expect(wrapper.get('.dashboard-course-spotlight').find('[data-testid="dashboard-content-note"]').exists()).toBe(true)
+    expect(wrapper.get('.dashboard-workbench-content').find('[data-testid="dashboard-content-note"]').exists()).toBe(false)
+    expect(wrapper.get('.dashboard-course-spotlight').find('[data-testid="course-overview"]').exists()).toBe(false)
+    expect(wrapper.find('.dashboard-workbench-flow').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('来自课程列表 API')
     wrapper.unmount()
   })
@@ -121,6 +145,33 @@ describe('DashboardPage', () => {
 
     expect(wrapper.text()).toContain('还没有课程')
     expect(wrapper.text()).toContain('进入课程管理')
+    wrapper.unmount()
+  })
+
+  it('keeps the dashboard available when the optional resource activity request fails', async () => {
+    vi.mocked(resourceApi.list).mockRejectedValueOnce(new Error('resource activity unavailable'))
+    const { wrapper } = await mountPage()
+
+    expect(wrapper.get('[data-testid="course-hero"]').text()).toContain('人工智能基础')
+    expect(wrapper.get('[data-testid="recent-activity"]').text()).toBe('0 resources')
+    expect(wrapper.text()).not.toContain('工作台加载失败')
+    wrapper.unmount()
+  })
+
+  it('shows the construction guide only while the course has no resources or confirmed knowledge', async () => {
+    vi.mocked(courseApi.list).mockResolvedValue({
+      items: [{ ...course, resource_count: 0, node_count: 0, relation_count: 0 }],
+      total: 1,
+      page: 1,
+      page_size: 100,
+    })
+    vi.mocked(graphApi.graph).mockResolvedValue({ nodes: [], edges: [] })
+    vi.mocked(resourceApi.list).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 4 })
+    vi.mocked(extractionApi.list).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 100 })
+    const { wrapper } = await mountPage()
+
+    expect(wrapper.get('.dashboard-workbench-layout').attributes('data-dashboard-guidance')).toBe('true')
+    expect(wrapper.find('.dashboard-workbench-flow').exists()).toBe(true)
     wrapper.unmount()
   })
 })

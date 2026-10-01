@@ -2,7 +2,6 @@
 .dashboard-header { min-height: var(--kg-dashboard-header-min-height); display: flex; align-items: center; }
 .dashboard-heading { min-width: 0; }
 .dashboard-heading h1 { text-wrap: balance; }
-.dark .app-shell[data-dashboard-01-business][data-dashboard-route="true"] .dashboard-welcome-title { color: var(--dashboard-home-foreground); }
 .dashboard-heading h1 { margin: 0; overflow-wrap: anywhere; font-size: clamp(28px, 3vw, 36px); line-height: 1.08; font-weight: var(--swiss-weight-bold); letter-spacing: -0.035em; }
 .dashboard-heading p { margin: var(--kg-dashboard-heading-description-gap) 0 0; color: var(--kg-muted-foreground); font-size: 14px; line-height: 1.55; }
 .dashboard-stack, .dashboard-skeleton { display: grid; gap: var(--kg-dashboard-section-gap); }
@@ -234,31 +233,6 @@
   }
 }
 
-/* The task dialog is portalled outside the Dashboard shell. */
-.dashboard-task-dialog-content,
-body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'] {
-  visibility: visible;
-  transition: opacity var(--swiss-duration-normal) var(--swiss-easing-default);
-}
-
-.dashboard-task-dialog-content[data-state='open'],
-body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'][data-state='open'] {
-  opacity: 1;
-}
-
-.dashboard-task-dialog-content[data-state='closed'],
-body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'][data-state='closed'] {
-  opacity: 0;
-  animation: workbench-presence-exit var(--swiss-duration-normal) linear both;
-}
-
-@starting-style {
-  .dashboard-task-dialog-content[data-state='open'],
-  body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'][data-state='open'] {
-    opacity: 0;
-  }
-}
-
 .dashboard-task-dialog-content :is([data-slot='button'], [data-slot='select-trigger']) {
   transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default),
     border-color var(--swiss-duration-fast) var(--swiss-easing-default),
@@ -285,12 +259,4 @@ body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'][data-state
 
 .dashboard-task-dialog-content [data-slot='button'][data-variant='outline']:active:not(:disabled) {
   background-color: color-mix(in srgb, var(--primary) 12%, var(--background));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-task-dialog-content,
-  body:has(.dashboard-task-dialog-content) [data-slot='dialog-overlay'] {
-    animation: none;
-    transition: none;
-  }
 }
