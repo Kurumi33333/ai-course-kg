@@ -10,6 +10,7 @@ import AppTextLink from '../primitives/AppTextLink.vue'
 import AppIconButton from '../primitives/AppIconButton.vue'
 import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
+import { Checkbox } from '../ui/checkbox'
 import { Spinner } from '../ui/spinner'
 import {
   Dialog,
@@ -22,6 +23,11 @@ const props = defineProps<{
   courseId: number
   nodes: GraphNode[]
   edges: GraphEdge[]
+  nodeTypeCounts: Readonly<Record<string, number>>
+  totalNodeCount: number
+  visibleNodeCount: number
+  nodeTypes: readonly string[]
+  selectedTypes: readonly string[]
   hasGraphData: boolean
   highlightedNodeIds: number[]
   layoutMode: GraphLayoutMode
@@ -34,10 +40,21 @@ const props = defineProps<{
   detailError: string
 }>()
 
+const allTypesSelected = computed(() => (
+  props.nodeTypes.length > 0 && props.nodeTypes.every((type) => props.selectedTypes.includes(type))
+))
+const filterSummary = computed(() => {
+  if (allTypesSelected.value) return '显示全部类型'
+  if (!props.selectedTypes.length) return '未选类型 · 画布为空'
+  return `只显示 ${props.selectedTypes.join('、')}`
+})
+
 const emit = defineEmits<{
   'node-click': [nodeId: number]
   'canvas-click': []
   'update:detail-open': [open: boolean]
+  'toggle-type': [type: string]
+  'toggle-all-types': []
 }>()
 
 const graphRef = ref<InstanceType<typeof KnowledgeGraph> | null>(null)
@@ -108,6 +125,59 @@ defineExpose({ fitView, focusNode })
   <div
     class="graph-workspace-body"
   >
+    <aside
+      class="graph-type-sidebar"
+      aria-label="节点类型筛选"
+    >
+      <fieldset class="graph-type-filters">
+        <legend>
+          <span>节点类型</span>
+          <small>{{ selectedTypes.length }} / {{ nodeTypes.length }}</small>
+        </legend>
+        <div class="graph-type-filters__options">
+          <label
+            class="graph-filter-option graph-filter-option--all"
+            :data-active="allTypesSelected || undefined"
+          >
+            <Checkbox
+              :model-value="allTypesSelected ? true : selectedTypes.length ? 'indeterminate' : false"
+              :aria-checked="allTypesSelected ? 'true' : selectedTypes.length ? 'mixed' : 'false'"
+              aria-label="筛选全部节点类型"
+              @update:model-value="emit('toggle-all-types')"
+            />
+            <span class="graph-filter-option__name">全部</span>
+            <small>{{ totalNodeCount }}</small>
+          </label>
+          <label
+            v-for="type in nodeTypes"
+            :key="type"
+            class="graph-filter-option"
+            :data-active="selectedTypes.includes(type) || undefined"
+          >
+            <i
+              class="graph-type-swatch"
+              :style="{ backgroundColor: nodeCategoryColor(type) }"
+              aria-hidden="true"
+            />
+            <Checkbox
+              :model-value="selectedTypes.includes(type)"
+              :aria-label="`筛选${type}节点`"
+              @update:model-value="emit('toggle-type', type)"
+            />
+            <span class="graph-filter-option__name">{{ type }}</span>
+            <small>{{ nodeTypeCounts[type] ?? 0 }}</small>
+          </label>
+        </div>
+        <p
+          class="graph-filter-summary"
+          aria-live="polite"
+        >
+          <span>{{ filterSummary }}</span>
+          <strong>{{ visibleNodeCount }} / {{ totalNodeCount }}</strong>
+          <span>个节点</span>
+        </p>
+      </fieldset>
+    </aside>
     <div class="graph-canvas-shell">
       <div
         v-if="loading"

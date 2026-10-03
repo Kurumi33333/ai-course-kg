@@ -1,6 +1,36 @@
 /* Search is a result-first workbench: one query, one course scope, one clear reading path. */
-.search-discovery-page {
+.app-shell[data-dashboard-01-business] .search-discovery-page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   row-gap: var(--workspace-section-gap);
+}
+
+.app-shell[data-dashboard-01-business]:has(.search-discovery-page) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell[data-dashboard-01-business]:has(.search-discovery-page) .app-main,
+.app-shell[data-dashboard-01-business]:has(.search-discovery-page) .app-shell-content,
+.app-shell[data-dashboard-01-business]:has(.search-discovery-page) .motion-page {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.search-discovery-content {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .app-shell[data-dashboard-01-business] .search-page-header .workspace-copy h1 {
@@ -21,7 +51,7 @@
 .search-query-form {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--workspace-section-gap);
   min-width: 0;
@@ -82,9 +112,9 @@
   font-weight: var(--swiss-weight-medium);
 }
 
-.search-submit-button {
-  min-width: 96px;
-  min-height: 44px;
+.search-loading-spinner {
+  display: block;
+  margin: var(--swiss-space-3) auto;
 }
 
 .search-recent-row {
@@ -191,17 +221,23 @@
 
 .search-discovery-workspace {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: var(--kg-search-workspace-columns);
   align-items: stretch;
   gap: var(--workspace-section-gap);
+  height: 100%;
   min-width: 0;
+  min-height: 0;
 }
 
 .search-discovery-results {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: stretch;
   gap: 20px;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 20px;
   border: var(--workspace-border-width) solid var(--border);
   border-radius: var(--workspace-panel-radius);
@@ -266,8 +302,13 @@
 
 .search-results-list {
   display: grid;
+  align-content: start;
   gap: var(--workspace-group-gap);
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
 }
 
 .search-result-row {
@@ -341,6 +382,8 @@
   align-content: start;
   gap: var(--workspace-group-gap);
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 20px;
 }
 
@@ -389,7 +432,24 @@
 }
 
 @media (max-width: 960px) {
-  .search-discovery-workspace { grid-template-columns: minmax(0, 1fr); }
+  .search-discovery-workspace {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: auto;
+  }
+
+  .search-discovery-results {
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  .search-results-list {
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .search-discovery-graph { overflow: visible; }
 }
 
 @media (max-width: 767px) {
@@ -398,7 +458,7 @@
   }
 
   .search-query-form {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .search-query-scope {
@@ -415,8 +475,6 @@
   }
 
   .search-query-input { grid-column: 1; }
-
-  .search-submit-button { grid-column: 2; }
 
   .search-discovery-results,
   .search-discovery-graph { padding: var(--workspace-panel-padding); }

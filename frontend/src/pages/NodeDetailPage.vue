@@ -30,14 +30,6 @@ type NodeDetail = KnowledgeNode & {
   contained_by?: KnowledgeNode[]
 }
 
-const NODE_TONES: Record<string, string> = {
-  '概念': 'concept',
-  '算法': 'algorithm',
-  '模型': 'model',
-  '应用': 'application',
-  '章节': 'chapter',
-}
-
 const route = useRoute()
 const router = useRouter()
 const loading = ref(true)
@@ -54,7 +46,6 @@ const successorItems = computed(() => [
   ...(node.value?.contains || []),
 ].filter((item, index, values) => values.findIndex((candidate) => candidate.id === item.id) === index))
 const sortedResources = computed(() => [...resources.value].sort((a, b) => b.created_at.localeCompare(a.created_at)))
-const nodeTone = computed(() => NODE_TONES[node.value?.type || ''] || 'default')
 
 function resourceTypeLabel(fileType: string) {
   if (fileType === 'link') return '网页链接'
@@ -63,13 +54,6 @@ function resourceTypeLabel(fileType: string) {
   if (fileType === 'pdf') return 'PDF 文档'
   if (fileType === 'docx') return 'Word 文档'
   return '课程资料'
-}
-
-function resourceTone(fileType: string) {
-  if (fileType === 'link') return 'link'
-  if (fileType === 'pptx') return 'presentation'
-  if (fileType === 'mp4') return 'video'
-  return 'document'
 }
 
 async function openResource(resource: Resource) {
@@ -131,10 +115,7 @@ onMounted(load)
 
 <template>
   <MotionPage>
-    <PageContainer
-      class="node-page-container"
-      :data-node-tone="nodeTone"
-    >
+    <PageContainer class="node-page-container">
       <ErrorState
         v-if="error && !node"
         class="mb-4"
@@ -241,13 +222,13 @@ onMounted(load)
                     @click="openResource(resource)"
                   >
                     <span class="node-resource-row">
-                      <span
-                        class="node-resource-icon"
-                        :data-tone="resourceTone(resource.file_type)"
-                      >
+                      <span class="node-resource-icon">
                         <AppIcon :name="resource.file_type === 'mp4' ? 'play' : resource.file_type === 'link' ? 'arrowUpRight' : 'file'" />
                       </span>
-                      <span><strong>{{ resource.original_filename }}</strong><small>{{ resourceTypeLabel(resource.file_type) }} · {{ formatResourceSize(resource.file_size) }}</small></span>
+                      <span class="node-resource-copy">
+                        <strong>{{ resource.original_filename }}</strong>
+                        <small>{{ resourceTypeLabel(resource.file_type) }} · {{ formatResourceSize(resource.file_size) }}</small>
+                      </span>
                       <AppIcon
                         name="next"
                         :size="14"
@@ -283,18 +264,30 @@ onMounted(load)
                     :to="`/nodes/${item.id}`"
                     :label="`打开前置知识点 ${item.name}`"
                   >
-                    <span class="node-relation-chip prerequisite"><strong>{{ item.name }}</strong><small>{{ item.chapter || item.type }}</small><AppIcon
-                      name="next"
-                      :size="14"
-                    /></span>
+                    <span class="node-relation-chip prerequisite">
+                      <span class="node-relation-copy">
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ item.chapter || item.type }}</small>
+                      </span>
+                      <AppIcon
+                        name="next"
+                        :size="14"
+                      />
+                    </span>
                   </AppCardLink>
                 </div>
-                <p
+                <div
                   v-else
-                  class="node-muted"
+                  class="node-relation-empty"
                 >
-                  当前知识点没有前置要求，可以直接开始。
-                </p>
+                  <AppIcon
+                    class="node-relation-empty-icon"
+                    name="file"
+                  />
+                  <p class="node-muted">
+                    当前知识点没有前置要求，可以直接开始。
+                  </p>
+                </div>
               </div>
             </section>
 
@@ -312,10 +305,16 @@ onMounted(load)
                     :to="`/nodes/${item.id}`"
                     :label="`继续学习 ${item.name}`"
                   >
-                    <span class="node-relation-chip successor"><strong>{{ item.name }}</strong><small>{{ item.chapter || item.type }}</small><AppIcon
-                      name="next"
-                      :size="14"
-                    /></span>
+                    <span class="node-relation-chip successor">
+                      <span class="node-relation-copy">
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ item.chapter || item.type }}</small>
+                      </span>
+                      <AppIcon
+                        name="next"
+                        :size="14"
+                      />
+                    </span>
                   </AppCardLink>
                 </div>
               </div>

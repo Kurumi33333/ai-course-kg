@@ -2,7 +2,7 @@
 .auth-stage { width: min(100%, var(--kg-auth-content-max)); min-height: min(var(--kg-auth-stage-min-height), calc(100dvh - var(--kg-auth-page-padding) * 2)); display: grid; grid-template-columns: var(--kg-auth-layout-columns); overflow: hidden; border: 1px solid var(--border); border-radius: var(--kg-apple-radius-large); background: var(--card); box-shadow: var(--swiss-shadow-sm); }
 .auth-story { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--kg-auth-section-gap); padding: var(--kg-auth-story-padding); border-right: 1px solid var(--border); background: var(--muted); }
 .auth-brand { display: flex; align-items: center; gap: var(--swiss-space-3); }
-.auth-brand-mark { width: var(--kg-auth-brand-size); height: var(--kg-auth-brand-size); flex-shrink: 0; display: grid; place-items: center; border-radius: var(--kg-apple-radius-control); color: var(--primary-foreground); background: var(--primary); }
+.auth-brand-mark { width: var(--kg-auth-brand-size); height: var(--kg-auth-brand-size); flex-shrink: 0; display: grid; place-items: center; border-radius: var(--kg-apple-radius-control); background: var(--kg-brand-mark-surface); }
 .auth-brand strong { font-size: var(--type-title-sm); font-weight: var(--swiss-weight-bold); }
 .auth-story-copy h1 { margin: 0; color: var(--foreground); font-size: var(--type-page-title); line-height: 1.2; font-weight: var(--swiss-weight-bold); letter-spacing: -0.03em; }
 .auth-story-copy p { max-width: var(--task-copy-measure); margin: var(--swiss-space-4) 0 0; color: var(--muted-foreground); font-size: var(--type-body); line-height: 1.75; }

@@ -46,7 +46,7 @@ backend/app/
 
 ## 环境变量
 ```env
-APP_NAME=AI Course Knowledge Graph
+APP_NAME=知序 · 课程知识图谱工作台
 ENV=development
 DATABASE_URL=sqlite:///./course_kg.db
 JWT_SECRET_KEY=change-me

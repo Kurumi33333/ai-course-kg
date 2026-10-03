@@ -13,6 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { LiquidButton } from '../components/ui/liquid-button'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import MotionPage from '../components/motion/MotionPage.vue'
+import { PRODUCT_BRAND } from '../lib/brand'
 
 const activeTab = ref('tab-1')
 const inputValue = ref('')
@@ -48,7 +49,7 @@ const buttonStates = [
             :size="15"
           /> 设计系统</span>
           <h1>组件与交互状态</h1>
-          <p>开发 / 设计 QA 页面：用于课程知识图谱系统的统一组件与反馈规范。</p>
+          <p>开发 / 设计 QA 页面：用于 {{ PRODUCT_BRAND.name }} 的组件与反馈规范。</p>
         </div>
         <span class="component-states-hint"><AppIcon
           name="help"

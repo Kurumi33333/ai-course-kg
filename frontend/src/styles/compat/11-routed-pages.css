@@ -387,8 +387,7 @@
 
 .page-header-eyebrow,
 .section-eyebrow,
-.panel-kicker,
-.node-eyebrow {
+.panel-kicker {
   display: none !important;
 }
 
@@ -548,8 +547,4 @@
     border-top: var(--workspace-border-width) solid var(--border);
     border-left: 0;
   }
-}
-
-.node-next-section {
-  background: var(--workspace-soft-surface);
 }

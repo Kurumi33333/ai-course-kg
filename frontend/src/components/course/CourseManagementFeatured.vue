@@ -81,68 +81,75 @@ const secondaryAction = computed(() => primaryAction.value.to === `/courses/${pr
       paper-in-dark
       :clip-content="false"
     >
-      <div class="course-management-featured-topline">
-        <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
-        <SmoothDropdown
-          :items="menuItems"
-          label="更多课程操作"
-          close-on-select
-          @select="id => id === 'export' && $emit('export')"
-        >
-          <template #trigger>
-            <IconDots />
-          </template>
-        </SmoothDropdown>
-      </div>
-      <div class="course-management-featured-identity">
-        <img
-          v-if="artSrc"
-          class="course-management-featured-thumbnail"
-          :src="artSrc"
-          :alt="course.name ? `${course.name} 封面` : '课程封面'"
-        >
-        <div
-          v-else
-          class="course-management-featured-thumbnail flex items-center justify-center bg-muted text-muted-foreground border border-border"
-          role="img"
-          :aria-label="course.name ? `${course.name} 封面` : '课程封面'"
-        >
-          <IconBook class="size-6 stroke-[1.5]" />
-        </div>
-        <div class="course-management-featured-copy">
-          <h2 id="course-management-featured-title">
-            {{ course.name }}
-          </h2>
-          <Badge
-            v-if="isEmpty"
-            variant="warning"
-            shape="pill"
+      <div
+        class="course-management-featured-scroll-content"
+        role="region"
+        aria-label="当前课程档案内容"
+        tabindex="0"
+      >
+        <div class="course-management-featured-topline">
+          <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
+          <SmoothDropdown
+            :items="menuItems"
+            label="更多课程操作"
+            close-on-select
+            @select="id => id === 'export' && $emit('export')"
           >
-            未初始化
-          </Badge>
+            <template #trigger>
+              <IconDots />
+            </template>
+          </SmoothDropdown>
         </div>
-      </div>
-      <p class="course-management-featured-description">
-        {{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}
-      </p>
-
-      <dl class="course-management-featured-metrics">
-        <div
-          v-for="metric in metrics"
-          :key="metric.label"
-          class="course-management-metric-tile"
-        >
-          <div class="course-management-metric-header">
-            <component
-              :is="metric.icon"
-              class="course-management-metric-icon"
-              aria-hidden="true"
-            />
-            <dt>{{ metric.label }}</dt>
+        <div class="course-management-featured-identity">
+          <img
+            v-if="artSrc"
+            class="course-management-featured-thumbnail"
+            :src="artSrc"
+            :alt="course.name ? `${course.name} 封面` : '课程封面'"
+          >
+          <div
+            v-else
+            class="course-management-featured-thumbnail flex items-center justify-center bg-muted text-muted-foreground border border-border"
+            role="img"
+            :aria-label="course.name ? `${course.name} 封面` : '课程封面'"
+          >
+            <IconBook class="size-6 stroke-[1.5]" />
           </div>
-          <dd>{{ metric.value }}</dd>
+          <div class="course-management-featured-copy">
+            <h2 id="course-management-featured-title">
+              {{ course.name }}
+            </h2>
+            <Badge
+              v-if="isEmpty"
+              variant="warning"
+              shape="pill"
+            >
+              未初始化
+            </Badge>
+          </div>
         </div>
-      </dl>
+        <p class="course-management-featured-description">
+          {{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}
+        </p>
+
+        <dl class="course-management-featured-metrics">
+          <div
+            v-for="metric in metrics"
+            :key="metric.label"
+            class="course-management-metric-tile"
+          >
+            <div class="course-management-metric-header">
+              <component
+                :is="metric.icon"
+                class="course-management-metric-icon"
+                aria-hidden="true"
+              />
+              <dt>{{ metric.label }}</dt>
+            </div>
+            <dd>{{ metric.value }}</dd>
+          </div>
+        </dl>
+      </div>
       <div class="course-management-featured-actions">
         <Button
           as-child

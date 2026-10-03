@@ -5,7 +5,7 @@ import { h } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import AppLayout from '../AppLayout.vue'
 import PageHeader from '../../app/PageHeader.vue'
-import { courseApi } from '../../../api'
+import { courseApi, graphApi } from '../../../api'
 import { useAuthStore } from '../../../stores/auth.store'
 
 const course = {
@@ -126,7 +126,7 @@ describe('AppLayout', () => {
     wrapper.unmount()
   })
 
-  it('opens the inline search input from Ctrl/Meta+K without changing route', async () => {
+  it('opens the search dialog from Ctrl/Meta+K without changing route', async () => {
     vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
     const router = createTestRouter()
     await router.push('/courses')
@@ -140,17 +140,21 @@ describe('AppLayout', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/courses')
-    expect(wrapper.find('[data-search-field-input]').exists()).toBe(true)
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(document.body.querySelector('[data-slot="command-input"]')).not.toBeNull()
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
-    expect(wrapper.find('[data-search-field-input]').exists()).toBe(false)
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
     wrapper.unmount()
   })
 
-  it('opens inline search and submits the query to the search page', async () => {
-    vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [], total: 0, page: 1, page_size: 20 })
+  it('updates search results while typing without navigating or fetching the full graph', async () => {
+    vi.spyOn(courseApi, 'list').mockResolvedValue({ items: [course], total: 1, page: 1, page_size: 20 })
+    vi.spyOn(graphApi, 'search').mockResolvedValue([
+      { node_id: 1, name: '神经网络', type: '概念', chapter: '第二章' },
+    ])
+    vi.spyOn(graphApi, 'graph').mockResolvedValue({ nodes: [], edges: [] })
     const router = createTestRouter()
     await router.push('/courses')
     await router.isReady()
@@ -160,16 +164,20 @@ describe('AppLayout', () => {
     })
     await flushPromises()
 
-    await wrapper.get('[aria-label="打开搜索输入框"]').trigger('click')
+    await wrapper.get('[aria-label="搜索当前课程知识点"]').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[data-search-field-input]').exists()).toBe(true)
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+    const input = document.body.querySelector<HTMLInputElement>('[data-slot="command-input"]')
+    expect(input).not.toBeNull()
 
-    await wrapper.get('[data-search-field-input]').setValue('神经网络')
-    await wrapper.get('.dashboard-search-form').trigger('submit')
+    input!.value = '神经网络'
+    input!.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise((resolve) => setTimeout(resolve, 350))
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/search')
-    expect(router.currentRoute.value.query.q).toBe('神经网络')
+    expect(graphApi.search).toHaveBeenCalledWith(1, '神经网络', expect.objectContaining({ signal: expect.any(AbortSignal) }))
+    expect(graphApi.graph).not.toHaveBeenCalled()
+    expect(router.currentRoute.value.path).toBe('/courses')
+    expect(router.currentRoute.value.query.q).toBeUndefined()
+    expect(document.body.textContent).toContain('神经网络')
     wrapper.unmount()
   })
 })

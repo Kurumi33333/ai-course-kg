@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import AppIcon from '../primitives/AppIcon.vue'
+import AppBrandMark from '../primitives/AppBrandMark.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
+import { PRODUCT_BRAND } from '../../lib/brand'
 
 defineProps<{
   eyebrow?: string
@@ -21,12 +23,9 @@ defineProps<{
       >
         <div class="auth-brand">
           <div class="auth-brand-mark">
-            <AppIcon
-              name="relation"
-              :size="20"
-            />
+            <AppBrandMark class="size-8" />
           </div>
-          <strong>课程知识图谱系统</strong>
+          <strong>{{ PRODUCT_BRAND.name }}</strong>
         </div>
         <div class="auth-story-copy">
           <h1>

@@ -15,6 +15,13 @@ type SearchPreviewNode = GraphNode & {
 }
 
 const DEFAULT_TYPE = '全部'
+const SEARCH_DEBOUNCE_MS = 300
+
+type KnowledgeSearchOptions = {
+  syncRoute?: boolean
+  includeGraph?: boolean
+  initialCourseId?: number | null
+}
 
 function previewNodeColor(type: string) {
   if (type === '算法') return graphPalette.softBlue
@@ -33,18 +40,20 @@ function readRecentSearches() {
   }
 }
 
-export function useKnowledgeSearch() {
+export function useKnowledgeSearch(options: KnowledgeSearchOptions = {}) {
   const route = useRoute()
   const router = useRouter()
   const courseStore = useCourseStore()
-  const query = ref(typeof route.query.q === 'string' ? route.query.q : '')
+  const syncRoute = options.syncRoute ?? true
+  const includeGraph = options.includeGraph ?? true
+  const query = ref(syncRoute && typeof route.query.q === 'string' ? route.query.q : '')
   const loading = ref(false)
   const error = ref('')
   const searched = ref(false)
   const results = ref<SearchResult[]>([])
   const graph = ref<GraphResponse>({ nodes: [], edges: [] })
   const activeType = ref(DEFAULT_TYPE)
-  const selectedCourseId = ref<number | null>(null)
+  const selectedCourseId = ref<number | null>(options.initialCourseId ?? null)
   const showGraph = ref(false)
   const recentSearches = ref(readRecentSearches())
   const lastSearchedQuery = ref('')
@@ -53,6 +62,7 @@ export function useKnowledgeSearch() {
   let activeSearchPromise: Promise<void> | null = null
   let activeSearchController: AbortController | null = null
   let ensureCoursesController: AbortController | null = null
+  let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
   let disposed = false
 
   const currentCourse = computed(() => (
@@ -150,7 +160,13 @@ export function useKnowledgeSearch() {
     localStorage.removeItem('kg_recent_searches')
   }
 
+  function clearSearchDebounce() {
+    if (searchDebounceTimer !== null) clearTimeout(searchDebounceTimer)
+    searchDebounceTimer = null
+  }
+
   async function search() {
+    clearSearchDebounce()
     if (disposed) return
     const keyword = query.value.trim()
     error.value = ''
@@ -162,6 +178,9 @@ export function useKnowledgeSearch() {
       showGraph.value = false
       searched.value = false
       loading.value = false
+      if (syncRoute && route.query.q !== undefined) {
+        await router.replace({ path: '/search', query: { ...route.query, q: undefined } })
+      }
       return
     }
 
@@ -193,7 +212,7 @@ export function useKnowledgeSearch() {
           const apiResults = await graphApi.search(course.id, keyword, { signal: controller.signal })
           if (!isActiveSearch(version, controller)) return
           results.value = apiResults
-          if (apiResults.length) {
+          if (includeGraph && apiResults.length) {
             graph.value = await graphApi.graph(course.id, { signal: controller.signal })
             if (!isActiveSearch(version, controller)) return
           }
@@ -203,7 +222,9 @@ export function useKnowledgeSearch() {
         persistRecentSearch(keyword)
         lastSearchedQuery.value = keyword
         if (!isActiveSearch(version, controller)) return
-        await router.replace({ path: '/search', query: { ...route.query, q: keyword } })
+        if (syncRoute) {
+          await router.replace({ path: '/search', query: { ...route.query, q: keyword } })
+        }
       } catch (caught) {
         if (isActiveSearch(version, controller)) error.value = errorText(caught)
       } finally {
@@ -218,6 +239,23 @@ export function useKnowledgeSearch() {
     activeSearchPromise = request
     await request
   }
+
+  watch(query, (value) => {
+    clearSearchDebounce()
+    const keyword = value.trim()
+    if (!keyword) {
+      void search()
+      return
+    }
+
+    invalidateActiveSearch()
+    error.value = ''
+    loading.value = true
+    searchDebounceTimer = setTimeout(() => {
+      searchDebounceTimer = null
+      void search()
+    }, SEARCH_DEBOUNCE_MS)
+  }, { flush: 'sync' })
 
   async function changeCourseScope() {
     graph.value = { nodes: [], edges: [] }
@@ -251,27 +289,31 @@ export function useKnowledgeSearch() {
     }
   })
 
-  watch(() => route.query.q, async (value, previous) => {
-    if (disposed) return
-    if (typeof value !== 'string') {
-      query.value = ''
-      invalidateActiveSearch()
-      results.value = []
-      graph.value = { nodes: [], edges: [] }
-      activeType.value = DEFAULT_TYPE
-      error.value = ''
-      loading.value = false
-      searched.value = false
-      lastSearchedQuery.value = ''
-      return
-    }
-    if (value === previous || value === lastSearchedQuery.value) return
-    query.value = value
-    await search()
-  })
+  if (syncRoute) {
+    watch(() => route.query.q, async (value, previous) => {
+      if (disposed) return
+      if (typeof value !== 'string') {
+        query.value = ''
+        clearSearchDebounce()
+        invalidateActiveSearch()
+        results.value = []
+        graph.value = { nodes: [], edges: [] }
+        activeType.value = DEFAULT_TYPE
+        error.value = ''
+        loading.value = false
+        searched.value = false
+        lastSearchedQuery.value = ''
+        return
+      }
+      if (value === previous || value === lastSearchedQuery.value) return
+      query.value = value
+      await search()
+    })
+  }
 
   onBeforeUnmount(() => {
     disposed = true
+    clearSearchDebounce()
     invalidateActiveSearch()
     ensureCoursesController?.abort()
     ensureCoursesController = null

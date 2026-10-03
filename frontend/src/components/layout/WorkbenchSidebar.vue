@@ -5,7 +5,6 @@ import type { Component } from 'vue'
 import {
   IconChartBar,
   IconChevronDown,
-  IconTopologyStar3,
   IconFileDescription,
   IconFolder,
   IconHome,
@@ -18,6 +17,8 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { vSmoothCorner } from '@/directives/smoothCorner'
 import CourseCover from '../course/CourseCover.vue'
+import AppBrandMark from '../primitives/AppBrandMark.vue'
+import { PRODUCT_BRAND } from '../../lib/brand'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,7 +73,7 @@ const router = useRouter()
 const { isMobile } = useSidebar()
 
 const displayName = computed(() => props.user?.username || '当前用户')
-const accountLine = computed(() => props.user?.email || '课程知识图谱系统')
+const accountLine = computed(() => props.user?.email || PRODUCT_BRAND.name)
 const initials = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const currentCourseId = computed(() => Number(route.params.courseId) || props.currentCourse?.id || props.courses[0]?.id)
 
@@ -136,10 +137,12 @@ function selectCourse(courseId: number) {
       <!-- Brand Header with Collapse Button -->
       <div class="dashboard-brand">
         <div class="flex items-center gap-2.5 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-          <IconTopologyStar3 class="size-5 shrink-0 text-(--dashboard-shell-accent) stroke-[2]" />
+          <div class="dashboard-brand-mark">
+            <AppBrandMark class="size-5" />
+          </div>
           <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-            <span class="truncate">知识图谱系统</span>
-            <span class="truncate">知识建设工作台</span>
+            <span class="truncate">{{ PRODUCT_BRAND.name }}</span>
+            <span class="truncate">{{ PRODUCT_BRAND.workspace }}</span>
           </div>
         </div>
         <SidebarTrigger

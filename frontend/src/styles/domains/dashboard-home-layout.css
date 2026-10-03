@@ -84,17 +84,8 @@ html body .app-shell[data-dashboard-01-business] .dashboard-brand-mark {
   height: 32px;
   flex: 0 0 32px;
   place-items: center;
-  border: 1px solid var(--dashboard-shell-active-border);
-  border-radius: var(--dashboard-shell-radius);
-  background: var(--dashboard-shell-accent);
-  box-shadow: none;
-  color: var(--dashboard-home-primary-foreground);
-}
-
-html body .app-shell[data-dashboard-01-business] .dashboard-brand-mark svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.8;
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--kg-brand-mark-surface);
 }
 
 html body .app-shell[data-dashboard-01-business] .dashboard-brand-copy {

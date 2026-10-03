@@ -93,37 +93,10 @@
   to { transform: translateX(0); opacity: 1; }
 }
 
-/* Node detail */
-.app-shell[data-dashboard-01-business] .node-page-container .page-header-system,
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="concept"] .page-header-system,
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="algorithm"] .page-header-system,
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="model"] .page-header-system,
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="application"] .page-header-system,
-.app-shell[data-dashboard-01-business] .node-page-container[data-node-tone="chapter"] .page-header-system {
-  position: relative;
-  overflow: hidden;
-  min-height: 10rem;
-  padding: 2rem !important;
-  border: 1px solid var(--border, #e4e4e7);
-  border-radius: var(--task-panel-radius);
-  background: var(--card, #ffffff);
-  box-shadow: var(--task-shadow);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.app-shell[data-dashboard-01-business] .node-hero-icon,
-.app-shell[data-dashboard-01-business] .node-resource-icon,
 .app-shell[data-dashboard-01-business] .profile-permission-icon {
   border: 1px solid var(--border, #e4e4e7);
   background: var(--primary, #18181b) !important;
   color: var(--primary-foreground, #fafafa) !important;
-  box-shadow: none;
-}
-
-.app-shell[data-dashboard-01-business] .node-relation-chip {
-  border-color: var(--border, #e4e4e7) !important;
-  background: var(--muted, #f4f4f5) !important;
   box-shadow: none;
 }
 
@@ -270,8 +243,7 @@
 .app-shell[data-dashboard-01-business] .resource-workspace-header h2,
 .app-shell[data-dashboard-01-business] .review-detail-header h2,
 .app-shell[data-dashboard-01-business] .path-workspace-header h2,
-.app-shell[data-dashboard-01-business] .users-command-bar h2,
-.app-shell[data-dashboard-01-business] .node-learning-content h2 {
+.app-shell[data-dashboard-01-business] .users-command-bar h2 {
   margin: 0;
   color: var(--foreground, #09090b);
   font-size: var(--task-section-title-size);
@@ -726,10 +698,6 @@
   box-shadow: var(--task-shadow) !important;
 }
 
-
-/* Node reading workspace */
-.app-shell[data-dashboard-01-business] .node-description { max-width: 70ch; font-size: 0.9375rem; line-height: 1.75; }
-.app-shell[data-dashboard-01-business] .node-relation-chip { border: 1px solid var(--border, #e4e4e7); background: var(--muted, #f4f4f5); }
 
 /* Profile */
 .app-shell[data-dashboard-01-business] .profile-page-container { max-width: 1040px; }

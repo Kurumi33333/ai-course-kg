@@ -16,6 +16,8 @@
 
 ## 实施与验证
 
+- 辅助面板的外层负责位置、纸张材质和阴影，预留胶带与阴影空间；滚动放在内层内容区，仅内容超高时启用。禁止越界回弹（`overscroll-behavior: none`）；必要时将底部操作固定在面板内，只滚动中间内容，避免装饰被滚动视口裁切。
+
 - 优先复用现有共享组件和样式；只有确有需要时再补充可复用参数或 Token。
 - 样式异常按“目标元素 → 计算样式/盒尺寸 → 命中规则 → 组件、主题/响应式、`!important` → 运行时指令写入的 inline 样式/属性”追根；值与观感不符时核对浏览器几何归一化和当前加载的 CSS，修真正生效的源头，不叠加覆盖。
 - 视觉 Token 的唯一真源是 `frontend/src/styles/tokens/`；Vue/TypeScript 只消费 CSS Token，除非运行时绘制必须使用数值。`--kg-radius-signature` 定义在 `tokens/semantic.css`，禁止通过 AppLayout inline style 再注入同名静态值。改动需检查目标完整级联（基础类、主题/响应式规则、`!important` 与运行时 inline）；必须核对浏览器计算值，不能只确认 Token。

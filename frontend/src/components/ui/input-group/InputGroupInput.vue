@@ -17,3 +17,11 @@ const props = defineProps<{
     )"
   />
 </template>
+
+<style scoped>
+[data-slot="input-group-control"]:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  box-shadow: inset 0 0 0 1000px var(--background);
+}
+</style>

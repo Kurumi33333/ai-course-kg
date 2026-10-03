@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -12,6 +13,18 @@ import AppSelectControl from '../primitives/AppSelectControl.vue'
 import CourseCard from './CourseCard.vue'
 import { Button } from '../ui/button'
 import SearchField from '../search/SearchField.vue'
+
+const courseGrid = ref<HTMLElement | null>(null)
+const isCourseGridScrolled = ref(false)
+
+watch(courseGrid, grid => {
+  isCourseGridScrolled.value = Boolean(grid && grid.scrollTop > 0.5)
+}, { flush: 'post' })
+
+function updateCourseGridScroll(event: Event) {
+  const grid = event.currentTarget as HTMLElement | null
+  isCourseGridScrolled.value = Boolean(grid && grid.scrollTop > 0.5)
+}
 
 defineProps<{
   courses: Course[]
@@ -43,6 +56,7 @@ function updateSearch(value: string | number) {
 <template>
   <section
     class="course-management-library-section"
+    :class="{ 'is-scrolled': isCourseGridScrolled }"
     aria-labelledby="course-management-library-title"
   >
     <div class="course-management-library-head app-frosted-surface">
@@ -141,16 +155,25 @@ function updateSearch(value: string | number) {
     </div>
     <div
       v-else
-      class="course-management-course-grid"
-      :class="{ 'is-dense': denseGrid }"
+      class="course-management-course-grid-viewport"
     >
-      <CourseCard
-        v-for="course in visibleCourses"
-        :key="course.id"
-        :course="course"
-        :featured="course.id === featuredId"
-        @select="$emit('select-course', course.id)"
-      />
+      <div
+        ref="courseGrid"
+        class="course-management-course-grid"
+        :class="{ 'is-dense': denseGrid }"
+        role="region"
+        aria-label="课程卡片列表"
+        tabindex="0"
+        @scroll.passive="updateCourseGridScroll"
+      >
+        <CourseCard
+          v-for="course in visibleCourses"
+          :key="course.id"
+          :course="course"
+          :featured="course.id === featuredId"
+          @select="$emit('select-course', course.id)"
+        />
+      </div>
     </div>
 
     <nav

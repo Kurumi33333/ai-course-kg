@@ -141,6 +141,7 @@ watch(routeCourseId, async (id) => {
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"
         :dashboard-route="isDashboardRoute"
+        :current-course-id="currentCourse?.id"
         :display-name="displayName"
         :account-line="accountLine"
         :initials="initials"

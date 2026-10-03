@@ -1,39 +1,85 @@
 <script setup lang="ts">
-import { IconSearch, IconX } from '@tabler/icons-vue'
+import { computed, watch } from 'vue'
+import { IconArrowRight, IconBook2, IconClock, IconSearch } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
-import SearchField from '../search/SearchField.vue'
+import {
+  Command,
+  CommandDialog,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import { Spinner } from '@/components/ui/spinner'
+import { useKnowledgeSearch } from '../../composables/useKnowledgeSearch'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean
-  query: string
-}>()
+  currentCourseId?: number
+}>(), {
+  currentCourseId: undefined,
+})
 
 const emit = defineEmits<{
   open: []
   close: []
-  submit: []
-  'update:query': [value: string]
 }>()
 
-function updateQuery(value: string | number) {
-  emit('update:query', String(value))
+const {
+  applySuggestion,
+  changeCourseScope,
+  currentCourse,
+  error,
+  loading,
+  openNode,
+  query,
+  results,
+  searched,
+  searchSuggestions,
+  selectedCourseId,
+} = useKnowledgeSearch({
+  syncRoute: false,
+  includeGraph: false,
+  initialCourseId: props.currentCourseId,
+})
+
+const trimmedQuery = computed(() => query.value.trim())
+
+watch(() => props.currentCourseId, (courseId) => {
+  const nextId = courseId ?? null
+  if (selectedCourseId.value === nextId) return
+  selectedCourseId.value = nextId
+  void changeCourseScope()
+})
+
+watch(() => props.open, (open) => {
+  if (!open) query.value = ''
+})
+
+function handleDialogOpenChange(open: boolean) {
+  if (open) emit('open')
+  else emit('close')
+}
+
+function selectResult(nodeId: number) {
+  emit('close')
+  openNode(nodeId)
+}
+
+function selectSuggestion(value: string) {
+  void applySuggestion(value)
 }
 </script>
 
 <template>
-  <div
-    class="dashboard-search-control relative inline-flex min-w-0 select-none"
-    :data-open="props.open ? 'true' : 'false'"
-  >
-    <!-- Normal rounded capsule trigger button (closed state) -->
+  <div class="dashboard-search-control relative inline-flex min-w-0 select-none">
     <Button
-      v-if="!props.open"
       type="button"
       variant="ghost"
-      class="dashboard-search-trigger-button dashboard-search-surface cursor-pointer text-left"
-      aria-label="打开搜索输入框"
-      :aria-expanded="false"
-      aria-controls="dashboard-search-input"
+      class="dashboard-search-surface dashboard-search-trigger-button cursor-pointer text-left"
+      aria-label="搜索当前课程知识点"
+      aria-haspopup="dialog"
+      :aria-expanded="props.open"
       @click="emit('open')"
     >
       <IconSearch
@@ -41,7 +87,7 @@ function updateQuery(value: string | number) {
         aria-hidden="true"
       />
       <span class="dashboard-search-trigger-label min-w-0 flex-1 truncate">
-        搜索课程、知识点或资源...
+        搜索课程知识点…
       </span>
       <span
         class="dashboard-search-action-slot shrink-0"
@@ -51,48 +97,115 @@ function updateQuery(value: string | number) {
       </span>
     </Button>
 
-    <!-- Normal rounded capsule form (open state) -->
-    <form
-      v-else
-      class="dashboard-search-form dashboard-search-surface"
-      role="search"
-      @submit.prevent="emit('submit')"
+    <CommandDialog
+      :open="props.open"
+      title="搜索知识点"
+      description="输入关键词，实时搜索当前课程正式图谱中的知识点。"
+      content-class="sm:max-w-2xl"
+      @update:open="handleDialogOpenChange"
     >
-      <SearchField
-        input-id="dashboard-search-input"
-        :model-value="props.query"
-        input-marker="data-top-search-input"
-        input-class="dashboard-search-input"
-        class="dashboard-search-field h-full min-w-0 flex-1"
-        embedded
-        :clearable="false"
-        aria-label="输入搜索内容"
-        placeholder="搜索知识点…"
-        @update:model-value="updateQuery"
-      />
-      <span
-        v-if="!props.query"
-        class="dashboard-search-trigger-label dashboard-search-active-placeholder truncate"
-        aria-hidden="true"
+      <Command
+        :should-filter="false"
+        class="rounded-none"
       >
-        搜索知识点…
-      </span>
-      <span class="dashboard-search-action-slot dashboard-search-action-slot-clear shrink-0">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          class="dashboard-search-clear rounded-full"
-          aria-label="关闭搜索输入框"
-          @click="emit('close')"
-        >
-          <IconX
-            class="size-3.5"
-            aria-hidden="true"
-          />
-        </Button>
-      </span>
-    </form>
+        <CommandInput
+          v-model="query"
+          aria-label="搜索当前课程知识点"
+          placeholder="搜索知识点、章节或关键词…"
+          class="h-11"
+        />
+        <CommandList class="max-h-[min(420px,60vh)] p-1">
+          <div class="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
+            <IconBook2
+              class="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
+            <span class="truncate">搜索范围：{{ currentCourse?.name || '当前课程' }}</span>
+          </div>
+
+          <CommandGroup
+            v-if="!trimmedQuery && searchSuggestions.length"
+            heading="最近搜索"
+          >
+            <CommandItem
+              v-for="suggestion in searchSuggestions"
+              :key="suggestion"
+              :value="suggestion"
+              @select="selectSuggestion(suggestion)"
+            >
+              <IconClock
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span class="min-w-0 flex-1 truncate">{{ suggestion }}</span>
+              <IconArrowRight
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </CommandItem>
+          </CommandGroup>
+
+          <p
+            v-if="!trimmedQuery && !searchSuggestions.length"
+            class="px-3 py-5 text-center text-sm text-muted-foreground"
+          >
+            输入知识点或章节名称，结果会实时更新。
+          </p>
+
+          <CommandGroup
+            v-if="trimmedQuery && !loading && !error && results.length"
+            :heading="currentCourse?.name || '搜索结果'"
+          >
+            <CommandItem
+              v-for="item in results"
+              :key="item.node_id"
+              :value="`${item.name} ${item.chapter || ''} ${item.type}`"
+              class="min-h-12 py-2"
+              @select="selectResult(item.node_id)"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{{ item.name }}</span>
+                <span class="mt-0.5 block truncate text-xs text-muted-foreground">
+                  {{ item.chapter || currentCourse?.name || '课程知识点' }}
+                </span>
+              </span>
+              <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                {{ item.relation_type || item.type }}
+              </span>
+              <IconArrowRight
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </CommandItem>
+          </CommandGroup>
+
+          <div
+            v-if="loading"
+            class="flex items-center justify-center gap-2 px-3 py-4 text-sm text-muted-foreground"
+            role="status"
+          >
+            <Spinner
+              class="size-4"
+              aria-hidden="true"
+            />
+            <span>正在搜索…</span>
+          </div>
+          <p
+            v-else-if="error"
+            class="px-3 py-4 text-center text-sm text-destructive"
+            role="alert"
+          >
+            {{ error }}
+          </p>
+          <p
+            v-else-if="trimmedQuery && searched && !results.length"
+            class="px-3 py-5 text-center text-sm text-muted-foreground"
+          >
+            {{ currentCourse ? '没有匹配的知识点。试试更短的关键词。' : '当前没有可搜索的课程知识图谱。' }}
+          </p>
+        </CommandList>
+      </Command>
+    </CommandDialog>
   </div>
 </template>
 
@@ -142,19 +255,10 @@ function updateQuery(value: string | number) {
   transition-duration: 0ms;
 }
 
-.dashboard-search-form {
-  position: relative;
-  overflow: hidden;
-}
-
 .dashboard-search-trigger-button:focus-visible {
   border-color: var(--workbench-header-accent);
   outline: 2px solid color-mix(in srgb, var(--workbench-header-accent) 55%, transparent);
   outline-offset: 2px;
-}
-
-.dashboard-search-form:focus-within {
-  border-color: var(--workbench-header-accent);
 }
 
 .dashboard-search-trigger-icon {
@@ -168,19 +272,9 @@ function updateQuery(value: string | number) {
   color: var(--workbench-header-muted);
 }
 
-.dashboard-search-field [data-slot='input-group-addon'][data-align='inline-start'] {
-  padding-inline-start: 0;
-}
-
-.dashboard-search-field [data-slot='input-group-addon'] svg {
-  width: var(--dashboard-search-icon-size);
-  height: var(--dashboard-search-icon-size);
+.dashboard-search-trigger-label {
+  padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
   color: var(--workbench-header-muted);
-}
-
-.dashboard-search-trigger-label,
-.dashboard-search-input,
-.dashboard-search-input[data-slot='input'] {
   font-family: inherit;
   font-size: var(--type-body-sm);
   font-weight: var(--swiss-weight-normal, 400);
@@ -188,9 +282,13 @@ function updateQuery(value: string | number) {
   letter-spacing: normal;
 }
 
-.dashboard-search-trigger-label:not(.dashboard-search-active-placeholder) {
-  padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
-  color: var(--workbench-header-muted);
+.dashboard-search-action-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: max-content;
+  height: 100%;
+  flex: 0 0 auto;
 }
 
 .dashboard-search-shortcut {
@@ -211,107 +309,25 @@ function updateQuery(value: string | number) {
   text-transform: none;
 }
 
-.dashboard-search-action-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: max-content;
-  height: 100%;
-  flex: 0 0 auto;
-}
-
-.dashboard-search-input,
-.dashboard-search-input[data-slot='input'] {
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  box-sizing: border-box;
-  height: 100%;
-  flex: 1;
-  margin: 0;
-  padding: 0;
-  padding-inline-start: var(--dashboard-search-icon-gap);
-  padding-inline-end: 0;
-  border: 0;
-  border-radius: 0;
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--workbench-header-foreground);
-}
-
-.dashboard-search-input:focus,
-.dashboard-search-input:focus-visible {
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-}
-
-.dashboard-search-input::placeholder {
-  opacity: 0;
-}
-
-.dashboard-search-active-placeholder {
-  position: absolute;
-  z-index: 0;
-  inset-inline-start: calc(var(--dashboard-search-padding) + var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
-  inset-inline-end: calc(var(--dashboard-search-padding) + var(--page-chrome-control-size, 32px) + var(--workspace-control-gap, 8px));
-  inset-block-start: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  padding: 0;
-  color: var(--workbench-header-muted);
-}
-
-.dashboard-search-input::-webkit-search-cancel-button {
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.dashboard-search-clear {
-  width: 26px;
-  min-width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--kg-apple-radius-pill);
-  background: transparent;
-  color: var(--workbench-header-muted);
-  box-shadow: none;
-  justify-content: center;
-}
-
-.dashboard-search-clear:focus-visible {
-  background: var(--workbench-header-surface-hover);
-  color: var(--workbench-header-foreground);
-}
-
 @media (max-width: 767px) {
-  .dashboard-search-control:not([data-open='true']) {
+  .dashboard-search-control {
     width: var(--workbench-header-control-size);
     flex-basis: var(--workbench-header-control-size);
   }
 
-  .dashboard-search-control:not([data-open='true']) .dashboard-search-surface {
+  .dashboard-search-surface {
     justify-content: center;
     padding-inline: 0;
   }
 
-  .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-icon {
+  .dashboard-search-trigger-icon {
     inset-inline-start: 50%;
     transform: translate(-50%, -50%);
   }
 
-  .dashboard-search-control:not([data-open='true']) .dashboard-search-trigger-label,
-  .dashboard-search-control:not([data-open='true']) .dashboard-search-shortcut {
+  .dashboard-search-trigger-label,
+  .dashboard-search-shortcut {
     display: none;
-  }
-
-  .dashboard-search-control[data-open='true'] {
-    width: min(var(--workbench-header-search-width), calc(100vw - 152px));
-    flex-basis: min(var(--workbench-header-search-width), calc(100vw - 152px));
   }
 }
 

@@ -1,4 +1,5 @@
 import type { DashboardReportSnapshot } from '../types'
+import { PRODUCT_BRAND } from './brand'
 
 function escapeHtml(value: unknown) {
   return String(value ?? '')
@@ -71,7 +72,7 @@ export function buildDashboardReportHtml(snapshot: DashboardReportSnapshot) {
 </head>
 <body>
   <header>
-    <p>课程知识图谱系统 · 建设报告</p>
+    <p>${escapeHtml(PRODUCT_BRAND.name)} · 建设报告</p>
     <h1>${escapeHtml(course.name)}</h1>
     <p>${escapeHtml(course.code || '课程空间')} · 导出时间 ${escapeHtml(formatDate(new Date().toISOString()))}</p>
     <div class="meta">

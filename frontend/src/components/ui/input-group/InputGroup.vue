@@ -35,3 +35,9 @@ const props = defineProps<{
     <slot />
   </div>
 </template>
+
+<style scoped>
+[data-slot="input-group"]:has(> [data-slot="input-group-control"]:is(:autofill, :-webkit-autofill)) {
+  overflow: clip;
+}
+</style>

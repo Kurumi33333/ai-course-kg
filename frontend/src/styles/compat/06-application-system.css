@@ -1,7 +1,6 @@
 /* Neutral shadcn surfaces for the remaining legacy business layouts. */
 /* Compatibility registry: 3 legacy overrides remain until shared primitive resets own them. */
 
-.node-definition-panel { background: var(--card); }
 .knowledge-graph-accessible-list { position: relative; z-index: 11; }
 
 /* Application visual system: dashboard-01 rhythm, neutral surfaces, one shell. */

@@ -1,71 +1,91 @@
 <script setup lang="ts">
 import { Skeleton } from '@/components/ui/skeleton'
-import { vSmoothCorner } from '../../directives/smoothCorner'
 </script>
 
 <template>
   <div
-    class="w-full space-y-4 select-none"
+    class="node-detail-skeleton"
     aria-label="加载知识点"
     aria-live="polite"
     aria-busy="true"
   >
-    <!-- Header Area Skeleton -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/50">
-      <div class="space-y-2">
-        <Skeleton class="h-3.5 w-24 rounded-md" />
-        <Skeleton class="h-8 w-60 rounded-lg" />
-        <Skeleton class="h-4 w-96 rounded-md" />
-      </div>
-      <div class="flex items-center gap-2.5 shrink-0">
-        <Skeleton class="h-8 w-28 rounded-(--kg-apple-radius-control)" />
-        <Skeleton class="h-8 w-28 rounded-(--kg-apple-radius-control)" />
-      </div>
-    </div>
-
-    <!-- 2-Column Grid (Left Details + Right Relations) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-      <div
-        v-smooth-corner
-        class="lg:col-span-2 rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
-      >
-        <div class="space-y-2">
-          <Skeleton class="h-5 w-24 rounded-md" />
-          <Skeleton class="h-4 w-full rounded-md" />
-          <Skeleton class="h-4 w-5/6 rounded-md" />
-          <Skeleton class="h-4 w-4/5 rounded-md" />
+    <header class="node-skeleton-header">
+      <div class="node-skeleton-heading">
+        <Skeleton class="node-skeleton-icon" />
+        <div class="node-skeleton-copy">
+          <Skeleton class="h-3.5 w-28 rounded-md" />
+          <Skeleton class="h-8 w-60 rounded-lg" />
+          <Skeleton class="h-4 w-96 max-w-full rounded-md" />
         </div>
+      </div>
+      <div class="node-skeleton-actions">
+        <Skeleton class="h-8 w-20 rounded-full" />
+        <Skeleton class="h-10 w-36 rounded-(--kg-apple-radius-control)" />
+      </div>
+    </header>
 
-        <div class="pt-4 border-t border-border/50 space-y-3">
-          <Skeleton class="h-5 w-28 rounded-md" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div
-              v-for="i in 4"
-              :key="i"
-              class="p-3 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/20 space-y-1.5"
-            >
-              <Skeleton class="h-4 w-28 rounded-md" />
-              <Skeleton class="h-3.5 w-20 rounded-md" />
+    <section class="node-learning-flow">
+      <div class="node-primary-column">
+        <section class="node-learning-section node-definition-panel">
+          <div class="node-learning-content node-skeleton-definition">
+            <Skeleton class="h-5 w-24 rounded-md" />
+            <div class="node-skeleton-description-lines">
+              <Skeleton class="h-4 w-full rounded-md" />
+              <Skeleton class="h-4 w-5/6 rounded-md" />
+            </div>
+            <div class="node-skeleton-keywords">
+              <Skeleton class="h-6 w-14 rounded-full" />
+              <Skeleton class="h-6 w-20 rounded-full" />
             </div>
           </div>
-        </div>
+        </section>
+
+        <section class="node-learning-section">
+          <div class="node-learning-content">
+            <div class="node-panel-heading">
+              <Skeleton class="h-5 w-24 rounded-md" />
+              <Skeleton class="h-4 w-10 rounded-md" />
+            </div>
+            <div class="node-resource-list">
+              <div
+                v-for="resource in 4"
+                :key="resource"
+                class="node-resource-row node-detail-skeleton-resource"
+              >
+                <Skeleton class="node-detail-skeleton-resource-icon" />
+                <span class="node-resource-copy">
+                  <Skeleton class="h-4 w-56 max-w-full rounded-md" />
+                  <Skeleton class="h-3.5 w-32 rounded-md" />
+                </span>
+                <Skeleton class="h-4 w-4 rounded-sm" />
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <div
-        v-smooth-corner
-        class="rounded-(--kg-apple-radius-surface) border border-border/80 bg-card p-4 shadow-xs space-y-4"
-      >
-        <div class="space-y-3">
-          <Skeleton class="h-5 w-28 rounded-md" />
-          <div class="space-y-2">
-            <Skeleton
-              v-for="i in 3"
-              :key="i"
-              class="h-10 w-full rounded-(--kg-apple-radius-control)"
-            />
+      <aside class="node-context-column">
+        <section class="node-learning-section">
+          <div class="node-learning-content">
+            <div class="node-panel-heading">
+              <Skeleton class="h-5 w-24 rounded-md" />
+              <Skeleton class="h-4 w-20 rounded-md" />
+            </div>
+            <div class="node-skeleton-relation-list">
+              <Skeleton class="node-detail-skeleton-relation" />
+              <Skeleton class="node-detail-skeleton-relation" />
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
+
+        <section class="node-learning-section node-next-section">
+          <div class="node-learning-content">
+            <Skeleton class="h-5 w-20 rounded-md" />
+            <Skeleton class="h-4 w-full rounded-md" />
+            <Skeleton class="h-16 w-48 max-w-full rounded-(--kg-apple-radius-control)" />
+          </div>
+        </section>
+      </aside>
+    </section>
   </div>
 </template>

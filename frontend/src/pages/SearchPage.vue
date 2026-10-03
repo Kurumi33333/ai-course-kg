@@ -7,7 +7,6 @@ import {
   IconChevronRight,
   IconClock,
   IconGraph,
-  IconSearch,
   IconTrash,
 } from '@tabler/icons-vue'
 import KnowledgeGraph from '../components/graph/KnowledgeGraph.vue'
@@ -18,7 +17,6 @@ import AppActionLink from '../components/primitives/AppActionLink.vue'
 import AppCardLink from '../components/primitives/AppCardLink.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import LoadingState from '../components/primitives/LoadingState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import SearchField from '../components/search/SearchField.vue'
 import { Button } from '../components/ui/button'
@@ -66,6 +64,12 @@ watch(() => route.query.focus, focusSearchIfRequested)
 async function handleCourseScope(value: unknown) {
   selectedCourseId.value = typeof value === 'string' || typeof value === 'number' ? Number(value) || null : null
   await changeCourseScope()
+}
+
+function handleSearchKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Enter' || event.isComposing) return
+  event.preventDefault()
+  void search()
 }
 </script>
 
@@ -124,24 +128,8 @@ async function handleCourseScope(value: unknown) {
           placeholder="搜索知识点、章节或关键词…"
           class="search-query-input"
           input-class="search-query-input-control"
+          @keydown="handleSearchKeydown"
         />
-
-        <Button
-          type="submit"
-          size="default"
-          class="search-submit-button"
-          :disabled="loading"
-        >
-          <Spinner
-            v-if="loading"
-            class="size-4"
-          />
-          <IconSearch
-            v-else
-            class="size-4"
-          />
-          <span>搜索</span>
-        </Button>
       </form>
 
       <div
@@ -189,191 +177,204 @@ async function handleCourseScope(value: unknown) {
         </Button>
       </div>
 
-      <ErrorState
-        v-if="error"
-        class="mt-4"
-        :message="error"
-        show-retry
-        @retry="search"
-      />
-
-      <LoadingState
-        v-if="loading"
-        label="正在检索知识图谱"
-      />
-
-      <EmptyState
-        v-else-if="!currentCourse"
-        icon="course"
-        title="暂无可搜索课程"
-        description="创建课程并写入正式知识图谱后即可搜索。"
+      <div
+        class="search-discovery-content"
+        role="region"
+        aria-label="搜索内容"
+        tabindex="0"
       >
-        <AppActionLink
-          to="/courses"
-          label="查看课程"
+        <ErrorState
+          v-if="error"
+          class="mt-4"
+          :message="error"
+          show-retry
+          @retry="search"
+        />
+
+        <Spinner
+          v-if="loading"
+          class="search-loading-spinner size-5 text-muted-foreground"
+          aria-label="正在检索知识图谱"
+        />
+
+        <EmptyState
+          v-else-if="!currentCourse"
           icon="course"
-          size="default"
-        >
-          查看课程
-        </AppActionLink>
-      </EmptyState>
-
-      <EmptyState
-        v-else-if="searched && !results.length"
-        icon="search"
-        title="没有匹配的知识点"
-        description="尝试缩短关键词、搜索章节名称，或切换当前课程。"
-      />
-
-      <section
-        v-else-if="!searched"
-        class="search-discovery-start"
-      >
-        <div class="search-discovery-copy">
-          <h2>
-            先定位一个知识点
-          </h2>
-          <p>
-            搜索范围：{{ currentCourse?.name || '当前课程' }}。结果来自正式图谱，打开后可继续查看说明、关联关系与学习资源。
-          </p>
-        </div>
-
-        <div
-          v-if="selectedCourseId"
-          class="search-discovery-action"
+          title="暂无可搜索课程"
+          description="创建课程并写入正式知识图谱后即可搜索。"
         >
           <AppActionLink
-            :to="`/courses/${selectedCourseId}/graph`"
-            label="浏览当前课程知识图谱"
-            icon="graph"
+            to="/courses"
+            label="查看课程"
+            icon="course"
             size="default"
           >
-            浏览完整图谱
+            查看课程
           </AppActionLink>
-        </div>
-      </section>
+        </EmptyState>
 
-      <template v-else-if="searched">
-        <div class="search-discovery-workspace">
-          <section
-            class="search-discovery-results"
+        <EmptyState
+          v-else-if="searched && !results.length"
+          icon="search"
+          title="没有匹配的知识点"
+          description="尝试缩短关键词、搜索章节名称，或切换当前课程。"
+        />
+
+        <section
+          v-else-if="!searched"
+          class="search-discovery-start"
+        >
+          <div class="search-discovery-copy">
+            <h2>
+              先定位一个知识点
+            </h2>
+            <p>
+              搜索范围：{{ currentCourse?.name || '当前课程' }}。结果来自正式图谱，打开后可继续查看说明、关联关系与学习资源。
+            </p>
+          </div>
+
+          <div
+            v-if="selectedCourseId"
+            class="search-discovery-action"
           >
-            <div class="search-results-heading">
-              <div class="search-results-title">
-                <h2>
-                  检索结果
-                </h2>
-                <p>
-                  <span class="search-results-query">“{{ query.trim() }}”</span>
-                  <span>{{ currentCourse?.name || '当前课程' }}</span>
-                </p>
-              </div>
-              <span class="search-results-count">
-                <strong>{{ visibleResults.length }}</strong>
-                <span>条匹配</span>
-              </span>
-            </div>
-
-            <Tabs
-              :model-value="activeType"
-              class="search-result-filters"
-              @update:model-value="activeType = String($event)"
+            <AppActionLink
+              :to="`/courses/${selectedCourseId}/graph`"
+              label="浏览当前课程知识图谱"
+              icon="graph"
+              size="default"
             >
-              <TabsList
-                class="search-result-filter-list"
-                aria-label="搜索结果类型"
-              >
-                <TabsTrigger
-                  v-for="item in typeTabs"
-                  :key="item.label"
-                  :value="item.label"
-                >
-                  {{ item.label }}（{{ item.count }}）
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+              浏览完整图谱
+            </AppActionLink>
+          </div>
+        </section>
 
-            <div class="search-results-list">
-              <AppCardLink
-                v-for="item in visibleResults"
-                :key="item.node_id"
-                class="search-result-row group block"
-                :to="`/nodes/${item.node_id}`"
-                :label="`查看知识点：${item.name}`"
-              >
-                <article class="search-result-entry">
-                  <div class="search-result-heading">
-                    <h3>{{ item.name }}</h3>
-                    <StatusBadge
-                      :value="item.relation_type || item.type"
-                      tone="info"
-                    />
-                    <IconArrowRight
-                      class="size-4"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <small class="search-result-context">
-                    {{ item.chapter || currentCourse?.name || '课程知识预览' }}
-                  </small>
-                  <p class="line-clamp-2">
-                    {{ nodeMap.get(item.node_id)?.description || '查看该知识点的详细说明、关联关系和学习资源。' }}
+        <template v-else-if="searched">
+          <div class="search-discovery-workspace">
+            <section
+              class="search-discovery-results"
+            >
+              <div class="search-results-heading">
+                <div class="search-results-title">
+                  <h2>
+                    检索结果
+                  </h2>
+                  <p>
+                    <span class="search-results-query">“{{ query.trim() }}”</span>
+                    <span>{{ currentCourse?.name || '当前课程' }}</span>
                   </p>
-                </article>
-              </AppCardLink>
-            </div>
-          </section>
-
-          <aside
-            v-smooth-corner
-            class="workspace-section search-discovery-graph"
-          >
-            <div class="search-graph-heading">
-              <div>
-                <h2>
-                  图谱预览
-                </h2>
-                <p>
-                  查看结果之间的关系网络
-                </p>
+                </div>
+                <span class="search-results-count">
+                  <strong>{{ visibleResults.length }}</strong>
+                  <span>条匹配</span>
+                </span>
               </div>
-              <span class="search-graph-count">
-                {{ miniGraph.nodes.length }} 节点 · {{ miniGraph.edges.length }} 关系
-              </span>
-            </div>
 
-            <div class="search-graph-canvas">
-              <KnowledgeGraph
-                v-if="miniGraph.nodes.length"
-                :nodes="miniGraph.nodes"
-                :edges="miniGraph.edges"
-                :highlighted-node-ids="visibleResults.map((item) => item.node_id)"
-                layout-mode="preset"
-                appearance="soft"
-                :accessible-nodes="false"
-                class="search-mini-graph"
-                @node-click="openNode"
-              />
-              <EmptyState
-                v-else
-                icon="relation"
-                title="暂无关系上下文"
-                class="search-graph-empty"
-              />
-            </div>
+              <Tabs
+                :model-value="activeType"
+                class="search-result-filters"
+                @update:model-value="activeType = String($event)"
+              >
+                <TabsList
+                  class="search-result-filter-list"
+                  aria-label="搜索结果类型"
+                >
+                  <TabsTrigger
+                    v-for="item in typeTabs"
+                    :key="item.label"
+                    :value="item.label"
+                  >
+                    {{ item.label }}（{{ item.count }}）
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              class="search-graph-action"
-              @click="openGraph"
+              <div
+                class="search-results-list"
+                role="region"
+                aria-label="搜索结果列表"
+                tabindex="0"
+              >
+                <AppCardLink
+                  v-for="item in visibleResults"
+                  :key="item.node_id"
+                  class="search-result-row group block"
+                  :to="`/nodes/${item.node_id}`"
+                  :label="`查看知识点：${item.name}`"
+                >
+                  <article class="search-result-entry">
+                    <div class="search-result-heading">
+                      <h3>{{ item.name }}</h3>
+                      <StatusBadge
+                        :value="item.relation_type || item.type"
+                        tone="info"
+                      />
+                      <IconArrowRight
+                        class="size-4"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <small class="search-result-context">
+                      {{ item.chapter || currentCourse?.name || '课程知识预览' }}
+                    </small>
+                    <p class="line-clamp-2">
+                      {{ nodeMap.get(item.node_id)?.description || '查看该知识点的详细说明、关联关系和学习资源。' }}
+                    </p>
+                  </article>
+                </AppCardLink>
+              </div>
+            </section>
+
+            <aside
+              v-smooth-corner
+              class="workspace-section search-discovery-graph"
             >
-              <IconGraph class="size-4" />
-              <span>查看完整图谱</span>
-            </Button>
-          </aside>
-        </div>
-      </template>
+              <div class="search-graph-heading">
+                <div>
+                  <h2>
+                    图谱预览
+                  </h2>
+                  <p>
+                    查看结果之间的关系网络
+                  </p>
+                </div>
+                <span class="search-graph-count">
+                  {{ miniGraph.nodes.length }} 节点 · {{ miniGraph.edges.length }} 关系
+                </span>
+              </div>
+
+              <div class="search-graph-canvas">
+                <KnowledgeGraph
+                  v-if="miniGraph.nodes.length"
+                  :nodes="miniGraph.nodes"
+                  :edges="miniGraph.edges"
+                  :highlighted-node-ids="visibleResults.map((item) => item.node_id)"
+                  layout-mode="preset"
+                  appearance="soft"
+                  :accessible-nodes="false"
+                  class="search-mini-graph"
+                  @node-click="openNode"
+                />
+                <EmptyState
+                  v-else
+                  icon="relation"
+                  title="暂无关系上下文"
+                  class="search-graph-empty"
+                />
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                class="search-graph-action"
+                @click="openGraph"
+              >
+                <IconGraph class="size-4" />
+                <span>查看完整图谱</span>
+              </Button>
+            </aside>
+          </div>
+        </template>
+      </div>
     </main>
   </MotionPage>
 </template>

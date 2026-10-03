@@ -20,6 +20,8 @@
   --ring: var(--kg-workbench-accent);
   --radius: var(--kg-apple-radius-control);
 
+  --kg-brand-mark-surface: #ffffff;
+
   --sidebar: var(--kg-workbench-sidebar);
   --sidebar-background: var(--kg-workbench-sidebar);
   --sidebar-foreground: var(--kg-workbench-foreground);

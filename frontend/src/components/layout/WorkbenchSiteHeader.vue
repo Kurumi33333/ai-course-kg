@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import ThemeToggle from '../theme/ThemeToggle.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -28,19 +28,21 @@ const props = defineProps<{
   admin: boolean
   hideTopSearch?: boolean
   dashboardRoute?: boolean
+  currentCourseId?: number
 }>()
 
 const emit = defineEmits<{
   logout: []
 }>()
 
-const router = useRouter()
 const searchOpen = ref(false)
-const searchQuery = ref('')
 
 function onKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    if (!props.hideTopSearch) openSearch()
+    if (!props.hideTopSearch) {
+      event.preventDefault()
+      openSearch()
+    }
     return
   }
   if (event.key === 'Escape' && searchOpen.value) {
@@ -48,29 +50,12 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-function focusSearchInput() {
-  void nextTick(() => document.querySelector<HTMLInputElement>('[data-top-search-input]')?.focus())
-}
-
 function openSearch() {
-  if (props.hideTopSearch) {
-    void router.push({ path: '/search', query: { focus: '1' } })
-    return
-  }
   searchOpen.value = true
-  focusSearchInput()
 }
 
 function closeSearch() {
   searchOpen.value = false
-  searchQuery.value = ''
-}
-
-function submitSearch() {
-  const keyword = searchQuery.value.trim()
-  if (!keyword) return
-  closeSearch()
-  void router.push({ path: '/search', query: { q: keyword, focus: '1' } })
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
@@ -111,11 +96,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <WorkbenchSearchControl
         v-if="!props.hideTopSearch"
         :open="searchOpen"
-        :query="searchQuery"
+        :current-course-id="props.currentCourseId"
         @open="openSearch"
         @close="closeSearch"
-        @submit="submitSearch"
-        @update:query="searchQuery = $event"
       />
       <ThemeToggle />
       <DropdownMenu>

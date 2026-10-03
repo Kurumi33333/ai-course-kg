@@ -90,8 +90,8 @@
   --kg-node-stat-min-height: 88px;
   --kg-node-overview-columns: minmax(0, 1.38fr) minmax(300px, 0.72fr);
   --kg-node-panel-padding: 22px;
-  --kg-node-relation-columns: repeat(3, minmax(0, 1fr));
-  --kg-node-resource-icon-size: 42px;
+  --kg-node-relation-columns: minmax(0, 1fr);
+  --kg-node-resource-icon-size: 48px;
   --kg-node-resource-row-min-height: 40px;
   --kg-node-tab-min-height: 420px;
   --kg-node-flow-index-size: 42px;
@@ -103,6 +103,7 @@
   --kg-path-step-index-size: var(--swiss-space-12);
   --kg-path-step-padding: var(--swiss-space-5) var(--swiss-space-3);
   --kg-graph-control-width: 240px;
+  --kg-graph-filter-sidebar-width: 196px;
   /* Canvas relations share the workbench's readable ink hierarchy. */
   --kg-graph-edge-stroke: #7b8493;
   --kg-graph-edge-label-color: var(--foreground);
@@ -179,6 +180,7 @@
   --kg-course-section-gap: 20px;
   --kg-course-management-workspace-columns: minmax(0, 1fr) 300px;
   --kg-course-management-card-height: 148px;
+  --kg-course-management-library-gap: 14px;
   --kg-course-management-border-width: 1px;
   --kg-course-management-border-color: var(--border);
   --kg-course-management-surface: color-mix(in srgb, var(--card) 88%, transparent);
@@ -281,7 +283,8 @@
   --kg-users-mobile-item-padding: 14px;
   --kg-resource-workspace-min-width: 360px;
   --kg-course-resource-radius: 12px;
-  --kg-course-resource-filter-radius: 10px;
+  --kg-course-resource-select-width: 112px;
+  --kg-course-resource-control-height: 38px;
   --kg-extraction-workspace-min-width: 320px;
   --kg-graph-accessible-list-max-height: 144px;
   --kg-graph-accessible-list-max-height-mobile: 168px;
@@ -575,7 +578,6 @@
     --kg-node-stat-columns: 1fr;
     --kg-node-overview-columns: 1fr;
     --kg-node-panel-padding: 16px;
-    --kg-node-relation-columns: repeat(2, minmax(0, 1fr));
     --kg-node-flow-index-size: 36px;
     --kg-node-flow-padding: 16px;
     --kg-auth-page-padding: var(--kg-auth-mobile-padding);

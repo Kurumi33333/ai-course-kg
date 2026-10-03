@@ -3,24 +3,29 @@ import type { ListboxRootEmits, ListboxRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { ListboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
-import { reactive, ref, watch } from "vue"
+import { reactive, ref, toRef, watch } from "vue"
 import { cn } from "@/lib/utils"
 import { provideCommandContext } from "."
 import { vSmoothCorner } from "@/directives/smoothCorner"
 
-const props = withDefaults(defineProps<ListboxRootProps & { class?: HTMLAttributes["class"] }>(), {
+const props = withDefaults(defineProps<ListboxRootProps & {
+  class?: HTMLAttributes["class"]
+  shouldFilter?: boolean
+}>(), {
   modelValue: "",
   highlightOnHover: true,
+  shouldFilter: true,
 })
 
 const emits = defineEmits<ListboxRootEmits>()
 
-const delegatedProps = reactiveOmit(props, "class")
+const delegatedProps = reactiveOmit(props, "class", "shouldFilter")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 
 const allItems = ref<Map<string, string>>(new Map())
 const allGroups = ref<Map<string, Set<string>>>(new Map())
+const shouldFilter = toRef(props, "shouldFilter")
 
 const { contains } = useFilter({ sensitivity: "base" })
 const filterState = reactive({
@@ -75,6 +80,7 @@ provideCommandContext({
   allItems,
   allGroups,
   filterState,
+  shouldFilter,
 })
 </script>
 

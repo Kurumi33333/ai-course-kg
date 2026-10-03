@@ -64,8 +64,7 @@
 }
 
 .page-header-eyebrow,
-.section-eyebrow,
-.node-eyebrow {
+.section-eyebrow {
   display: none !important;
 }
 
@@ -211,16 +210,10 @@
   padding: 20px;
 }
 
-.path-step-content,
-.node-relation-chip {
+.path-step-content {
   border-color: var(--border);
   background: var(--workspace-soft-surface);
   box-shadow: none;
-}
-
-.node-definition-panel {
-  min-height: 0;
-  background: var(--card);
 }
 
 .node-learning-content {

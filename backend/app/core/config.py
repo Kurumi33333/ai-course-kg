@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "AI Course Knowledge Graph"
+    app_name: str = "知序 · 课程知识图谱工作台"
     env: str = "development"
     database_url: str = "sqlite:///./course_kg.db"
     jwt_secret_key: str = "change-me"

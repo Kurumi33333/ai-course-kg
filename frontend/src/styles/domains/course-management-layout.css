@@ -34,6 +34,132 @@
   font-weight: var(--swiss-weight-semibold);
 }
 
+/* Keep the course workspace chrome in place while its card grid scrolls. */
+@media (min-width: 1024px) {
+  .app-shell[data-dashboard-01-business]:has(.course-management-reference-page) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell[data-dashboard-01-business]:has(.course-management-reference-page) .app-main {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell[data-dashboard-01-business]:has(.course-management-reference-page) .app-shell-content,
+  .app-shell[data-dashboard-01-business]:has(.course-management-reference-page) .motion-page {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell[data-dashboard-01-business] .course-management-reference-page {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .course-management-reference-page {
+    padding-bottom: 0;
+  }
+
+  .course-management-reference-page .course-page-header {
+    flex: 0 0 auto;
+  }
+
+  .course-management-reference-page .course-management-content,
+  .course-management-reference-page .course-management-loading {
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .course-management-reference-page .course-management-library-section {
+    min-height: 0;
+    align-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .course-management-reference-page .course-management-course-grid-viewport {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    isolation: isolate;
+  }
+
+  .course-management-reference-page .course-management-course-grid {
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Let the first card travel through the existing toolbar gap before the scrollport clips it. */
+    padding: var(--kg-course-management-library-gap) var(--swiss-space-2) var(--swiss-space-2);
+    grid-auto-rows: minmax(var(--kg-course-management-card-height), auto);
+    scroll-padding-block: var(--swiss-space-6);
+    scroll-padding-inline: var(--swiss-space-2);
+    align-content: start;
+    /* Native elastic overscroll moves composited cards without changing scrollTop. */
+    overscroll-behavior-y: none;
+    scrollbar-color: var(--kg-scrollbar-thumb) var(--kg-scrollbar-track);
+    scrollbar-width: thin;
+  }
+
+  .course-management-reference-page .course-management-library-section.is-scrolled .course-management-course-grid-viewport {
+    /* Fade the cards themselves before clipping; keep the entire lower edge opaque. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--kg-course-management-library-gap) + var(--swiss-space-6)), #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--kg-course-management-library-gap) + var(--swiss-space-6)), #000 100%);
+  }
+
+  .course-management-reference-page .course-management-empty-frame {
+    min-height: 0;
+  }
+
+  .course-management-reference-page .course-management-context {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-height: 0;
+    padding: var(--swiss-space-4) var(--swiss-space-2);
+    overflow: visible;
+  }
+
+  .course-management-reference-page .course-management-featured,
+  .course-management-reference-page .course-management-paper,
+  .course-management-reference-page .course-management-paper-content {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .course-management-reference-page .course-management-featured-scroll-content {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+    scrollbar-color: var(--kg-scrollbar-thumb) var(--kg-scrollbar-track);
+    scrollbar-width: thin;
+  }
+
+  .course-management-reference-page .course-management-featured-actions {
+    flex: 0 0 auto;
+  }
+
+  .course-management-library-skeleton {
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .course-management-library-skeleton > div:last-child {
+    min-height: 0;
+  }
+}
+
 .course-management-course-code {
   display: inline-flex;
   min-height: 24px;
@@ -70,8 +196,14 @@
 .course-management-reference-page .course-management-library-section {
   min-width: 0;
   display: grid;
-  gap: 14px;
+  gap: var(--kg-course-management-library-gap);
   margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .course-management-reference-page .course-management-library-section:has(.course-management-course-grid-viewport) {
+    gap: 0;
+  }
 }
 
 .course-management-reference-page .course-management-library-title {
@@ -449,6 +581,12 @@
   min-width: 0;
 }
 
+.course-management-featured-scroll-content {
+  display: grid;
+  gap: var(--kg-course-management-paper-gap);
+  min-width: 0;
+}
+
 .course-management-featured-eyebrow {
   font-family: var(--swiss-font-mono);
   font-size: var(--type-caption);
@@ -593,6 +731,10 @@
   .course-management-reference-page .course-management-content,
   .course-management-reference-page .course-management-loading {
     grid-template-columns: 1fr;
+  }
+
+  .course-management-reference-page .course-management-context {
+    position: static;
   }
 }
 

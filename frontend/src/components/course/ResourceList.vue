@@ -20,6 +20,7 @@ import {
 } from '@tabler/icons-vue'
 import type { ExtractionTask, Resource } from '../../types'
 import { formatResourceSize, isExtractableResource, isParsedResource, resourceActionLabel, supportsResourceExtraction } from '../../domain/resourceModel'
+import AppSelectControl from '../primitives/AppSelectControl.vue'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,
@@ -186,20 +187,13 @@ function clearFilters() {
         >
       </label>
 
-      <div
-        class="course-resource-filters"
-        role="group"
-        aria-label="按资料类型筛选"
-      >
-        <button
-          v-for="filter in filters"
-          :key="filter.value"
-          type="button"
-          :aria-pressed="selectedType === filter.value"
-          @click="selectedType = filter.value"
-        >
-          {{ filter.label }}
-        </button>
+      <div class="course-resource-type-filter">
+        <AppSelectControl
+          :model-value="selectedType"
+          :options="filters"
+          aria-label="按资料类型筛选"
+          @update:model-value="selectedType = $event"
+        />
       </div>
 
       <label class="course-resource-sort">
