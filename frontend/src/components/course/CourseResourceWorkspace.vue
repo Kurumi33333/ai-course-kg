@@ -4,7 +4,7 @@ import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ResourceList from './ResourceList.vue'
-import type { Resource } from '../../types'
+import type { ExtractionTask, Resource } from '../../types'
 
 type ResourceSummary = {
   total: number
@@ -14,6 +14,7 @@ type ResourceSummary = {
 
 defineProps<{
   resources: Resource[]
+  tasks: ExtractionTask[]
   summary: ResourceSummary
   extractingId: number | null
   openingId: number | null
@@ -23,6 +24,7 @@ defineProps<{
   pageCount: number
   total: number
   loading: boolean
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -37,11 +39,11 @@ const emit = defineEmits<{
 <template>
   <CourseWorkspaceSection
     kind="resource"
-    title="课程资料"
-    description="TXT、DOCX、PDF 支持抽取；网页、课件与视频仅供参考。"
-    summary-label="本页资源概览"
+    title="课程资源库"
+    description="支持 PDF、DOCX、TXT 自动解析；PPTX 和网页可作为补充参考资料。"
+    summary-label="课程资料概览"
     pagination-label="资源"
-    :metrics="[{ value: summary.total, label: '本页资源' }, { value: summary.ready, label: '可抽取' }, { value: summary.size, label: '合计' }]"
+    :metrics="[{ value: total, label: '份资料' }, { value: summary.ready, label: '可抽取' }, { value: summary.size, label: '文件总量' }]"
     :page="page"
     :page-count="pageCount"
     :total="total"
@@ -79,8 +81,10 @@ const emit = defineEmits<{
       v-else-if="resources.length"
       class="course-resource-list"
       :resources="resources"
+      :tasks="tasks"
       :extracting-id="extractingId"
       :opening-id="openingId"
+      :compact="compact"
       @extract="emit('extract', $event)"
       @open="emit('open', $event)"
     />

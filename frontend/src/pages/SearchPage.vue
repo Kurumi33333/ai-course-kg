@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import {
   IconArrowRight,
   IconBook,
+  IconChevronRight,
   IconClock,
   IconGraph,
   IconSearch,
@@ -155,17 +156,25 @@ async function handleCourseScope(value: unknown) {
           <span>最近搜索</span>
         </div>
 
-        <Button
-          v-for="suggestion in searchSuggestions"
+        <template
+          v-for="(suggestion, index) in searchSuggestions"
           :key="suggestion"
-          variant="ghost"
-          size="sm"
-          type="button"
-          class="search-recent-item"
-          @click="applySuggestion(suggestion)"
         >
-          {{ suggestion }}
-        </Button>
+          <IconChevronRight
+            v-if="index === 0"
+            class="search-recent-separator"
+            aria-hidden="true"
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            class="search-recent-item"
+            @click="applySuggestion(suggestion)"
+          >
+            {{ suggestion }}
+          </Button>
+        </template>
 
         <Button
           variant="ghost"
@@ -368,4 +377,3 @@ async function handleCourseScope(value: unknown) {
     </main>
   </MotionPage>
 </template>
-

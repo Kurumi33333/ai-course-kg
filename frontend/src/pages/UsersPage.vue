@@ -5,10 +5,8 @@ import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import StatusBadge from '../components/primitives/StatusBadge.vue'
 import UserTableSkeleton from '../components/users/UserTableSkeleton.vue'
 import UsersConfirmationSheet from '../components/users/UsersConfirmationSheet.vue'
-import UsersSummaryStrip from '../components/users/UsersSummaryStrip.vue'
 import UsersWorkspace from '../components/users/UsersWorkspace.vue'
 import { uiConfig } from '../design/tokens'
 import { withMinDelay } from '../lib/utils'
@@ -38,8 +36,6 @@ const filteredUsers = computed(() => {
     return matchesKeyword && matchesRole
   })
 })
-const adminCount = computed(() => users.value.filter((user) => user.role === 'admin').length)
-const activeCount = computed(() => users.value.filter((user) => user.is_active).length)
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 const nextRole = computed(() => pendingUser.value?.role === 'admin' ? 'user' : 'admin')
 const nextRoleLabel = computed(() => nextRole.value === 'admin' ? '管理员' : '学习者')
@@ -106,29 +102,16 @@ onMounted(load)
 
 <template>
   <MotionPage>
-    <main class="workspace-page">
+    <main class="workspace-page users-page">
       <PageHeader
         eyebrow="系统治理"
         title="用户管理"
         description="查看系统账号状态，并谨慎分配学习者与管理员权限。"
-      >
-        <template #actions>
-          <StatusBadge
-            value="仅管理员可访问"
-            tone="info"
-          />
-        </template>
-      </PageHeader>
+      />
 
       <UserTableSkeleton v-if="loading" />
 
       <template v-else>
-        <UsersSummaryStrip
-          :total="total"
-          :admin-count="adminCount"
-          :active-count="activeCount"
-        />
-
         <ErrorState
           v-if="error"
           :message="error"

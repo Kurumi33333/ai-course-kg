@@ -56,18 +56,25 @@
   --kg-auth-section-gap: 24px;
   --kg-auth-form-gap: 18px;
   --kg-auth-mobile-padding: 20px;
-  --kg-search-workspace-columns: minmax(0, 1.8fr) minmax(280px, 0.75fr);
-  --kg-search-graph-height: 320px;
-  --kg-search-result-padding: var(--workspace-panel-padding);
+  --kg-search-workspace-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  --kg-search-graph-height: 288px;
+  --kg-search-result-padding: 24px 18px;
   --kg-profile-section-gap: 20px;
-  --kg-profile-avatar-size: 56px;
-  --kg-profile-panel-padding: 24px;
+  --kg-profile-avatar-size: 100px;
+  --kg-profile-panel-padding: 28px;
   --kg-profile-stack-gap: 16px;
+  --kg-profile-layout-min-height: clamp(480px, calc(100dvh - 272px), 640px);
+  --kg-profile-layout-gap: 12px;
+  --kg-profile-layout-top-gap: 14px;
+  --kg-profile-fact-height: 36px;
+  --kg-profile-badge-height: 24px;
   --kg-users-section-gap: 20px;
   --kg-users-hero-min-height: 112px;
   --kg-users-command-padding: 18px 22px;
   --kg-users-row-padding: 16px 22px;
   --kg-users-avatar-size: 44px;
+  --kg-users-filter-control-width: 168px;
+  --kg-users-filter-control-height: 44px;
   --kg-users-actions-width: 188px;
   --kg-users-action-size: 32px;
   --kg-users-row-columns: var(--kg-users-avatar-size) minmax(180px, 1fr) 100px 74px 80px var(--kg-users-actions-width);
@@ -91,10 +98,10 @@
   --kg-node-flow-padding: 24px;
   --kg-hero-action-min-width: 148px;
   --kg-path-workspace-columns: minmax(0, 0.3fr) minmax(0, 1fr);
-  --kg-path-overview-columns: minmax(0, 1fr) minmax(0, 0.45fr);
-  --kg-path-route-count-size: calc(var(--type-workspace-title) * 2);
+  --kg-path-overview-columns: minmax(0, 1.38fr) minmax(0, 0.98fr);
+  --kg-path-route-count-size: clamp(48px, 4.6vw, 64px);
   --kg-path-step-index-size: var(--swiss-space-12);
-  --kg-path-step-padding: var(--swiss-space-6) var(--swiss-space-3);
+  --kg-path-step-padding: var(--swiss-space-5) var(--swiss-space-3);
   --kg-graph-control-width: 240px;
   /* Canvas relations share the workbench's readable ink hierarchy. */
   --kg-graph-edge-stroke: #7b8493;
@@ -273,6 +280,8 @@
   --kg-review-detail-empty-min-height: 180px;
   --kg-users-mobile-item-padding: 14px;
   --kg-resource-workspace-min-width: 360px;
+  --kg-course-resource-radius: 12px;
+  --kg-course-resource-filter-radius: 10px;
   --kg-extraction-workspace-min-width: 320px;
   --kg-graph-accessible-list-max-height: 144px;
   --kg-graph-accessible-list-max-height-mobile: 168px;
@@ -534,6 +543,7 @@
     --kg-page-padding-x: 20px;
     --kg-topbar-height: 78px;
     --kg-search-graph-height: 288px;
+    --kg-profile-layout-min-height: auto;
   }
 }
 
@@ -573,7 +583,7 @@
     --kg-auth-card-padding: 24px;
     --kg-auth-story-padding: 8px 4px;
     --kg-search-graph-height: 256px;
-    --kg-profile-avatar-size: 48px;
+    --kg-profile-avatar-size: 64px;
     --kg-profile-panel-padding: var(--workspace-panel-padding);
     --kg-course-detail-cover-size: 58px;
     --kg-course-detail-cover-gap: 12px;

@@ -2,14 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IconBookmark, IconDownload } from '@tabler/icons-vue'
-import { graphApi } from '../api'
+import { courseApi, graphApi } from '../api'
 import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import LearningPathGuide from '../components/learning/LearningPathGuide.vue'
 import LearningPathOverview from '../components/learning/LearningPathOverview.vue'
 import LearningPathSkeleton from '../components/learning/LearningPathSkeleton.vue'
 import LearningPathTimeline from '../components/learning/LearningPathTimeline.vue'
@@ -17,7 +16,7 @@ import { Button } from '../components/ui/button'
 import { uiConfig } from '../design/tokens'
 import { withMinDelay } from '../lib/utils'
 import { useCourseStore } from '../stores/course.store'
-import type { LearningPathResponse } from '../types'
+import type { Course, LearningPathResponse } from '../types'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,6 +26,7 @@ const error = ref('')
 const selectedNodeId = ref<number | null>(null)
 const courseId = ref<number | null>(null)
 const pathResult = ref<LearningPathResponse | null>(null)
+const pathCourseDetails = ref<Course | null>(null)
 const saved = ref(false)
 const exportedUrl = ref<string | null>(null)
 let exportTimer: number | null = null
@@ -34,16 +34,18 @@ let loadGeneration = 0
 let loadController: AbortController | null = null
 
 const pathNodes = computed(() => pathResult.value?.path ?? [])
+const pathCourse = computed(() => (
+  courseStore.courses.find((course) => course.id === courseId.value)
+  ?? (pathCourseDetails.value?.id === courseId.value ? pathCourseDetails.value : null)
+  ?? (courseStore.currentCourse?.id === courseId.value ? courseStore.currentCourse : null)
+))
+const pageTitle = computed(() => pathCourse.value?.name || '学习路径')
 const targetNode = computed(() => {
   const lastNode = pathNodes.value.at(-1)
   return lastNode && lastNode.node_id === pathResult.value?.target_node_id ? lastNode : null
 })
 const prerequisiteCount = computed(() => Math.max(pathNodes.value.length - 1, 0))
 const chapterCount = computed(() => new Set(pathNodes.value.map((node) => node.chapter).filter(Boolean)).size)
-const prerequisiteNodes = computed(() => {
-  if (!targetNode.value) return []
-  return pathNodes.value.slice(0, -1).slice(0, 3)
-})
 const pathSummary = computed(() => {
   const first = pathNodes.value[0]?.label
   const target = targetNode.value?.label
@@ -101,6 +103,7 @@ async function load() {
   error.value = ''
   courseId.value = null
   pathResult.value = null
+  pathCourseDetails.value = null
   try {
     const resolved = await resolveNodeId(controller.signal, generation)
     if (!isCurrentLoad(generation, controller)) return
@@ -119,6 +122,17 @@ async function load() {
       const detail = await graphApi.node(pathResult.value.path[0].node_id, { signal: controller.signal })
       if (!isCurrentLoad(generation, controller)) return
       courseId.value = detail.course_id
+    }
+    const hasCachedCourse = courseStore.courses.some((course) => course.id === courseId.value)
+      || courseStore.currentCourse?.id === courseId.value
+    if (courseId.value && !hasCachedCourse) {
+      try {
+        const detail = await courseApi.detail(courseId.value, { signal: controller.signal })
+        if (!isCurrentLoad(generation, controller)) return
+        pathCourseDetails.value = detail
+      } catch {
+        // Keep the path usable if its optional course heading cannot be loaded.
+      }
     }
     if (!route.params.nodeId && isCurrentLoad(generation, controller)) await router.replace(`/learning-path/${nodeId}`)
   } catch (caught) {
@@ -167,7 +181,8 @@ onBeforeUnmount(() => {
     <main class="workspace-page learning-path-page">
       <PageHeader
         class="learning-path-page-header"
-        title="学习路径"
+        eyebrow="学习路径"
+        :title="pageTitle"
       >
         <template #actions>
           <div
@@ -241,16 +256,10 @@ onBeforeUnmount(() => {
             </AppActionLink>
           </template>
         </LearningPathOverview>
-        <div class="learning-path-workspace-grid">
-          <LearningPathGuide
-            :prerequisite-nodes="prerequisiteNodes"
-            :target-node="targetNode"
-          />
-          <LearningPathTimeline
-            :path-nodes="pathNodes"
-            :target-node-id="targetNode?.node_id"
-          />
-        </div>
+        <LearningPathTimeline
+          :path-nodes="pathNodes"
+          :target-node-id="targetNode?.node_id"
+        />
       </template>
     </main>
   </MotionPage>

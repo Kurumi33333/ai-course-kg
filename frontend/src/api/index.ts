@@ -1,6 +1,6 @@
 import { api } from './client'
 import axios from 'axios'
-import type { BulkAcceptResponse, CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit, Course, ExtractionTask, GraphResponse, KnowledgeNode, KnowledgeRelation, LearningPathResponse, NodePayload, NodeUpdate, Page, RelationPayload, RelationUpdate, Resource, ReviewSummary, SearchResult, User } from '../types'
+import type { BulkAcceptResponse, CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit, Course, ExtractionTask, GraphResponse, KnowledgeNode, KnowledgeRelation, LearningPathResponse, NodePayload, NodeUpdate, Page, RelationPayload, RelationUpdate, Resource, ResourceSegment, ReviewSummary, SearchResult, User } from '../types'
 
 export type PageRequestOptions = {
   page?: number
@@ -49,6 +49,7 @@ export const courseApi = {
 
 export const resourceApi = {
   list: (courseId: number, options: PageRequestOptions = {}) => api.get<Page<Resource>>(`/courses/${courseId}/resources`, requestConfig(options)).then((r) => r.data),
+  segments: (resourceId: number) => api.get<ResourceSegment[]>(`/resources/${resourceId}/segments`).then((r) => r.data),
   upload: (courseId: number, file: File) => {
     const form = new FormData()
     form.append('file', file)

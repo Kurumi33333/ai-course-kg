@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import {
-  IconArrowRight,
   IconChevronLeft,
   IconChevronRight,
   IconLayoutGrid,
   IconList,
-  IconPlus,
 } from '@tabler/icons-vue'
 import type { CourseSort, CourseSortOption } from '../../composables/useCourseManagementWorkspace'
 import type { Course } from '../../types'
@@ -34,7 +32,6 @@ const emit = defineEmits<{
   'update:sort': [value: unknown]
   'toggle-density': []
   'change-page': [page: number]
-  'open-create': []
   'select-course': [id: number]
 }>()
 
@@ -154,20 +151,6 @@ function updateSearch(value: string | number) {
         :featured="course.id === featuredId"
         @select="$emit('select-course', course.id)"
       />
-      <button
-        type="button"
-        class="course-management-create-card group"
-        @click="$emit('open-create')"
-      >
-        <div class="create-icon-wrap">
-          <IconPlus class="size-4" />
-        </div>
-        <div class="min-w-0 flex-1">
-          <strong class="text-sm font-medium text-foreground block">创建新课程</strong>
-          <small class="text-xs text-muted-foreground block truncate">从零开始构建你的课程知识图谱</small>
-        </div>
-        <IconArrowRight class="size-4 text-muted-foreground shrink-0" />
-      </button>
     </div>
 
     <nav

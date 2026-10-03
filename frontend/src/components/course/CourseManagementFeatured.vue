@@ -8,10 +8,12 @@ import {
   IconInfoCircle,
   IconFiles,
   IconDownload,
+  IconShieldCheck,
+  IconSparkles,
+  IconUpload,
 } from '@tabler/icons-vue'
 import type { Course } from '../../types'
-import type { CourseMetric, CourseQuickAction } from '../../composables/useCourseManagementWorkspace'
-import CourseManagementQuickActions from './CourseManagementQuickActions.vue'
+import type { CourseMetric } from '../../composables/useCourseManagementWorkspace'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { Button } from '../ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +24,8 @@ const props = defineProps<{
   artSrc: string
   isEmpty: boolean
   metrics: CourseMetric[]
-  actions: CourseQuickAction[]
+  isAdmin: boolean
+  pendingReviewCount: number
   exporting: boolean
 }>()
 
@@ -33,9 +36,37 @@ defineEmits<{
 const menuItems = computed<SmoothDropdownItem[]>(() => [
   { id: 'details', label: '课程详情', icon: IconInfoCircle, to: `/courses/${props.course.id}` },
   { id: 'resources', label: '管理课程资源', icon: IconFiles, to: `/courses/${props.course.id}/resources` },
+  ...(props.course.resource_count > 0
+    ? [{ id: 'extraction', label: '自动抽取知识', icon: IconSparkles, to: `/courses/${props.course.id}/extraction` }]
+    : []),
+  ...(props.isAdmin && props.pendingReviewCount === 0
+    ? [{ id: 'review', label: '审核与优化', icon: IconShieldCheck, to: `/courses/${props.course.id}/review` }]
+    : []),
   { id: 'divider', label: '', separator: true },
-  { id: 'export', label: '导出报告', icon: IconDownload },
+  { id: 'export', label: props.exporting ? '正在生成报告…' : '导出报告', icon: IconDownload, disabled: props.exporting },
 ])
+
+const primaryAction = computed(() => {
+  const course = props.course
+  if (props.isAdmin && props.pendingReviewCount > 0) {
+    return {
+      to: `/courses/${course.id}/review`,
+      label: `审核 ${props.pendingReviewCount} 项待处理`,
+      icon: IconShieldCheck,
+    }
+  }
+  if (course.resource_count === 0) {
+    return { to: `/courses/${course.id}/resources`, label: '上传课程资源', icon: IconUpload }
+  }
+  if (course.node_count === 0) {
+    return { to: `/courses/${course.id}/extraction`, label: '开始抽取知识', icon: IconSparkles }
+  }
+  return { to: `/courses/${course.id}`, label: '进入图谱工作台', icon: IconArrowRight }
+})
+
+const secondaryAction = computed(() => primaryAction.value.to === `/courses/${props.course.id}`
+  ? { to: `/courses/${props.course.id}/graph`, label: '查看图谱' }
+  : { to: `/courses/${props.course.id}`, label: '进入图谱工作台' })
 </script>
 
 <template>
@@ -50,7 +81,19 @@ const menuItems = computed<SmoothDropdownItem[]>(() => [
       paper-in-dark
       :clip-content="false"
     >
-      <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
+      <div class="course-management-featured-topline">
+        <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
+        <SmoothDropdown
+          :items="menuItems"
+          label="更多课程操作"
+          close-on-select
+          @select="id => id === 'export' && $emit('export')"
+        >
+          <template #trigger>
+            <IconDots />
+          </template>
+        </SmoothDropdown>
+      </div>
       <div class="course-management-featured-identity">
         <img
           v-if="artSrc"
@@ -108,11 +151,15 @@ const menuItems = computed<SmoothDropdownItem[]>(() => [
           class="course-management-primary-action shadow-xs"
         >
           <RouterLink
-            :to="`/courses/${course.id}`"
-            class="flex items-center gap-1"
+            :to="primaryAction.to"
+            class="flex items-center justify-center gap-2"
           >
-            <span>进入图谱工作台</span>
-            <IconArrowRight class="size-4" />
+            <component
+              :is="primaryAction.icon"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span>{{ primaryAction.label }}</span>
           </RouterLink>
         </Button>
         <Button
@@ -121,28 +168,11 @@ const menuItems = computed<SmoothDropdownItem[]>(() => [
           variant="outline"
           class="course-management-secondary-action"
         >
-          <RouterLink :to="`/courses/${course.id}/graph`">
-            查看图谱
+          <RouterLink :to="secondaryAction.to">
+            {{ secondaryAction.label }}
           </RouterLink>
         </Button>
-        <SmoothDropdown
-          :items="menuItems"
-          label="更多课程操作"
-          close-on-select
-          @select="id => id === 'export' && $emit('export')"
-        >
-          <template #trigger>
-            <IconDots />
-          </template>
-        </SmoothDropdown>
       </div>
     </AppMaterialCard>
-    <div class="course-management-featured-action-rail app-frosted-surface">
-      <CourseManagementQuickActions
-        :actions="actions"
-        :exporting="exporting"
-        @export="$emit('export')"
-      />
-    </div>
   </section>
 </template>

@@ -28,6 +28,7 @@ const {
   featuredCourse,
   featuredCourseIsEmpty,
   featuredMetrics,
+  featuredReviewPendingCount,
   isAdmin,
   load,
   loadError,
@@ -38,7 +39,6 @@ const {
   page,
   pageCount,
   pageTotal,
-  quickActions,
   saving,
   search,
   selectCourse,
@@ -104,7 +104,6 @@ const {
           @update:sort="changeSort"
           @toggle-density="denseGrid = !denseGrid"
           @change-page="changePage"
-          @open-create="openCreateSheet"
           @select-course="selectCourse"
         />
         <aside
@@ -117,7 +116,8 @@ const {
             :art-src="featuredArtSrc"
             :is-empty="featuredCourseIsEmpty"
             :metrics="featuredMetrics"
-            :actions="quickActions"
+            :is-admin="isAdmin"
+            :pending-review-count="featuredReviewPendingCount"
             :exporting="exporting"
             @export="exportReport"
           />
