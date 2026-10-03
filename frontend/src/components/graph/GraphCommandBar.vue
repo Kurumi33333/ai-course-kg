@@ -179,7 +179,7 @@ function typeColor(type: string) {
         @click="emit('toggle-edge-labels')"
       />
     </div>
-    <p class="graph-control-help">
+    <p class="graph-control-help sr-only">
       拖动画布探索关联，点击知识点查看详情。
     </p>
   </aside>

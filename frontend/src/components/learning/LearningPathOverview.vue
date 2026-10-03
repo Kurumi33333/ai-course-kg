@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconArrowUpRight, IconRoute } from '@tabler/icons-vue'
+import { IconRoute } from '@tabler/icons-vue'
 import type { GraphNode } from '../../types'
 import { Badge } from '../ui/badge'
 
@@ -36,12 +36,17 @@ defineProps<{
       </div>
     </div>
     <div class="learning-path-route-scale">
-      <IconArrowUpRight
-        class="learning-path-route-direction"
-        aria-hidden="true"
-      />
-      <strong>{{ String(pathLength).padStart(2, '0') }}</strong>
-      <span>个知识节点 · 一条学习路线</span>
+      <div class="learning-path-route-card-heading">
+        <IconRoute
+          class="size-4"
+          aria-hidden="true"
+        />
+        <span>路线概况</span>
+      </div>
+      <div class="learning-path-route-count">
+        <strong>{{ String(pathLength).padStart(2, '0') }}</strong>
+        <span>个知识节点<br>按前置关系依次学习</span>
+      </div>
       <dl class="learning-path-metrics">
         <div>
           <dt>先修知识</dt>

@@ -57,6 +57,7 @@ export function useKnowledgeSearch() {
 
   const currentCourse = computed(() => (
     courseStore.courses.find((course) => course.id === selectedCourseId.value)
+    || courseStore.currentCourse
     || [...courseStore.courses].sort(
       (left, right) => right.node_count - left.node_count || left.id - right.id,
     )[0]

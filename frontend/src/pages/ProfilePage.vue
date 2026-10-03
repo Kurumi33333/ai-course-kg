@@ -45,126 +45,142 @@ function logout() {
 
 <template>
   <MotionPage>
-    <main class="workspace-page">
+    <main class="workspace-page profile-page">
       <PageHeader
         title="个人中心"
         description="管理当前账号的界面偏好、访问范围与会话。"
       />
 
-      <section
-        class="profile-settings-identity"
-        aria-label="当前账号"
-      >
-        <div class="profile-identity-heading">
-          <div
-            class="profile-identity-avatar"
-            aria-hidden="true"
-          >
-            {{ avatarInitial }}
+      <div class="profile-settings-layout">
+        <section
+          v-smooth-corner
+          class="workspace-section profile-account-card"
+          aria-label="当前账号"
+        >
+          <div class="profile-summary-identity">
+            <div
+              class="profile-summary-avatar rounded-full"
+              aria-hidden="true"
+            >
+              {{ avatarInitial }}
+            </div>
+
+            <div class="profile-identity-copy">
+              <h2>{{ auth.user?.username || '未登录用户' }}</h2>
+              <p>{{ auth.user?.email || '未绑定邮箱' }}</p>
+            </div>
           </div>
 
-          <div class="profile-identity-copy">
-            <h2>{{ auth.user?.username || '未登录用户' }}</h2>
-            <p>{{ auth.user?.email || '未绑定邮箱' }}</p>
-          </div>
-        </div>
-
-        <div class="profile-identity-meta">
-          <div class="profile-identity-badges">
-            <StatusBadge
-              :value="roleLabel"
-              tone="muted"
-            />
-            <StatusBadge
-              :value="statusLabel"
-              :tone="auth.user?.is_active ? 'success' : 'danger'"
-            />
-          </div>
-
-          <dl class="profile-identity-facts">
-            <div class="profile-identity-fact">
+          <dl class="profile-account-facts">
+            <div class="profile-account-fact">
+              <dt>角色</dt>
+              <dd>
+                <StatusBadge
+                  :value="roleLabel"
+                  tone="muted"
+                />
+              </dd>
+            </div>
+            <div class="profile-account-fact">
+              <dt>账号状态</dt>
+              <dd>
+                <StatusBadge
+                  :value="statusLabel"
+                  :tone="auth.user?.is_active ? 'success' : 'danger'"
+                />
+              </dd>
+            </div>
+            <div class="profile-account-fact">
               <dt>加入时间</dt>
               <dd>{{ joinedDate }}</dd>
             </div>
           </dl>
-        </div>
-      </section>
 
-      <section
-        v-smooth-corner
-        class="workspace-section profile-settings-board"
-        aria-label="账号偏好与会话设置"
-      >
-        <section
-          class="profile-appearance-row"
-          aria-labelledby="profile-appearance-title"
-        >
-          <div class="profile-settings-panel-copy">
-            <h2 id="profile-appearance-title">
-              界面外观
-            </h2>
-            <p>选择常用主题，或跟随系统偏好</p>
-          </div>
-
-          <Tabs
-            :model-value="mode"
-            class="profile-theme-tabs"
-            @update:model-value="(value) => { if (value === 'light' || value === 'dark' || value === 'auto') setMode(value) }"
+          <section
+            class="profile-summary-access"
+            aria-labelledby="profile-summary-access-title"
           >
-            <TabsList
-              class="profile-theme-list"
-              aria-label="界面主题"
-            >
-              <TabsTrigger value="light">
-                <IconSun
-                  class="size-4"
-                  aria-hidden="true"
-                />
-                <span>浅色模式</span>
-              </TabsTrigger>
-              <TabsTrigger value="dark">
-                <IconMoon
-                  class="size-4"
-                  aria-hidden="true"
-                />
-                <span>深色模式</span>
-              </TabsTrigger>
-              <TabsTrigger value="auto">
-                <IconDeviceDesktop
-                  class="size-4"
-                  aria-hidden="true"
-                />
-                <span>跟随系统</span>
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+            <h2 id="profile-summary-access-title">
+              权限范围
+            </h2>
+            <p>{{ permissionDescription }}</p>
+          </section>
         </section>
 
-        <div class="profile-settings-secondary">
+        <section
+          v-smooth-corner
+          class="workspace-section profile-settings-board"
+          aria-label="账号偏好与会话设置"
+        >
           <section
-            class="profile-access-section"
-            aria-labelledby="profile-access-title"
+            class="profile-settings-row profile-appearance-row"
+            aria-labelledby="profile-appearance-title"
           >
-            <h2 id="profile-access-title">
-              访问范围
-            </h2>
-            <div class="profile-access-content">
-              <p>{{ permissionDescription }}</p>
-              <AppActionLink
-                v-if="auth.isAdmin"
-                to="/users"
-                label="进入用户管理"
-                icon="next"
-                size="sm"
-                variant="outline"
-              >
-                <span>管理系统用户</span>
-              </AppActionLink>
+            <div class="profile-settings-panel-copy">
+              <h2 id="profile-appearance-title">
+                界面外观
+              </h2>
+              <p>选择常用主题，或跟随系统偏好</p>
             </div>
+
+            <Tabs
+              :model-value="mode"
+              class="profile-theme-tabs"
+              @update:model-value="(value) => { if (value === 'light' || value === 'dark' || value === 'auto') setMode(value) }"
+            >
+              <TabsList
+                class="profile-theme-list"
+                aria-label="界面主题"
+              >
+                <TabsTrigger value="light">
+                  <IconSun
+                    class="size-4"
+                    aria-hidden="true"
+                  />
+                  <span>浅色模式</span>
+                </TabsTrigger>
+                <TabsTrigger value="dark">
+                  <IconMoon
+                    class="size-4"
+                    aria-hidden="true"
+                  />
+                  <span>深色模式</span>
+                </TabsTrigger>
+                <TabsTrigger value="auto">
+                  <IconDeviceDesktop
+                    class="size-4"
+                    aria-hidden="true"
+                  />
+                  <span>跟随系统</span>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </section>
 
           <section
-            class="profile-session-exit"
+            class="profile-settings-row profile-access-section"
+            aria-labelledby="profile-access-title"
+          >
+            <div class="profile-settings-panel-copy">
+              <h2 id="profile-access-title">
+                访问范围
+              </h2>
+              <p>{{ permissionDescription }}</p>
+            </div>
+            <AppActionLink
+              v-if="auth.isAdmin"
+              to="/users"
+              label="进入用户管理"
+              icon="next"
+              size="lg"
+              variant="outline"
+            >
+              <span>管理系统用户</span>
+            </AppActionLink>
+          </section>
+
+          <section
+            class="profile-settings-row profile-session-exit"
             aria-labelledby="profile-session-title"
           >
             <div class="profile-session-copy">
@@ -176,15 +192,15 @@ function logout() {
 
             <Button
               variant="outline"
-              size="default"
+              size="xl"
               @click="logout"
             >
               <IconLogout class="size-4" />
               <span>退出登录</span>
             </Button>
           </section>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   </MotionPage>
 </template>

@@ -138,7 +138,7 @@ def list_tasks(
     items = db.scalars(
         select(ExtractionTask)
         .where(ExtractionTask.course_id == course_id)
-        .order_by(ExtractionTask.id.desc())
+        .order_by(ExtractionTask.updated_at.desc(), ExtractionTask.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()

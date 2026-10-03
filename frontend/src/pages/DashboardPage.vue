@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
 import DashboardBottomSection from '../components/dashboard/DashboardBottomSection.vue'
-import DashboardContentNote from '../components/dashboard/DashboardContentNote.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
+import DashboardGraphPreview from '../components/dashboard/DashboardGraphPreview.vue'
+import DashboardProcessSummary from '../components/dashboard/DashboardProcessSummary.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
 import DashboardSkeleton from '../components/dashboard/DashboardSkeleton.vue'
 import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue'
@@ -22,7 +23,7 @@ import { uiConfig } from '../design/tokens'
 import { withMinDelay } from '../lib/utils'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphNode, Resource, ReviewSummary } from '../types'
+import type { DashboardMetricItem, DashboardNextAction, ExtractionTask, GraphEdge, GraphNode, KnowledgeNode, Resource, ReviewSummary } from '../types'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
@@ -30,6 +31,9 @@ const router = useRouter()
 const loading = ref(!courseStore.currentCourse && courseStore.courses.length === 0)
 const error = ref('')
 const featuredNodes = ref<GraphNode[]>([])
+const graphNodes = ref<GraphNode[]>([])
+const featuredEdges = ref<GraphEdge[]>([])
+const recentNodes = ref<KnowledgeNode[]>([])
 const recentResources = ref<Resource[]>([])
 const extractionTasks = ref<ExtractionTask[]>([])
 const reviewSummary = ref<ReviewSummary | null>(null)
@@ -49,6 +53,11 @@ const pendingCandidateCount = computed(() => extractionTasks.value.reduce(
 const dashboardPendingCandidateCount = computed(() => (
   auth.isAdmin && reviewSummary.value ? reviewSummary.value.counts.pending : pendingCandidateCount.value
 ))
+const taskOverview = computed(() => ({
+  pending: dashboardPendingCandidateCount.value,
+  processing: extractionTasks.value.filter((task) => task.status === 'pending' || task.status === 'running').length,
+  failed: extractionTasks.value.filter((task) => task.status === 'failed').length,
+}))
 const latestTask = computed(() => extractionTasks.value[0])
 const showConstructionGuide = computed(() => (
   Boolean(currentCourse.value)
@@ -121,6 +130,9 @@ async function load() {
     const course = courseStore.currentCourse
     if (!course) {
       featuredNodes.value = []
+      graphNodes.value = []
+      featuredEdges.value = []
+      recentNodes.value = []
       recentResources.value = []
       extractionTasks.value = []
       reviewSummary.value = null
@@ -130,14 +142,22 @@ async function load() {
     const recentResourcesPromise = resourceApi.list(course.id, { pageSize: uiConfig.dashboardActivityLimit })
       .then((resourcePage) => resourcePage.items.slice(0, uiConfig.dashboardActivityLimit))
       .catch(() => [])
+    const recentNodesPromise = Promise.resolve()
+      .then(() => graphApi.nodes(course.id, { pageSize: uiConfig.dashboardActivityLimit }))
+      .then((nodePage) => nodePage.items)
+      .catch(() => [])
     const fetchPromise = Promise.all([
       graphApi.graph(course.id),
       extractionApi.list(course.id, { pageSize: uiConfig.dashboardExtractionPageSize }),
       auth.isAdmin ? reviewApi.summary(course.id) : Promise.resolve(null),
       recentResourcesPromise,
+      recentNodesPromise,
     ])
-    const [graph, taskPage, summary, resourceItems] = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
+    const [graph, taskPage, summary, resourceItems, nodeItems] = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
     featuredNodes.value = graph.nodes.slice(0, uiConfig.dashboardNodeLimit)
+    graphNodes.value = graph.nodes
+    featuredEdges.value = graph.edges
+    recentNodes.value = nodeItems
     recentResources.value = resourceItems
     extractionTasks.value = taskPage.items
     reviewSummary.value = summary
@@ -218,7 +238,13 @@ onMounted(load)
             />
           </div>
           <div class="dashboard-workbench-note">
-            <DashboardContentNote />
+            <DashboardGraphPreview
+              :course-id="currentCourse.id"
+              :nodes="graphNodes"
+              :edges="featuredEdges"
+              :node-count="currentCourse.node_count"
+              :relation-count="currentCourse.relation_count"
+            />
           </div>
         </section>
 
@@ -250,6 +276,8 @@ onMounted(load)
           <DashboardBottomSection
             :course="currentCourse"
             :resources="recentResources"
+            :nodes="recentNodes"
+            :tasks="extractionTasks"
           />
         </div>
 
@@ -262,6 +290,12 @@ onMounted(load)
             :course-node-count="currentCourse.node_count"
             :course-resource-count="currentCourse.resource_count"
             :can-review="auth.isAdmin"
+          />
+          <DashboardProcessSummary
+            :course-id="currentCourse.id"
+            :pending="taskOverview.pending"
+            :processing="taskOverview.processing"
+            :failed="taskOverview.failed"
           />
         </div>
       </div>

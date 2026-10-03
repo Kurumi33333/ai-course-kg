@@ -17,7 +17,7 @@
   --kg-dashboard-option2-content-inset: clamp(24px, 2.6vw, 44px);
   --kg-dashboard-option2-welcome-height: auto;
   --kg-dashboard-option2-welcome-top: 0px;
-  --kg-dashboard-option2-overview-height: clamp(250px, 29vh, 330px);
+  --kg-dashboard-option2-overview-height: clamp(270px, 32vh, 340px);
   --kg-dashboard-option2-workflow-height: clamp(370px, 49vh, 540px);
   --kg-dashboard-option2-course-icon-size: 58px;
   --kg-dashboard-option2-step-track-size: 62px;

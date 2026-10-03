@@ -1,13 +1,10 @@
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 import {
-  IconDownload,
   IconFileText,
   IconGitBranch,
-  IconShieldCheck,
   IconSparkles,
-  IconUpload,
 } from '@tabler/icons-vue'
-import { courseApi, extractionApi, graphApi, type PageRequestOptions } from '../api'
+import { courseApi, extractionApi, graphApi, reviewApi, type PageRequestOptions } from '../api'
 import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { withMinDelay } from '../lib/utils'
@@ -28,15 +25,6 @@ export type CourseMetric = {
   value: number
 }
 
-export type CourseQuickAction = {
-  kind: 'link' | 'export'
-  title: string
-  description: string
-  to: string
-  icon: Component
-  tone: 'blue' | 'green' | 'violet' | 'amber'
-}
-
 const sortOptions: CourseSortOption[] = [
   { value: 'knowledge', label: '知识点最多' },
   { value: 'newest', label: '最近添加' },
@@ -50,6 +38,12 @@ const generatedCoverByCode: Record<string, string> = {
   'UIQA-NET': '/images/course-computer-networks-v2.png',
   'UIQA-DB': '/images/course-database-principles-v2.png',
   'UIQA-OS': '/images/course-operating-systems-v2.png',
+  'CS-405': '/images/course-ai-foundations-v2.png',
+  'CS-204': '/images/course-data-structures-v2.png',
+  'CS-401': '/images/course-machine-learning-v2.png',
+  'CS-303': '/images/course-computer-networks-v2.png',
+  'CS-301': '/images/course-database-principles-v2.png',
+  'CS-302': '/images/course-operating-systems-v2.png',
 }
 
 export function useCourseManagementWorkspace() {
@@ -74,6 +68,7 @@ export function useCourseManagementWorkspace() {
   const pageCount = computed(() => pageSize.value > 0 ? Math.max(1, Math.ceil(pageTotal.value / pageSize.value)) : 1)
   const displayCourses = ref<Course[]>([])
   const selectedCourseId = ref<number | null>(null)
+  const featuredReviewPendingCount = ref(0)
 
   function selectCourse(id: number) {
     selectedCourseId.value = id
@@ -106,31 +101,42 @@ export function useCourseManagementWorkspace() {
       { icon: IconGitBranch, label: '知识关系', value: course.relation_count },
     ] : []
   })
-  const quickActions = computed<CourseQuickAction[]>(() => {
-    const courseId = featuredCourse.value?.id
-    const route = (suffix: string) => courseId ? `/courses/${courseId}${suffix}` : '/courses'
-    const actions: CourseQuickAction[] = [
-      { kind: 'link', title: '上传课程资源', description: '支持 PDF / DOCX / TXT', to: route('/resources'), icon: IconUpload, tone: 'blue' },
-      { kind: 'link', title: '自动抽取知识', description: '从文档中识别概念与关系', to: route('/extraction'), icon: IconSparkles, tone: 'green' },
-    ]
-    if (auth.isAdmin) {
-      actions.push({ kind: 'link', title: '审核与优化', description: '确认知识点，完善图谱', to: route('/review'), icon: IconShieldCheck, tone: 'violet' })
-    }
-    actions.push({ kind: 'export', title: '导出报告', description: '生成课程知识图谱报告', to: '', icon: IconDownload, tone: 'amber' })
-    return actions
-  })
   const visibleCourses = computed(() => {
     const keyword = search.value.trim().toLowerCase()
     const courses = displayCourses.value.filter((course) => (
       !keyword || `${course.name} ${course.code || ''} ${course.description || ''}`.toLowerCase().includes(keyword)
     ))
     return [...courses].sort((left, right) => {
+      if (left.id === currentCourseId.value) return -1
+      if (right.id === currentCourseId.value) return 1
       if (sort.value === 'name') return left.name.localeCompare(right.name, 'zh-CN')
       if (sort.value === 'newest') return right.id - left.id
       return right.node_count - left.node_count || right.resource_count - left.resource_count || left.id - right.id
     })
   })
   const isAdmin = computed(() => auth.isAdmin)
+
+  let reviewController: AbortController | null = null
+  watch([currentCourseId, isAdmin], async ([courseId, admin], _previous, onCleanup) => {
+    reviewController?.abort()
+    reviewController = null
+    featuredReviewPendingCount.value = 0
+    if (!courseId || !admin) return
+
+    const controller = new AbortController()
+    reviewController = controller
+    onCleanup(() => controller.abort())
+    try {
+      const summary = await reviewApi.summary(courseId, { signal: controller.signal })
+      if (!controller.signal.aborted && currentCourseId.value === courseId) {
+        featuredReviewPendingCount.value = summary.counts.pending
+      }
+    } catch {
+      if (!controller.signal.aborted) featuredReviewPendingCount.value = 0
+    } finally {
+      if (reviewController === controller) reviewController = null
+    }
+  }, { immediate: true })
 
   async function load(requestedPage = page.value) {
     const version = ++loadVersion
@@ -235,6 +241,8 @@ export function useCourseManagementWorkspace() {
     loadVersion += 1
     loadController?.abort()
     loadController = null
+    reviewController?.abort()
+    reviewController = null
   })
 
   return {
@@ -253,6 +261,7 @@ export function useCourseManagementWorkspace() {
     featuredCourse,
     featuredCourseIsEmpty,
     featuredMetrics,
+    featuredReviewPendingCount,
     isAdmin,
     load,
     loadError,
@@ -264,7 +273,6 @@ export function useCourseManagementWorkspace() {
     pageCount,
     pageSize,
     pageTotal,
-    quickActions,
     saving,
     search,
     selectCourse,

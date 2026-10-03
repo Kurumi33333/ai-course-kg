@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import {
   IconCheck,
+  IconChevronLeft,
+  IconChevronRight,
   IconSparkles,
 } from '@tabler/icons-vue'
 import { useEventListener } from '@vueuse/core'
+import { resourceApi } from '../api'
+import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
-import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
 import ReviewDetailDialog from '../components/review/ReviewDetailDialog.vue'
-import ReviewProgressPanel from '../components/review/ReviewProgressPanel.vue'
+import ReviewEvidenceWorkspace from '../components/review/ReviewEvidenceWorkspace.vue'
 import ReviewQueueSkeleton from '../components/review/ReviewQueueSkeleton.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
@@ -23,6 +26,8 @@ import {
   type ReviewCandidate,
 } from '../domain/reviewModel'
 import { uiConfig } from '../design/tokens'
+import { openUrlInNewTab } from '../lib/open-url'
+import type { Resource, ResourceSegment } from '../types'
 
 const {
   bulkConfirmOpen,
@@ -48,7 +53,7 @@ const {
   relationEdit,
   relationEditError,
   relationFieldErrors,
-  resourceMap,
+  resources,
   reviewedCount,
   reviewProgress,
   reviewTotal,
@@ -59,16 +64,86 @@ const {
   taskId,
 } = useReviewQueue()
 
+const selectedIndex = ref(0)
+const activeIndex = computed(() => Math.min(selectedIndex.value, Math.max(rows.value.length - 1, 0)))
+const selectedCandidate = computed(() => rows.value[activeIndex.value] ?? null)
+const selectedResource = computed(() => (
+  selectedCandidate.value
+    ? resources.value.find((resource) => resource.id === selectedCandidate.value?.resource_id) ?? null
+    : null
+))
+const openingResourceId = ref<number | null>(null)
+const loadingSourceIds = ref(new Set<number>())
+const resourceSegmentsById = ref<Record<number, ResourceSegment[]>>({})
+const resourceSegmentRequests = new Map<number, Promise<ResourceSegment[]>>()
+const selectedSourceSegments = computed(() => (
+  selectedResource.value ? resourceSegmentsById.value[selectedResource.value.id] ?? [] : []
+))
+const selectedSourceLoading = computed(() => (
+  selectedResource.value ? loadingSourceIds.value.has(selectedResource.value.id) : false
+))
+
+async function loadResourceSegments(resourceId: number) {
+  if (Object.hasOwn(resourceSegmentsById.value, resourceId)) return resourceSegmentsById.value[resourceId] ?? []
+
+  let request = resourceSegmentRequests.get(resourceId)
+  if (!request) {
+    const nextLoading = new Set(loadingSourceIds.value)
+    nextLoading.add(resourceId)
+    loadingSourceIds.value = nextLoading
+    request = resourceApi.segments(resourceId)
+      .catch(() => [])
+      .then((segments) => {
+        resourceSegmentsById.value = { ...resourceSegmentsById.value, [resourceId]: segments }
+        return segments
+      })
+      .finally(() => {
+        resourceSegmentRequests.delete(resourceId)
+        const updatedLoading = new Set(loadingSourceIds.value)
+        updatedLoading.delete(resourceId)
+        loadingSourceIds.value = updatedLoading
+      })
+    resourceSegmentRequests.set(resourceId, request)
+  }
+
+  return request
+}
+
+watch([taskId, status], () => {
+  selectedIndex.value = 0
+})
+watch(selectedResource, (resource) => {
+  if (resource) void loadResourceSegments(resource.id)
+}, { immediate: true })
+
 const lastDetailTrigger = ref<HTMLElement | null>(null)
 
 function getShortcutCandidate() {
   const editingCandidate = editingNode.value || editingRelation.value
   if (editingCandidate) return editingCandidate
+  return selectedCandidate.value
+}
 
-  const top = rows.value[0]
-  if (top && canReviewCandidate(top)) return top
+function moveCandidate(direction: -1 | 1) {
+  if (loading.value || !rows.value.length) return
+  selectedIndex.value = Math.min(rows.value.length - 1, Math.max(0, activeIndex.value + direction))
+}
 
-  return null
+async function openSourceResource(resource: Resource) {
+  openingResourceId.value = resource.id
+  error.value = ''
+  try {
+    const result = await resourceApi.open(resource)
+    if (result.kind === 'external') {
+      openUrlInNewTab(result.url)
+      return
+    }
+    openUrlInNewTab(URL.createObjectURL(result.blob))
+  } catch (caught) {
+    error.value = errorText(caught)
+  } finally {
+    openingResourceId.value = null
+  }
 }
 
 function handleDetail(candidate: ReviewCandidate) {
@@ -102,6 +177,16 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null
   if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
 
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    moveCandidate(-1)
+  }
+
+  if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    moveCandidate(1)
+  }
+
   if ((event.key === 'a' || event.key === 'A') && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const candidate = getShortcutCandidate()
     if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
@@ -112,7 +197,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 
   if ((event.key === 'r' || event.key === 'R') && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const candidate = getShortcutCandidate()
-    if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
+    if (candidate && busy.value !== candidate.id) {
       event.preventDefault()
       void decide(false, candidate)
     }
@@ -124,22 +209,62 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   <MotionPage>
     <main class="workspace-page review-decision-page">
       <PageHeader
-        :eyebrow="`${course?.name || `课程 #${courseId}`} · ${taskId ? `任务 #${taskId}` : '全部审核任务'}`"
-        title="审核候选知识"
-        description="先核对待审核内容；通过后写入知识图谱，拒绝内容仍可在历史状态中查看。"
+        :description="`${course?.name || `课程 #${courseId}`} · ${taskId ? `任务 #${taskId}` : '全部审核任务'}`"
+        title="审核中心"
       >
         <template #actions>
-          <div class="review-page-actions">
+          <div class="review-header-actions">
+            <div
+              class="review-header-progress"
+              role="meter"
+              :aria-valuemin="0"
+              :aria-valuemax="reviewTotal"
+              :aria-valuenow="reviewedCount"
+              :aria-label="`已完成 ${reviewedCount} / ${reviewTotal} 条审核`"
+            >
+              <span class="review-header-pending"><strong>{{ overallCounts.pending }}</strong> 待审核</span>
+              <span class="review-header-complete">已完成 {{ reviewedCount }}</span>
+              <span class="review-header-progress-track" aria-hidden="true">
+                <span :style="{ width: `${reviewProgress}%` }" />
+              </span>
+            </div>
+            <nav
+              v-if="!loading && rows.length"
+              class="review-item-navigation"
+              aria-label="候选切换"
+            >
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="activeIndex === 0"
+                aria-label="上一条候选"
+                @click="moveCandidate(-1)"
+              >
+                <IconChevronLeft class="size-4" aria-hidden="true" />
+                <span>上一条</span>
+              </Button>
+              <span class="review-item-position" aria-live="polite">{{ activeIndex + 1 }} / {{ rows.length }}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="activeIndex >= rows.length - 1"
+                aria-label="下一条候选"
+                @click="moveCandidate(1)"
+              >
+                <span>下一条</span>
+                <IconChevronRight class="size-4" aria-hidden="true" />
+              </Button>
+            </nav>
             <span
-              v-if="isAggregate"
-              class="text-xs text-muted-foreground"
+              v-else-if="isAggregate"
+              class="review-header-hint"
             >
               选择具体任务后可批量通过
             </span>
             <Button
               variant="outline"
               size="sm"
-              class="text-xs gap-1.5 shadow-2xs"
+              class="review-header-bulk-button text-xs gap-1.5 shadow-2xs"
               :disabled="overallCounts.pending === 0 || isAggregate"
               @click="bulkConfirmOpen = true"
             >
@@ -171,39 +296,28 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         :message="error"
       />
 
-      <div class="review-decision-workspace">
-        <aside
-          class="review-decision-summary"
-          aria-label="审核队列概况"
-        >
-          <ReviewProgressPanel
-            :pending="overallCounts.pending"
-            :reviewed="reviewedCount"
-            :total="reviewTotal"
-            :progress="reviewProgress"
-            :accepted="overallCounts.accepted"
-            :rejected="overallCounts.rejected"
-          />
-        </aside>
-        <div class="review-decision-queue">
-          <ReviewQueueSkeleton v-if="loading" />
+      <div class="review-decision-queue">
+        <ReviewQueueSkeleton v-if="loading" />
 
-          <EmptyState
-            v-else-if="!rows.length"
-            title="全部候选已审核完毕"
-            description="当前课程的所有抽取候选均已处理完成，正式图谱已同步更新。"
-          />
+        <EmptyState
+          v-else-if="!rows.length"
+          title="全部候选已审核完毕"
+          description="当前课程的所有抽取候选均已处理完成，正式图谱已同步更新。"
+        />
 
-          <ReviewCandidateQueue
-            v-else
-            :rows="rows"
-            :status="status"
-            :busy="busy"
-            :resource-map="resourceMap"
-            @decide="decide"
-            @detail="handleDetail"
-          />
-        </div>
+        <ReviewEvidenceWorkspace
+          v-else-if="selectedCandidate"
+          :candidate="selectedCandidate"
+          :status="status"
+          :busy="busy"
+          :resource="selectedResource"
+          :source-segments="selectedSourceSegments"
+          :loading-source="selectedSourceLoading"
+          :opening-resource="openingResourceId === selectedResource?.id"
+          @decide="decide"
+          @detail="handleDetail"
+          @open-resource="openSourceResource"
+        />
       </div>
 
       <ReviewDetailDialog

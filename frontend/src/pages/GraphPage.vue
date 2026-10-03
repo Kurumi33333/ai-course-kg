@@ -37,6 +37,7 @@ const nodeTypes = computed(() => {
 const selectedTypes = ref<string[]>([...defaultNodeTypes])
 const selectedNode = ref<GraphNode | null>(null)
 const selectedNodeDetail = ref<GraphNodeDetail | null>(null)
+const nodeDetailOpen = ref(false)
 const detailLoading = ref(false)
 const courseId = computed(() => Number(route.params.courseId))
 const currentCourse = computed(() => (
@@ -121,6 +122,7 @@ async function load() {
   selectedTypes.value = [...nodeTypes.value]
   selectedNode.value = null
   selectedNodeDetail.value = null
+  nodeDetailOpen.value = false
   try {
     const [allCourses, course] = await Promise.all([
       courseStore.loadAllCourses({ signal: controller.signal }),
@@ -184,6 +186,7 @@ async function openNode(nodeId: number) {
   nodeDetailController = controller
   selectedNode.value = node
   selectedNodeDetail.value = null
+  nodeDetailOpen.value = true
   detailError.value = ''
   detailLoading.value = true
   graphCanvasRef.value?.focusNode(nodeId)
@@ -203,6 +206,7 @@ async function openNode(nodeId: number) {
 }
 
 function handleCanvasClick() {
+  nodeDetailOpen.value = false
   if (selectedNode.value) {
     selectedNode.value = null
     selectedNodeDetail.value = null
@@ -299,10 +303,12 @@ onBeforeUnmount(() => {
           :loading="loading"
           :selected-node="selectedNode"
           :selected-node-detail="selectedNodeDetail"
+          :detail-open="nodeDetailOpen"
           :detail-loading="detailLoading"
           :detail-error="detailError"
           @node-click="openNode"
           @canvas-click="handleCanvasClick"
+          @update:detail-open="nodeDetailOpen = $event"
         />
       </section>
     </PageContainer>

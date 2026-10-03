@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import KnowledgeGraph from './KnowledgeGraph.vue'
 import GraphCanvasControls from './GraphCanvasControls.vue'
 import type { GraphEdge, GraphNode } from '../../types'
 import type { GraphNodeDetail, GraphLayoutMode } from './graphTypes'
 import { getGraphNodeCategoryColor } from './graphTheme'
 import AppActionLink from '../primitives/AppActionLink.vue'
+import AppTextLink from '../primitives/AppTextLink.vue'
 import AppIconButton from '../primitives/AppIconButton.vue'
 import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Spinner } from '../ui/spinner'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '../ui/dialog'
 
-defineProps<{
+const props = defineProps<{
   courseId: number
   nodes: GraphNode[]
   edges: GraphEdge[]
@@ -22,6 +29,7 @@ defineProps<{
   loading: boolean
   selectedNode: GraphNode | null
   selectedNodeDetail: GraphNodeDetail | null
+  detailOpen: boolean
   detailLoading: boolean
   detailError: string
 }>()
@@ -29,9 +37,45 @@ defineProps<{
 const emit = defineEmits<{
   'node-click': [nodeId: number]
   'canvas-click': []
+  'update:detail-open': [open: boolean]
 }>()
 
 const graphRef = ref<InstanceType<typeof KnowledgeGraph> | null>(null)
+
+const relatedNodes = computed(() => {
+  const current = props.selectedNodeDetail?.id ?? props.selectedNode?.node_id
+  const detail = props.selectedNodeDetail
+  const detailRelations = detail
+    ? [detail.related, detail.prerequisites, detail.successors, detail.applications, detail.contains, detail.contained_by]
+      .flatMap((items) => items ?? [])
+    : []
+  const unique = new Map<number, { id: number; name: string; type: string }>()
+
+  for (const node of detailRelations) {
+    if (node.id !== current && !unique.has(node.id)) unique.set(node.id, node)
+  }
+
+  if (unique.size === 0 && props.selectedNode) {
+    const selected = props.selectedNode
+    for (const edge of props.edges) {
+      const source = String(edge.source)
+      const target = String(edge.target)
+      const selectedIds = new Set([selected.id, String(selected.node_id)])
+      const relatedId = selectedIds.has(source) ? target : selectedIds.has(target) ? source : null
+      if (!relatedId) continue
+      const related = props.nodes.find((node) => node.id === relatedId || String(node.node_id) === relatedId)
+      if (related && related.node_id !== selected.node_id && !unique.has(related.node_id)) {
+        unique.set(related.node_id, {
+          id: related.node_id,
+          name: related.label,
+          type: related.type,
+        })
+      }
+    }
+  }
+
+  return [...unique.values()]
+})
 
 function nodeCategoryColor(type?: string) {
   return getGraphNodeCategoryColor(type || '概念')
@@ -63,7 +107,6 @@ defineExpose({ fitView, focusNode })
 <template>
   <div
     class="graph-workspace-body"
-    :data-inspecting="selectedNode && nodes.length && !loading ? true : undefined"
   >
     <div class="graph-canvas-shell">
       <div
@@ -123,73 +166,108 @@ defineExpose({ fitView, focusNode })
       </template>
     </div>
 
-    <aside
-      v-if="selectedNode && nodes.length && !loading"
-      class="graph-inspector"
-      aria-label="知识点详情"
+    <Dialog
+      v-if="selectedNode"
+      :open="detailOpen"
+      @update:open="emit('update:detail-open', $event)"
     >
-      <header class="graph-inspector-header">
-        <span>知识点详情</span>
-        <AppIconButton
-          icon="x"
-          label="取消聚焦"
-          variant="ghost"
-          @click="handleCanvasClick"
-        />
-      </header>
-      <div class="graph-focus-dock-info">
-        <span
-          class="graph-category-badge"
-          :style="{
-            backgroundColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}18`,
-            color: nodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type),
-            borderColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type)}36`,
-          }"
-        >
-          <i
-            class="graph-badge-dot"
-            :style="{ backgroundColor: nodeCategoryColor(selectedNodeDetail?.type || selectedNode?.type) }"
-          />
-          {{ selectedNodeDetail?.type || selectedNode?.type || '知识点' }}
-        </span>
-        <strong class="graph-focus-title">{{ selectedNodeDetail?.name || selectedNode?.label }}</strong>
-        <span
-          v-if="selectedNodeDetail?.chapter || selectedNode?.chapter"
-          class="graph-focus-chapter"
-        >
-          {{ selectedNodeDetail?.chapter || selectedNode?.chapter }}
-        </span>
-      </div>
-      <div
-        class="graph-inspector-description"
-        aria-live="polite"
-        :aria-busy="detailLoading"
+      <DialogContent
+        class="graph-node-dialog"
+        :show-close-button="false"
       >
-        <p
-          v-if="detailLoading"
-          class="graph-detail-loading"
+        <DialogDescription class="sr-only">
+          {{ detailLoading ? '正在加载知识点详情。' : detailError || selectedNodeDetail?.description || '暂无知识点描述。' }}
+        </DialogDescription>
+        <header class="graph-dialog-header">
+          <div class="graph-focus-dock-info">
+            <span
+              class="graph-category-badge"
+              :style="{
+                backgroundColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}18`,
+                color: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type),
+                borderColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}36`,
+              }"
+            >
+              <i
+                class="graph-badge-dot"
+                :style="{ backgroundColor: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type) }"
+              />
+              {{ selectedNodeDetail?.type || selectedNode.type || '知识点' }}
+            </span>
+            <DialogTitle class="graph-dialog-title">
+              {{ selectedNodeDetail?.name || selectedNode.label }}
+            </DialogTitle>
+            <span
+              v-if="selectedNodeDetail?.chapter || selectedNode.chapter"
+              class="graph-focus-chapter"
+            >
+              {{ selectedNodeDetail?.chapter || selectedNode.chapter }}
+            </span>
+          </div>
+          <AppIconButton
+            class="graph-dialog-close"
+            icon="x"
+            label="关闭知识点详情"
+            variant="ghost"
+            @click="emit('update:detail-open', false)"
+          />
+        </header>
+
+        <section
+          class="graph-dialog-overview"
+          aria-live="polite"
+          :aria-busy="detailLoading"
         >
-          <Spinner />正在加载知识点…
-        </p>
-        <ErrorState
-          v-else-if="detailError"
-          :message="detailError"
-        />
-        <template v-else>
-          <h3>知识概述</h3>
-          <p>{{ selectedNodeDetail?.description || '暂无知识点描述。' }}</p>
-        </template>
-      </div>
-      <div class="graph-focus-dock-actions">
-        <AppActionLink
-          :to="`/nodes/${selectedNode.node_id}`"
-          label="查看完整知识点"
-          icon="resource"
-          size="sm"
+          <p
+            v-if="detailLoading"
+            class="graph-detail-loading"
+          >
+            <Spinner />正在加载知识点…
+          </p>
+          <ErrorState
+            v-else-if="detailError"
+            :message="detailError"
+          />
+          <p
+            v-else
+            class="graph-dialog-description"
+          >
+            {{ selectedNodeDetail?.description || '暂无知识点描述。' }}
+          </p>
+        </section>
+
+        <section
+          v-if="!detailLoading && !detailError && relatedNodes.length"
+          class="graph-dialog-related"
+          aria-label="关联知识点"
         >
-          查看完整知识点
-        </AppActionLink>
-      </div>
-    </aside>
+          <h3>关联知识点</h3>
+          <ul>
+            <li
+              v-for="node in relatedNodes"
+              :key="node.id"
+              class="graph-related-chip"
+            >
+              <i
+                class="graph-badge-dot"
+                :style="{ backgroundColor: nodeCategoryColor(node.type) }"
+                aria-hidden="true"
+              />
+              {{ node.name }}
+            </li>
+          </ul>
+        </section>
+
+        <footer class="graph-dialog-footer">
+          <AppTextLink
+            :to="`/nodes/${selectedNode.node_id}`"
+            label="查看完整知识点"
+            class="graph-dialog-full-link"
+          >
+            查看完整知识点
+          </AppTextLink>
+        </footer>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

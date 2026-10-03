@@ -14,6 +14,7 @@ class ResourceRead(BaseModel):
     uploaded_by: int | None
     created_at: datetime
     updated_at: datetime
+    preview_text: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

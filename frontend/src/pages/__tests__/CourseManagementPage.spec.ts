@@ -11,6 +11,15 @@ vi.mock('../../api', () => ({
     list: vi.fn(),
     create: vi.fn(),
   },
+  reviewApi: {
+    summary: vi.fn().mockResolvedValue({
+      course_id: 1,
+      counts: { pending: 0, accepted: 0, rejected: 0 },
+      node_counts: { pending: 0, accepted: 0, rejected: 0 },
+      relation_counts: { pending: 0, accepted: 0, rejected: 0 },
+      tasks: [],
+    }),
+  },
 }))
 
 describe('CourseManagementPage', () => {
