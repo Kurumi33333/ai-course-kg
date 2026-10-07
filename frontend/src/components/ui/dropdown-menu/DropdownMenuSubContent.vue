@@ -8,6 +8,7 @@ import {
 } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
+import MotionSurface from "@/components/motion/MotionSurface.vue"
 
 const props = defineProps<DropdownMenuSubContentProps & { class?: HTMLAttributes["class"] }>()
 const emits = defineEmits<DropdownMenuSubContentEmits>()
@@ -22,8 +23,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     v-smooth-corner
     data-slot="dropdown-menu-sub-content"
     v-bind="forwarded"
+    :as-child="true"
     :class="cn('bg-popover text-popover-foreground z-50 min-w-[8rem] max-w-(--reka-dropdown-menu-content-available-width) origin-(--reka-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border p-1 shadow-lg', props.class)"
   >
-    <slot />
+    <MotionSurface kind="menu" presence>
+      <slot />
+    </MotionSurface>
   </DropdownMenuSubContent>
 </template>

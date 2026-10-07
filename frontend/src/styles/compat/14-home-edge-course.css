@@ -3,7 +3,7 @@
   z-index: 30;
   height: 0;
   opacity: 0;
-  transition: opacity var(--swiss-duration-fast) var(--swiss-easing-default);
+  transition: opacity var(--motion-control-transition);
 }
 
 .app-shell[data-dashboard-01-business] .top-edge-blur[data-active="true"] {

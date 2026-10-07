@@ -10,6 +10,7 @@ import {
 } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
+import MotionSurface from "@/components/motion/MotionSurface.vue"
 import { SelectScrollDownButton, SelectScrollUpButton } from "."
 
 defineOptions({
@@ -35,6 +36,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-smooth-corner
       data-slot="select-content"
       v-bind="{ ...$attrs, ...forwarded }"
+      :as-child="true"
       :class="cn(
         'bg-popover text-popover-foreground relative z-50 max-h-(--reka-select-content-available-height) min-w-[8rem] overflow-x-hidden overflow-y-auto rounded-(--kg-apple-radius-floating) border shadow-md',
         position === 'popper'
@@ -43,11 +45,13 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       )
       "
     >
-      <SelectScrollUpButton />
-      <SelectViewport :class="cn('p-1', position === 'popper' && 'h-(--reka-select-trigger-height) w-full min-w-(--reka-select-trigger-width) scroll-my-1')">
-        <slot />
-      </SelectViewport>
-      <SelectScrollDownButton />
+      <MotionSurface kind="menu" presence>
+        <SelectScrollUpButton />
+        <SelectViewport :class="cn('p-1', position === 'popper' && 'h-(--reka-select-trigger-height) w-full min-w-(--reka-select-trigger-width) scroll-my-1')">
+          <slot />
+        </SelectViewport>
+        <SelectScrollDownButton />
+      </MotionSurface>
     </SelectContent>
   </SelectPortal>
 </template>

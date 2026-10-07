@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
+import { useMotionFeedback } from "@/composables/useMotionFeedback"
 
 const props = withDefaults(defineProps<PrimitiveProps & {
   size?: "sm" | "md"
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<PrimitiveProps & {
   as: "a",
   size: "md",
 })
+const motionFeedback = useMotionFeedback()
 </script>
 
 <template>
@@ -32,6 +34,13 @@ const props = withDefaults(defineProps<PrimitiveProps & {
       'group-data-[collapsible=icon]:hidden',
       props.class,
     )"
+    @pointerleave="motionFeedback.pointerLeave"
+    @pointerdown="motionFeedback.pointerDown"
+    @pointerup="motionFeedback.pointerUp"
+    @pointercancel="motionFeedback.pointerCancel"
+    @keydown="motionFeedback.keyDown"
+    @keyup="motionFeedback.keyUp"
+    @blur="motionFeedback.blur"
   >
     <slot />
   </Primitive>

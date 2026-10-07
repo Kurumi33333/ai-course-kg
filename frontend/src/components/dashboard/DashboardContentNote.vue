@@ -6,8 +6,6 @@ import AppMaterialCard from '../primitives/AppMaterialCard.vue'
   <AppMaterialCard
     class="dashboard-content-note"
     content-class="dashboard-content-note__content"
-    paper-tone="task"
-    paper-in-dark
   >
     <aside aria-labelledby="dashboard-note-title">
       <h3 id="dashboard-note-title">

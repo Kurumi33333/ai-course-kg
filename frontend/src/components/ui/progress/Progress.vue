@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import type { ProgressRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
+import { computed } from "vue"
 import { reactiveOmit } from "@vueuse/core"
+import { motion } from "motion-v"
 import {
   ProgressIndicator,
   ProgressRoot,
 } from "reka-ui"
 import { cn } from "@/lib/utils"
+import { useReducedMotion } from "@/composables/useReducedMotion"
+import { motionTokens } from "@/design/motion"
 
 const props = withDefaults(
   defineProps<ProgressRootProps & { class?: HTMLAttributes["class"] }>(),
@@ -16,6 +20,8 @@ const props = withDefaults(
 )
 
 const delegatedProps = reactiveOmit(props, "class")
+const reducedMotion = useReducedMotion()
+const progressOffset = computed(() => `${-100 + (props.modelValue ?? 0)}%`)
 </script>
 
 <template>
@@ -29,10 +35,14 @@ const delegatedProps = reactiveOmit(props, "class")
       )
     "
   >
-    <ProgressIndicator
-      data-slot="progress-indicator"
-      class="bg-primary h-full w-full flex-1"
-      :style="`transform: translateX(-${100 - (props.modelValue ?? 0)}%);`"
-    />
+    <ProgressIndicator as-child>
+      <motion.div
+        data-slot="progress-indicator"
+        :initial="false"
+        :animate="{ x: progressOffset }"
+        :transition="reducedMotion ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: motionTokens.easing.out }"
+        class="bg-primary h-full w-full flex-1"
+      />
+    </ProgressIndicator>
   </ProgressRoot>
 </template>

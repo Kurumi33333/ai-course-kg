@@ -111,7 +111,7 @@
   padding: var(--dashboard-focus-code-padding);
   color: var(--muted-foreground);
   background: var(--dashboard-soft-surface);
-  font-family: var(--swiss-font-mono);
+  font-family: var(--swiss-font-text);
   font-size: var(--dashboard-label-size);
   font-weight: var(--swiss-weight-medium);
   letter-spacing: 0.04em;
@@ -223,17 +223,12 @@
   border-radius: var(--dashboard-control-radius);
   background: var(--dashboard-next-tone, var(--primary));
   box-shadow: none;
-  transition: background-color var(--dashboard-feedback-duration) var(--swiss-easing-default), opacity var(--dashboard-feedback-duration) var(--swiss-easing-default), transform var(--dashboard-feedback-duration) var(--swiss-easing-default);
 }
 
 .dashboard-course-focus-action:hover {
   background: var(--dashboard-next-tone, var(--primary));
   opacity: var(--dashboard-interaction-hover-opacity);
   transform: none;
-}
-
-.dashboard-course-focus-action:active {
-  transform: scale(var(--dashboard-interaction-press-scale));
 }
 
 .dashboard-metric-strip {
@@ -401,48 +396,6 @@
   margin-bottom: 0;
 }
 
-.dashboard-reference-page .dashboard-skeleton {
-  display: grid;
-  gap: var(--dashboard-page-gap);
-}
-
-.dashboard-reference-page .dashboard-skeleton-main {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--dashboard-page-gap);
-}
-
-.dashboard-reference-page .dashboard-skeleton-hero {
-  min-height: var(--dashboard-feature-min-height);
-  border-radius: var(--dashboard-card-radius);
-}
-
-.dashboard-reference-page .dashboard-skeleton-insights {
-  min-height: var(--dashboard-metric-strip-height);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-}
-
-.dashboard-reference-page .dashboard-skeleton-insight {
-  min-height: var(--dashboard-metric-strip-height);
-  border-radius: 0;
-}
-
-.dashboard-reference-page .dashboard-skeleton-activity {
-  min-height: var(--dashboard-skeleton-activity-min-height);
-  border-radius: var(--dashboard-card-radius);
-}
-
-.dashboard-reference-page [data-slot="skeleton"] {
-  background: var(--dashboard-skeleton-surface);
-}
-
-.dashboard-reference-page .dashboard-entry {
-  animation: dashboard-reference-fade var(--dashboard-entry-duration) var(--dashboard-entry-easing) both;
-}
-
 .dashboard-task-dialog-content {
   border-radius: var(--dashboard-card-radius);
 }
@@ -521,9 +474,6 @@
     overflow-x: auto;
   }
 
-  .dashboard-reference-page .dashboard-skeleton-insights {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

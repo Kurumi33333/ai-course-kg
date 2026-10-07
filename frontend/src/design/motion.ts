@@ -1,10 +1,17 @@
-/** Motion/Canvas adapters read the same CSS tokens as DOM transitions. */
+/** Read the shared CSS timing scale in units Motion-V expects. */
 export function readMotionSeconds(token: string): number {
   if (typeof document === 'undefined') return 0
   const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim()
   const amount = Number.parseFloat(value)
   if (!Number.isFinite(amount)) return 0
   return value.endsWith('ms') ? amount / 1000 : value.endsWith('s') ? amount : 0
+}
+
+export function readMotionNumber(token: string): number {
+  if (typeof document === 'undefined') return 0
+  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim()
+  const amount = Number.parseFloat(value)
+  return Number.isFinite(amount) ? amount : 0
 }
 
 export function readMotionEasing(): [number, number, number, number] {
@@ -17,46 +24,25 @@ export function readMotionEasing(): [number, number, number, number] {
 
 export const motionTokens = {
   duration: {
-    get instant() { return readMotionSeconds('--motion-duration-micro') },
-    get fast() { return readMotionSeconds('--motion-duration-quick') },
-    get normal() { return readMotionSeconds('--motion-duration-fast') },
+    get micro() { return readMotionSeconds('--motion-duration-micro') },
+    get quick() { return readMotionSeconds('--motion-duration-quick') },
+    get standard() { return readMotionSeconds('--motion-duration-standard') },
     get slow() { return readMotionSeconds('--motion-duration-slow') },
-    sheetReduced: 0,
-    get stagger() { return readMotionSeconds('--motion-duration-stagger') },
-  },
-  distance: { pageEnter: 0, float: 4 },
-  spring: {
-    buttonPress: { type: 'spring', stiffness: 700, damping: 34, mass: 0.55 },
-    buttonRelease: { type: 'spring', stiffness: 520, damping: 32, mass: 0.7 },
-    snappy: { type: 'spring', stiffness: 520, damping: 36, mass: 0.8 },
-    pill: { type: 'spring', stiffness: 420, damping: 26, mass: 0.8 },
-    smooth: { type: 'spring', stiffness: 360, damping: 32, mass: 0.9 },
-    gentle: { type: 'spring', stiffness: 240, damping: 28, mass: 1 },
-    sheet: { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 },
-    bounce: { type: 'spring', stiffness: 420, damping: 24, mass: 0.78 },
-    elastic: { type: 'spring', stiffness: 330, damping: 20, mass: 0.82 },
-    float: { type: 'spring', stiffness: 210, damping: 25, mass: 0.96 },
+    get pageTransition() { return readMotionSeconds('--motion-duration-page-transition') },
+    get reviewDismiss() { return readMotionSeconds('--motion-duration-review-dismiss') },
   },
   easing: {
-    get standard() { return readMotionEasing() },
-    get emphasized() { return readMotionEasing() },
+    get out() { return readMotionEasing() },
   },
-  press: {
-    button: { scale: 0.985, y: 0 },
-    iconButton: { scale: 0.96, y: 0 },
-    card: { scale: 0.985, y: 0 },
+  scale: {
+    get controlPress() { return readMotionNumber('--motion-scale-control-press') || 1 },
   },
-  hover: {
-    card: { y: -2 },
-    arrow: { x: 2 },
-  },
-  page: {
-    enter: {
-      from: { opacity: 0 },
-      to: { opacity: 1 },
-      reducedFrom: { opacity: 0 },
-      reducedTo: { opacity: 1 },
-    },
+  distance: {
+    get cardHover() { return readMotionNumber('--motion-distance-card-hover') },
+    get arrowHover() { return readMotionNumber('--motion-distance-arrow-hover') },
+    get surfaceEnter() { return readMotionNumber('--motion-distance-surface-enter') },
+    get pageTransition() { return readMotionNumber('--motion-distance-page-transition') },
+    get reviewDismiss() { return readMotionNumber('--motion-distance-review-dismiss') },
+    get reviewStack() { return readMotionNumber('--motion-distance-review-stack') },
   },
 } as const
-

@@ -18,6 +18,8 @@ import LoadingState from '../primitives/LoadingState.vue'
 const props = defineProps<{
   courseId: number
   resourceCount: number
+  resourceLoading: boolean
+  nodeCount: number
   resources: Resource[]
   tasks: ExtractionTask[]
   taskTotal: number
@@ -44,6 +46,23 @@ const pendingReviewCount = computed(() => pendingNodeCount.value + pendingRelati
 const hasActiveTask = computed(() => props.tasks.some(
   (task) => task.status === 'running' || task.status === 'pending',
 ))
+const completedTaskCount = computed(() => props.tasks.filter((task) => task.status === 'completed').length)
+const failedTaskCount = computed(() => props.tasks.filter((task) => task.status === 'failed').length)
+const extractionState = computed(() => {
+  if (props.taskLoading) return 'idle'
+  if (hasActiveTask.value) return 'active'
+  if (failedTaskCount.value > 0) return 'error'
+  return completedTaskCount.value > 0 ? 'complete' : 'idle'
+})
+const reviewState = computed(() => {
+  if (props.taskLoading) return 'idle'
+  if (pendingReviewCount.value > 0) return 'active'
+  return completedTaskCount.value > 0 ? 'complete' : 'idle'
+})
+const resourceState = computed(() => {
+  if (props.resourceLoading) return 'idle'
+  return props.resourceCount > 0 ? 'complete' : 'active'
+})
 
 function resourceName(task: ExtractionTask) {
   return resourceNameById.value.get(task.resource_id) || `课程资料 #${task.resource_id}`
@@ -101,25 +120,62 @@ function taskTime(task: ExtractionTask) {
     </header>
 
     <ol class="course-overview-flow">
-      <li :data-state="resourceCount > 0 ? 'complete' : 'idle'">
+      <li
+        :data-state="resourceState"
+        :aria-current="resourceState === 'active' ? 'step' : undefined"
+      >
         <span class="course-overview-flow__marker">1</span>
         <div>
-          <strong>资料</strong>
-          <small>上传与解析<br>课程相关资料</small>
+          <RouterLink
+            class="course-overview-flow__link"
+            :to="`/courses/${courseId}/resources`"
+          >
+            <strong>资料</strong>
+          </RouterLink>
+          <small>{{ resourceLoading ? '正在加载' : `${resourceCount} 份课程资料` }}</small>
         </div>
       </li>
-      <li :data-state="hasActiveTask ? 'active' : taskTotal > 0 ? 'complete' : 'idle'">
+      <li
+        :data-state="extractionState"
+        :aria-current="extractionState === 'active' || extractionState === 'error' ? 'step' : undefined"
+      >
         <span class="course-overview-flow__marker">2</span>
         <div>
-          <strong>抽取</strong>
-          <small>基于大模型<br>抽取知识点</small>
+          <RouterLink
+            class="course-overview-flow__link"
+            :to="`/courses/${courseId}/extraction`"
+          >
+            <strong>抽取</strong>
+          </RouterLink>
+          <small>{{ taskLoading ? '正在加载' : `${taskTotal} 个任务` }}</small>
         </div>
       </li>
-      <li :data-state="pendingReviewCount === 0 && taskTotal > 0 ? 'complete' : 'idle'">
+      <li
+        :data-state="reviewState"
+        :aria-current="reviewState === 'active' ? 'step' : undefined"
+      >
         <span class="course-overview-flow__marker">3</span>
         <div>
-          <strong>审核</strong>
-          <small>人工审核<br>与入库</small>
+          <RouterLink
+            class="course-overview-flow__link"
+            :to="`/courses/${courseId}/review`"
+          >
+            <strong>审核</strong>
+          </RouterLink>
+          <small>{{ taskLoading ? '正在加载' : `${pendingReviewCount} 项待确认` }}</small>
+        </div>
+      </li>
+      <li :data-state="nodeCount > 0 ? 'complete' : 'idle'">
+        <span class="course-overview-flow__marker">4</span>
+        <div>
+          <RouterLink
+            class="course-overview-flow__link"
+            :to="`/courses/${courseId}/graph`"
+            aria-label="查看正式知识图谱"
+          >
+            <strong>图谱</strong>
+          </RouterLink>
+          <small>{{ nodeCount }} 个正式节点</small>
         </div>
       </li>
     </ol>
@@ -182,6 +238,7 @@ function taskTime(task: ExtractionTask) {
 
     <footer class="course-overview-review">
       <RouterLink
+        data-slot="button"
         class="course-overview-review__action"
         :to="`/courses/${courseId}/review`"
         :aria-label="`查看审核队列，${pendingReviewCount} 条待审核`"

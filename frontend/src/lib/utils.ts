@@ -7,8 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Ensures a minimum duration for an async operation (e.g. 350ms) to prevent jarring 5ms flickers
- * and allow skeleton loading animations to naturally and clearly display.
+ * Ensures a minimum duration for an async operation to prevent a brief loading state from flashing.
  */
 export async function withMinDelay<T>(promise: Promise<T>, minMs = 350): Promise<T> {
   if (import.meta.env.MODE === 'test') {

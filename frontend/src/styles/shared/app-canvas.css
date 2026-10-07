@@ -1,11 +1,11 @@
-/* All routes share the fixed ambient canvas. */
+/* Keep a quiet, even canvas behind the shared workbench surfaces. */
 html:not(.dark) {
-  background: var(--dashboard-home-light-canvas);
+  background: var(--kg-workbench-background);
   background-attachment: fixed;
 }
 
 html.dark {
-  background: var(--dashboard-home-workbench-canvas);
+  background: var(--kg-workbench-background);
   background-attachment: fixed;
 }
 
@@ -24,33 +24,21 @@ body,
   isolation: isolate;
 }
 
-#app > :not(.app-canvas-scene) {
-  position: relative;
-  z-index: 1;
-}
-
-.app-canvas-scene {
+#app::before {
   position: fixed;
+  z-index: var(--kg-layer-canvas);
   inset: 0;
-  z-index: 0;
-  overflow: clip;
-  pointer-events: none;
-}
-
-.app-canvas-scene::before,
-.app-canvas-scene::after {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+  background-image: radial-gradient(
+    var(--kg-workbench-canvas-dot-color) var(--kg-workbench-canvas-dot-size),
+    transparent var(--kg-workbench-canvas-dot-size)
+  );
+  background-repeat: repeat;
+  background-size: var(--kg-workbench-canvas-dot-spacing) var(--kg-workbench-canvas-dot-spacing);
   content: '';
-  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
-.app-canvas-scene::before {
-  background-image: radial-gradient(ellipse 34% 28% at 83% 46%, var(--dashboard-home-oil-wash), transparent 72%);
-}
-
-.app-canvas-scene::after {
-  background-image: radial-gradient(ellipse 28% 22% at 9% 88%, var(--dashboard-home-oil-highlight), transparent 72%);
-  opacity: 0.86;
+#app > :not(.loading-state) {
+  position: relative;
+  z-index: var(--kg-layer-app);
 }

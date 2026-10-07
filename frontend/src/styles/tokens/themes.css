@@ -61,8 +61,6 @@
   --chart-3: var(--kg-workbench-muted);
   --chart-4: var(--kg-workbench-border-strong);
   --chart-5: var(--kg-workbench-border);
-  --kg-skeleton-surface: var(--kg-workbench-surface-soft);
-  --kg-skeleton-highlight: rgb(255 255 255 / 12%);
 
   /* Legacy Swiss names remain aliases so dark routes share one palette. */
   --swiss-ink: var(--kg-workbench-foreground);

@@ -22,7 +22,6 @@
   --page-chrome-control-gap-mobile: 4px;
   --page-chrome-control-blur: 0px;
   --page-chrome-control-saturation: 1;
-  --page-chrome-control-transition-duration: var(--motion-duration-quick);
   --page-chrome-ui-opacity: 1;
   --page-chrome-scrolled-ui-opacity: 1;
   --page-chrome-control-surface-strength: 100%;
@@ -44,8 +43,6 @@
   --page-chrome-title-mobile-max-width: 28vw;
   --page-chrome-title-tracking: var(--swiss-tracking-normal);
   --page-chrome-search-expanded-width-mobile: min(13rem, calc(100vw - 6rem));
-  --page-chrome-transition-duration: var(--motion-duration-fast);
-  --page-chrome-easing: var(--motion-ease-out);
   --page-large-title-size: var(--type-page-title);
   --page-large-title-leading: var(--swiss-leading-tight);
   --page-large-title-weight: var(--swiss-weight-bold);
@@ -75,13 +72,11 @@
 /* Workbench spacing, migrated from legacy compositions without changing values. */
 .app-shell[data-dashboard-01-business] {
   --workspace-section-gap: 14px;
-  --workspace-group-gap: 10px;
-  --workspace-panel-padding: 14px
+  --workspace-group-gap: 10px
 }
 @media (max-width: 767px) {
   .app-shell[data-dashboard-01-business] {
     --workspace-section-gap: 12px;
-    --workspace-group-gap: 8px;
-    --workspace-panel-padding: 12px
+    --workspace-group-gap: 8px
   }
 }

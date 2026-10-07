@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { AnimatePresence, motion } from 'motion-v'
 import {
   IconCheck,
   IconChevronLeft,
@@ -11,12 +12,13 @@ import { resourceApi } from '../api'
 import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
+import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
 import ReviewDetailDialog from '../components/review/ReviewDetailDialog.vue'
 import ReviewEvidenceWorkspace from '../components/review/ReviewEvidenceWorkspace.vue'
-import ReviewQueueSkeleton from '../components/review/ReviewQueueSkeleton.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
 import { Button } from '../components/ui/button'
 import { useReviewQueue } from '../composables/useReviewQueue'
 import {
@@ -26,6 +28,8 @@ import {
   type ReviewCandidate,
 } from '../domain/reviewModel'
 import { uiConfig } from '../design/tokens'
+import { motionTokens } from '../design/motion'
+import { useReducedMotion } from '../composables/useReducedMotion'
 import { openUrlInNewTab } from '../lib/open-url'
 import type { Resource, ResourceSegment } from '../types'
 
@@ -44,28 +48,45 @@ const {
   editingRelation,
   error,
   isAggregate,
+  kind,
+  loadError,
+  contextError,
   loading,
   nodeEdit,
   nodeEditError,
   nodeFieldErrors,
   openDetail,
   overallCounts,
+  page,
+  pageCount,
+  pageOffset,
   relationEdit,
   relationEditError,
   relationFieldErrors,
+  resourceMap,
   resources,
   reviewedCount,
   reviewProgress,
   reviewTotal,
   rows,
+  reloadQueue,
+  reloadContext,
   saveNode,
   saveRelation,
+  setPage,
   status,
   taskId,
+  total,
 } = useReviewQueue()
 
 const selectedIndex = ref(0)
+const candidateDirection = ref(1)
+const pendingPageDirection = ref<-1 | 1 | null>(null)
+const reducedMotion = useReducedMotion()
 const activeIndex = computed(() => Math.min(selectedIndex.value, Math.max(rows.value.length - 1, 0)))
+const currentPosition = computed(() => (
+  rows.value.length ? pageOffset.value + activeIndex.value + 1 : 0
+))
 const selectedCandidate = computed(() => rows.value[activeIndex.value] ?? null)
 const selectedResource = computed(() => (
   selectedCandidate.value
@@ -109,9 +130,15 @@ async function loadResourceSegments(resourceId: number) {
   return request
 }
 
-watch([taskId, status], () => {
+watch([taskId, status, kind], () => {
   selectedIndex.value = 0
+  pendingPageDirection.value = null
 })
+watch([page, loading], ([, isLoading]) => {
+  if (isLoading || pendingPageDirection.value === null) return
+  selectedIndex.value = pendingPageDirection.value < 0 ? Math.max(0, rows.value.length - 1) : 0
+  pendingPageDirection.value = null
+}, { flush: 'post' })
 watch(selectedResource, (resource) => {
   if (resource) void loadResourceSegments(resource.id)
 }, { immediate: true })
@@ -126,8 +153,42 @@ function getShortcutCandidate() {
 
 function moveCandidate(direction: -1 | 1) {
   if (loading.value || !rows.value.length) return
-  selectedIndex.value = Math.min(rows.value.length - 1, Math.max(0, activeIndex.value + direction))
+  candidateDirection.value = direction
+  const nextIndex = activeIndex.value + direction
+  if (nextIndex >= 0 && nextIndex < rows.value.length) {
+    selectedIndex.value = nextIndex
+    return
+  }
+
+  const nextPage = page.value + direction
+  if (nextPage < 1 || nextPage > pageCount.value) return
+  pendingPageDirection.value = direction
+  setPage(nextPage)
 }
+
+const candidateVariants = {
+  enter: (custom: unknown) => {
+    const direction = typeof custom === 'number' ? custom : 1
+    return {
+      opacity: 0,
+      ...(reducedMotion.value ? {} : { x: direction * motionTokens.distance.surfaceEnter * 2 }),
+    }
+  },
+  center: () => reducedMotion.value ? { opacity: 1 } : { opacity: 1, x: 0 },
+  exit: (custom: unknown) => {
+    const direction = typeof custom === 'number' ? custom : 1
+    return {
+      opacity: 0,
+      ...(reducedMotion.value ? {} : { x: -direction * motionTokens.distance.surfaceEnter * 2 }),
+    }
+  },
+}
+const candidateTransition = computed(() => reducedMotion.value
+  ? { duration: 0 }
+  : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
+const reviewProgressTransition = computed(() => reducedMotion.value
+  ? { duration: 0 }
+  : { duration: motionTokens.duration.standard, ease: motionTokens.easing.out })
 
 async function openSourceResource(resource: Resource) {
   openingResourceId.value = resource.id
@@ -224,8 +285,15 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
             >
               <span class="review-header-pending"><strong>{{ overallCounts.pending }}</strong> 待审核</span>
               <span class="review-header-complete">已完成 {{ reviewedCount }}</span>
-              <span class="review-header-progress-track" aria-hidden="true">
-                <span :style="{ width: `${reviewProgress}%` }" />
+              <span
+                class="review-header-progress-track"
+                aria-hidden="true"
+              >
+                <motion.span
+                  :initial="false"
+                  :animate="{ scaleX: reviewProgress / 100 }"
+                  :transition="reviewProgressTransition"
+                />
               </span>
             </div>
             <nav
@@ -236,23 +304,32 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
               <Button
                 variant="outline"
                 size="sm"
-                :disabled="activeIndex === 0"
+                :disabled="activeIndex === 0 && page <= 1"
                 aria-label="上一条候选"
                 @click="moveCandidate(-1)"
               >
-                <IconChevronLeft class="size-4" aria-hidden="true" />
+                <IconChevronLeft
+                  class="size-4"
+                  aria-hidden="true"
+                />
                 <span>上一条</span>
               </Button>
-              <span class="review-item-position" aria-live="polite">{{ activeIndex + 1 }} / {{ rows.length }}</span>
+              <span
+                class="review-item-position"
+                aria-live="polite"
+              >{{ currentPosition }} / {{ total }}</span>
               <Button
                 variant="outline"
                 size="sm"
-                :disabled="activeIndex >= rows.length - 1"
+                :disabled="activeIndex >= rows.length - 1 && page >= pageCount"
                 aria-label="下一条候选"
                 @click="moveCandidate(1)"
               >
                 <span>下一条</span>
-                <IconChevronRight class="size-4" aria-hidden="true" />
+                <IconChevronRight
+                  class="size-4"
+                  aria-hidden="true"
+                />
               </Button>
             </nav>
             <span
@@ -264,7 +341,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
             <Button
               variant="outline"
               size="sm"
-              class="review-header-bulk-button text-xs gap-1.5 shadow-2xs"
+              class="review-header-bulk-button"
               :disabled="overallCounts.pending === 0 || isAggregate"
               @click="bulkConfirmOpen = true"
             >
@@ -295,29 +372,79 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         class="mb-4"
         :message="error"
       />
+      <ErrorState
+        v-else-if="contextError && !loading"
+        class="mb-4"
+        :message="contextError"
+        show-retry
+        retry-label="重试加载课程信息"
+        @retry="reloadContext"
+      />
 
       <div class="review-decision-queue">
-        <ReviewQueueSkeleton v-if="loading" />
+        <LoadingState
+          v-if="loading"
+          placement="page"
+          label="正在加载审核队列..."
+        />
+
+        <ErrorState
+          v-else-if="loadError"
+          :message="loadError"
+          show-retry
+          retry-label="重试加载审核队列"
+          @retry="reloadQueue"
+        />
 
         <EmptyState
-          v-else-if="!rows.length"
+          v-else-if="!error && !rows.length"
           title="全部候选已审核完毕"
           description="当前课程的所有抽取候选均已处理完成，正式图谱已同步更新。"
         />
 
-        <ReviewEvidenceWorkspace
-          v-else-if="selectedCandidate"
-          :candidate="selectedCandidate"
-          :status="status"
-          :busy="busy"
-          :resource="selectedResource"
-          :source-segments="selectedSourceSegments"
-          :loading-source="selectedSourceLoading"
-          :opening-resource="openingResourceId === selectedResource?.id"
-          @decide="decide"
-          @detail="handleDetail"
-          @open-resource="openSourceResource"
-        />
+        <div
+          v-else-if="rows.length"
+          class="review-decision-desk"
+        >
+          <ReviewCandidateQueue
+            :rows="rows"
+            :busy="busy"
+            :resource-map="resourceMap"
+            :selected-index="activeIndex"
+            :position-offset="pageOffset"
+            :total-count="total"
+            @select="selectedIndex = $event"
+          />
+          <AnimatePresence
+            mode="wait"
+            :initial="false"
+            :custom="candidateDirection"
+          >
+            <motion.div
+              v-if="selectedCandidate"
+              :key="selectedCandidate.id"
+              :variants="candidateVariants"
+              initial="enter"
+              animate="center"
+              exit="exit"
+              :transition="candidateTransition"
+              class="review-evidence-stage min-w-0 w-full"
+            >
+              <ReviewEvidenceWorkspace
+                :candidate="selectedCandidate"
+                :status="status"
+                :busy="busy"
+                :resource="selectedResource"
+                :source-segments="selectedSourceSegments"
+                :loading-source="selectedSourceLoading"
+                :opening-resource="openingResourceId === selectedResource?.id"
+                @decide="decide"
+                @detail="handleDetail"
+                @open-resource="openSourceResource"
+              />
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
       <ReviewDetailDialog

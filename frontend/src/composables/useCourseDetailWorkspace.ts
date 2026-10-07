@@ -39,13 +39,13 @@ export function useCourseDetailWorkspace() {
   const resourcePage = ref(1)
   const resourceTotal = ref(0)
   const resourcePageSize = ref(0)
-  const resourceLoading = ref(false)
+  const resourceLoading = ref(true)
   const resourcePageError = ref('')
   const resourcePageErrorPage = ref<number | null>(null)
   const taskPage = ref(1)
   const taskTotal = ref(0)
   const taskPageSize = ref(0)
-  const taskLoading = ref(false)
+  const taskLoading = ref(true)
   const taskPageError = ref('')
   const taskPageErrorPage = ref<number | null>(null)
   let resourceRequestVersion = 0
@@ -181,6 +181,8 @@ export function useCourseDetailWorkspace() {
     const requestedCourseId = Number(route.params.courseId)
     clearPollers()
     const generation = pollGeneration
+    resourceLoading.value = true
+    taskLoading.value = true
     resourcePage.value = 1
     resourceTotal.value = 0
     resourcePageSize.value = 0
@@ -210,7 +212,11 @@ export function useCourseDetailWorkspace() {
         loadTaskPage(1, requestedCourseId, generation),
       ])
     } catch (err) {
-      if (isCurrentGeneration(generation, requestedCourseId)) loadError.value = errorText(err)
+      if (isCurrentGeneration(generation, requestedCourseId)) {
+        loadError.value = errorText(err)
+        resourceLoading.value = false
+        taskLoading.value = false
+      }
     } finally {
       if (isCurrentGeneration(generation, requestedCourseId)) loading.value = false
     }
@@ -350,7 +356,6 @@ export function useCourseDetailWorkspace() {
         tasks.value = tasks.value.map((item) => (item.id === task.id ? task : item))
         if (task.status === 'completed' || task.status === 'failed') {
           shouldContinue = false
-          if (task.status === 'completed') void router.push(`/courses/${requestedCourseId}/review/${task.id}`)
         }
       } catch (err) {
         shouldContinue = false

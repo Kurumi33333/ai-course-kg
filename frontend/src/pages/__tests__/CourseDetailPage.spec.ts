@@ -1,7 +1,7 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createPinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CourseDetailPage from '../CourseDetailPage.vue'
 import { courseApi, extractionApi, resourceApi } from '../../api'
 import { uiConfig } from '../../design/tokens'
@@ -11,6 +11,23 @@ import type { Course, ExtractionTask, Resource } from '../../types'
 type Deferred<T> = {
   promise: Promise<T>
   resolve: (value: T) => void
+}
+
+function createCourseDetailRouter() {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/courses/:courseId', component: CourseDetailPage },
+      { path: '/courses/:courseId/extraction', component: CourseDetailPage },
+    ],
+  })
+}
+
+async function openResourceExtractionAction(wrapper: VueWrapper, filename: string) {
+  await wrapper.get(`button[aria-label="更多操作：${filename}"]`).trigger('click')
+  await flushPromises()
+  return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    .find((item) => item.textContent?.includes('智能抽取'))
 }
 
 vi.mock('../../api', () => ({
@@ -51,6 +68,9 @@ const failedTask = {
 
 describe('CourseDetailPage', () => {
   beforeEach(() => {
+    const teleportTarget = document.createElement('div')
+    teleportTarget.id = 'app'
+    document.body.append(teleportTarget)
     vi.clearAllMocks()
     vi.mocked(courseApi.detail).mockResolvedValue({
       id: 1,
@@ -67,6 +87,10 @@ describe('CourseDetailPage', () => {
     vi.mocked(extractionApi.start).mockResolvedValue({ ...failedTask, id: 8, status: 'pending' })
   })
 
+  afterEach(() => {
+    document.getElementById('app')?.remove()
+  })
+
   it('keeps failed tasks retryable and calls the existing extraction start API', async () => {
     const pinia = createPinia()
     const auth = useAuthStore(pinia)
@@ -78,11 +102,8 @@ describe('CourseDetailPage', () => {
       is_active: true,
       created_at: '2026-01-01T00:00:00Z',
     }
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/courses/:courseId', component: CourseDetailPage }],
-    })
-    await router.push('/courses/1')
+    const router = createCourseDetailRouter()
+    await router.push('/courses/1/extraction')
     await router.isReady()
     const wrapper = mount(CourseDetailPage, {
       global: {
@@ -102,6 +123,35 @@ describe('CourseDetailPage', () => {
     await retryButton?.trigger('click')
     await flushPromises()
     expect(extractionApi.start).toHaveBeenCalledWith(3)
+    wrapper.unmount()
+  })
+
+  it('keeps the course workflow visible and marks the active step on both routes', async () => {
+    const router = createCourseDetailRouter()
+    await router.push('/courses/1')
+    await router.isReady()
+    const wrapper = mount(CourseDetailPage, {
+      global: {
+        plugins: [createPinia(), router],
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          PageContainer: { template: '<div><slot /></div>' },
+          MotionPage: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    const workflow = () => wrapper.get('nav[aria-label="课程建设流程"]')
+    expect(workflow().get('[aria-current="page"]').text()).toContain('准备资料')
+    expect(wrapper.get('a[aria-label="查看正式知识图谱"]').text()).toContain('图谱')
+    expect(wrapper.get('.course-overview-flow').text()).toContain('2 个正式节点')
+    expect(wrapper.findAll('.course-overview-flow li')[1].attributes('data-state')).toBe('error')
+    expect(wrapper.findAll('.course-overview-flow li[aria-current="step"]')).toHaveLength(1)
+
+    await router.push('/courses/1/extraction')
+    await flushPromises()
+    expect(workflow().get('[aria-current="page"]').text()).toContain('抽取与审核')
     wrapper.unmount()
   })
 
@@ -140,10 +190,7 @@ describe('CourseDetailPage', () => {
         : Promise.resolve({ items: [], total: 0, page: 1, page_size: 20 })
     ))
 
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/courses/:courseId', component: CourseDetailPage }],
-    })
+    const router = createCourseDetailRouter()
     await router.push('/courses/1')
     await router.isReady()
     const wrapper = mount(CourseDetailPage, {
@@ -243,24 +290,29 @@ describe('CourseDetailPage', () => {
       },
     })
     await flushPromises()
-    await wrapper.findAll('button').find((button) => button.text().includes('智能抽取'))?.trigger('click')
-    await Promise.resolve()
+    const oldCourseExtractAction = await openResourceExtractionAction(wrapper, resource.original_filename)
+    expect(oldCourseExtractAction?.getAttribute('aria-disabled')).not.toBe('true')
+    oldCourseExtractAction?.click()
+    await flushPromises()
     await router.push('/courses/2')
     await flushPromises()
-    await wrapper.findAll('button').find((button) => button.text().includes('智能抽取'))?.trigger('click')
-    await Promise.resolve()
+    const newCourseExtractAction = await openResourceExtractionAction(wrapper, nextResource.original_filename)
+    expect(newCourseExtractAction?.getAttribute('aria-disabled')).not.toBe('true')
+    newCourseExtractAction?.click()
+    await flushPromises()
     expect(starts).toHaveLength(2)
 
     starts[0].resolve({ ...failedTask, id: 9, status: 'pending' })
     await flushPromises()
-    const newExtractButton = wrapper.findAll('button').find((button) => button.text().includes('智能抽取'))
-    expect(newExtractButton?.attributes('aria-busy')).toBe('true')
+    const activeExtractAction = await openResourceExtractionAction(wrapper, nextResource.original_filename)
+    expect(activeExtractAction?.getAttribute('aria-disabled')).toBe('true')
     expect(wrapper.text()).not.toContain('#9')
 
     nextTaskVisible = true
     starts[1].resolve(nextTask)
     await flushPromises()
-    expect(wrapper.text()).toContain('#10')
+    expect(wrapper.text()).toContain('新课程讲义.pdf')
+    expect(wrapper.text()).toContain('排队中')
     wrapper.unmount()
   })
 
@@ -300,11 +352,8 @@ describe('CourseDetailPage', () => {
       return request.promise
     })
 
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/courses/:courseId', component: CourseDetailPage }],
-    })
-    await router.push('/courses/1')
+    const router = createCourseDetailRouter()
+    await router.push('/courses/1/extraction')
     await router.isReady()
     const wrapper = mount(CourseDetailPage, {
       global: {
@@ -319,7 +368,7 @@ describe('CourseDetailPage', () => {
     await flushPromises()
     await wrapper.findAll('button').find((button) => button.text().includes('重试抽取'))?.trigger('click')
     await Promise.resolve()
-    await router.push('/courses/2')
+    await router.push('/courses/2/extraction')
     await flushPromises()
     await wrapper.findAll('button').find((button) => button.text().includes('重试抽取'))?.trigger('click')
     await Promise.resolve()
@@ -353,10 +402,7 @@ describe('CourseDetailPage', () => {
       page: options.page || 1,
       page_size: 1,
     }))
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/courses/:courseId', component: CourseDetailPage }],
-    })
+    const router = createCourseDetailRouter()
     await router.push('/courses/1')
     await router.isReady()
     const wrapper = mount(CourseDetailPage, {
@@ -371,12 +417,17 @@ describe('CourseDetailPage', () => {
     })
     await flushPromises()
     expect(wrapper.text()).toContain('共 2 条')
-    expect(wrapper.text()).toContain('本页资源')
+    const resourceSummary = wrapper.get('[aria-label="课程资料概览"]')
+    expect(resourceSummary.text()).toContain('文件总量')
+    expect(resourceSummary.text()).toContain('可抽取')
 
     await wrapper.get('button[aria-label="资源下一页"]').trigger('click')
-    await wrapper.get('button[aria-label="任务下一页"]').trigger('click')
     await flushPromises()
     expect(vi.mocked(resourceApi.list).mock.calls.some((call) => call[1]?.page === 2)).toBe(true)
+    await router.push('/courses/1/extraction')
+    await flushPromises()
+    await wrapper.get('button[aria-label="任务下一页"]').trigger('click')
+    await flushPromises()
     expect(vi.mocked(extractionApi.list).mock.calls.some((call) => call[1]?.page === 2)).toBe(true)
     expect(wrapper.text()).toContain('第二页资源.pdf')
     expect(wrapper.text()).toContain('#14')
@@ -412,10 +463,7 @@ describe('CourseDetailPage', () => {
         page_size: 1,
       })
     })
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/courses/:courseId', component: CourseDetailPage }],
-    })
+    const router = createCourseDetailRouter()
     await router.push('/courses/1')
     await router.isReady()
     const wrapper = mount(CourseDetailPage, {
@@ -430,21 +478,24 @@ describe('CourseDetailPage', () => {
     })
     await flushPromises()
     await wrapper.get('button[aria-label="资源下一页"]').trigger('click')
-    await wrapper.get('button[aria-label="任务下一页"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.text()).toContain('课程讲义.pdf')
-    expect(wrapper.text()).toContain('抽取任务 #7')
     expect(wrapper.text()).toContain('资源页失败')
-    expect(wrapper.text()).toContain('任务页失败')
 
     const resourceError = wrapper.findAll('[role="alert"]').find((alert) => alert.text().includes('资源页失败'))
-    const taskError = wrapper.findAll('[role="alert"]').find((alert) => alert.text().includes('任务页失败'))
     await resourceError?.get('button').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('资源第二页.pdf')
-    expect(wrapper.text()).toContain('任务页失败')
+    expect(wrapper.text()).not.toContain('资源页失败')
 
+    await router.push('/courses/1/extraction')
+    await flushPromises()
+    await wrapper.get('button[aria-label="任务下一页"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('抽取任务 #7')
+    expect(wrapper.text()).toContain('任务页失败')
+    const taskError = wrapper.findAll('[role="alert"]').find((alert) => alert.text().includes('任务页失败'))
     await taskError?.get('button').trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('抽取任务 #15')

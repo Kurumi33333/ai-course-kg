@@ -5,6 +5,7 @@ import type { ButtonVariants } from '.'
 import { Primitive } from 'reka-ui'
 import { vSmoothCorner } from '@/directives/smoothCorner'
 import { cn } from '@/lib/utils'
+import { useMotionFeedback } from '@/composables/useMotionFeedback'
 import { buttonVariants } from '.'
 
 interface Props extends PrimitiveProps {
@@ -12,11 +13,15 @@ interface Props extends PrimitiveProps {
   size?: ButtonVariants['size']
   shape?: ButtonVariants['shape']
   class?: HTMLAttributes['class']
+  motionFeedback?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   as: 'button',
+  motionFeedback: true,
 })
+
+const feedback = useMotionFeedback()
 </script>
 
 <template>
@@ -29,6 +34,13 @@ const props = withDefaults(defineProps<Props>(), {
     :as="as"
     :as-child="asChild"
     :class="cn(buttonVariants({ variant, size, shape }), props.class)"
+    @pointerleave="props.motionFeedback && feedback.pointerLeave($event)"
+    @pointerdown="props.motionFeedback && feedback.pointerDown($event)"
+    @pointerup="props.motionFeedback && feedback.pointerUp($event)"
+    @pointercancel="props.motionFeedback && feedback.pointerCancel($event)"
+    @keydown="props.motionFeedback && feedback.keyDown($event)"
+    @keyup="props.motionFeedback && feedback.keyUp($event)"
+    @blur="props.motionFeedback && feedback.blur($event)"
   >
     <slot />
   </Primitive>

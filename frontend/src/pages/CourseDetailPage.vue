@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Button } from '../components/ui/button'
-import CourseDetailSkeleton from '../components/course/CourseDetailSkeleton.vue'
 import CourseDetailWorkflowBar from '../components/course/CourseDetailWorkflowBar.vue'
 import CourseExtractionWorkspace from '../components/course/CourseExtractionWorkspace.vue'
 import CourseExtractionOverview from '../components/course/CourseExtractionOverview.vue'
@@ -9,7 +8,9 @@ import CourseResourceWorkspace from '../components/course/CourseResourceWorkspac
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import AppFilePicker from '../components/primitives/AppFilePicker.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
+import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import { resourceUploadAccept } from '../domain/resourceModel'
 import { useCourseDetailWorkspace } from '../composables/useCourseDetailWorkspace'
 
@@ -55,7 +56,7 @@ const {
 
 const courseEyebrow = computed(() => {
   const courseName = pageCourse.value?.name || '当前课程'
-  return `知识工作台 / ${courseName} / 资源与抽取`
+  return `知识工作台 / ${courseName}`
 })
 
 const pageDescription = computed(() => activeSection.value === 'resources'
@@ -93,7 +94,7 @@ function retryUpload() {
       </PageHeader>
 
       <CourseDetailWorkflowBar
-        v-if="activeSection === 'extraction'"
+        v-if="pageCourse && !loading && !loadError"
         class="course-detail-reference-toolbar"
         :course="pageCourse"
         :course-id="courseId"
@@ -118,38 +119,46 @@ function retryUpload() {
         </template>
       </ErrorState>
 
-      <CourseDetailSkeleton v-if="loading" />
+      <LoadingState
+        v-if="loading"
+        placement="page"
+        label="正在加载课程..."
+      />
 
       <template v-else-if="!loadError">
-        <div
-          class="workspace-stack course-detail-content"
-          :class="`course-detail-content--${activeSection}`"
+        <WorkspaceColumns
+          v-if="activeSection === 'resources'"
+          class="course-detail-content course-detail-content--resources"
+          context-label="课程抽取概览"
+          context-class="course-detail-context"
         >
-          <template v-if="activeSection === 'resources'">
-            <CourseResourceWorkspace
-              class="course-detail-reference-workspace course-detail-resource-workspace app-frosted-surface"
-              :resources="resources"
-              :tasks="tasks"
-              :summary="resourceSummary"
-              :extracting-id="extractingId"
-              :opening-id="openingResourceId"
-              :upload-error="uploadError"
-              :page-error="resourcePageError"
-              :page="resourcePage"
-              :page-count="resourcePageCount"
-              :total="resourceTotal"
-              :loading="resourceLoading"
-              @retry-upload="retryUpload"
-              @retry-page="retryResourcePage"
-              @change-page="changeResourcePage"
-              @extract="extract"
-              @open="openResource"
-            />
+          <CourseResourceWorkspace
+            class="course-detail-reference-workspace course-detail-resource-workspace app-frosted-surface"
+            :resources="resources"
+            :tasks="tasks"
+            :summary="resourceSummary"
+            :extracting-id="extractingId"
+            :opening-id="openingResourceId"
+            :upload-error="uploadError"
+            :page-error="resourcePageError"
+            :page="resourcePage"
+            :page-count="resourcePageCount"
+            :total="resourceTotal"
+            :loading="resourceLoading"
+            @retry-upload="retryUpload"
+            @retry-page="retryResourcePage"
+            @change-page="changeResourcePage"
+            @extract="extract"
+            @open="openResource"
+          />
 
+          <template #context>
             <CourseExtractionOverview
               class="course-detail-extraction-overview app-frosted-surface"
               :course-id="courseId"
               :resource-count="resourceTotal"
+              :resource-loading="resourceLoading"
+              :node-count="pageCourse?.node_count ?? 0"
               :resources="resources"
               :tasks="tasks"
               :task-total="taskTotal"
@@ -158,24 +167,31 @@ function retryUpload() {
               @retry="retryTaskPage"
             />
           </template>
+        </WorkspaceColumns>
 
-          <template v-else>
-            <CourseExtractionWorkspace
-              class="course-detail-reference-workspace course-detail-extraction-workspace app-frosted-surface"
-              :tasks="tasks"
-              :summary="taskSummary"
-              :operation-error="operationError"
-              :page-error="taskPageError"
-              :retrying-id="retryingTaskId"
-              :page="taskPage"
-              :page-count="taskPageCount"
-              :total="taskTotal"
-              :loading="taskLoading"
-              @retry-page="retryTaskPage"
-              @change-page="changeTaskPage"
-              @retry="retry"
-            />
+        <WorkspaceColumns
+          v-else
+          class="course-detail-content course-detail-content--extraction"
+          context-label="课程资源库"
+          context-class="course-detail-context"
+        >
+          <CourseExtractionWorkspace
+            class="course-detail-reference-workspace course-detail-extraction-workspace app-frosted-surface"
+            :tasks="tasks"
+            :summary="taskSummary"
+            :operation-error="operationError"
+            :page-error="taskPageError"
+            :retrying-id="retryingTaskId"
+            :page="taskPage"
+            :page-count="taskPageCount"
+            :total="taskTotal"
+            :loading="taskLoading"
+            @retry-page="retryTaskPage"
+            @change-page="changeTaskPage"
+            @retry="retry"
+          />
 
+          <template #context>
             <CourseResourceWorkspace
               class="course-detail-reference-workspace course-detail-resource-workspace app-frosted-surface"
               compact
@@ -197,7 +213,7 @@ function retryUpload() {
               @open="openResource"
             />
           </template>
-        </div>
+        </WorkspaceColumns>
       </template>
     </main>
   </MotionPage>

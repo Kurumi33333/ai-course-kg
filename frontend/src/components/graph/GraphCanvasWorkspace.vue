@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import KnowledgeGraph from './KnowledgeGraph.vue'
 import GraphCanvasControls from './GraphCanvasControls.vue'
 import type { GraphEdge, GraphNode } from '../../types'
@@ -31,8 +31,6 @@ const props = defineProps<{
   hasGraphData: boolean
   highlightedNodeIds: number[]
   layoutMode: GraphLayoutMode
-  showEdgeLabels: boolean
-  loading: boolean
   selectedNode: GraphNode | null
   selectedNodeDetail: GraphNodeDetail | null
   detailOpen: boolean
@@ -58,6 +56,8 @@ const emit = defineEmits<{
 }>()
 
 const graphRef = ref<InstanceType<typeof KnowledgeGraph> | null>(null)
+const graphScrollRef = ref<HTMLDivElement | null>(null)
+let initialMobileCenterApplied = false
 
 const relatedNodes = computed(() => {
   const current = props.selectedNodeDetail?.id ?? props.selectedNode?.node_id
@@ -118,6 +118,26 @@ function focusNode(nodeId: number) {
   graphRef.value?.focusNode(nodeId)
 }
 
+function centerInitialMobileCanvas() {
+  if (
+    initialMobileCenterApplied
+    || !props.hasGraphData
+    || !window.matchMedia('(max-width: 700px)').matches
+  ) return
+
+  requestAnimationFrame(() => {
+    const canvas = graphScrollRef.value
+    if (!canvas || initialMobileCenterApplied) return
+    canvas.scrollLeft = Math.max(0, (canvas.scrollWidth - canvas.clientWidth) / 2)
+    initialMobileCenterApplied = true
+  })
+}
+
+onMounted(centerInitialMobileCanvas)
+watch(() => props.hasGraphData, (ready) => {
+  if (ready) void nextTick(centerInitialMobileCanvas)
+})
+
 defineExpose({ fitView, focusNode })
 </script>
 
@@ -154,15 +174,15 @@ defineExpose({ fitView, focusNode })
             class="graph-filter-option"
             :data-active="selectedTypes.includes(type) || undefined"
           >
-            <i
-              class="graph-type-swatch"
-              :style="{ backgroundColor: nodeCategoryColor(type) }"
-              aria-hidden="true"
-            />
             <Checkbox
               :model-value="selectedTypes.includes(type)"
               :aria-label="`筛选${type}节点`"
               @update:model-value="emit('toggle-type', type)"
+            />
+            <i
+              class="graph-type-swatch"
+              :style="{ backgroundColor: nodeCategoryColor(type) }"
+              aria-hidden="true"
             />
             <span class="graph-filter-option__name">{{ type }}</span>
             <small>{{ nodeTypeCounts[type] ?? 0 }}</small>
@@ -179,15 +199,9 @@ defineExpose({ fitView, focusNode })
       </fieldset>
     </aside>
     <div class="graph-canvas-shell">
-      <div
-        v-if="loading"
-        class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-card/95"
-      >
-        <Spinner class="size-7 text-foreground" />
-        <span class="text-xs text-muted-foreground">加载图谱数据...</span>
-      </div>
       <p class="graph-mobile-pan-hint">
-        横向滑动画布查看完整图谱
+        <span class="graph-mobile-pan-hint__desktop">悬停连线查看关系类型</span>
+        <span class="graph-mobile-pan-hint__mobile">点选节点查看相邻关系 · 横向滑动画布</span>
       </p>
       <EmptyState
         v-if="!hasGraphData"
@@ -212,12 +226,15 @@ defineExpose({ fitView, focusNode })
         <strong>当前筛选没有匹配的知识点</strong>
         <p>调整节点类型筛选，图谱会显示匹配的知识点和关系。</p>
       </div>
-      <template v-else>
+      <div
+        v-else
+        ref="graphScrollRef"
+        class="graph-canvas-scroll"
+      >
         <KnowledgeGraph
           ref="graphRef"
           :nodes="nodes"
           :edges="edges"
-          :show-edge-labels="showEdgeLabels"
           :highlighted-node-ids="highlightedNodeIds"
           :layout-mode="layoutMode"
           :selected-node-id="selectedNode?.node_id"
@@ -225,15 +242,15 @@ defineExpose({ fitView, focusNode })
           @node-click="emit('node-click', $event)"
           @canvas-click="handleCanvasClick"
         />
-
-        <GraphCanvasControls
-          :nodes="nodes"
-          :edges="edges"
-          :zoom-in="zoomIn"
-          :zoom-out="zoomOut"
-          :fit-view="fitView"
-        />
-      </template>
+      </div>
+      <GraphCanvasControls
+        v-if="hasGraphData && nodes.length"
+        :nodes="nodes"
+        :edges="edges"
+        :zoom-in="zoomIn"
+        :zoom-out="zoomOut"
+        :fit-view="fitView"
+      />
     </div>
 
     <Dialog
@@ -283,50 +300,52 @@ defineExpose({ fitView, focusNode })
           />
         </header>
 
-        <section
-          class="graph-dialog-overview"
-          aria-live="polite"
-          :aria-busy="detailLoading"
-        >
-          <p
-            v-if="detailLoading"
-            class="graph-detail-loading"
+        <div class="graph-dialog-body">
+          <section
+            class="graph-dialog-overview"
+            aria-live="polite"
+            :aria-busy="detailLoading"
           >
-            <Spinner />正在加载知识点…
-          </p>
-          <ErrorState
-            v-else-if="detailError"
-            :message="detailError"
-          />
-          <p
-            v-else
-            class="graph-dialog-description"
-          >
-            {{ selectedNodeDetail?.description || '暂无知识点描述。' }}
-          </p>
-        </section>
-
-        <section
-          v-if="!detailLoading && !detailError && relatedNodes.length"
-          class="graph-dialog-related"
-          aria-label="关联知识点"
-        >
-          <h3>关联知识点</h3>
-          <ul>
-            <li
-              v-for="node in relatedNodes"
-              :key="node.id"
-              class="graph-related-chip"
+            <p
+              v-if="detailLoading"
+              class="graph-detail-loading"
             >
-              <i
-                class="graph-badge-dot"
-                :style="{ backgroundColor: nodeCategoryColor(node.type) }"
-                aria-hidden="true"
-              />
-              {{ node.name }}
-            </li>
-          </ul>
-        </section>
+              <Spinner />正在加载知识点…
+            </p>
+            <ErrorState
+              v-else-if="detailError"
+              :message="detailError"
+            />
+            <p
+              v-else
+              class="graph-dialog-description"
+            >
+              {{ selectedNodeDetail?.description || '暂无知识点描述。' }}
+            </p>
+          </section>
+
+          <section
+            v-if="!detailLoading && !detailError && relatedNodes.length"
+            class="graph-dialog-related"
+            aria-label="关联知识点"
+          >
+            <h3>关联知识点</h3>
+            <ul>
+              <li
+                v-for="node in relatedNodes"
+                :key="node.id"
+                class="graph-related-chip"
+              >
+                <i
+                  class="graph-badge-dot"
+                  :style="{ backgroundColor: nodeCategoryColor(node.type) }"
+                  aria-hidden="true"
+                />
+                {{ node.name }}
+              </li>
+            </ul>
+          </section>
+        </div>
 
         <footer class="graph-dialog-footer">
           <AppTextLink

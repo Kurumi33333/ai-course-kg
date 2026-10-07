@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { motion } from 'motion-v'
 import {
   IconArrowRight,
   IconFileText,
@@ -11,6 +12,8 @@ import { Badge } from '@/components/ui/badge'
 import type { Course } from '../../types'
 import CourseCover from './CourseCover.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
+import { useReducedMotion } from '../../composables/useReducedMotion'
+import { motionTokens } from '../../design/motion'
 
 const props = withDefaults(defineProps<{
   course: Course
@@ -26,11 +29,21 @@ defineEmits<{
 const isUninitialized = computed(() => {
   return props.course.resource_count === 0 && props.course.node_count === 0 && props.course.relation_count === 0
 })
+const reducedMotion = useReducedMotion()
+const cardHover = computed(() => ({
+  y: reducedMotion.value ? 0 : -motionTokens.distance.cardHover,
+  transition: {
+    duration: reducedMotion.value ? 0 : motionTokens.duration.quick,
+    ease: motionTokens.easing.out,
+  },
+}))
 </script>
 
 <template>
-  <div
+  <motion.div
     v-smooth-corner
+    :initial="false"
+    :while-hover="cardHover"
     class="workspace-course-card course-management-course-card group cursor-pointer"
     :class="{ 'is-selected': featured }"
     role="region"
@@ -78,7 +91,7 @@ const isUninitialized = computed(() => {
         </Badge>
         <div class="course-card-stats inline-flex items-center gap-2.5 text-muted-foreground text-xs">
           <span
-            class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'课程资源: ' + course.resource_count"
           >
             <IconFileText
@@ -88,7 +101,7 @@ const isUninitialized = computed(() => {
             <span>{{ course.resource_count }}</span>
           </span>
           <span
-            class="course-card-stat course-card-stat-nodes inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            class="course-card-stat course-card-stat-nodes inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'知识点: ' + course.node_count"
           >
             <IconSparkles
@@ -98,7 +111,7 @@ const isUninitialized = computed(() => {
             <span>{{ course.node_count }}</span>
           </span>
           <span
-            class="course-card-stat course-card-stat-relations inline-flex items-center gap-1 font-mono text-[11px] tabular-nums"
+            class="course-card-stat course-card-stat-relations inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'知识关系: ' + course.relation_count"
           >
             <IconGitBranch
@@ -110,16 +123,16 @@ const isUninitialized = computed(() => {
         </div>
         <RouterLink
           :to="`/courses/${course.id}`"
-          class="ml-auto inline-flex items-center text-muted-foreground group-hover:text-foreground transition-colors"
+          class="ml-auto inline-flex items-center text-muted-foreground group-hover:text-foreground transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
           :aria-label="`进入课程 ${course.name}`"
           @click.stop
         >
           <IconArrowRight
-            class="size-3.5 group-hover:translate-x-0.5 transition-transform"
+            class="size-3.5"
             aria-hidden="true"
           />
         </RouterLink>
       </div>
     </div>
-  </div>
+  </motion.div>
 </template>

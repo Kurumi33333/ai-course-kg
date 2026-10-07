@@ -1,39 +1,8 @@
-/* Learning route: one clear destination followed by a centered sequence. */
-html body .app-shell[data-dashboard-01-business] .workspace-page.learning-path-page {
+/* Learning path uses the shared workbench frame and a quiet, readable sequence. */
+.app-shell[data-dashboard-01-business] .workspace-page.learning-path-page {
   display: grid;
   align-content: start;
-  gap: var(--swiss-space-5);
-  padding-top: calc(var(--dashboard-home-header-edge-height) - var(--swiss-space-2));
-}
-
-html body .app-shell[data-dashboard-01-business] .learning-path-page-header {
-  min-height: 0;
-  align-items: start;
-  border: 0;
-  padding: 0;
-}
-
-html body .app-shell[data-dashboard-01-business] .learning-path-page-header .workspace-page-heading,
-html body .app-shell[data-dashboard-01-business] .learning-path-page-header .workspace-copy {
-  display: grid;
-  gap: var(--swiss-space-1);
-}
-
-html body .app-shell[data-dashboard-01-business] .learning-path-page-header .workspace-page-eyebrow {
-  margin: 0;
-  color: var(--primary);
-  font-size: var(--type-label);
-  letter-spacing: var(--swiss-tracking-wide);
-}
-
-html body .app-shell[data-dashboard-01-business] .learning-path-page-header .workspace-copy h1 {
-  color: var(--foreground);
-  font-family: var(--swiss-font-serif);
-  font-size: clamp(32px, 2.7vw, 40px);
-  font-weight: var(--swiss-weight-semibold);
-  line-height: var(--swiss-leading-tight);
-  letter-spacing: var(--swiss-tracking-tight);
-  overflow-wrap: anywhere;
+  gap: var(--workspace-section-gap);
 }
 
 .learning-path-actions {
@@ -41,67 +10,63 @@ html body .app-shell[data-dashboard-01-business] .learning-path-page-header .wor
   flex-wrap: wrap;
   align-items: center;
   gap: var(--workspace-control-gap);
-  padding-top: var(--swiss-space-4);
-}
-
-.learning-path-actions [data-slot="button"] {
-  min-height: var(--kg-control-height);
-  color: var(--primary);
-}
-
-.learning-path-loading {
-  display: grid;
-  min-width: 0;
-  gap: var(--swiss-space-5);
 }
 
 .learning-path-overview {
   display: grid;
-  grid-template-columns: var(--kg-path-overview-columns);
   min-width: 0;
-  align-items: stretch;
-  gap: var(--swiss-space-6);
-  margin-top: calc(-1 * var(--swiss-space-6));
+  gap: var(--workspace-group-gap);
 }
 
 .learning-path-destination {
   display: grid;
   align-content: start;
   min-width: 0;
-  gap: var(--swiss-space-3);
-  padding: var(--swiss-space-6) var(--swiss-space-4) var(--swiss-space-3) 0;
-}
-
-.learning-path-destination-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: var(--workspace-control-gap);
-  color: var(--primary);
-  font-size: var(--type-body-sm);
 }
 
-.learning-path-destination-label > svg {
-  flex: none;
+.learning-path-destination-label,
+.learning-path-route-scale > h3 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-label);
+  font-weight: var(--swiss-weight-medium);
 }
 
-.learning-path-destination h2 {
+.learning-path-destination-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--workspace-control-gap);
+}
+
+.learning-path-destination-heading h2 {
+  min-width: 0;
   margin: 0;
   color: var(--foreground);
-  font-family: var(--swiss-font-serif);
-  font-size: clamp(26px, 2.3vw, 34px);
+  font-size: var(--type-section-title);
   font-weight: var(--swiss-weight-semibold);
-  line-height: var(--swiss-leading-tight);
-  letter-spacing: var(--swiss-tracking-tight);
+  line-height: var(--swiss-leading-snug);
   overflow-wrap: anywhere;
+}
+
+.learning-path-destination-heading [data-slot="badge"] {
+  min-height: 22px;
+  padding-inline: var(--swiss-space-2);
+  font-size: var(--type-caption);
+}
+
+.learning-path-destination-chapter {
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
 }
 
 .learning-path-destination > p {
   max-width: var(--workspace-copy-max);
   margin: 0;
   color: var(--muted-foreground);
-  font-family: var(--swiss-font-serif);
-  font-size: var(--type-body);
+  font-size: var(--type-body-sm);
   line-height: var(--swiss-leading-relaxed);
   overflow-wrap: anywhere;
 }
@@ -110,64 +75,23 @@ html body .app-shell[data-dashboard-01-business] .learning-path-page-header .wor
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--workspace-group-gap);
+  gap: var(--workspace-control-gap);
   padding-top: var(--swiss-space-1);
-}
-
-.learning-path-destination-actions > span {
-  color: var(--muted-foreground);
-  font-size: var(--type-label);
 }
 
 .learning-path-route-scale {
   display: grid;
-  align-content: center;
   min-width: 0;
-  gap: var(--swiss-space-3);
-  border: var(--workspace-border-width) solid color-mix(in srgb, var(--primary) 8%, var(--border));
-  border-radius: var(--kg-apple-radius-surface);
-  background: color-mix(in srgb, var(--kg-primary-soft) 74%, var(--background));
-  padding: var(--swiss-space-3) var(--swiss-space-6);
-  color: var(--primary);
-}
-
-.learning-path-route-card-heading {
-  display: flex;
-  align-items: center;
   gap: var(--workspace-control-gap);
-  color: var(--muted-foreground);
-  font-size: var(--type-label);
-}
-
-.learning-path-route-count {
-  display: flex;
-  align-items: center;
-  gap: var(--swiss-space-3);
-}
-
-.learning-path-route-count strong {
-  color: var(--primary);
-  font-family: var(--swiss-font-serif);
-  font-size: var(--kg-path-route-count-size);
-  font-weight: var(--swiss-weight-normal);
-  line-height: var(--swiss-leading-tight);
-  letter-spacing: var(--swiss-tracking-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-.learning-path-route-count > span {
-  color: var(--muted-foreground);
-  font-size: var(--type-label);
-  line-height: var(--swiss-leading-normal);
+  border-top: var(--workspace-border-width) solid var(--border);
+  padding-top: var(--workspace-group-gap);
 }
 
 .learning-path-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--workspace-group-gap);
-  margin: var(--swiss-space-1) 0 0;
-  border-top: var(--workspace-border-width) solid color-mix(in srgb, var(--primary) 10%, var(--border));
-  padding-top: var(--swiss-space-3);
+  margin: 0;
 }
 
 .learning-path-metrics > div {
@@ -178,40 +102,70 @@ html body .app-shell[data-dashboard-01-business] .learning-path-page-header .wor
 
 .learning-path-metrics dt {
   color: var(--muted-foreground);
-  font-size: var(--type-label);
+  font-size: var(--type-caption);
 }
 
 .learning-path-metrics dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--swiss-space-1);
   margin: 0;
   color: var(--foreground);
-  font-family: var(--swiss-font-serif);
-  font-size: var(--type-title-sm);
-  font-weight: var(--swiss-weight-medium);
+  font-size: var(--type-body-sm);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+}
+
+.learning-path-metrics dd strong {
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.learning-path-metrics dd span {
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
 }
 
 .learning-path-timeline {
   min-width: 0;
-  padding-top: var(--swiss-space-1);
+}
+
+.learning-path-sequence-header {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--workspace-group-gap);
+  border-bottom: var(--workspace-border-width) solid var(--border);
+  padding-bottom: var(--workspace-control-gap);
+}
+
+.learning-path-sequence-header h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--workspace-section-title-size);
+  font-weight: var(--swiss-weight-semibold);
+  line-height: var(--swiss-leading-snug);
+}
+
+.learning-path-sequence-count {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--swiss-space-1);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-path-sequence-count strong {
+  color: var(--foreground);
+  font-weight: var(--swiss-weight-medium);
 }
 
 .path-step-list {
-  position: relative;
   display: grid;
   margin: 0;
-  padding: 0 0 0 7.25%;
+  padding: 0;
   list-style: none;
-}
-
-.path-step-list::before {
-  position: absolute;
-  top: var(--swiss-space-6);
-  bottom: var(--swiss-space-6);
-  left: calc(7.25% + (var(--kg-path-step-index-size) / 2));
-  border-left: var(--workspace-border-width) dashed color-mix(in srgb, var(--primary) 52%, var(--border));
-  content: "";
-  pointer-events: none;
 }
 
 .path-step-list > li {
@@ -219,65 +173,42 @@ html body .app-shell[data-dashboard-01-business] .learning-path-page-header .wor
   list-style: none;
 }
 
-.path-step-list > * + * {
+.path-step-list > li + li {
   border-top: var(--workspace-border-width) solid var(--border);
 }
 
 .path-step-card {
   display: block;
   min-width: 0;
-  border-radius: var(--kg-apple-radius-compact);
-  background: transparent;
-}
-
-.path-step-card > .app-card-link,
-.path-step-skeleton {
-  display: grid;
-  grid-template-columns: var(--kg-path-step-index-size) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--swiss-space-6);
-  min-width: 0;
-  padding: var(--kg-path-step-padding);
 }
 
 .path-step-card > .app-card-link {
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default);
+  display: grid;
+  grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--workspace-group-gap);
+  min-width: 0;
+  border-radius: var(--kg-apple-radius-compact);
+  padding: var(--workspace-group-gap) var(--workspace-control-gap);
+  color: inherit;
+  transition: background-color var(--motion-control-transition);
 }
 
 .path-step-card > .app-card-link:hover {
-  background: color-mix(in srgb, var(--primary) 4%, transparent);
-}
-
-.path-step-card > .app-card-link:focus-visible {
-  outline: var(--workspace-border-width) solid var(--ring);
-  outline-offset: calc(-1 * var(--workspace-border-width));
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
 }
 
 .path-step-index {
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: var(--kg-path-step-index-size);
-  height: var(--kg-path-step-index-size);
-  justify-self: center;
-  border: var(--workspace-border-width) solid color-mix(in srgb, var(--primary) 12%, var(--border));
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--background);
-  color: var(--primary);
-  font-family: var(--swiss-font-serif);
-  font-size: var(--type-title-sm);
-  font-weight: var(--swiss-weight-medium);
-  line-height: 1;
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .path-step-copy {
-  min-width: 0;
   display: grid;
+  min-width: 0;
   gap: var(--swiss-space-1);
-  border-left: var(--workspace-border-width) solid var(--border);
-  padding-left: var(--swiss-space-5);
 }
 
 .path-step-heading {
@@ -289,197 +220,65 @@ html body .app-shell[data-dashboard-01-business] .learning-path-page-header .wor
 }
 
 .path-step-heading h3 {
+  min-width: 0;
   margin: 0;
   color: var(--foreground);
-  font-family: var(--swiss-font-serif);
-  font-size: var(--type-heading);
+  font-size: var(--type-body-sm);
   font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-snug);
   overflow-wrap: anywhere;
 }
 
+.path-step-heading [data-slot="badge"] {
+  min-height: 20px;
+  padding-inline: var(--swiss-space-2);
+  font-size: var(--type-caption);
+}
+
+.path-step-target {
+  color: var(--primary);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+}
+
 .path-step-chapter {
   color: var(--muted-foreground);
-  font-size: var(--type-label);
+  font-size: var(--type-caption);
 }
 
 .path-step-copy p {
-  max-width: var(--workspace-path-copy-max);
+  max-width: var(--workspace-copy-max);
   margin: 0;
   color: var(--muted-foreground);
-  font-size: var(--type-body-sm);
+  font-size: var(--type-caption);
   line-height: var(--swiss-leading-normal);
   overflow-wrap: anywhere;
-}
-
-.path-step-entry {
-  display: flex;
-  align-items: center;
-  gap: var(--workspace-control-gap);
-  align-self: center;
-  color: var(--primary);
-  font-size: var(--type-label);
-  white-space: nowrap;
 }
 
 .path-step-arrow {
   width: var(--swiss-space-4);
   height: var(--swiss-space-4);
+  color: var(--muted-foreground);
 }
 
-.is-target .path-step-card {
-  background: color-mix(in srgb, var(--kg-primary-soft) 88%, var(--background));
-}
-
-.is-target .path-step-index {
-  width: calc(var(--kg-path-step-index-size) + var(--swiss-space-2));
-  height: calc(var(--kg-path-step-index-size) + var(--swiss-space-2));
-  border-color: var(--primary);
-  background: var(--primary);
-  box-shadow: 0 0 0 var(--swiss-space-2) color-mix(in srgb, var(--primary) 9%, transparent);
-  color: var(--primary-foreground);
-}
-
-.is-target .path-step-copy {
-  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
-}
-
-.path-step-skeleton {
-  pointer-events: none;
-}
-
-.learning-path-loading .path-step-list {
-  padding-left: 7.25%;
-}
-
-@media (max-width: 960px) {
-  .learning-path-page-header {
-    align-items: start;
-  }
-
-  .learning-path-actions {
-    padding-top: var(--swiss-space-4);
-  }
-
-  .path-step-entry > span {
-    display: none;
-  }
-
-  .path-step-card > .app-card-link,
-  .path-step-skeleton {
-    gap: var(--swiss-space-4);
-  }
+.is-target .path-step-index,
+.is-target .path-step-arrow {
+  color: var(--primary);
 }
 
 @media (max-width: 640px) {
-  html body .app-shell[data-dashboard-01-business] .workspace-page.learning-path-page {
-    gap: var(--swiss-space-4);
-    padding-top: calc(var(--dashboard-home-header-edge-height) - var(--swiss-space-2));
-  }
-
-  html body .app-shell[data-dashboard-01-business] .learning-path-page-header {
-    flex-direction: column;
-    gap: var(--swiss-space-2);
-  }
-
-  html body .app-shell[data-dashboard-01-business] .learning-path-page-header .workspace-copy h1 {
-    font-size: var(--type-page-title);
-  }
-
-  .learning-path-actions {
-    padding-top: 0;
-  }
-
-  .learning-path-actions [data-slot="button"] {
-    min-height: 36px;
-    padding-inline: var(--swiss-space-2);
-  }
-
-  .learning-path-overview {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--swiss-space-3);
-    margin-top: 0;
-  }
-
-  .learning-path-destination {
-    gap: var(--swiss-space-2);
-    padding: 0;
-  }
-
-  .learning-path-destination h2 {
-    font-size: var(--type-section-title);
-  }
-
-  .learning-path-destination > p {
-    font-size: var(--type-body-sm);
-  }
-
-  .learning-path-route-scale {
-    gap: var(--swiss-space-2);
-    padding: var(--swiss-space-4);
-  }
-
-  .learning-path-route-count strong {
-    font-size: var(--type-page-title);
-  }
-
   .learning-path-metrics {
-    padding-top: var(--swiss-space-2);
-  }
-
-  .path-step-list {
-    padding-left: 0;
-  }
-
-  .path-step-list::before {
-    left: calc(var(--kg-path-step-index-size) / 2);
-  }
-
-  .path-step-card > .app-card-link,
-  .path-step-skeleton {
-    grid-template-columns: var(--kg-path-step-index-size) minmax(0, 1fr) auto;
     gap: var(--workspace-control-gap);
-    padding: var(--swiss-space-3) var(--swiss-space-2);
   }
 
-  .path-step-index {
-    width: calc(var(--kg-path-step-index-size) - var(--swiss-space-1));
-    height: calc(var(--kg-path-step-index-size) - var(--swiss-space-1));
-    font-size: var(--type-body-sm);
-  }
-
-  .path-step-copy {
-    gap: var(--swiss-space-1);
-    padding-left: var(--swiss-space-3);
-  }
-
-  .path-step-heading h3 {
-    font-size: var(--type-body);
+  .path-step-card > .app-card-link {
+    grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) var(--swiss-space-4);
+    gap: var(--workspace-control-gap);
+    padding-inline: var(--swiss-space-1);
   }
 
   .path-step-heading [data-slot="badge"] {
     display: none;
-  }
-
-  .path-step-copy p {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: var(--type-label);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .path-step-entry > span {
-    display: none;
-  }
-
-  .path-step-entry {
-    padding-inline: 2px;
-  }
-
-  .is-target .path-step-index {
-    width: calc(var(--kg-path-step-index-size) - var(--swiss-space-3));
-    height: calc(var(--kg-path-step-index-size) - var(--swiss-space-3));
   }
 }
 

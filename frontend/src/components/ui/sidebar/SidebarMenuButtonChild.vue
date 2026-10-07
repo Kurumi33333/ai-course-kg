@@ -6,6 +6,7 @@ import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { sidebarMenuButtonVariants } from "."
 import { vSmoothCorner } from "@/directives/smoothCorner"
+import { useMotionFeedback } from "@/composables/useMotionFeedback"
 
 export interface SidebarMenuButtonProps extends PrimitiveProps {
   variant?: SidebarMenuButtonVariants["variant"]
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
   variant: "default",
   size: "default",
 })
+const motionFeedback = useMotionFeedback()
 </script>
 
 <template>
@@ -32,6 +34,13 @@ const props = withDefaults(defineProps<SidebarMenuButtonProps>(), {
     :as="as"
     :as-child="asChild"
     v-bind="$attrs"
+    @pointerleave="motionFeedback.pointerLeave"
+    @pointerdown="motionFeedback.pointerDown"
+    @pointerup="motionFeedback.pointerUp"
+    @pointercancel="motionFeedback.pointerCancel"
+    @keydown="motionFeedback.keyDown"
+    @keyup="motionFeedback.keyUp"
+    @blur="motionFeedback.blur"
   >
     <slot />
   </Primitive>

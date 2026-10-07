@@ -1,7 +1,7 @@
 
 /* Accessibility exception: user reduced-motion preference overrides component motion. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: var(--motion-duration-reduced) !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: var(--motion-duration-reduced) !important; transition-delay: 0ms !important; }
 }
 
 @media (prefers-reduced-transparency: reduce) {

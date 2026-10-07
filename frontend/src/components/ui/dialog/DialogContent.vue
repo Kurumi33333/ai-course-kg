@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
 import DialogOverlay from "./DialogOverlay.vue"
+import MotionSurface from "@/components/motion/MotionSurface.vue"
 
 defineOptions({
   inheritAttrs: false,
@@ -34,22 +35,25 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-smooth-corner
       data-slot="dialog-content"
       v-bind="{ ...$attrs, ...forwarded }"
+      :as-child="true"
       :class="
         cn(
           'bg-background text-foreground fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-(--kg-apple-radius-floating) border border-border p-6 shadow-lg sm:max-w-lg',
           props.class,
         )"
     >
-      <slot />
+      <MotionSurface kind="modal" presence>
+        <slot />
 
-      <DialogClose
-        v-if="showCloseButton"
-        data-slot="dialog-close"
-        class="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-6 right-6 rounded-sm opacity-70 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
-      >
-        <X />
-        <span class="sr-only">Close</span>
-      </DialogClose>
+        <DialogClose
+          v-if="showCloseButton"
+          data-slot="dialog-close"
+          class="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-6 right-6 rounded-sm opacity-70 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+        >
+          <X />
+          <span class="sr-only">Close</span>
+        </DialogClose>
+      </MotionSurface>
     </DialogContent>
   </DialogPortal>
 </template>

@@ -17,7 +17,7 @@ import type { CourseMetric } from '../../composables/useCourseManagementWorkspac
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { Button } from '../ui/button'
 import { Badge } from '@/components/ui/badge'
-import SmoothDropdown, { type SmoothDropdownItem } from '../ui/dropdown-menu/SmoothDropdown.vue'
+import CourseMoreActionsMenu, { type CourseMoreActionsMenuItem } from './CourseMoreActionsMenu.vue'
 
 const props = defineProps<{
   course: Course
@@ -33,7 +33,7 @@ defineEmits<{
   export: []
 }>()
 
-const menuItems = computed<SmoothDropdownItem[]>(() => [
+const menuItems = computed<CourseMoreActionsMenuItem[]>(() => [
   { id: 'details', label: '课程详情', icon: IconInfoCircle, to: `/courses/${props.course.id}` },
   { id: 'resources', label: '管理课程资源', icon: IconFiles, to: `/courses/${props.course.id}/resources` },
   ...(props.course.resource_count > 0
@@ -77,9 +77,6 @@ const secondaryAction = computed(() => primaryAction.value.to === `/courses/${pr
     <AppMaterialCard
       class="course-management-paper"
       content-class="course-management-paper-content"
-      paper-tone="overview"
-      paper-in-dark
-      :clip-content="false"
     >
       <div
         class="course-management-featured-scroll-content"
@@ -89,16 +86,15 @@ const secondaryAction = computed(() => primaryAction.value.to === `/courses/${pr
       >
         <div class="course-management-featured-topline">
           <span class="course-management-featured-eyebrow">当前课程 / {{ course.code || '课程空间' }}</span>
-          <SmoothDropdown
+          <CourseMoreActionsMenu
             :items="menuItems"
             label="更多课程操作"
-            close-on-select
             @select="id => id === 'export' && $emit('export')"
           >
             <template #trigger>
               <IconDots />
             </template>
-          </SmoothDropdown>
+          </CourseMoreActionsMenu>
         </div>
         <div class="course-management-featured-identity">
           <img
@@ -129,7 +125,7 @@ const secondaryAction = computed(() => primaryAction.value.to === `/courses/${pr
           </div>
         </div>
         <p class="course-management-featured-description">
-          {{ course.description || '管理课程资源，探索知识的结构，让学习更有深度。' }}
+          {{ course.description || '暂无课程简介。' }}
         </p>
 
         <dl class="course-management-featured-metrics">
@@ -139,11 +135,6 @@ const secondaryAction = computed(() => primaryAction.value.to === `/courses/${pr
             class="course-management-metric-tile"
           >
             <div class="course-management-metric-header">
-              <component
-                :is="metric.icon"
-                class="course-management-metric-icon"
-                aria-hidden="true"
-              />
               <dt>{{ metric.label }}</dt>
             </div>
             <dd>{{ metric.value }}</dd>

@@ -8,22 +8,31 @@ import KnowledgeGraph from '../../components/graph/KnowledgeGraph.vue'
 import { courseApi, graphApi } from '../../api'
 
 const graphConfigs = vi.hoisted(() => [] as unknown[])
+const graphEventHandlers = vi.hoisted(() => new Map<string, Array<(event: unknown) => void>>())
+const graphEdgeUpdates = vi.hoisted(() => [] as unknown[])
 
 vi.mock('../../vendor/g6Runtime', () => {
   class FakeGraph {
     constructor(config: unknown) {
       graphConfigs.push(config)
     }
-    on() {}
+    on(event: string, handler: (event: unknown) => void) {
+      graphEventHandlers.set(event, [...(graphEventHandlers.get(event) || []), handler])
+    }
     async render() {}
     fitView() {}
     fitCenter() {}
     focusElement() {}
+    updateNodeData() {}
+    updateEdgeData(data: unknown) {
+      graphEdgeUpdates.push(data)
+    }
+    async draw() {}
     destroy() {}
   }
   return {
     CanvasEvent: { CLICK: 'CLICK' },
-    EdgeEvent: { CLICK: 'CLICK' },
+    EdgeEvent: { CLICK: 'CLICK', POINTER_ENTER: 'POINTER_ENTER', POINTER_LEAVE: 'POINTER_LEAVE' },
     Graph: FakeGraph,
     NodeEvent: { CLICK: 'CLICK' },
     graphConfigs,
@@ -61,6 +70,8 @@ describe('GraphPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     graphConfigs.length = 0
+    graphEdgeUpdates.length = 0
+    graphEventHandlers.clear()
     vi.mocked(courseApi.list).mockResolvedValue({ items: [course], total: 1, page: 1, page_size: 20 })
     vi.mocked(courseApi.detail).mockResolvedValue(course)
     vi.mocked(graphApi.graph).mockResolvedValue(graph)
@@ -85,9 +96,6 @@ describe('GraphPage', () => {
     await router.isReady()
     const graphStub = defineComponent({
       name: 'KnowledgeGraph',
-      props: {
-        showEdgeLabels: { type: Boolean, default: undefined },
-      },
       emits: ['node-click'],
       methods: {
         focusNode() {},
@@ -95,7 +103,7 @@ describe('GraphPage', () => {
         zoomIn() {},
         zoomOut() {},
       },
-      template: '<button type="button" data-testid="graph-node" :data-edge-labels="showEdgeLabels" aria-label="选择知识点：神经网络（概念）" @keydown.enter="$emit(\'node-click\', 1)" @click="$emit(\'node-click\', 1)">选择节点 神经网络</button>',
+      template: '<button type="button" data-testid="graph-node" aria-label="选择知识点：神经网络（概念）" @keydown.enter="$emit(\'node-click\', 1)" @click="$emit(\'node-click\', 1)">选择节点 神经网络</button>',
     })
     const wrapper = mount(GraphPage, {
       global: {
@@ -111,7 +119,6 @@ describe('GraphPage', () => {
 
     await flushPromises()
     expect(wrapper.text()).toContain('神经网络')
-    expect(wrapper.get('[data-testid="graph-node"]').attributes('data-edge-labels')).toBe('false')
     expect(wrapper.find('.graph-mini-map').exists()).toBe(false)
     expect(wrapper.find('[aria-label="显示缩略图"]').exists()).toBe(true)
     expect(graphApi.graph).toHaveBeenCalledWith(1, expect.objectContaining({ signal: expect.any(AbortSignal) }))
@@ -119,7 +126,7 @@ describe('GraphPage', () => {
     await wrapper.get('[data-testid="graph-node"]').trigger('keydown', { key: 'Enter' })
     await flushPromises()
     expect(graphApi.node).toHaveBeenCalledWith(1, expect.objectContaining({ signal: expect.any(AbortSignal) }))
-    expect(wrapper.text()).toContain('查看完整知识点')
+    expect(document.body.textContent).toContain('查看完整知识点')
   })
 
   it('selects an accessible graph node with Enter and Space', async () => {
@@ -139,7 +146,7 @@ describe('GraphPage', () => {
     expect(wrapper.find('.knowledge-graph-canvas').attributes('tabindex')).toBeUndefined()
   })
 
-  it('keeps edge labels by default and supports hiding them', async () => {
+  it('keeps all relationship labels hidden before a specific edge is focused', async () => {
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
       callback(0)
       return 0
@@ -158,17 +165,45 @@ describe('GraphPage', () => {
     })
     await flushPromises()
     const defaultConfig = graphConfigs.at(-1) as { data: { edges: Array<{ style: { labelText: string } }> } }
-    expect(defaultConfig.data.edges[0].style.labelText).toBe('前置')
+    expect(defaultConfig.data.edges[0].style.labelText).toBe('')
     defaultWrapper.unmount()
+  })
 
-    const hiddenWrapper = mount(KnowledgeGraph, {
+  it('shows only the hovered edge label and hides it after pointer leave', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0)
+      return 0
+    })
+    const edges = [
+      { id: 'edge-1', source: 'node-1', target: 'node-2', relation_id: 1, relation_type: '前置关系', label: '前置关系' },
+      { id: 'edge-2', source: 'node-2', target: 'node-1', relation_id: 2, relation_type: '包含关系', label: '包含关系' },
+    ]
+    const wrapper = mount(KnowledgeGraph, {
       attachTo: document.body,
-      props: { nodes: graph.nodes, edges: [edge], showEdgeLabels: false },
+      props: { nodes: [...graph.nodes, { ...graph.nodes[0], id: 'node-2', node_id: 2, label: '深度学习' }], edges },
     })
     await flushPromises()
-    const hiddenConfig = graphConfigs.at(-1) as { data: { edges: Array<{ style: { labelText: string } }> } }
-    expect(hiddenConfig.data.edges[0].style.labelText).toBe('')
-    hiddenWrapper.unmount()
+
+    const pointerEnter = graphEventHandlers.get('POINTER_ENTER')?.at(-1)
+    const pointerLeave = graphEventHandlers.get('POINTER_LEAVE')?.at(-1)
+    expect(pointerEnter).toBeDefined()
+    expect(pointerLeave).toBeDefined()
+
+    pointerEnter?.({ target: { id: 'edge-1' } })
+    await flushPromises()
+    expect(graphEdgeUpdates.at(-1)).toEqual([{ id: 'edge-1', style: { labelText: '前置' } }])
+
+    pointerEnter?.({ target: { id: 'edge-2' } })
+    await flushPromises()
+    expect(graphEdgeUpdates.at(-1)).toEqual([
+      { id: 'edge-1', style: { labelText: '' } },
+      { id: 'edge-2', style: { labelText: '包含' } },
+    ])
+
+    pointerLeave?.({ target: { id: 'edge-2' } })
+    await flushPromises()
+    expect(graphEdgeUpdates.at(-1)).toEqual([{ id: 'edge-2', style: { labelText: '' } }])
+    wrapper.unmount()
   })
 
   it('keeps the newest course when route loads resolve in reverse order', async () => {
@@ -263,12 +298,12 @@ describe('GraphPage', () => {
     await wrapper.get('[data-testid="node-b"]').trigger('click')
     nodeB.resolve({ id: 2, course_id: 1, name: '节点 B 详情', type: '概念', description: 'B', chapter: '第二章', keywords: [], created_by_ai: true } as never)
     await flushPromises()
-    expect(wrapper.text()).toContain('节点 B 详情')
+    expect(document.body.textContent).toContain('节点 B 详情')
 
     nodeA.resolve({ id: 1, course_id: 1, name: '节点 A 详情', type: '概念', description: 'A', chapter: '第一章', keywords: [], created_by_ai: true } as never)
     await flushPromises()
-    expect(wrapper.text()).toContain('节点 B 详情')
-    expect(wrapper.text()).not.toContain('节点 A 详情')
+    expect(document.body.textContent).toContain('节点 B 详情')
+    expect(document.body.textContent).not.toContain('节点 A 详情')
     wrapper.unmount()
   })
 })

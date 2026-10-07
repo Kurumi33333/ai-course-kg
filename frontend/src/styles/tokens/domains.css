@@ -29,8 +29,8 @@
   --kg-page-padding-x: 32px;
   --kg-page-padding-y: 8px;
   --kg-content-max: 1280px;
-  --kg-card-padding: 20px;
-  --kg-control-height: 46px;
+  --kg-card-padding: var(--workspace-panel-padding);
+  --kg-control-height: var(--workspace-control-height);
   --kg-nav-height: 52px;
   --kg-nav-compact-height: 30px;
   --kg-nav-section-gap: 8px;
@@ -57,13 +57,13 @@
   --kg-auth-form-gap: 18px;
   --kg-auth-mobile-padding: 20px;
   --kg-search-workspace-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
-  --kg-search-graph-height: 288px;
-  --kg-search-result-padding: 24px 18px;
-  --kg-profile-section-gap: 20px;
-  --kg-profile-avatar-size: 100px;
-  --kg-profile-panel-padding: 28px;
-  --kg-profile-stack-gap: 16px;
-  --kg-profile-layout-min-height: clamp(480px, calc(100dvh - 272px), 640px);
+  --kg-search-graph-height: 256px;
+  --kg-search-result-padding: var(--workspace-group-gap);
+  --kg-profile-section-gap: var(--workspace-group-gap);
+  --kg-profile-avatar-size: var(--swiss-space-12);
+  --workspace-settings-max-width: 880px;
+  --kg-profile-panel-padding: var(--workspace-panel-padding);
+  --kg-profile-stack-gap: var(--workspace-group-gap);
   --kg-profile-layout-gap: 12px;
   --kg-profile-layout-top-gap: 14px;
   --kg-profile-fact-height: 36px;
@@ -74,11 +74,12 @@
   --kg-users-row-padding: 16px 22px;
   --kg-users-avatar-size: 44px;
   --kg-users-filter-control-width: 168px;
-  --kg-users-filter-control-height: 44px;
+  --kg-users-filter-control-height: var(--workspace-control-height);
   --kg-users-actions-width: 188px;
   --kg-users-action-size: 32px;
   --kg-users-row-columns: var(--kg-users-avatar-size) minmax(180px, 1fr) 100px 74px 80px var(--kg-users-actions-width);
   --kg-review-section-gap: 20px;
+  --kg-review-queue-min-width: 216px;
   --kg-review-candidate-columns: minmax(0, 0.82fr) minmax(0, 1.7fr) auto;
   --kg-review-confidence-height: 5px;
   --kg-review-progress-bar-width: 240px;
@@ -97,11 +98,6 @@
   --kg-node-flow-index-size: 42px;
   --kg-node-flow-padding: 24px;
   --kg-hero-action-min-width: 148px;
-  --kg-path-workspace-columns: minmax(0, 0.3fr) minmax(0, 1fr);
-  --kg-path-overview-columns: minmax(0, 1.38fr) minmax(0, 0.98fr);
-  --kg-path-route-count-size: clamp(48px, 4.6vw, 64px);
-  --kg-path-step-index-size: var(--swiss-space-12);
-  --kg-path-step-padding: var(--swiss-space-5) var(--swiss-space-3);
   --kg-graph-control-width: 240px;
   --kg-graph-filter-sidebar-width: 196px;
   /* Canvas relations share the workbench's readable ink hierarchy. */
@@ -110,7 +106,7 @@
   --kg-graph-edge-label-size: var(--type-caption);
   --kg-graph-edge-width: 1.5;
   --kg-graph-edge-opacity: 0.9;
-  --kg-graph-dag-rank-gap: 100px;
+  --kg-graph-dag-rank-gap: 32px;
   --kg-graph-inspector-width: 280px;
   --kg-graph-inspector-mobile-height: 280px;
   --kg-graph-toolbar-height: 32px;
@@ -136,7 +132,7 @@
   --kg-dashboard-course-cover-size: 88px;
   --kg-dashboard-course-row-min-height: 108px;
   --kg-dashboard-course-open-size: 32px;
-  --kg-dashboard-panel-padding: 20px;
+  --kg-dashboard-panel-padding: var(--workspace-panel-padding);
   --kg-dashboard-node-row-min-height: 52px;
   --kg-dashboard-node-icon-size: 34px;
   --kg-dashboard-heading-description-gap: 8px;
@@ -169,25 +165,19 @@
   --kg-dashboard-node-title-size: var(--type-body-sm);
   --kg-dashboard-node-meta-size: var(--type-caption);
   --kg-dashboard-footer-padding: 11px;
-  --kg-dashboard-skeleton-gap: 10px;
-  --kg-dashboard-skeleton-title-margin: 9px 0 11px;
-  --kg-dashboard-skeleton-duration: var(--motion-duration-pulse);
-  --kg-dashboard-skeleton-title-width: 132px;
-  --kg-dashboard-skeleton-line-height: 14px;
-  --kg-dashboard-skeleton-surface: var(--muted);
-  --kg-dashboard-skeleton-highlight: var(--background);
   --kg-dashboard-hero-min-height: 108px;
   --kg-course-section-gap: 20px;
-  --kg-course-management-workspace-columns: minmax(0, 1fr) 300px;
-  --kg-course-management-card-height: 148px;
+  --kg-course-management-workspace-columns: minmax(0, 1fr) minmax(260px, 280px);
+  --kg-course-management-card-height: 128px;
+  --kg-course-management-card-cover-width: 80px;
   --kg-course-management-library-gap: 14px;
   --kg-course-management-border-width: 1px;
   --kg-course-management-border-color: var(--border);
   --kg-course-management-surface: color-mix(in srgb, var(--card) 88%, transparent);
   --kg-course-management-surface-raised: color-mix(in srgb, var(--card) 96%, transparent);
   --kg-course-management-context-gap: var(--swiss-space-3);
-  --kg-course-management-paper-padding: var(--swiss-space-3) var(--swiss-space-4);
-  --kg-course-management-paper-gap: var(--swiss-space-3);
+  --kg-course-management-paper-padding: var(--workspace-panel-padding);
+  --kg-course-management-paper-gap: var(--workspace-group-gap);
   --kg-course-management-featured-thumbnail-size: var(--swiss-space-12);
   --kg-course-management-metric-padding-y: var(--swiss-space-2);
   --kg-course-management-metric-tile-padding: 6px var(--swiss-space-2);
@@ -275,16 +265,14 @@
   --kg-fix-component-button-height: 26px;
   --kg-fix-component-panel-padding: 10px;
   --kg-fix-component-panel-gap: 10px;
-  --kg-fix-path-step-height: 54px;
-  --kg-fix-path-list-gap: 8px;
   --kg-fix-graph-mini-header-height: 28px;
   --kg-review-task-filter-width: 250px;
   --kg-review-detail-empty-min-height: 180px;
-  --kg-users-mobile-item-padding: 14px;
+  --kg-users-mobile-item-padding: var(--workspace-control-gap);
   --kg-resource-workspace-min-width: 360px;
   --kg-course-resource-radius: 12px;
   --kg-course-resource-select-width: 112px;
-  --kg-course-resource-control-height: 38px;
+  --kg-course-resource-control-height: var(--workspace-control-height);
   --kg-extraction-workspace-min-width: 320px;
   --kg-graph-accessible-list-max-height: 144px;
   --kg-graph-accessible-list-max-height-mobile: 168px;
@@ -307,16 +295,22 @@
   --workspace-page-padding-bottom: 24px;
   --workspace-section-gap: 16px;
   --workspace-group-gap: 12px;
+  --workspace-context-rail-width: 304px;
+  --workspace-context-rail-min-width: 272px;
   --workspace-control-gap: 8px;
+  --workspace-control-height: 36px;
+  --workspace-control-height-compact: 32px;
   --workspace-card-gap: 12px;
-  --layout-control-height: 32px;
-  --workspace-title-size: var(--type-title);
-  --workspace-title-mobile-size: var(--type-section-title);
+  --layout-control-height: var(--workspace-control-height-compact);
+  --workspace-title-size: var(--type-workspace-title);
+  --workspace-title-mobile-size: var(--type-heading);
   --workspace-section-title-size: var(--type-title-sm);
-  --workspace-body-size: var(--type-body);
+  --workspace-body-size: var(--type-body-sm);
   --workspace-caption-size: var(--type-label);
   --workspace-copy-max: 68ch;
   --workspace-border-width: 1px;
+  --kg-review-workspace-height: clamp(360px, calc(100dvh - 300px), 600px);
+  --kg-review-stacked-panel-min-height: 0px;
   --workspace-table-min-width: 720px;
   --workspace-detail-width: 340px;
   --workspace-auth-width: 1040px;
@@ -394,9 +388,6 @@
   --dashboard-tile-min-height: 5rem;
   --dashboard-tile-padding: 1rem;
   --dashboard-tile-icon-size: 2rem;
-  --dashboard-entry-duration: var(--motion-duration-fast);
-  --dashboard-feedback-duration: var(--motion-duration-quick);
-  --dashboard-entry-easing: var(--motion-ease-out);
   --dashboard-panel-border: var(--swiss-sand);
   --dashboard-border-width: 1px;
   --dashboard-divider: var(--swiss-sand-light);
@@ -425,7 +416,6 @@
   --dashboard-focus-indicator-size: 0.5rem;
   --dashboard-control-gap: 0.5rem;
   --dashboard-interaction-hover-opacity: 0.9;
-  --dashboard-interaction-press-scale: 0.98;
   --dashboard-section-title-size: var(--type-section-title);
   --dashboard-section-title-tracking: -0.025em;
   --dashboard-focus-title-size: var(--type-workspace-title);
@@ -442,8 +432,6 @@
   --dashboard-workflow-step-padding: 1rem 1.25rem;
   --dashboard-workflow-index-size: 1.75rem;
   --dashboard-workflow-value-size: var(--type-section-title);
-  --dashboard-skeleton-course-min-height: 11rem;
-  --dashboard-skeleton-step-min-height: 6.5rem;
   --dashboard-focus-meta-gap: 1.5rem;
   --dashboard-focus-meta-label-size: var(--type-overline);
   --dashboard-focus-meta-value-size: var(--type-body);
@@ -464,21 +452,18 @@
   --dashboard-table-cell-height: 3.25rem;
   --dashboard-table-cell-padding: 1rem;
   --dashboard-table-min-width: 35rem;
-  --dashboard-skeleton-activity-min-height: 14rem;
-  --dashboard-skeleton-surface: var(--swiss-sand-light);
-  --dashboard-skeleton-highlight: var(--swiss-paper);
   --dashboard-report-max-width: 1080px;
   --content-max-width: 75rem;
   --content-padding: 1.5rem;
   --content-padding-mobile: 1rem;
   --content-gap: 1.5rem;
   --card-padding: 1rem;
-  --control-height: 2.25rem;
+  --control-height: var(--workspace-control-height);
   --dashboard-task-table-min-width: 45rem;
   --workspace-flow-min-height: 64px;
   --workspace-empty-min-height: 240px;
   --workspace-path-copy-max: 72ch;
-  --workspace-panel-padding: 16px;
+  --workspace-panel-padding: 14px;
   --workspace-resource-row-padding-inline: 4px;
   --dashboard-course-focus-grid-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
   --dashboard-course-focus-padding: 2rem;
@@ -488,18 +473,6 @@
 
 @media (min-height: 880px) and (min-width: 1200px) {
   :root {
-    --kg-course-management-context-gap: var(--workspace-section-gap);
-    --kg-course-management-paper-padding: var(--swiss-space-4) var(--swiss-space-5);
-    --kg-course-management-paper-gap: var(--swiss-space-4);
-    --kg-course-management-featured-thumbnail-size: var(--swiss-space-14);
-    --kg-course-management-metric-padding-y: var(--swiss-space-3);
-    --kg-course-management-metric-tile-padding: var(--swiss-space-2);
-    --kg-course-management-metric-value-size: 18px;
-    --kg-course-management-quick-action-padding: var(--swiss-space-3) var(--swiss-space-4);
-    --kg-course-management-quick-action-gap: var(--swiss-space-3);
-    --kg-course-management-quick-icon-col: var(--swiss-space-8);
-    --kg-course-management-quick-title-size: var(--type-body);
-    --kg-course-management-quick-desc-size: var(--type-caption);
     --kg-graph-toolbar-height: 38px;
     --kg-graph-command-padding: var(--swiss-space-4);
     --kg-graph-command-gap: var(--swiss-space-3);
@@ -510,11 +483,6 @@
 
 @media (min-height: 1040px) and (min-width: 1440px) {
   :root {
-    --kg-course-management-workspace-columns: minmax(0, 1fr) 320px;
-    --kg-course-management-paper-padding: var(--swiss-space-6);
-    --kg-course-management-featured-thumbnail-size: var(--swiss-space-16);
-    --kg-course-management-metric-value-size: 20px;
-    --kg-course-management-quick-action-padding: var(--swiss-space-4);
     --kg-graph-control-width: 260px;
     --kg-graph-toolbar-height: 40px;
     --kg-graph-command-padding: var(--swiss-space-5);
@@ -545,8 +513,6 @@
     --kg-sidebar-width: 0px;
     --kg-page-padding-x: 20px;
     --kg-topbar-height: 78px;
-    --kg-search-graph-height: 288px;
-    --kg-profile-layout-min-height: auto;
   }
 }
 
@@ -554,12 +520,12 @@
   :root {
     --kg-page-padding-x: 16px;
     --kg-page-padding-y: 10px;
-    --kg-card-padding: 16px;
+    --kg-card-padding: var(--workspace-panel-padding);
     --kg-dashboard-header-min-height: 80px;
     --kg-dashboard-metric-icon-size: 32px;
     --kg-dashboard-course-cover-size: 72px;
     --kg-dashboard-course-row-min-height: 94px;
-    --kg-dashboard-panel-padding: 16px;
+    --kg-dashboard-panel-padding: var(--workspace-panel-padding);
     --kg-dashboard-metric-item-gap: 10px;
     --kg-dashboard-metric-value-size: 22px;
     --kg-dashboard-course-row-gap: 10px;
@@ -584,9 +550,6 @@
     --kg-auth-layout-columns: 1fr;
     --kg-auth-card-padding: 24px;
     --kg-auth-story-padding: 8px 4px;
-    --kg-search-graph-height: 256px;
-    --kg-profile-avatar-size: 64px;
-    --kg-profile-panel-padding: var(--workspace-panel-padding);
     --kg-course-detail-cover-size: 58px;
     --kg-course-detail-cover-gap: 12px;
     --kg-course-library-cover-height: 84px;
@@ -597,6 +560,9 @@
 
 @media (max-width: 767px) {
   :root {
-    --workspace-section-gap: 20px
+    --workspace-section-gap: 20px;
+    --workspace-control-height: 40px;
+    --workspace-control-height-compact: 36px;
+    --workspace-panel-padding: 12px
   }
 }

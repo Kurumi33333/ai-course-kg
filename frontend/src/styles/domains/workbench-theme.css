@@ -4,10 +4,6 @@
  * Keep this mapping at shell scope so dashboard, sidebar and routed pages
  * share the same semantic surfaces and do not drift into local hex values.
  */
-.dark .app-shell[data-dashboard-01-business] {
-  --workspace-border-width: 2px;
-}
-
 .dark .app-shell[data-dashboard-01-business] .app-main,
 .dark .app-shell[data-dashboard-01-business] .app-main-flat,
 .dark .app-shell[data-dashboard-01-business] .app-shell-content {

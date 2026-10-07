@@ -75,6 +75,43 @@ describe('CourseManagementPage', () => {
     wrapper.unmount()
   })
 
+  it('keeps a course-load error exclusive from the empty library and retries', async () => {
+    const course: Course = {
+      id: 3,
+      name: '机器学习基础',
+      code: 'ML-101',
+      description: null,
+      cover_url: null,
+      resource_count: 1,
+      node_count: 2,
+      relation_count: 1,
+    }
+    vi.mocked(courseApi.list)
+      .mockRejectedValueOnce(new Error('课程列表暂不可用'))
+      .mockResolvedValueOnce({ items: [course], total: 1, page: 1, page_size: 20 })
+
+    const wrapper = mount(CourseManagementPage, {
+      global: {
+        plugins: [createPinia()],
+        stubs: {
+          MotionPage: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('.course-management-reference-page .error-state').text()).toContain('课程列表暂不可用')
+    expect(wrapper.find('.course-management-empty-frame').exists()).toBe(false)
+
+    const retryButton = wrapper.find('.course-management-reference-page .error-state button')
+    await retryButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.course-management-reference-page .error-state').exists()).toBe(false)
+    expect(wrapper.text()).toContain('机器学习基础')
+    wrapper.unmount()
+  })
+
   it('uses the real total and keeps the newest fast page response', async () => {
     const requests: Array<{
       page: number | undefined

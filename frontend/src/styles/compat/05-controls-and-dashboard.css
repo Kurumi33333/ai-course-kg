@@ -275,7 +275,7 @@
   gap: var(--dashboard-activity-tab-count-gap);
 }
 
-.dashboard-activity-tab-count { font-family: var(--swiss-font-serif);
+.dashboard-activity-tab-count { font-family: var(--swiss-font-text);
   min-width: var(--dashboard-activity-tab-count-size);
   height: var(--dashboard-activity-tab-count-size);
   display: inline-flex;

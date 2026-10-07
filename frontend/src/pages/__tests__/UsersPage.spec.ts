@@ -94,14 +94,14 @@ describe('UsersPage', () => {
     expect(wrapper.text()).toContain('admin')
     expect(wrapper.text()).toContain('student1')
 
-    // Find role change buttons
+    // The current account is read-only and has no action buttons.
     const roleButtons = wrapper.findAll('.users-role-action button')
-    expect(roleButtons.length).toBeGreaterThan(0)
-    // First button (current user) should be disabled
-    expect((roleButtons[0].element as HTMLButtonElement).disabled).toBe(true)
+    expect(roleButtons).toHaveLength(1)
+    const adminRow = wrapper.findAll('tr').find((row) => row.text().includes('admin@example.com'))
+    expect(adminRow?.find('.users-role-action').exists()).toBe(false)
 
-    // Trigger role change for student1 (second user)
-    await roleButtons[1].trigger('click')
+    // Trigger role change for the other account.
+    await roleButtons[0].trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[data-testid="user-confirm-sheet"]').exists()).toBe(true)
@@ -114,5 +114,35 @@ describe('UsersPage', () => {
     await flushPromises()
 
     expect(userApi.role).toHaveBeenCalledWith(2, 'admin')
+  })
+
+  it('keeps a user-load error exclusive from the directory and retries the request', async () => {
+    vi.mocked(userApi.list)
+      .mockRejectedValueOnce(new Error('用户服务暂不可用'))
+      .mockResolvedValueOnce({ items: mockUsers, total: 2, page: 1, page_size: 20 })
+
+    const wrapper = mount(UsersPage, {
+      global: {
+        plugins: [createPinia()],
+        stubs: {
+          MotionPage: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('.users-page .error-state').text()).toContain('用户服务暂不可用')
+    expect(wrapper.find('.users-directory-surface').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('当前筛选条件下没有匹配的用户。')
+
+    const retryButton = wrapper.findAll('button').find((button) => button.text().includes('重试'))
+    expect(retryButton).toBeTruthy()
+    await retryButton?.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.users-page .error-state').exists()).toBe(false)
+    expect(wrapper.find('.users-directory-surface').exists()).toBe(true)
+    expect(wrapper.text()).toContain('student1')
+    wrapper.unmount()
   })
 })

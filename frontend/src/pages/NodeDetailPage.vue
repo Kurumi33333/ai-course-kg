@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { courseApi, graphApi, resourceApi } from '../api'
 import { errorText } from '../api/client'
 import PageContainer from '../components/layout/PageContainer.vue'
+import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
@@ -13,7 +14,7 @@ import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
-import NodeDetailSkeleton from '../components/node/NodeDetailSkeleton.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
 import { Badge } from '../components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { withMinDelay } from '../lib/utils'
@@ -133,8 +134,11 @@ onMounted(load)
           </Button>
         </template>
       </ErrorState>
-      <!-- Node Detail Skeleton (1:1 Companion with loaded details) -->
-      <NodeDetailSkeleton v-else-if="loading" />
+      <LoadingState
+        v-else-if="loading"
+        placement="page"
+        label="正在加载知识点..."
+      />
       <EmptyState
         v-else-if="!node"
         title="知识点不存在"
@@ -147,16 +151,10 @@ onMounted(load)
           :message="error"
         />
         <PageHeader
+          class="node-page-heading"
           :eyebrow="`${course?.name || `课程 #${node.course_id}`} · ${node.chapter || '课程知识'}`"
           :title="node.name"
-          :description="`${course?.name || '当前课程'} · 按知识说明、前置关系和课程资源完成学习。`"
         >
-          <template #leading>
-            <span class="node-hero-icon"><AppIcon
-              name="relation"
-              :size="37"
-            /></span>
-          </template>
           <template #actions>
             <StatusBadge
               :value="node.type"
@@ -172,7 +170,11 @@ onMounted(load)
           </template>
         </PageHeader>
 
-        <section class="node-learning-flow">
+        <WorkspaceColumns
+          class="node-learning-flow"
+          context-label="知识点关系与后续路径"
+          context-class="node-context-column"
+        >
           <div
             class="node-primary-column"
           >
@@ -192,7 +194,6 @@ onMounted(load)
                   >
                     <Badge
                       variant="secondary"
-                      class="px-3 py-1 text-xs font-medium rounded-full bg-secondary/80 text-secondary-foreground"
                     >
                       {{ keyword }}
                     </Badge>
@@ -204,7 +205,7 @@ onMounted(load)
             <section class="node-learning-section">
               <div class="node-learning-content">
                 <div class="node-panel-heading">
-                  <div><h2>学习资源</h2></div>
+                  <h2>课程资源</h2>
                   <span>{{ sortedResources.length }} 项</span>
                 </div>
                 <div
@@ -245,13 +246,11 @@ onMounted(load)
             </section>
           </div>
 
-          <aside
-            class="node-context-column"
-          >
+          <template #context>
             <section class="node-learning-section">
               <div class="node-learning-content">
                 <div class="node-panel-heading">
-                  <div><h2>前置关系</h2></div>
+                  <h2>前置关系</h2>
                   <span>{{ prerequisiteItems.length }} 个知识点</span>
                 </div>
                 <div
@@ -280,12 +279,8 @@ onMounted(load)
                   v-else
                   class="node-relation-empty"
                 >
-                  <AppIcon
-                    class="node-relation-empty-icon"
-                    name="file"
-                  />
                   <p class="node-muted">
-                    当前知识点没有前置要求，可以直接开始。
+                    无前置要求，可直接学习。
                   </p>
                 </div>
               </div>
@@ -293,8 +288,10 @@ onMounted(load)
 
             <section class="node-learning-section node-next-section">
               <div class="node-learning-content">
-                <h2>下一步</h2>
-                <p>{{ successorItems.length ? '选择后续知识继续探索，或生成包含前置关系的完整学习路径。' : '当前没有后续知识，可以生成学习路径巩固前置内容。' }}</p>
+                <div class="node-panel-heading">
+                  <h2>后续知识</h2>
+                  <span>{{ successorItems.length }} 个知识点</span>
+                </div>
                 <div
                   v-if="successorItems.length"
                   class="node-relation-grid"
@@ -317,10 +314,16 @@ onMounted(load)
                     </span>
                   </AppCardLink>
                 </div>
+                <p
+                  v-else
+                  class="node-muted"
+                >
+                  暂无后续知识，可生成学习路径梳理前置内容。
+                </p>
               </div>
             </section>
-          </aside>
-        </section>
+          </template>
+        </WorkspaceColumns>
       </template>
     </PageContainer>
   </MotionPage>

@@ -5,9 +5,10 @@ import { errorText } from '../api/client'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
-import UserTableSkeleton from '../components/users/UserTableSkeleton.vue'
 import UsersConfirmationSheet from '../components/users/UsersConfirmationSheet.vue'
 import UsersWorkspace from '../components/users/UsersWorkspace.vue'
+import UsersSummaryStrip from '../components/users/UsersSummaryStrip.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
 import { uiConfig } from '../design/tokens'
 import { withMinDelay } from '../lib/utils'
 import { useAuthStore } from '../stores/auth.store'
@@ -36,6 +37,8 @@ const filteredUsers = computed(() => {
     return matchesKeyword && matchesRole
   })
 })
+const adminCount = computed(() => filteredUsers.value.filter((user) => user.role === 'admin').length)
+const activeCount = computed(() => filteredUsers.value.filter((user) => user.is_active).length)
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 const nextRole = computed(() => pendingUser.value?.role === 'admin' ? 'user' : 'admin')
 const nextRoleLabel = computed(() => nextRole.value === 'admin' ? '管理员' : '学习者')
@@ -104,35 +107,48 @@ onMounted(load)
   <MotionPage>
     <main class="workspace-page users-page">
       <PageHeader
-        eyebrow="系统治理"
         title="用户管理"
-        description="查看系统账号状态，并谨慎分配学习者与管理员权限。"
+        description="查看账号状态，管理角色与访问权限。"
+      >
+        <template #actions>
+          <UsersSummaryStrip
+            v-if="!loading && !error"
+            :total="total"
+            :admin-count="adminCount"
+            :active-count="activeCount"
+          />
+        </template>
+      </PageHeader>
+
+      <LoadingState
+        v-if="loading"
+        placement="page"
+        label="正在加载系统用户..."
       />
 
-      <UserTableSkeleton v-if="loading" />
+      <ErrorState
+        v-else-if="error"
+        :message="error"
+        show-retry
+        @retry="load"
+      />
 
-      <template v-else>
-        <ErrorState
-          v-if="error"
-          :message="error"
-        />
-
-        <UsersWorkspace
-          :users="filteredUsers"
-          :current-user-id="auth.user?.id"
-          :busy="busy"
-          :filter-query="filterQuery"
-          :filter-role="filterRole"
-          :page="page"
-          :page-count="pageCount"
-          :total="total"
-          @update:filter-query="filterQuery = $event"
-          @update:filter-role="filterRole = $event"
-          @role="requestRoleChange"
-          @status="requestStatusChange"
-          @change-page="changePage"
-        />
-      </template>
+      <UsersWorkspace
+        v-else
+        :users="filteredUsers"
+        :current-user-id="auth.user?.id"
+        :busy="busy"
+        :filter-query="filterQuery"
+        :filter-role="filterRole"
+        :page="page"
+        :page-count="pageCount"
+        :total="total"
+        @update:filter-query="filterQuery = $event"
+        @update:filter-role="filterRole = $event"
+        @role="requestRoleChange"
+        @status="requestStatusChange"
+        @change-page="changePage"
+      />
 
       <UsersConfirmationSheet
         :open="Boolean(pendingUser)"

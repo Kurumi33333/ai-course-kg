@@ -75,7 +75,7 @@ describe('DashboardActivityTable tabs', () => {
       makeTask({ id: 8, status: 'running' }),
       makeTask({
         id: 9,
-        status: 'completed',
+        status: 'failed',
         pending_candidate_relation_count: 1,
       }),
       makeTask({ id: 10, status: 'pending' }),
@@ -89,6 +89,9 @@ describe('DashboardActivityTable tabs', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }))
     await wrapper.get('[aria-label="待审核 3 项"]').trigger('mousedown', { button: 0 })
     await flushPromises()
+    const failedPendingRow = wrapper.findAll('.task-row').find((row) => row.text().includes('抽取任务 #9'))
+    expect(failedPendingRow?.text()).toContain('失败 · 待审核')
+    expect(failedPendingRow?.attributes('href')).toBe('/courses/1/review/9')
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'j', bubbles: true }))
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
@@ -170,7 +173,7 @@ describe('DashboardActivityTable tabs', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('暂无待处理任务')
-    expect(wrapper.text()).toContain('已有课程资料，可以从识别任务继续。')
+    expect(wrapper.text()).not.toContain('已有课程资料，可以从识别任务继续。')
     wrapper.unmount()
   })
 

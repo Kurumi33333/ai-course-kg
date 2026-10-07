@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
 import SheetOverlay from "./SheetOverlay.vue"
+import MotionSurface from "@/components/motion/MotionSurface.vue"
 
 interface SheetContentProps extends DialogContentProps {
   class?: HTMLAttributes["class"]
@@ -38,6 +39,8 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <DialogContent
       v-smooth-corner
       data-slot="sheet-content"
+      :data-side="side"
+      :as-child="true"
       :class="cn(
         'bg-background text-foreground fixed z-50 flex flex-col gap-4 shadow-lg',
         side === 'right'
@@ -51,15 +54,17 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         props.class)"
       v-bind="{ ...$attrs, ...forwarded }"
     >
-      <slot />
+      <MotionSurface kind="sheet" :side="side" presence>
+        <slot />
 
-      <DialogClose
-        data-slot="sheet-close"
-        class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-sm opacity-70 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [[data-slot=sheet-content].app-sheet-panel_&]:top-6 [[data-slot=sheet-content].app-sheet-panel_&]:right-6"
-      >
-        <X class="size-4" />
-        <span class="sr-only">Close</span>
-      </DialogClose>
+        <DialogClose
+          data-slot="sheet-close"
+          class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-sm opacity-70 focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none [[data-slot=sheet-content].app-sheet-panel_&]:top-6 [[data-slot=sheet-content].app-sheet-panel_&]:right-6"
+        >
+          <X class="size-4" />
+          <span class="sr-only">Close</span>
+        </DialogClose>
+      </MotionSurface>
     </DialogContent>
   </DialogPortal>
 </template>

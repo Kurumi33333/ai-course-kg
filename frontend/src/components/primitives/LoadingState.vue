@@ -1,18 +1,37 @@
 <script setup lang="ts">
+import { useAttrs } from 'vue'
 import { Spinner } from '@/components/ui/spinner'
-import { vSmoothCorner } from '@/directives/smoothCorner'
 
-defineProps<{ label?: string }>()
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<{
+  label?: string
+  placement?: 'page' | 'viewport' | 'inline'
+}>(), {
+  label: '加载中',
+  placement: 'inline',
+})
+
+const attrs = useAttrs()
 </script>
 
 <template>
-  <div
-    v-smooth-corner
-    class="workspace-section loading-state"
-    role="status"
-    aria-live="polite"
+  <Teleport
+    to="#app"
+    :disabled="props.placement !== 'page'"
   >
-    <Spinner class="size-6 text-foreground" />
-    <span>{{ label ?? '加载中...' }}</span>
-  </div>
+    <div
+      v-bind="attrs"
+      class="loading-state"
+      :class="`loading-state--${props.placement}`"
+      role="status"
+      aria-live="polite"
+      :aria-label="props.label"
+    >
+      <Spinner
+        class="size-6 text-foreground"
+        aria-hidden="true"
+      />
+    </div>
+  </Teleport>
 </template>

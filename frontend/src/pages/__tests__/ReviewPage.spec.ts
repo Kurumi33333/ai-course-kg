@@ -11,6 +11,7 @@ vi.mock('../../api', () => ({
   },
   resourceApi: {
     list: vi.fn(),
+    segments: vi.fn().mockResolvedValue([]),
   },
   reviewApi: {
     summary: vi.fn(),
@@ -43,6 +44,7 @@ const candidate = {
 describe('ReviewPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(resourceApi.segments).mockResolvedValue([])
     vi.mocked(courseApi.detail).mockResolvedValue({
       id: 1,
       name: '人工智能导论',
@@ -102,6 +104,19 @@ describe('ReviewPage', () => {
   })
 
   it('keeps unsupported candidates visible but disables approval', async () => {
+    const nextCandidate = { ...candidate, id: 10, name: '反向传播', evidence_text: '反向传播原文依据' }
+    vi.mocked(reviewApi.courseNodes).mockImplementation(async (_courseId, options = {}) => ({
+      items: options.status === 'pending' ? [candidate, nextCandidate] : [],
+      total: options.status === 'pending' ? 2 : 0,
+      page: 1,
+      page_size: 20,
+    }))
+    vi.mocked(reviewApi.nodes).mockImplementation(async (_taskId, options = {}) => ({
+      items: options.status === 'pending' ? [candidate, nextCandidate] : [],
+      total: options.status === 'pending' ? 2 : 0,
+      page: 1,
+      page_size: 20,
+    }))
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/courses/:courseId/review/:taskId', component: ReviewPage }],
@@ -130,6 +145,16 @@ describe('ReviewPage', () => {
     })
     await flushPromises()
 
+    const desk = wrapper.get('.review-decision-desk')
+    expect(desk.find('[aria-label="候选审核队列"]').exists()).toBe(true)
+    expect(desk.find('.review-evidence-workspace').exists()).toBe(true)
+    await wrapper.findAll('.review-queue-item')[1].trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('.review-queue-item')[1].attributes('aria-current')).toBe('true')
+    expect(wrapper.get('.review-evidence-inspector').text()).toContain('反向传播')
+    await wrapper.findAll('.review-queue-item')[0].trigger('click')
+    await flushPromises()
+
     expect(wrapper.text()).toContain('后端不支持的类型')
     const approveButton = wrapper.findAll('button').find((button) => button.attributes('aria-label')?.startsWith('通过 '))
     expect(approveButton).toBeTruthy()
@@ -142,5 +167,45 @@ describe('ReviewPage', () => {
     await flushPromises()
     expect(wrapper.find('[aria-label="候选证据与编辑"]').exists()).toBe(true)
     expect(wrapper.find('#review-node-name').exists()).toBe(true)
+  })
+
+  it('shows a queue-load error instead of the all-reviewed empty state and retries', async () => {
+    vi.mocked(reviewApi.courseNodes).mockRejectedValueOnce(new Error('审核队列暂不可用'))
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/courses/:courseId/review/:taskId', component: ReviewPage }],
+    })
+    await router.push('/courses/1/review/2')
+    await router.isReady()
+    const wrapper = mount(ReviewPage, {
+      global: {
+        plugins: [createPinia(), router],
+        stubs: {
+          MotionPage: { template: '<div><slot /></div>' },
+          Dialog: { props: ['open'], template: '<div v-if="open"><slot /></div>' },
+          DialogScrollContent: { template: '<div><slot /></div>' },
+          DialogHeader: { template: '<header><slot /></header>' },
+          DialogTitle: { template: '<h2><slot /></h2>' },
+          DialogDescription: { template: '<p><slot /></p>' },
+          Sheet: { props: ['open'], template: '<div v-if="open"><slot /></div>' },
+          SheetContent: { template: '<div><slot /></div>' },
+          SheetHeader: { template: '<header><slot /></header>' },
+          SheetTitle: { template: '<h2><slot /></h2>' },
+          SheetDescription: { template: '<p><slot /></p>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('.review-decision-queue .error-state').text()).toContain('审核队列暂不可用')
+    expect(wrapper.text()).not.toContain('全部候选已审核完毕')
+
+    const retryButton = wrapper.find('.review-decision-queue .error-state button')
+    await retryButton.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.review-decision-queue .error-state').exists()).toBe(false)
+    expect(wrapper.text()).toContain('神经网络')
+    wrapper.unmount()
   })
 })

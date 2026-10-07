@@ -5,7 +5,11 @@
 @theme inline {
   --font-sans: var(--swiss-font-text);
   --font-serif: var(--swiss-font-serif);
-  --font-mono: var(--swiss-font-mono);
+  --font-mono: var(--swiss-font-text);
+  --font-weight-normal: var(--swiss-weight-normal);
+  --font-weight-medium: var(--swiss-weight-medium);
+  --font-weight-semibold: var(--swiss-weight-semibold);
+  --font-weight-bold: var(--swiss-weight-bold);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -43,8 +47,8 @@
   --color-chart-5: var(--chart-5);
   --text-2xs: var(--type-overline);
   --text-xs: var(--type-label);
-  --text-sm: var(--type-body);
-  --text-base: var(--type-title-sm);
+  --text-sm: var(--type-body-sm);
+  --text-base: var(--type-body);
   --text-lg: var(--type-section-title);
   --text-xl: var(--type-title);
   --text-2xl: var(--type-heading);

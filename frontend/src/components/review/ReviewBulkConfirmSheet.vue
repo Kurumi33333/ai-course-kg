@@ -57,7 +57,7 @@ const emit = defineEmits<{
             <dt class="text-muted-foreground">
               最低置信度
             </dt>
-            <dd class="font-serif font-bold text-foreground">
+            <dd class="font-bold tabular-nums text-foreground">
               {{ Math.round(minimumConfidence * 100) }}%
             </dd>
           </div>
@@ -65,7 +65,7 @@ const emit = defineEmits<{
             <dt class="text-muted-foreground">
               当前待审核
             </dt>
-            <dd class="font-serif font-bold text-foreground">
+            <dd class="font-bold tabular-nums text-foreground">
               {{ pendingCount }} 条候选
             </dd>
           </div>

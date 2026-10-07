@@ -3,15 +3,15 @@
   --kg-workbench-background: #f7f4ef;
   --kg-workbench-sidebar: #f8f3ea;
   --kg-workbench-header: #f7f4ef;
-  --kg-workbench-surface: #ffffff;
-  --kg-workbench-surface-strong: #ffffff;
-  --kg-workbench-surface-soft: #f1f3f5;
+  --kg-workbench-surface: #fffdf7;
+  --kg-workbench-surface-strong: #fffefa;
+  --kg-workbench-surface-soft: #f3eee5;
   --kg-workbench-interactive-surface: var(--kg-workbench-surface-soft);
-  --kg-workbench-border: #e2e4e8;
-  --kg-workbench-border-soft: #ebedf0;
-  --kg-workbench-border-strong: #d4d9e0;
-  --kg-workbench-foreground: #283248;
-  --kg-workbench-muted: #667085;
+  --kg-workbench-border: #e5ded2;
+  --kg-workbench-border-soft: #eee8de;
+  --kg-workbench-border-strong: #d9d0c2;
+  --kg-workbench-foreground: #202938;
+  --kg-workbench-muted: #5e6a79;
   --kg-workbench-accent: #587595;
   --kg-workbench-primary: #456482;
   --kg-workbench-primary-foreground: #ffffff;
@@ -46,22 +46,21 @@
   --swiss-violet: var(--kg-workbench-primary);
   --swiss-violet-soft: var(--kg-workbench-surface-soft);
   --swiss-violet-on: var(--kg-workbench-foreground);
-  --swiss-font-text: "Microsoft YaHei", sans-serif;
-  --swiss-font-serif: "SimSun", serif;
-  --swiss-font-art: "Segoe Script", cursive;
-  --swiss-font-mono: "Consolas", monospace;
+  /* The interface uses one legible sans family; serif is reserved for display titles. */
+  --swiss-font-text: "Noto Sans SC", sans-serif;
+  --swiss-font-serif: "Noto Serif SC", serif;
   /* Canonical typography scale: no page-specific font-size drift. */
-  --type-overline: 10px;
-  --type-caption: 12px;
-  --type-label: 12px;
-  --type-body-sm: 13px;
-  --type-body: 14px;
+  --type-overline: 13px;
+  --type-caption: 13px;
+  --type-label: 13px;
+  --type-body-sm: 14px;
+  --type-body: 15px;
   --type-title-sm: 16px;
   --type-section-title: 18px;
   --type-title: 20px;
   --type-heading: 24px;
-  --type-page-title: 36px;
-  --type-workspace-title: 40px;
+  --type-page-title: 30px;
+  --type-workspace-title: var(--type-page-title);
   --swiss-text-xs: var(--type-overline);
   --swiss-text-sm: var(--type-caption);
   --swiss-text-base: var(--type-body);
@@ -79,7 +78,7 @@
   --swiss-weight-semibold: 600;
   --swiss-weight-bold: 600;
   --swiss-tracking-tight: -0.02em;
-  --swiss-tracking-normal: -0.005em;
+  --swiss-tracking-normal: 0;
   --swiss-tracking-wide: 0.04em;
   --swiss-space-0: 0px;
   --swiss-space-1: 4px;
@@ -116,9 +115,6 @@
   --swiss-border-subtle: var(--kg-workbench-border-soft);
   --swiss-border-focus: var(--ring);
   --swiss-border-error: var(--destructive);
-  --swiss-duration-fast: var(--motion-duration-quick);
-  --swiss-duration-normal: var(--motion-duration-fast);
-  --swiss-duration-slow: var(--motion-duration-slow);
   --kg-menu-morph-size: var(--swiss-space-7);
   --kg-menu-morph-width: 220px;
   --kg-menu-morph-radius-closed: var(--kg-apple-radius-pill);
@@ -129,8 +125,6 @@
   --kg-menu-morph-icon-size: var(--swiss-space-4);
   --kg-menu-morph-separator-space: 6px;
   --kg-menu-morph-font-size: var(--swiss-text-sm);
-  --swiss-easing-default: var(--motion-ease-out);
-  --swiss-easing-out: var(--motion-ease-out);
   --swiss-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
   --swiss-focus-ring-error: 0 0 0 2px var(--background), 0 0 0 4px var(--destructive);
 }

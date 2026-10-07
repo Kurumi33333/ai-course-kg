@@ -141,7 +141,7 @@ const columns = columnHelper.columns([
     cell: ({ row }) => h(Button, {
       variant: "ghost",
       size: "sm",
-      class: "h-auto p-1 text-xs font-mono",
+      class: "h-auto p-1 text-xs",
     }, () => [
       h("span", { class: "ml-1 font-semibold" }, String(row.getValue("target"))),
     ]),
@@ -153,7 +153,7 @@ const columns = columnHelper.columns([
     cell: ({ row }) => h(Button, {
       variant: "ghost",
       size: "sm",
-      class: "h-auto p-1 text-xs font-mono",
+      class: "h-auto p-1 text-xs",
     }, () => [
       h("span", { class: "ml-1 font-semibold" }, String(row.getValue("limit"))),
     ]),

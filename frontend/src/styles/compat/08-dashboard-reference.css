@@ -140,7 +140,7 @@
   padding: 0.375rem 0.625rem;
   color: color-mix(in srgb, var(--swiss-white) 92%, transparent);
   background: color-mix(in srgb, var(--swiss-white) 12%, transparent);
-  font-family: var(--swiss-font-mono);
+  font-family: var(--swiss-font-text);
   font-size: 0.6875rem;
   font-weight: var(--swiss-weight-medium);
   letter-spacing: 0.08em;
@@ -280,7 +280,7 @@
   border-radius: var(--dashboard-card-radius);
   background: var(--card);
   box-shadow: var(--dashboard-card-shadow);
-  transition: box-shadow var(--dashboard-entry-duration) var(--dashboard-entry-easing), transform var(--dashboard-entry-duration) var(--dashboard-entry-easing);
+  transition: box-shadow var(--motion-standard-transition), transform var(--motion-standard-transition);
 }
 
 .dashboard-insight-card:hover {
@@ -479,64 +479,13 @@
   border: 0;
 }
 
-.dashboard-reference-page .dashboard-skeleton {
-  display: grid;
-  gap: var(--dashboard-page-gap);
-}
-
-.dashboard-reference-page .dashboard-skeleton-main {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--dashboard-page-gap);
-}
-
-.dashboard-reference-page .dashboard-skeleton-hero {
-  min-height: var(--dashboard-feature-min-height);
-  grid-column: span 8;
-  border-radius: var(--dashboard-card-radius);
-}
-
-.dashboard-reference-page .dashboard-skeleton-insights {
-  min-height: var(--dashboard-feature-min-height);
-  grid-column: span 4;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--dashboard-page-gap);
-}
-
-.dashboard-reference-page .dashboard-skeleton-insight {
-  min-height: var(--dashboard-tile-min-height);
-  border-radius: var(--dashboard-card-radius);
-}
-
-.dashboard-reference-page .dashboard-skeleton-activity {
-  min-height: 20rem;
-  border-radius: var(--dashboard-card-radius);
-}
-
-.dashboard-reference-page [data-slot="skeleton"] {
-  background: var(--dashboard-skeleton-surface);
-}
-
-.dashboard-reference-page .dashboard-entry {
-  animation: dashboard-reference-fade var(--dashboard-entry-duration) var(--dashboard-entry-easing) both;
-}
-
-@keyframes dashboard-reference-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @media (max-width: 1023px) {
   .dashboard-reference-page {
     padding: 1.5rem;
   }
 
   .dashboard-course-hero,
-  .dashboard-insight-grid,
-  .dashboard-skeleton-hero,
-  .dashboard-skeleton-insights {
+  .dashboard-insight-grid {
     grid-column: 1 / -1;
   }
 }
@@ -577,8 +526,7 @@
     min-height: 19rem;
   }
 
-  .dashboard-insight-grid,
-  .dashboard-skeleton-insights {
+  .dashboard-insight-grid {
     grid-template-columns: 1fr;
   }
 

@@ -15,7 +15,7 @@ const props = defineProps<{
     role="group"
     :class="cn(
       'group/input-group border-input bg-background relative flex w-full items-center rounded-(--kg-apple-radius-control) border shadow-xs outline-none',
-      'h-8 min-w-0 has-[>textarea]:h-auto',
+      'h-(--workspace-control-height) min-w-0 has-[>textarea]:h-auto',
 
       // Variants based on alignment.
       'has-[>[data-align=inline-start]]:[&>input]:pl-2',

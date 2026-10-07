@@ -1,17 +1,23 @@
-/* transitions.dev scale. CSS is the sole source for interaction timing. */
+/* Project motion scale: scene changes use short, non-overshooting transitions. */
 :root {
-  --motion-duration-stagger: 40ms;
-  --motion-duration-micro: 80ms;
+  --motion-duration-micro: 100ms;
   --motion-duration-quick: 150ms;
-  --motion-duration-fast: 250ms;
-  --motion-duration-medium: 350ms;
-  --motion-duration-slow: 400ms;
-  --motion-duration-tooltip-exit: 50ms;
+  --motion-duration-standard: 220ms;
+  --motion-duration-slow: 360ms;
+  --motion-duration-review-dismiss: 180ms;
+  --motion-duration-page-transition: 180ms;
   --motion-duration-pulse: 1000ms;
-  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-duration-reduced: 0.01ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-linear: linear;
-  --motion-scale-menu-enter: 0.97;
-  --motion-scale-menu-exit: 0.99;
-  --motion-scale-modal: 0.96;
-  --motion-scale-tooltip: 0.98;
+  --motion-control-transition: var(--motion-duration-quick) var(--motion-ease-out);
+  --motion-micro-transition: var(--motion-duration-micro) var(--motion-ease-out);
+  --motion-standard-transition: var(--motion-duration-standard) var(--motion-ease-out);
+  --motion-scale-control-press: 0.98;
+  --motion-distance-card-hover: 2px;
+  --motion-distance-arrow-hover: 3px;
+  --motion-distance-surface-enter: 6px;
+  --motion-distance-page-transition: 16px;
+  --motion-distance-review-dismiss: 24px;
+  --motion-distance-review-stack: 12px;
 }

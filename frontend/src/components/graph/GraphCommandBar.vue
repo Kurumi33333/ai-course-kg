@@ -14,8 +14,6 @@ defineProps<{
   highlightedCount: number
   layoutMode: GraphLayoutMode
   layoutOptions: readonly GraphSelectOption[]
-  loading: boolean
-  showEdgeLabels: boolean
 }>()
 
 const emit = defineEmits<{
@@ -24,7 +22,6 @@ const emit = defineEmits<{
   'change-layout': [value: unknown]
   reload: []
   fullscreen: []
-  'toggle-edge-labels': []
 }>()
 
 function updateQuery(value: string | number) {
@@ -87,7 +84,6 @@ function updateQuery(value: string | number) {
       <AppIconButton
         icon="refresh"
         label="刷新图谱"
-        :disabled="loading"
         @click="emit('reload')"
       />
       <AppIconButton
@@ -95,16 +91,9 @@ function updateQuery(value: string | number) {
         label="全屏查看"
         @click="emit('fullscreen')"
       />
-      <AppIconButton
-        icon="relation"
-        :label="showEdgeLabels ? '隐藏关系文字' : '显示关系文字'"
-        :variant="showEdgeLabels ? 'primary-outline' : 'secondary'"
-        :aria-pressed="showEdgeLabels"
-        @click="emit('toggle-edge-labels')"
-      />
     </div>
     <p class="graph-control-help sr-only">
-      拖动画布探索关联，点击知识点查看详情。
+      拖动画布探索关联，悬停连线查看关系类型，点击知识点查看详情。
     </p>
   </aside>
 </template>

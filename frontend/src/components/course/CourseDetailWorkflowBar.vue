@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Skeleton } from '@/components/ui/skeleton'
+import { Spinner } from '@/components/ui/spinner'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import CourseWorkflowNav from './CourseWorkflowNav.vue'
 import type { Course } from '../../types'
@@ -24,10 +24,11 @@ defineProps<{
     />
     <div
       v-else
+      role="status"
+      aria-label="正在加载课程工作流"
       class="flex-1 flex items-center gap-2"
     >
-      <Skeleton class="h-8 w-28 rounded-lg" />
-      <Skeleton class="h-8 w-28 rounded-lg" />
+      <Spinner class="size-4 text-muted-foreground" />
     </div>
 
     <div
@@ -36,24 +37,18 @@ defineProps<{
     >
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>资源</span>
-        <strong class="font-serif text-foreground font-bold">{{ course.resource_count }}</strong>
+        <strong class="text-foreground font-bold tabular-nums">{{ course.resource_count }}</strong>
       </span>
       <span class="text-border">·</span>
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>知识点</span>
-        <strong class="font-serif text-foreground font-bold">{{ course.node_count }}</strong>
+        <strong class="text-foreground font-bold tabular-nums">{{ course.node_count }}</strong>
       </span>
       <span class="text-border">·</span>
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>关系</span>
-        <strong class="font-serif text-foreground font-bold">{{ course.relation_count }}</strong>
+        <strong class="text-foreground font-bold tabular-nums">{{ course.relation_count }}</strong>
       </span>
-    </div>
-    <div
-      v-else
-      class="flex items-center gap-3 shrink-0"
-    >
-      <Skeleton class="h-4 w-48 rounded-md" />
     </div>
   </section>
 </template>

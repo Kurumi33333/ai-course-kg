@@ -12,7 +12,6 @@ export type KnowledgeGraphRendererProps = {
   highlightedNodeIds?: number[]
   layoutMode?: 'circular' | 'force' | 'preset' | 'd3-force' | 'antv-dagre' | 'radial'
   appearance?: 'default' | 'soft' | 'cluster'
-  showEdgeLabels?: boolean
   interactive?: boolean
   selectedNodeId?: number | null
 }
@@ -38,9 +37,45 @@ function readCssNumber(style: CSSStyleDeclaration, token: string) {
   return Number.isFinite(value) ? value : undefined
 }
 
+function graphNodePillSize(label: string): [number, number] {
+  const charLength = [...label].length
+  return [Math.max(96, Math.min(168, charLength * 14 + 36)), 36]
+}
+
+function graphNodeStateStyle(
+  node: GraphNode,
+  highlighted: ReadonlySet<string>,
+  selectedGraphNodeId: string | null,
+  isDarkTheme: boolean,
+  isSoft: boolean,
+) {
+  const visualNode = node as VisualGraphNode
+  const isHighlighted = highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`)
+  const isSelected = selectedGraphNodeId === node.id || selectedGraphNodeId === `node-${node.node_id}`
+  const isActive = Boolean(visualNode.central || isHighlighted || isSelected)
+  const theme = createGraphNodeTheme(node.type, isDarkTheme, {
+    active: isActive,
+    central: visualNode.central,
+    soft: isSoft,
+  })
+
+  return {
+    isActive,
+    style: {
+      fill: theme.nodeFill,
+      stroke: theme.nodeStroke,
+      lineWidth: theme.lineWidth,
+      labelFill: theme.labelFill,
+      shadowColor: theme.shadowColor,
+      shadowBlur: theme.shadowBlur,
+      shadowOffsetY: theme.shadowOffsetY,
+    },
+  }
+}
+
 function viewportAnimation(reduced: boolean) {
   return reduced ? false : {
-    duration: readMotionSeconds('--motion-duration-fast') * 1000,
+    duration: readMotionSeconds('--motion-duration-standard') * 1000,
     easing: getComputedStyle(document.documentElement).getPropertyValue('--motion-ease-out').trim(),
   }
 }
@@ -179,6 +214,8 @@ export function useKnowledgeGraphRenderer(
   const showZoomHint = ref(false)
   let zoomHintTimer: ReturnType<typeof setTimeout> | null = null
   let graph: Graph | null = null
+  let graphReady = false
+  let hoveredEdgeId: string | null = null
   let renderVersion = 0
   let resizeObserver: ResizeObserver | null = null
   let resizeFrame: number | null = null
@@ -201,14 +238,98 @@ export function useKnowledgeGraphRenderer(
     })
   }
 
+  function graphEdgeLabelText(edge: GraphEdge) {
+    const label = createGraphEdgeStyle({
+      relationType: edge.relation_type,
+      isDarkTheme: isDark.value,
+      showLabel: true,
+    }).labelText
+
+    if (!label) return ''
+    return edge.label && edge.label !== edge.relation_type && edge.label !== `${label}关系`
+      ? edge.label
+      : label
+  }
+
+  function shouldShowGraphEdgeLabel(edge: GraphEdge) {
+    const selectedGraphNodeId = props.selectedNodeId ? `node-${props.selectedNodeId}` : null
+    const selectedEdge = Boolean(
+      selectedGraphNodeId
+      && (edge.source === selectedGraphNodeId || edge.target === selectedGraphNodeId),
+    )
+
+    return props.appearance !== 'soft'
+      && (edge.id === hoveredEdgeId || selectedEdge)
+  }
+
+  function updateGraphEdgeLabels(edgeIds: string[] = props.edges.map((edge) => edge.id)) {
+    const activeGraph = graph
+    if (!activeGraph || !graphReady || activeGraph.destroyed) return
+
+    const edgesById = new Map(props.edges.map((edge) => [edge.id, edge]))
+    const updates = edgeIds.flatMap((id) => {
+      const edge = edgesById.get(id)
+      return edge
+        ? [{ id, style: { labelText: shouldShowGraphEdgeLabel(edge) ? graphEdgeLabelText(edge) : '' } }]
+        : []
+    })
+    if (!updates.length) return
+
+    activeGraph.updateEdgeData(updates)
+    void activeGraph.draw().catch((error: unknown) => {
+      if (!activeGraph.destroyed) throw error
+    })
+  }
+
+  function handleEdgePointerEnter(event: unknown) {
+    const target = (event as { target?: { id?: string } }).target
+    const id = String(target?.id || '')
+    if (!id || id === hoveredEdgeId) return
+
+    const previousId = hoveredEdgeId
+    hoveredEdgeId = id
+    updateGraphEdgeLabels(previousId ? [previousId, id] : [id])
+  }
+
+  function handleEdgePointerLeave(event: unknown) {
+    const target = (event as { target?: { id?: string } }).target
+    const id = String(target?.id || '')
+    if (!id || id !== hoveredEdgeId) return
+
+    hoveredEdgeId = null
+    updateGraphEdgeLabels([id])
+  }
+
+  function updateGraphNodeState() {
+    const activeGraph = graph
+    if (!activeGraph || !graphReady || activeGraph.destroyed) return
+
+    const highlighted = new Set((props.highlightedNodeIds || []).map((id) => `node-${id}`))
+    const selectedGraphNodeId = props.selectedNodeId ? `node-${props.selectedNodeId}` : null
+    const isSoft = props.appearance === 'soft' || props.appearance === 'cluster'
+
+    activeGraph.updateNodeData(props.nodes.map((node) => ({
+      id: node.id,
+      style: graphNodeStateStyle(node, highlighted, selectedGraphNodeId, isDark.value, isSoft).style,
+    })))
+    activeGraph.updateEdgeData(props.edges.map((edge) => ({
+      id: edge.id,
+      style: { labelText: shouldShowGraphEdgeLabel(edge) ? graphEdgeLabelText(edge) : '' },
+    })))
+    void activeGraph.draw().catch((error: unknown) => {
+      if (!activeGraph.destroyed) throw error
+    })
+  }
+
   async function renderGraph() {
     const version = ++renderVersion
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     if (!container.value || !container.value.isConnected || version !== renderVersion) return
     graph?.destroy()
+    graphReady = false
+    hoveredEdgeId = null
     const computedStyles = getComputedStyle(container.value)
     const fontFamily = computedStyles.getPropertyValue('--swiss-font-text').trim() || 'sans-serif'
-    const headingFontFamily = computedStyles.getPropertyValue('--swiss-font-serif').trim() || 'serif'
     const edgeStroke = computedStyles.getPropertyValue('--kg-graph-edge-stroke').trim()
     const edgeLabelColor = computedStyles.getPropertyValue('--kg-graph-edge-label-color').trim()
     const edgeLabelSize = readCssNumber(computedStyles, '--kg-graph-edge-label-size')
@@ -233,24 +354,25 @@ export function useKnowledgeGraphRenderer(
     const initialPositions = isPreset
       ? new Map<string, { x: number; y: number }>()
       : computeSmartInitialLayout(props.nodes, props.edges, viewportWidth / 2, viewportHeight / 2)
+    // Dagre must measure the same variable-width pills that G6 renders.
+    const nodeSizeById = new Map<string, [number, number]>()
+    props.nodes.forEach((node) => {
+      nodeSizeById.set(node.id, graphNodePillSize(node.label || '知识点'))
+    })
     const localGraph = new Graph({
       container: container.value,
       padding: viewportPadding,
       data: {
         nodes: props.nodes.map((node) => {
           const visualNode = node as VisualGraphNode
-          const isHighlighted = highlighted.has(node.id) || highlighted.has(`node-${node.node_id}`)
-          const isSelected = selectedGraphNodeId === node.id || selectedGraphNodeId === `node-${node.node_id}`
-          const isCentralOrActive = visualNode.central || isHighlighted || isSelected
-          const categoryTheme = createGraphNodeTheme(node.type, isDark.value, {
-            active: isCentralOrActive,
-            central: visualNode.central,
-            soft: isSoft,
-          })
+          const { isActive, style: stateStyle } = graphNodeStateStyle(
+            node,
+            highlighted,
+            selectedGraphNodeId,
+            isDark.value,
+            isSoft,
+          )
           const labelText = node.label || '知识点'
-          const charLength = [...labelText].length
-          const pillWidth = Math.max(96, Math.min(168, charLength * 14 + 36))
-          const pillHeight = 36
           const initialPosition = initialPositions.get(node.id)
 
           return {
@@ -263,17 +385,14 @@ export function useKnowledgeGraphRenderer(
               y: isPreset ? visualNode.y : (props.layoutMode === 'force' ? initialPosition?.y : undefined),
               size: isPreset
                 ? visualNode.size || [graphDesign.presetNodeWidth, graphDesign.presetNodeHeight]
-                : [pillWidth, pillHeight],
+                : nodeSizeById.get(node.id) || [120, 36],
               radius: isPreset
                 ? (visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius)
                 : 18,
-              fill: categoryTheme.nodeFill,
-              stroke: categoryTheme.nodeStroke,
-              lineWidth: categoryTheme.lineWidth,
-              labelFill: categoryTheme.labelFill,
-              labelFontFamily: headingFontFamily,
+              ...stateStyle,
+              labelFontFamily: fontFamily,
               labelFontSize: graphDesign.labelSize,
-              labelFontWeight: visualNode.central || isCentralOrActive ? 700 : 600,
+              labelFontWeight: visualNode.central || isActive ? 700 : 600,
               labelPlacement: 'center',
               labelOffsetY: graphDesign.labelOpticalOffsetY,
               labelTextAlign: 'center',
@@ -282,9 +401,6 @@ export function useKnowledgeGraphRenderer(
               labelBackgroundFill: 'transparent',
               labelBackgroundRadius: 0,
               labelBackgroundPadding: [0, 0, 0, 0],
-              shadowColor: categoryTheme.shadowColor,
-              shadowBlur: categoryTheme.shadowBlur,
-              shadowOffsetY: categoryTheme.shadowOffsetY,
             },
           }
         }),
@@ -300,7 +416,7 @@ export function useKnowledgeGraphRenderer(
             isDarkTheme: isDark.value,
             selected: selectedEdge,
             lineWidth: visualEdge.lineWidth,
-            showLabel: props.appearance !== 'soft' && (props.showEdgeLabels || selectedEdge),
+            showLabel: props.appearance !== 'soft' && selectedEdge,
           })
           const visibleEdgeStyle = {
             ...edgeStyle,
@@ -314,15 +430,11 @@ export function useKnowledgeGraphRenderer(
             id: edge.id,
             source: edge.source,
             target: edge.target,
-            type: isDagre ? 'cubic-horizontal' : 'line',
+            type: isDagre ? 'cubic-vertical' : 'line',
             data: edge,
             style: {
               ...visibleEdgeStyle,
-              labelText: edgeStyle.labelText
-                ? (edge.label && edge.label !== edge.relation_type && edge.label !== `${edgeStyle.labelText}关系`
-                    ? edge.label
-                    : edgeStyle.labelText)
-                : '',
+              labelText: shouldShowGraphEdgeLabel(edge) ? graphEdgeLabelText(edge) : '',
               labelFontFamily: fontFamily,
             },
           }
@@ -390,11 +502,11 @@ export function useKnowledgeGraphRenderer(
               }
               : {
                 type: 'antv-dagre',
-                rankdir: 'LR',
+                rankdir: 'TB',
                 nodesep: graphDesign.dagNodeGap,
                 ranksep: capAutomaticZoom ? dagRankGap : graphDesign.dagRankGap,
                 controlPoints: true,
-                nodeSize: [120, 36],
+                nodeSize: (node) => nodeSizeById.get(node.id) || [120, 36],
               },
       }),
       animation: false,
@@ -410,6 +522,8 @@ export function useKnowledgeGraphRenderer(
       localGraph.destroy()
       return
     }
+    graphReady = true
+    updateGraphNodeState()
     if (props.appearance === 'cluster') await localGraph.translateBy([0, graphDesign.clusterViewportOffsetY], false)
     if (version !== renderVersion) {
       localGraph.destroy()
@@ -417,6 +531,8 @@ export function useKnowledgeGraphRenderer(
     }
     removeCanvasTabStops()
     if (props.interactive) {
+      localGraph.on(EdgeEvent.POINTER_ENTER, handleEdgePointerEnter)
+      localGraph.on(EdgeEvent.POINTER_LEAVE, handleEdgePointerLeave)
       localGraph.on(NodeEvent.CLICK, (event) => {
         const target = (event as unknown as { target?: { id?: string } }).target
         const id = String(target?.id || '')
@@ -466,14 +582,14 @@ export function useKnowledgeGraphRenderer(
   watch(() => [
     props.nodes,
     props.edges,
-    props.highlightedNodeIds,
     props.layoutMode,
     props.appearance,
-    props.showEdgeLabels,
     isDark.value,
   ], () => {
     void renderGraph()
   }, { deep: true })
+
+  watch(() => [props.highlightedNodeIds, props.selectedNodeId], updateGraphNodeState, { deep: true })
 
   onMounted(() => {
     if (typeof ResizeObserver !== 'undefined' && container.value) {
@@ -512,6 +628,7 @@ export function useKnowledgeGraphRenderer(
     }
     graph?.destroy()
     graph = null
+    graphReady = false
   })
 
   return {

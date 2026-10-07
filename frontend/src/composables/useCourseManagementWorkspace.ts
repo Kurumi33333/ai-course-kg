@@ -1,9 +1,4 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
-import {
-  IconFileText,
-  IconGitBranch,
-  IconSparkles,
-} from '@tabler/icons-vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { courseApi, extractionApi, graphApi, reviewApi, type PageRequestOptions } from '../api'
 import { errorText } from '../api/client'
 import { exportDashboardReport } from '../lib/dashboardReport'
@@ -20,7 +15,6 @@ export type CourseSortOption = {
 }
 
 export type CourseMetric = {
-  icon: Component
   label: string
   value: number
 }
@@ -96,9 +90,9 @@ export function useCourseManagementWorkspace() {
   const featuredMetrics = computed<CourseMetric[]>(() => {
     const course = featuredCourse.value
     return course ? [
-      { icon: IconFileText, label: '课程资源', value: course.resource_count },
-      { icon: IconSparkles, label: '知识点', value: course.node_count },
-      { icon: IconGitBranch, label: '知识关系', value: course.relation_count },
+      { label: '课程资源', value: course.resource_count },
+      { label: '知识点', value: course.node_count },
+      { label: '知识关系', value: course.relation_count },
     ] : []
   })
   const visibleCourses = computed(() => {

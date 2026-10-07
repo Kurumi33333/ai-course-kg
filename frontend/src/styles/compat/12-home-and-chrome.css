@@ -125,16 +125,8 @@
   background: var(--dashboard-soft-surface);
 }
 
-.dashboard-reference-page .dashboard-skeleton-course,
-.dashboard-reference-page .dashboard-skeleton-workflow,
-.dashboard-reference-page .dashboard-skeleton-activity {
-  border: var(--dashboard-border-width) solid var(--dashboard-panel-border);
-  box-shadow: var(--dashboard-card-shadow);
-}
-
 @media (max-width: 1100px) {
-  .dashboard-reference-page .dashboard-workflow-list,
-  .dashboard-reference-page .dashboard-skeleton-workflow {
+  .dashboard-reference-page .dashboard-workflow-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -281,8 +273,8 @@ body:has(
 
 
   transition:
-    background-color var(--page-chrome-control-transition-duration, var(--page-chrome-transition-duration)) var(--page-chrome-easing),
-    box-shadow var(--page-chrome-control-transition-duration, var(--page-chrome-transition-duration)) var(--page-chrome-easing);
+    background-color var(--motion-control-transition),
+    box-shadow var(--motion-control-transition);
 }
 
 .page-chrome-trigger:hover,
@@ -443,100 +435,6 @@ body:has(
   mask-image: var(--page-edge-blur-mask);
 }
 
-@keyframes page-chrome-ui-scroll-progress {
-  from { opacity: var(--page-chrome-ui-opacity-base, 1); }
-  to { opacity: var(--page-chrome-scrolled-ui-opacity, 0.72); }
-}
-
-@keyframes page-chrome-control-scroll-progress {
-  from {
-    --page-chrome-control-surface-strength: var(--page-chrome-control-base-surface-strength, 52%);
-    box-shadow: var(--page-chrome-control-shadow);
-  }
-  to {
-    --page-chrome-control-surface-strength: var(--page-chrome-control-scrolled-surface-strength, 36%);
-    box-shadow: var(--page-chrome-control-scrolled-shadow);
-  }
-}
-
-/* Chrome 151 supports this path; the animation range is intentionally capped at 24px. */
-@supports (animation-timeline: scroll()) {
-  .page-chrome-leading,
-  .page-chrome-actions,
-  .page-chrome-trigger,
-  .page-chrome-action,
-  .page-chrome-search,
-  .page-chrome-search-form {
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 var(--page-edge-scroll-range, 24px);
-  }
-
-  .page-chrome-leading,
-  .page-chrome-actions {
-    animation-name: page-chrome-ui-scroll-progress;
-  }
-
-  .page-chrome-trigger,
-  .page-chrome-action,
-  .page-chrome-search,
-  .page-chrome-search-form {
-    animation-name: page-chrome-control-scroll-progress;
-  }
-
-  .page-chrome-leading:focus-within,
-  .page-chrome-actions:focus-within,
-  .page-chrome-actions:hover {
-    animation-name: none;
-    opacity: 1;
-  }
-
-  .page-chrome-leading:focus-within .page-chrome-trigger,
-  .page-chrome-actions:focus-within .page-chrome-action,
-  .page-chrome-actions:focus-within .page-chrome-search-form,
-  .page-chrome-actions:hover .page-chrome-action,
-  .page-chrome-actions:hover .page-chrome-search,
-  .page-chrome-actions:hover .page-chrome-search-form,
-  .page-chrome-trigger:hover,
-  .page-chrome-action:hover,
-  .page-chrome-search:hover,
-  .page-chrome-search-form:focus-within {
-    animation-name: none;
-  }
-}
-
-/* Browsers without scroll timelines switch on the same frame as data-scrolled. */
-@supports not (animation-timeline: scroll()) {
-  .page-chrome[data-scrolled='true'] .page-chrome-leading,
-  .page-chrome[data-scrolled='true'] .page-chrome-actions {
-    opacity: var(--page-chrome-scrolled-ui-opacity, 0.72);
-  }
-
-  .page-chrome[data-scrolled='true'] .page-chrome-trigger,
-  .page-chrome[data-scrolled='true'] .page-chrome-action,
-  .page-chrome[data-scrolled='true'] .page-chrome-search,
-  .page-chrome[data-scrolled='true'] .page-chrome-search-form {
-    background: var(--swiss-white);
-    box-shadow: var(--page-chrome-control-scrolled-shadow);
-    transition: none;
-  }
-
-  .page-chrome[data-scrolled='true'] .page-chrome-search-form:focus-within {
-    box-shadow: var(--page-chrome-search-focus-ring), var(--page-chrome-control-scrolled-shadow);
-  }
-
-  .top-edge-blur[data-active='true'] {
-    opacity: var(--page-edge-blur-opacity-max, 1);
-  }
-
-  .page-chrome[data-scrolled='true'] .page-chrome-leading:focus-within,
-  .page-chrome[data-scrolled='true'] .page-chrome-actions:focus-within,
-  .page-chrome[data-scrolled='true'] .page-chrome-actions:hover {
-    opacity: 1;
-  }
-}
-
 .page-header-system {
   border-bottom: 0;
 }
@@ -613,34 +511,13 @@ body:has(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-chrome-leading,
-  .page-chrome-actions,
-  .page-chrome-trigger,
-  .page-chrome-action,
-  .page-chrome-search,
-  .page-chrome-search-form,
   .top-edge-blur {
-    animation: none;
     transition: none;
-  }
-
-  .page-chrome[data-scrolled='true'] .page-chrome-leading,
-  .page-chrome[data-scrolled='true'] .page-chrome-actions {
-    opacity: var(--page-chrome-scrolled-ui-opacity, 0.72);
-  }
-
-  .page-chrome[data-scrolled='true'] .page-chrome-trigger,
-  .page-chrome[data-scrolled='true'] .page-chrome-action,
-  .page-chrome[data-scrolled='true'] .page-chrome-search,
-  .page-chrome[data-scrolled='true'] .page-chrome-search-form {
-    background: var(--swiss-white);
-    box-shadow: var(--page-chrome-control-scrolled-shadow);
   }
 
   .top-edge-blur[data-active='true'] {
     opacity: var(--page-edge-blur-opacity-max, 1);
   }
-
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -697,7 +574,7 @@ body:has(
 }
 
 .dashboard-command-center, .graph-node-detail-panel {
-  transition: transform var(--swiss-duration-normal) var(--swiss-easing-default), box-shadow var(--swiss-duration-normal) var(--swiss-easing-default);
+  transition: transform var(--motion-standard-transition), box-shadow var(--motion-standard-transition);
 }
 
 /* Dashboard hierarchy reset: a quiet header, one title, and one radius scale. */
@@ -870,7 +747,7 @@ body::after {
   border-radius: var(--radius-lg);
   background: var(--background);
   box-shadow: none;
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default), border-color var(--swiss-duration-fast) var(--swiss-easing-default), color var(--swiss-duration-fast) var(--swiss-easing-default);
+  transition: background-color var(--motion-control-transition), border-color var(--motion-control-transition), color var(--motion-control-transition);
 }
 
 .page-chrome-trigger:hover:not(:disabled),
@@ -937,10 +814,6 @@ body::after {
   background: var(--muted);
 }
 
-.page-chrome-action:has(.page-chrome-avatar) {
-  padding: 0;
-}
-
 @media (max-width: 767px) {
   .page-chrome-search {
     width: var(--page-chrome-control-size);
@@ -978,7 +851,7 @@ body::after {
    ========================================================================== */
 
 [data-slot="table-row"] {
-  transition: background-color var(--motion-duration-micro) var(--swiss-easing-default);
+  transition: background-color var(--motion-duration-micro) var(--motion-ease-out);
 }
 [data-slot="table-row"]:hover {
   background-color: var(--muted);
@@ -988,19 +861,8 @@ body::after {
   background-color: var(--accent);
 }
 
-.knowledge-graph-accessible-node {
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default), color var(--swiss-duration-fast) var(--swiss-easing-default), border-color var(--swiss-duration-fast) var(--swiss-easing-default);
-}
 .knowledge-graph-accessible-node:hover {
   background: var(--accent);
   color: var(--foreground);
   border-color: var(--border);
-}
-
-.app-icon-button {
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default), color var(--swiss-duration-fast) var(--swiss-easing-default);
-}
-.app-icon-button:hover:not(:disabled):not([aria-disabled='true']) {
-  background: var(--accent);
-  color: var(--foreground);
 }

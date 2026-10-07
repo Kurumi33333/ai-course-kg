@@ -11,6 +11,7 @@ import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { withMinDelay } from '../lib/utils'
 import { useCourseStore } from '../stores/course.store'
@@ -26,8 +27,7 @@ const loading = ref(true)
 const error = ref('')
 const detailError = ref('')
 const query = ref('')
-const layoutMode = ref<GraphLayoutMode>('antv-dagre')
-const showEdgeLabels = ref(false)
+const layoutMode = ref<GraphLayoutMode>('radial')
 const defaultNodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
 const nodeTypes = computed(() => {
   const types = new Set<string>(defaultNodeTypes)
@@ -226,12 +226,19 @@ onBeforeUnmount(() => {
 
 <template>
   <MotionPage>
-    <PageContainer class="graph-page-container graph-page-optimized">
+    <LoadingState
+      v-if="loading"
+      placement="page"
+      label="加载图谱数据"
+    />
+    <PageContainer
+      v-else
+      class="graph-page-container graph-page-optimized"
+    >
       <PageHeader
         class="graph-page-heading"
-        eyebrow="知识空间"
         title="知识图谱"
-        :description="`${currentCourse?.name || '当前课程'} · 探索课程概念、算法与关系。`"
+        :description="currentCourse?.name || '当前课程'"
       >
         <template #actions>
           <div
@@ -265,7 +272,7 @@ onBeforeUnmount(() => {
         v-if="!error"
         ref="graphShell"
         v-smooth-corner
-        class="graph-workspace app-frosted-surface"
+        class="graph-workspace"
       >
         <GraphCommandBar
           :course-options="courseOptions"
@@ -275,14 +282,11 @@ onBeforeUnmount(() => {
           :highlighted-count="highlighted.length"
           :layout-mode="layoutMode"
           :layout-options="layoutOptions"
-          :loading="loading"
-          :show-edge-labels="showEdgeLabels"
           @update:query="query = $event"
           @change-course="changeCourse"
           @change-layout="changeLayout"
           @reload="load"
           @fullscreen="fullscreen"
-          @toggle-edge-labels="showEdgeLabels = !showEdgeLabels"
         />
         <GraphCanvasWorkspace
           ref="graphCanvasRef"
@@ -297,8 +301,6 @@ onBeforeUnmount(() => {
           :has-graph-data="graph.nodes.length > 0"
           :highlighted-node-ids="highlighted"
           :layout-mode="layoutMode"
-          :show-edge-labels="showEdgeLabels"
-          :loading="loading"
           :selected-node="selectedNode"
           :selected-node-detail="selectedNodeDetail"
           :detail-open="nodeDetailOpen"

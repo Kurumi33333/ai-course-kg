@@ -6,7 +6,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
 defineProps<{
   kind: 'resource' | 'extraction'
   title: string
-  description: string
+  description?: string
   summaryLabel: string
   metrics: { value: number | string; label: string }[]
   paginationLabel: string
@@ -38,7 +38,9 @@ defineEmits<{ 'change-page': [page: number] }>()
           </span>
           <h2>{{ title }}</h2>
         </div>
-        <p>{{ description }}</p>
+        <p v-if="description">
+          {{ description }}
+        </p>
       </div>
       <div
         :class="`course-${kind}-summary`"

@@ -55,7 +55,7 @@ export function buildDashboardReportHtml(snapshot: DashboardReportSnapshot) {
     header, section { margin-bottom: 24px; border: 1px solid #e1e2e4; border-radius: 24px; background: #fff; padding: 24px; }
     header { color: #fff; background: linear-gradient(135deg, #003d9b, #0052cc); }
     h1, h2, p { margin: 0; }
-    h1, h2, .meta strong { font-family: ${headingFontFamily}; }
+    h1 { font-family: ${headingFontFamily}; }
     h1 { font-size: 32px; }
     h2 { margin-bottom: 16px; font-size: 20px; }
     p { margin-top: 8px; line-height: 1.6; opacity: .82; }

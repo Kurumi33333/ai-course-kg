@@ -141,6 +141,39 @@ describe('SearchPage', () => {
     wrapper.unmount()
   })
 
+  it('shows search failures without also presenting a no-results empty state', async () => {
+    vi.mocked(graphApi.search).mockRejectedValueOnce(new Error('搜索服务暂不可用'))
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/search', component: SearchPage }],
+    })
+    await router.push('/search')
+    await router.isReady()
+    const wrapper = mount(SearchPage, {
+      global: {
+        plugins: [createPinia(), router],
+        stubs: {
+          MotionPage: { template: '<div><slot /></div>' },
+          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
+        },
+      },
+    })
+    await flushPromises()
+
+    await wrapper.get('input[aria-label="搜索内容"]').setValue('故障恢复')
+    await wrapper.get('form[role="search"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('.search-discovery-content .error-state').text()).toContain('搜索服务暂不可用')
+    expect(wrapper.text()).not.toContain('没有匹配的知识点')
+
+    await wrapper.get('.search-discovery-content .error-state button').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('神经网络')
+    expect(wrapper.find('.search-discovery-content .error-state').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('ignores a stale response when a newer keyword wins the race', async () => {
     const requests: Array<{
       keyword: string

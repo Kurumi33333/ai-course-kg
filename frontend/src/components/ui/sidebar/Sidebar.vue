@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { SidebarProps } from "."
+import { computed } from "vue"
+import { motion } from "motion-v"
 import { cn } from "@/lib/utils"
+import { useReducedMotion } from "@/composables/useReducedMotion"
+import { motionTokens } from "@/design/motion"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import SheetDescription from "@/components/ui/sheet/SheetDescription.vue"
 import SheetHeader from "@/components/ui/sheet/SheetHeader.vue"
@@ -18,6 +22,10 @@ const props = withDefaults(defineProps<SidebarProps>(), {
 })
 
 const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+const reducedMotion = useReducedMotion()
+const layoutTransition = computed(() => reducedMotion.value
+  ? { duration: 0 }
+  : { duration: motionTokens.duration.standard, ease: motionTokens.easing.out })
 </script>
 
 <template>
@@ -61,7 +69,9 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
     :data-side="side"
   >
     <!-- This is what handles the sidebar gap on desktop  -->
-    <div
+    <motion.div
+      layout
+      :transition="layoutTransition"
       :class="cn(
         'relative w-(--sidebar-width) bg-transparent',
         'group-data-[collapsible=offcanvas]:w-0',
@@ -71,7 +81,10 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
           : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
       )"
     />
-    <div
+    <motion.div
+      layout
+      layout-root
+      :transition="layoutTransition"
       :class="cn(
         'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) md:flex',
         side === 'left'
@@ -91,6 +104,6 @@ const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
       >
         <slot />
       </div>
-    </div>
+    </motion.div>
   </div>
 </template>

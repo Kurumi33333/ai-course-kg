@@ -34,6 +34,7 @@ export type GraphEdgeStyleOptions = {
 
 export type GraphEdgeStyle = {
   labelText: string
+  labelAutoRotate: boolean
   endArrow: boolean
   stroke: string
   lineWidth: number
@@ -126,6 +127,7 @@ export function createGraphEdgeStyle({
 
   return {
     labelText: showLabel ? getGraphRelationLabel(relationType) : '',
+    labelAutoRotate: false,
     endArrow: true,
     stroke: selected ? activeColor : edgeState.mutedStroke,
     lineWidth: selected ? 2.2 : (lineWidth || 1.2),

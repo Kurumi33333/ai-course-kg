@@ -14,6 +14,12 @@
 - 改动后用真实浏览器截图检查静止/激活状态的模糊、高光和位置一致性；Safari/Firefox 的位移效果按依赖支持情况验收。
 - 顶部或边缘模糊优先复用 `frontend/src/components/primitives/TopEdgeBlur.vue`，采用纯 CSS 分层 `backdrop-filter` 与 `mask-image`；模糊层不承载交互，保留 WebKit 和 reduced-transparency 降级。
 
+## Motion 动效
+
+- 修改动画前阅读 `.agents/skills/motion/SKILL.md` 与 `frontend/src/design/motion-guidelines.md`。官方 skill 用于 Motion/Vue API 和文档检索；项目场景规范决定哪些地方动、幅度和节奏，并覆盖与项目风格冲突的通用建议。
+- 只在动效能说明交互、状态或布局变化时添加；普通 DOM 动效禁止默认 spring、bounce、stagger、页面入场和无语义缩放。数值复用 `frontend/src/styles/tokens/motion.css`。
+- 保持 `motion-v` 为 UI 动效主库；保留 Reka UI 的语义、焦点、键盘和 Portal 行为，以及 reduced-motion 支持。只有实际需要 pin/scrub 或复杂多段时间轴时才考虑 GSAP。
+
 ## 实施与验证
 
 - 辅助面板的外层负责位置、纸张材质和阴影，预留胶带与阴影空间；滚动放在内层内容区，仅内容超高时启用。禁止越界回弹（`overscroll-behavior: none`）；必要时将底部操作固定在面板内，只滚动中间内容，避免装饰被滚动视口裁切。

@@ -47,8 +47,8 @@ function logout() {
   <MotionPage>
     <main class="workspace-page profile-page">
       <PageHeader
-        title="个人中心"
-        description="管理当前账号的界面偏好、访问范围与会话。"
+        title="账号设置"
+        description="账号信息、界面偏好与访问权限。"
       />
 
       <div class="profile-settings-layout">
@@ -95,22 +95,11 @@ function logout() {
               <dd>{{ joinedDate }}</dd>
             </div>
           </dl>
-
-          <section
-            class="profile-summary-access"
-            aria-labelledby="profile-summary-access-title"
-          >
-            <h2 id="profile-summary-access-title">
-              权限范围
-            </h2>
-            <p>{{ permissionDescription }}</p>
-          </section>
         </section>
 
         <section
           v-smooth-corner
           class="workspace-section profile-settings-board"
-          aria-label="账号偏好与会话设置"
         >
           <section
             class="profile-settings-row profile-appearance-row"
@@ -120,7 +109,7 @@ function logout() {
               <h2 id="profile-appearance-title">
                 界面外观
               </h2>
-              <p>选择常用主题，或跟随系统偏好</p>
+              <p>选择主题，或跟随系统。</p>
             </div>
 
             <Tabs
@@ -137,14 +126,14 @@ function logout() {
                     class="size-4"
                     aria-hidden="true"
                   />
-                  <span>浅色模式</span>
+                  <span>浅色</span>
                 </TabsTrigger>
                 <TabsTrigger value="dark">
                   <IconMoon
                     class="size-4"
                     aria-hidden="true"
                   />
-                  <span>深色模式</span>
+                  <span>深色</span>
                 </TabsTrigger>
                 <TabsTrigger value="auto">
                   <IconDeviceDesktop
@@ -172,7 +161,7 @@ function logout() {
               to="/users"
               label="进入用户管理"
               icon="next"
-              size="lg"
+              size="sm"
               variant="outline"
             >
               <span>管理系统用户</span>
@@ -187,12 +176,12 @@ function logout() {
               <h2 id="profile-session-title">
                 当前会话
               </h2>
-              <p>退出后将清除本机登录凭证，需要重新登录才能访问系统。</p>
+              <p>退出后需要重新登录。</p>
             </div>
 
             <Button
               variant="outline"
-              size="xl"
+              size="sm"
               @click="logout"
             >
               <IconLogout class="size-4" />

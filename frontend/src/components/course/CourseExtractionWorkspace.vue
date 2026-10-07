@@ -35,7 +35,6 @@ const emit = defineEmits<{
   <CourseWorkspaceSection
     kind="extraction"
     title="抽取任务"
-    description="抽取结果须经人工审核后进入知识图谱。"
     summary-label="本页任务概览"
     pagination-label="任务"
     :metrics="[{ value: summary.total, label: '本页任务' }, { value: summary.running, label: '处理中/排队' }, { value: summary.completed, label: '已完成' }]"

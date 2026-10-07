@@ -5,12 +5,13 @@ import {
   IconArrowRight,
   IconArrowUpRight,
   IconFileText,
+  IconListDetails,
 } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { resolveDashboardActivityTab, resolveDashboardNodeEmptyState } from '../../lib/dashboardState'
-import type { ExtractionTask, GraphNode } from '../../types'
+import type { ExtractionTask, GraphNode, Resource } from '../../types'
 import { Badge } from '@/components/ui/badge'
 import EmptyState from '../primitives/EmptyState.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
@@ -21,12 +22,18 @@ import { useDashboardMotion } from '../../composables/useDashboardMotion'
 const props = withDefaults(defineProps<{
   nodes: GraphNode[]
   tasks: ExtractionTask[]
+  resources?: Resource[]
   courseId: number
   courseNodeCount: number
   courseResourceCount: number
   canReview: boolean
+  pendingCandidateCount?: number
+  failedTaskCount?: number
   variant?: 'tabs' | 'sidebar'
 }>(), {
+  pendingCandidateCount: 0,
+  failedTaskCount: 0,
+  resources: () => [],
   variant: 'tabs',
 })
 
@@ -44,6 +51,14 @@ const allLabel = computed(() => {
   if (activeTab.value === 'tasks' || props.courseNodeCount === 0) return '查看全部任务'
   return '打开完整图谱'
 })
+const taskListHref = computed(() => (
+  props.canReview && props.pendingCandidateCount > 0
+    ? `/courses/${props.courseId}/review`
+    : `/courses/${props.courseId}/extraction`
+))
+const taskListLabel = computed(() => (
+  props.canReview && props.pendingCandidateCount > 0 ? '去审核' : '查看全部'
+))
 
 const nodeEmptyState = computed(() => resolveDashboardNodeEmptyState(props.courseNodeCount))
 const nodeEmptyTitle = computed(() => nodeEmptyState.value.title)
@@ -85,6 +100,14 @@ const filteredTasks = computed(() => {
   if (taskFilter.value === 'processing') return props.tasks.filter(isProcessingTask)
   return props.tasks
 })
+const taskSignals = computed(() => [
+  ...(props.pendingCandidateCount > 0
+    ? [{ key: 'review', label: '待审核候选', count: props.pendingCandidateCount, tone: 'warning' as const }]
+    : []),
+  ...(props.failedTaskCount > 0
+    ? [{ key: 'failed', label: '失败任务', count: props.failedTaskCount, tone: 'danger' as const }]
+    : []),
+])
 
 const activeItems = computed(() => activeTab.value === 'nodes' ? props.nodes : filteredTasks.value)
 const { selectedIndex, reset } = useListKeyboardNavigation({
@@ -115,9 +138,10 @@ function go(path: string) {
 }
 
 function taskStatus(task: ExtractionTask) {
+  if (task.status === 'failed' && hasPendingReview(task)) return '失败 · 待审核'
+  if (task.status === 'failed') return '失败'
   if (hasPendingReview(task)) return '待审核'
   if (task.status === 'running') return '识别中'
-  if (task.status === 'failed') return '失败'
   if (task.status === 'completed') return '已完成'
   return '排队中'
 }
@@ -133,7 +157,6 @@ function isProcessingTask(task: ExtractionTask) {
 function taskAction(task: ExtractionTask) {
   if (
     props.canReview
-    && task.status === 'completed'
     && hasPendingReview(task)
   ) {
     return `/courses/${task.course_id}/review/${task.id}`
@@ -141,38 +164,80 @@ function taskAction(task: ExtractionTask) {
   return `/courses/${task.course_id}/extraction`
 }
 
+function taskSource(task: ExtractionTask) {
+  return props.resources.find((resource) => resource.id === task.resource_id)?.original_filename
+    || `课程资料 #${task.resource_id}`
+}
+
+function formatTaskDate(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+
+  return new Intl.DateTimeFormat('zh-CN', {
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date)
+}
+
 </script>
 
 <template>
-  <!-- Sidebar Variant: Clean light mode cards matching reference image -->
+  <!-- Compact task board, reused in the dashboard's primary column. -->
   <section
     v-if="props.variant === 'sidebar'"
     :ref="bindScope"
     class="dashboard-rail-activity flex flex-col gap-3 mt-0 w-full"
     aria-label="课程待办"
   >
-    <!-- Card 1: Pending Tasks (待处理任务) -->
+    <!-- Actionable extraction tasks and unresolved states. -->
     <AppMaterialCard
       class="task-board-card shrink-0 p-4 select-none"
       content-class="flex flex-col min-h-0"
     >
-      <header class="flex items-center justify-between gap-2 px-3 pb-2 border-b border-border">
-        <h2 class="text-[14px] font-bold text-foreground tracking-tight">
-          待处理任务
-        </h2>
+      <header class="task-board-header">
+        <div class="task-board-heading">
+          <h2 class="dashboard-section-title text-[14px] font-bold text-foreground tracking-tight">
+            <IconListDetails
+              class="dashboard-section-title-icon"
+              aria-hidden="true"
+            />
+            待处理任务
+          </h2>
+          <span
+            class="task-board-count"
+            :aria-label="`${props.tasks.length} 项任务`"
+          >{{ props.tasks.length }}</span>
+        </div>
         <RouterLink
           class="dashboard-action-link inline-flex items-center gap-0.5 text-xs font-normal text-muted-foreground"
-          :to="`/courses/${props.courseId}/extraction`"
+          :to="taskListHref"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"
         >
-          <span>查看全部</span>
+          <span>{{ taskListLabel }}</span>
           <IconArrowRight
             data-motion-arrow
             class="size-3.5 stroke-[2]"
           />
         </RouterLink>
       </header>
+
+      <div
+        v-if="taskSignals.length"
+        class="dashboard-task-signals"
+        role="group"
+        aria-label="需要处理的状态"
+      >
+        <StatusBadge
+          v-for="signal in taskSignals"
+          :key="signal.key"
+          :value="`${signal.label} ${signal.count}`"
+          :tone="signal.tone"
+        />
+      </div>
 
       <p
         v-if="props.tasks.length"
@@ -227,32 +292,65 @@ function taskAction(task: ExtractionTask) {
       <!-- Task List -->
       <div
         v-if="filteredTasks.length"
-        class="task-board-list space-y-1.5 mt-2.5 min-h-0 overflow-y-auto pr-1"
-        aria-label="待处理任务列表"
+        role="table"
+        class="task-board-list min-h-0 overflow-y-auto"
+        aria-label="待处理抽取任务"
       >
-        <RouterLink
-          v-for="task in filteredTasks"
-          :key="task.id"
-          class="task-row flex items-center justify-between gap-2 p-1.5 rounded-lg"
-          :to="taskAction(task)"
-        >
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="task-board-row-icon size-7 rounded-lg flex items-center justify-center shrink-0">
-              <IconFileText class="size-3.5 stroke-[1.8]" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-xs font-bold text-foreground tracking-tight truncate">
-                抽取任务 #{{ task.id }}
-              </h3>
-              <p class="text-muted-foreground truncate">
-                {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
-              </p>
-            </div>
+        <div role="rowgroup">
+          <div
+            role="row"
+            class="task-board-table-head"
+          >
+            <span role="columnheader">任务内容</span>
+            <span
+              role="columnheader"
+              class="task-board-time-heading"
+            >提交时间</span>
+            <span role="columnheader">状态</span>
           </div>
-          <span class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-medium">
-            {{ taskStatus(task) }}
-          </span>
-        </RouterLink>
+        </div>
+        <div role="rowgroup">
+          <RouterLink
+            v-for="task in filteredTasks"
+            :key="task.id"
+            role="row"
+            class="task-row"
+            :title="taskSource(task)"
+            :to="taskAction(task)"
+          >
+            <span
+              role="cell"
+              class="task-row-main"
+            >
+              <span class="dashboard-row-icon task-board-row-icon">
+                <IconFileText class="size-3.5 stroke-[1.8]" />
+              </span>
+              <span class="task-row-copy">
+                <span class="task-row-title">{{ taskSource(task) }}</span>
+                <span class="task-row-meta">
+                  抽取任务 #{{ task.id }} · {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
+                </span>
+              </span>
+            </span>
+            <time
+              v-if="task.created_at"
+              role="cell"
+              class="task-row-time"
+              :datetime="task.created_at"
+            >{{ formatTaskDate(task.created_at) }}</time>
+            <span
+              v-else
+              role="cell"
+              class="task-row-time"
+            >—</span>
+            <span
+              role="cell"
+              class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-medium"
+            >
+              {{ taskStatus(task) }}
+            </span>
+          </RouterLink>
+        </div>
       </div>
       <p
         v-else-if="props.tasks.length"
@@ -261,30 +359,13 @@ function taskAction(task: ExtractionTask) {
       >
         当前筛选下暂无任务。
       </p>
-      <div
+      <p
         v-else
-        class="task-board-empty"
+        class="mt-2.5 text-xs text-muted-foreground"
+        role="status"
       >
-        <div
-          class="task-board-empty__icon"
-          aria-hidden="true"
-        >
-          <IconFileText class="size-4 stroke-[1.8]" />
-        </div>
-        <p class="task-board-empty__title">
-          暂无待处理任务
-        </p>
-        <p class="task-board-empty__description">
-          {{ props.courseResourceCount > 0 ? '已有课程资料，可以从识别任务继续。' : '上传第一份课程资料后，即可开始识别。' }}
-        </p>
-        <RouterLink
-          class="task-board-empty__link"
-          :to="`/courses/${props.courseId}/${props.courseResourceCount > 0 ? 'extraction' : 'resources'}`"
-        >
-          {{ props.courseResourceCount > 0 ? '查看识别任务' : '上传课程资料' }}
-          <IconArrowRight class="size-3.5" />
-        </RouterLink>
-      </div>
+        {{ props.courseResourceCount > 0 ? '暂无待处理任务，可在最近工作中查看历史记录。' : '上传课程资料后，识别任务会显示在这里。' }}
+      </p>
     </AppMaterialCard>
   </section>
 
@@ -432,7 +513,7 @@ function taskAction(task: ExtractionTask) {
                   aria-label="查看识别任务"
                   @click="go(taskAction(task))"
                 >
-                  {{ props.canReview && taskStatus(task) === '待审核' ? '进入审核' : '查看任务' }}<IconArrowUpRight data-icon="inline-end" />
+                  {{ props.canReview && hasPendingReview(task) ? '进入审核' : '查看任务' }}<IconArrowUpRight data-icon="inline-end" />
                 </Button>
               </TableCell>
             </TableRow>
@@ -460,62 +541,9 @@ function taskAction(task: ExtractionTask) {
 </template>
 
 <style scoped>
-.task-board-empty {
-  display: flex;
-  min-height: 132px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 10px 12px 4px;
-}
-
-.task-board-row-icon,
 .task-board-status {
   color: var(--dashboard-home-warning);
-  background: color-mix(in srgb, var(--dashboard-home-warning) 10%, transparent);
-}
-
-.task-board-status {
   background: color-mix(in srgb, var(--dashboard-home-warning) 14%, transparent);
 }
 
-.task-board-empty__icon {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  margin-bottom: 8px;
-  place-items: center;
-  border: 1px solid var(--dashboard-paper-edge);
-  border-radius: var(--kg-apple-radius-control);
-  background: var(--dashboard-paper-note);
-  color: var(--dashboard-home-accent);
-}
-
-.task-board-empty__title {
-  color: var(--dashboard-home-foreground);
-  font-size: var(--type-body-sm);
-  font-weight: var(--swiss-weight-semibold);
-}
-
-.task-board-empty__description {
-  margin-top: 4px;
-  color: var(--dashboard-home-muted);
-  font-size: var(--type-caption);
-  line-height: 1.45;
-}
-
-.task-board-empty__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-  color: var(--dashboard-home-accent);
-  font-size: var(--type-caption);
-  font-weight: var(--swiss-weight-medium);
-}
-
-.task-board-empty__link:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
 </style>

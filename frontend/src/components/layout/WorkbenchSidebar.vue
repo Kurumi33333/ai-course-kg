@@ -14,7 +14,6 @@ import {
   IconShieldCheck,
   IconUsers,
 } from '@tabler/icons-vue'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { vSmoothCorner } from '@/directives/smoothCorner'
 import CourseCover from '../course/CourseCover.vue'
 import AppBrandMark from '../primitives/AppBrandMark.vue'
@@ -22,7 +21,6 @@ import { PRODUCT_BRAND } from '../../lib/brand'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -31,7 +29,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -43,7 +40,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
-import type { Course, User } from '../../types'
+import type { Course } from '../../types'
 
 interface NavItem {
   title: string
@@ -60,21 +57,13 @@ interface NavSection {
 const props = defineProps<{
   currentCourse: Course | null
   courses: Course[]
-  user: User | null
   admin: boolean
-}>()
-
-const emit = defineEmits<{
-  logout: []
 }>()
 
 const route = useRoute()
 const router = useRouter()
 const { isMobile } = useSidebar()
 
-const displayName = computed(() => props.user?.username || '当前用户')
-const accountLine = computed(() => props.user?.email || PRODUCT_BRAND.name)
-const initials = computed(() => displayName.value.slice(0, 1).toUpperCase())
 const currentCourseId = computed(() => Number(route.params.courseId) || props.currentCourse?.id || props.courses[0]?.id)
 
 function currentCourseRoute(suffix: string) {
@@ -136,7 +125,7 @@ function selectCourse(courseId: number) {
     <SidebarHeader class="app-sidebar-header">
       <!-- Brand Header with Collapse Button -->
       <div class="dashboard-brand">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+        <div class="flex items-center gap-2 min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
           <div class="dashboard-brand-mark">
             <AppBrandMark class="size-5" />
           </div>
@@ -177,7 +166,7 @@ function selectCourse(courseId: number) {
                   </div>
                   <div class="grid min-w-0 flex-1 text-left leading-tight ml-1.5">
                     <span class="truncate">{{ props.currentCourse?.name || '选择课程空间' }}</span>
-                    <span class="truncate font-mono">{{ props.currentCourse?.code || '点击切换课程' }}</span>
+                    <span class="truncate">{{ props.currentCourse?.code || '点击切换课程' }}</span>
                   </div>
                   <IconChevronDown class="ml-auto size-3.5 shrink-0 text-muted-foreground" />
                 </SidebarMenuButton>
@@ -204,7 +193,7 @@ function selectCourse(courseId: number) {
                   <div class="min-w-0 flex-1 truncate">
                     <span class="font-medium text-foreground">{{ course.name }}</span>
                   </div>
-                  <span class="text-2xs text-muted-foreground font-mono border border-border/60 bg-muted px-1.5 py-0.2 rounded-(--kg-apple-radius-compact)">{{ course.code || '课程' }}</span>
+                  <span class="text-2xs text-muted-foreground border border-border/60 bg-muted px-1.5 py-0.2 rounded-(--kg-apple-radius-compact)">{{ course.code || '课程' }}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator class="my-1" />
                 <DropdownMenuItem
@@ -275,68 +264,6 @@ function selectCourse(courseId: number) {
       </SidebarGroup>
     </SidebarContent>
 
-    <SidebarFooter class="dashboard-sidebar-footer sidebar-account-panel">
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <SidebarMenuButton
-                size="default"
-                class="dashboard-account-trigger cursor-pointer"
-              >
-                <Avatar class="rounded-full shrink-0">
-                  <AvatarFallback class="rounded-full">
-                    {{ initials }}
-                  </AvatarFallback>
-                </Avatar>
-                <div class="grid flex-1 text-left min-w-0 group-data-[collapsible=icon]:hidden">
-                  <span class="truncate font-medium text-foreground">{{ displayName }}</span>
-                  <span class="truncate text-[11px] text-muted-foreground">{{ accountLine }}</span>
-                </div>
-                <IconChevronDown class="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56"
-              :side="isMobile ? 'bottom' : 'right'"
-              :side-offset="4"
-              align="end"
-            >
-              <DropdownMenuLabel class="p-0 font-normal">
-                <div class="flex items-center gap-2.5 px-2 py-2 text-left text-sm">
-                  <Avatar class="size-7.5 rounded-full border border-border bg-muted text-muted-foreground text-xs font-semibold">
-                    <AvatarFallback class="rounded-full">
-                      {{ initials }}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div class="grid flex-1 text-left text-xs leading-tight">
-                    <span class="truncate font-semibold text-foreground">{{ displayName }}</span>
-                    <span class="truncate text-2xs text-muted-foreground">{{ accountLine }}</span>
-                  </div>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  as-child
-                  class="cursor-pointer text-xs"
-                >
-                  <RouterLink to="/profile">
-                    账号设置
-                  </RouterLink>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  class="cursor-pointer text-xs text-destructive focus:text-destructive focus:bg-destructive/10"
-                  @select="emit('logout')"
-                >
-                  退出登录
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    </SidebarFooter>
     <SidebarRail />
   </Sidebar>
 </template>

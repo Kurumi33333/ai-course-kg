@@ -106,7 +106,7 @@ function updateDescription(event: string | number) {
               <Input
                 id="course-code"
                 :model-value="code"
-                class="border-border text-xs font-mono"
+                class="border-border text-xs"
                 placeholder="例如：AI-101"
                 @update:model-value="updateCode"
               />

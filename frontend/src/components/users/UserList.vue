@@ -70,12 +70,14 @@ function initials(username: string) {
           </dd>
         </div>
       </dl>
-      <div class="users-mobile-actions">
+      <div
+        v-if="user.id !== props.currentUserId"
+        class="users-mobile-actions"
+      >
         <AppButton
           size="sm"
           variant="secondary"
           class="text-xs gap-1.5"
-          :disabled="user.id === props.currentUserId"
           @click="emit('role', user)"
         >
           <IconRefresh
@@ -86,13 +88,12 @@ function initials(username: string) {
             v-else
             class="size-3.5 animate-spin"
           />
-          <span>{{ user.id === props.currentUserId ? '当前账号' : '变更角色' }}</span>
+          <span>变更角色</span>
         </AppButton>
         <AppButton
           size="sm"
           :variant="user.is_active ? 'danger-outline' : 'success-outline'"
           class="text-xs gap-1.5"
-          :disabled="user.id === props.currentUserId"
           @click="emit('status', user)"
         >
           <IconX
@@ -107,7 +108,7 @@ function initials(username: string) {
             v-else
             class="size-3.5 animate-spin"
           />
-          <span>{{ user.id === props.currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
+          <span>{{ user.is_active ? '停用' : '启用' }}</span>
         </AppButton>
       </div>
     </li>

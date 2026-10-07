@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { IconLogout, IconSettings, IconUsers } from '@/components/icons/lucide-motion-adapter'
 import ThemeToggle from '../theme/ThemeToggle.vue'
+import WorkbenchSearchControl from './WorkbenchSearchControl.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import WorkbenchSearchControl from './WorkbenchSearchControl.vue'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,14 +19,12 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 
 const props = defineProps<{
   pageTitle: string
-  pageDescription?: string
-  showHeaderTitle?: boolean
-  titleCollapsed: boolean
-  isScrolled: boolean
   displayName: string
   accountLine: string
   initials: string
   admin: boolean
+  titleCollapsed: boolean
+  isScrolled: boolean
   hideTopSearch?: boolean
   dashboardRoute?: boolean
   currentCourseId?: number
@@ -93,13 +92,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </div>
     </div>
     <div class="workspace-chrome-actions">
-      <WorkbenchSearchControl
-        v-if="!props.hideTopSearch"
-        :open="searchOpen"
-        :current-course-id="props.currentCourseId"
-        @open="openSearch"
-        @close="closeSearch"
-      />
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
@@ -117,44 +109,61 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          class="workbench-menu w-56"
           align="end"
+          class="workbench-menu w-56"
         >
           <DropdownMenuLabel class="p-0 font-normal">
-            <div class="flex flex-col gap-1 px-3 py-2 text-left">
-              <span class="truncate font-semibold text-sm text-foreground">{{ props.displayName }}</span>
-              <span class="truncate text-xs text-muted-foreground">{{ props.accountLine }}</span>
+            <div class="flex items-center gap-2.5 px-2 py-2 text-left text-sm">
+              <Avatar class="page-chrome-avatar page-chrome-avatar--menu">
+                <AvatarFallback class="workbench-avatar-fallback">
+                  {{ props.initials }}
+                </AvatarFallback>
+              </Avatar>
+              <div class="grid min-w-0 flex-1 text-left text-xs leading-tight">
+                <span class="truncate font-semibold text-foreground">{{ props.displayName }}</span>
+                <span class="truncate text-2xs text-muted-foreground">{{ props.accountLine }}</span>
+              </div>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem
               as-child
-              class="cursor-pointer"
+              class="cursor-pointer text-xs"
             >
               <RouterLink to="/profile">
+                <IconSettings class="size-3.5" />
                 账号设置
               </RouterLink>
             </DropdownMenuItem>
             <DropdownMenuItem
               v-if="props.admin"
               as-child
-              class="cursor-pointer"
+              class="cursor-pointer text-xs"
             >
               <RouterLink to="/users">
+                <IconUsers class="size-3.5" />
                 用户管理
               </RouterLink>
             </DropdownMenuItem>
-            <DropdownMenuItem
-              variant="destructive"
-              class="cursor-pointer"
-              @select="emit('logout')"
-            >
-              退出登录
-            </DropdownMenuItem>
           </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            class="cursor-pointer text-xs text-destructive focus:text-destructive focus:bg-destructive/10"
+            @select="emit('logout')"
+          >
+            <IconLogout class="size-3.5" />
+            退出登录
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+    <WorkbenchSearchControl
+      v-if="!props.hideTopSearch"
+      :open="searchOpen"
+      :current-course-id="props.currentCourseId"
+      @open="openSearch"
+      @close="closeSearch"
+    />
   </component>
 </template>

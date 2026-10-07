@@ -53,7 +53,9 @@ const fieldAttrs = computed(() => {
 const fieldClass = computed(() => cn(
   props.embedded
     ? 'search-field-group h-full min-h-0 rounded-none border-0 bg-transparent shadow-none focus-within:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0'
-    : 'search-field-group h-11 rounded-(--kg-apple-radius-floating) border-border bg-background',
+    : props.size === 'compact'
+      ? 'search-field-group h-(--workspace-control-height-compact) rounded-(--workspace-control-radius) border-border bg-card'
+      : 'search-field-group h-(--workspace-control-height) rounded-(--workspace-control-radius) border-border bg-card',
   attrs.class as HTMLAttributes['class'],
 ))
 
@@ -62,7 +64,7 @@ const inputMarkerAttrs = computed(() => (
 ))
 
 const inputSizeClass = computed(() => props.size === 'compact'
-  ? 'text-xs font-medium leading-4'
+  ? 'text-sm leading-5'
   : 'text-sm leading-5')
 
 const searchIconClass = computed(() => cn(
@@ -117,7 +119,7 @@ defineExpose({ focus })
       />
     </InputGroupAddon>
     <InputGroupAddon
-      v-if="props.clearable"
+      v-if="props.clearable && props.modelValue.length > 0"
       align="inline-end"
       class="pr-2"
     >
@@ -137,3 +139,10 @@ defineExpose({ focus })
     </InputGroupAddon>
   </InputGroup>
 </template>
+
+<style scoped>
+.search-field-input::-webkit-search-cancel-button {
+  display: none;
+  -webkit-appearance: none;
+}
+</style>

@@ -1,4 +1,4 @@
-import { afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 import { config } from '@vue/test-utils'
 
 config.global.stubs = {
@@ -8,6 +8,13 @@ config.global.stubs = {
   },
   RouterView: true,
 }
+
+beforeEach(() => {
+  if (document.getElementById('app')) return
+  const app = document.createElement('div')
+  app.id = 'app'
+  document.body.append(app)
+})
 
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
@@ -22,6 +29,20 @@ if (!window.matchMedia) {
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }),
+  })
+}
+
+if (typeof globalThis.IntersectionObserver === 'undefined') {
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: class {
+      constructor(_callback: IntersectionObserverCallback, _options?: IntersectionObserverInit) {}
+      observe(_target: Element) {}
+      unobserve(_target: Element) {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] { return [] }
+    },
   })
 }
 

@@ -7,7 +7,8 @@ import PageHeader from '../components/app/PageHeader.vue'
 import CourseCreateSheet from '../components/course/CourseCreateSheet.vue'
 import CourseManagementFeatured from '../components/course/CourseManagementFeatured.vue'
 import CourseManagementLibrary from '../components/course/CourseManagementLibrary.vue'
-import CourseManagementLoadingState from '../components/course/CourseManagementLoadingState.vue'
+import LoadingState from '../components/primitives/LoadingState.vue'
+import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import { useCourseManagementWorkspace } from '../composables/useCourseManagementWorkspace'
 
 const {
@@ -52,7 +53,6 @@ const {
   <MotionPage>
     <main class="workspace-page course-management-reference-page">
       <PageHeader
-        eyebrow="知识工作台 / 课程"
         title="课程管理"
         description="选择课程，继续整理资源与构建知识图谱。"
         class="course-page-header"
@@ -72,21 +72,25 @@ const {
         </template>
       </PageHeader>
 
+      <LoadingState
+        v-if="loading"
+        placement="page"
+        label="正在加载课程列表..."
+      />
+
       <ErrorState
-        v-if="loadError"
+        v-else-if="loadError"
         :message="loadError"
         show-retry
         @retry="load"
       />
 
-      <CourseManagementLoadingState
-        v-if="loading"
-        :dense-grid="denseGrid"
-      />
-
-      <div
+      <WorkspaceColumns
         v-else
         class="course-management-content"
+        context-label="当前课程档案"
+        context-class="course-management-context"
+        :has-context="Boolean(featuredCourse)"
       >
         <CourseManagementLibrary
           :courses="displayCourses"
@@ -106,12 +110,9 @@ const {
           @change-page="changePage"
           @select-course="selectCourse"
         />
-        <aside
-          v-if="featuredCourse"
-          class="course-management-context"
-          aria-label="当前课程档案"
-        >
+        <template #context>
           <CourseManagementFeatured
+            v-if="featuredCourse"
             :course="featuredCourse"
             :art-src="featuredArtSrc"
             :is-empty="featuredCourseIsEmpty"
@@ -121,8 +122,8 @@ const {
             :exporting="exporting"
             @export="exportReport"
           />
-        </aside>
-      </div>
+        </template>
+      </WorkspaceColumns>
     </main>
 
     <CourseCreateSheet

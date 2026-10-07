@@ -3,37 +3,18 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   IconArrowRight,
+  IconBook2,
+  IconChartBar,
   IconClock,
 } from '@tabler/icons-vue'
-import { VisAxis, VisGroupedBar, VisXYContainer } from '@unovis/vue'
-import type { ChartConfig } from '@/components/ui/chart'
-import { ChartContainer } from '@/components/ui/chart'
-import type { Course, DashboardNextAction } from '../../types'
+import type { Course } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   course: Course
-  recentExtractionStatus?: string
-  nextAction?: DashboardNextAction
-  exportDisabled?: boolean
-}>(), {
-  recentExtractionStatus: '暂无记录',
-  nextAction: () => ({
-    kind: 'link',
-    label: '上传课程资源',
-    description: '',
-    href: '/courses',
-    tone: 'primary',
-  }),
-  exportDisabled: false,
-})
-const { bindScope, hoverArrow } = useDashboardMotion()
-
-defineEmits<{
-  openTask: []
-  exportReport: []
 }>()
+const { bindScope, hoverArrow } = useDashboardMotion()
 
 const lastUpdatedLabel = computed(() => {
   const updatedAt = props.course.updated_at
@@ -51,60 +32,46 @@ const lastUpdatedLabel = computed(() => {
   }).format(date)
 })
 
-type OverviewMetric = {
-  index: number
-  label: string
-  value: number
-  barColor: string
-}
+const courseCreatedLabel = computed(() => {
+  const createdAt = props.course.created_at
+  if (!createdAt) return null
 
-const overviewMetrics = computed<OverviewMetric[]>(() => [
-  { index: 0, label: '课程资源', value: props.course.resource_count, barColor: 'var(--dashboard-overview-resource-bar)' },
-  { index: 1, label: '知识点', value: props.course.node_count, barColor: 'var(--dashboard-overview-knowledge-bar)' },
-  { index: 2, label: '知识关系', value: props.course.relation_count, barColor: 'var(--dashboard-overview-relation-bar)' },
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return null
+
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+})
+
+const overviewMetrics = computed(() => [
+  { label: '课程资源', value: props.course.resource_count },
+  { label: '已确认知识点', value: props.course.node_count },
+  { label: '知识关系', value: props.course.relation_count },
 ])
-const chartMax = computed(() => Math.max(5, Math.ceil(Math.max(...overviewMetrics.value.map(({ value }) => value), 0) / 5) * 5))
-const chartTicks = computed(() => [...new Set([0, Math.ceil(chartMax.value / 2), chartMax.value])])
-const chartConfig = {
-  count: {
-    label: '数量',
-    color: 'var(--chart-1)',
-  },
-} satisfies ChartConfig
-const metricIndex = (metric: OverviewMetric) => metric.index
-const metricValue = (metric: OverviewMetric) => metric.value
-const metricColor = (metric: OverviewMetric) => metric.barColor
-const hideXAxisTickLabel = () => ''
-const metricTickLabel = (index: number) => {
-  const metric = overviewMetrics.value[Math.round(index)]
-  return metric ? `${metric.label}  ${metric.value}` : ''
-}
-const chartAriaLabel = computed(() => `${overviewMetrics.value.map(({ label, value }) => `${label}${value}项`).join('，')}，横向柱状图`)
 
 </script>
 
 <template>
   <AppMaterialCard
     role="region"
-    aria-label="课程数据概览"
+    aria-label="课程摘要"
     class="dashboard-overview-card w-full shrink-0"
     content-class="dashboard-overview-card__content"
   >
     <div
       :ref="bindScope"
-      class="dashboard-overview-card__body h-full flex flex-col select-none"
+      class="dashboard-overview-card__body"
     >
-      <!-- Hidden hook for existing test compatibility -->
-      <div
-        class="sr-only"
-        data-testid="course-hero"
-      >
-        {{ course.name }} / {{ nextAction.label }}
-      </div>
-
       <header class="dashboard-overview-header flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-foreground tracking-tight">
-          数据概览
+        <h2 class="dashboard-section-title text-base font-bold text-foreground tracking-tight">
+          <IconChartBar
+            class="dashboard-section-title-icon"
+            aria-hidden="true"
+          />
+          课程概览
         </h2>
         <RouterLink
           :to="`/courses/${props.course.id}`"
@@ -120,58 +87,58 @@ const chartAriaLabel = computed(() => `${overviewMetrics.value.map(({ label, val
         </RouterLink>
       </header>
 
-      <ChartContainer
-        role="img"
-        :aria-label="chartAriaLabel"
-        :config="chartConfig"
-        class="dashboard-overview-chart"
-      >
-        <VisXYContainer
-          :data="overviewMetrics"
-          :x-domain="[0, chartMax]"
-          :y-domain="[-0.5, 2.5]"
-          y-direction="south"
+      <dl class="dashboard-overview-metrics">
+        <div
+          v-for="metric in overviewMetrics"
+          :key="metric.label"
+          class="dashboard-overview-metric"
         >
-          <VisAxis
-            type="x"
-            :tick-values="chartTicks"
-            :tick-format="hideXAxisTickLabel"
-            :tick-line="false"
-            :domain-line="false"
-            :grid-line="true"
-          />
-          <VisAxis
-            type="y"
-            :tick-values="[0, 1, 2]"
-            :tick-format="metricTickLabel"
-            :tick-line="false"
-            :domain-line="false"
-            :grid-line="false"
-          />
-          <VisGroupedBar
-            :x="metricIndex"
-            :y="metricValue"
-            :color="metricColor"
-            orientation="horizontal"
-            :bar-width="12"
-            :rounded-corners="4"
-          />
-        </VisXYContainer>
-      </ChartContainer>
+          <dt>{{ metric.label }}</dt>
+          <dd>{{ metric.value }}</dd>
+        </div>
+      </dl>
 
-      <div class="dashboard-overview-updated mt-4 pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground">
+      <div
+        v-if="lastUpdatedLabel"
+        class="dashboard-overview-updated mt-4 pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground"
+      >
         <IconClock
           class="size-3.5 text-muted-foreground stroke-[1.8]"
           aria-hidden="true"
         />
         <span>最近更新</span>
         <time
-          v-if="lastUpdatedLabel"
           :datetime="props.course.updated_at"
           class="font-medium tabular-nums"
         >{{ lastUpdatedLabel }}</time>
-        <span v-else>暂无记录</span>
       </div>
+
+      <section
+        v-if="props.course.code || courseCreatedLabel"
+        class="dashboard-course-information"
+        aria-labelledby="dashboard-course-information-title"
+      >
+        <h3
+          id="dashboard-course-information-title"
+          class="dashboard-section-title"
+        >
+          <IconBook2
+            class="dashboard-section-title-icon"
+            aria-hidden="true"
+          />
+          课程信息
+        </h3>
+        <dl>
+          <div v-if="props.course.code">
+            <dt>课程代码</dt>
+            <dd>{{ props.course.code }}</dd>
+          </div>
+          <div v-if="courseCreatedLabel">
+            <dt>创建时间</dt>
+            <dd>{{ courseCreatedLabel }}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   </AppMaterialCard>
 </template>

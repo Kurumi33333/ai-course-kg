@@ -49,19 +49,35 @@ export function useReviewQueue() {
   const kind = ref<ReviewKind>('all')
   const page = ref(1)
   const total = ref(0)
+  const nodeTotal = ref(0)
+  const relationTotal = ref(0)
   const loading = ref(true)
   const busy = ref<number | null>(null)
   const bulkLoading = ref(false)
   const bulkConfirmOpen = ref(false)
   const bulkResult = ref<BulkAcceptResponse | null>(null)
   const error = ref('')
+  const loadError = ref('')
+  const contextError = ref('')
 
   const rows = computed<ReviewCandidate[]>(() => {
     if (kind.value === 'nodes') return nodes.value
     if (kind.value === 'relations') return relations.value
     return [...nodes.value, ...relations.value]
   })
-  const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
+  const pageCount = computed(() => {
+    const nodePages = Math.ceil(nodeTotal.value / pageSize)
+    const relationPages = Math.ceil(relationTotal.value / pageSize)
+    if (kind.value === 'nodes') return Math.max(1, nodePages)
+    if (kind.value === 'relations') return Math.max(1, relationPages)
+    return Math.max(1, nodePages, relationPages)
+  })
+  const pageOffset = computed(() => {
+    const previousPagesItemCount = (count: number) => Math.min(count, (page.value - 1) * pageSize)
+    if (kind.value === 'nodes') return previousPagesItemCount(nodeTotal.value)
+    if (kind.value === 'relations') return previousPagesItemCount(relationTotal.value)
+    return previousPagesItemCount(nodeTotal.value) + previousPagesItemCount(relationTotal.value)
+  })
   const resourceMap = computed(() => new Map(
     resources.value.map((resource) => [resource.id, resource.original_filename]),
   ))
@@ -118,6 +134,7 @@ export function useReviewQueue() {
     const snapshot: QueueSnapshot = { taskId: taskId.value, kind: kind.value, status: status.value, page: page.value }
     loading.value = true
     error.value = ''
+    loadError.value = ''
     try {
       if (snapshot.kind === 'all') {
         const [nodeData, relationData] = await Promise.all([
@@ -127,6 +144,8 @@ export function useReviewQueue() {
         if (!matchesSnapshot(version, snapshot)) return
         nodes.value = nodeData.items as CandidateNode[]
         relations.value = relationData.items as CandidateRelation[]
+        nodeTotal.value = nodeData.total
+        relationTotal.value = relationData.total
         total.value = nodeData.total + relationData.total
       } else {
         const data = snapshot.kind === 'nodes'
@@ -137,9 +156,13 @@ export function useReviewQueue() {
         if (snapshot.kind === 'nodes') {
           nodes.value = data.items as CandidateNode[]
           relations.value = []
+          nodeTotal.value = data.total
+          relationTotal.value = 0
         } else {
           relations.value = data.items as CandidateRelation[]
           nodes.value = []
+          nodeTotal.value = 0
+          relationTotal.value = data.total
         }
         total.value = data.total
       }
@@ -148,13 +171,14 @@ export function useReviewQueue() {
         await refreshCounts(snapshot, version, controller.signal)
       }
     } catch (caught) {
-      if (matchesSnapshot(version, snapshot) && !controller.signal.aborted) error.value = errorText(caught)
+      if (matchesSnapshot(version, snapshot) && !controller.signal.aborted) loadError.value = errorText(caught)
     } finally {
       if (matchesSnapshot(version, snapshot)) loading.value = false
     }
   }
 
   async function loadContext() {
+    contextError.value = ''
     try {
       const [courseData, resourceData, summary] = await Promise.all([
         courseApi.detail(courseId),
@@ -165,10 +189,10 @@ export function useReviewQueue() {
       resources.value = resourceData
       tasks.value = summary.tasks
       if (taskId.value && !tasks.value.some((task) => task.id === taskId.value)) {
-        error.value = '该审核任务不属于当前课程。'
+        contextError.value = '该审核任务不属于当前课程。'
       }
     } catch (caught) {
-      error.value = errorText(caught)
+      contextError.value = errorText(caught)
     }
   }
 
@@ -246,6 +270,9 @@ export function useReviewQueue() {
     page.value = Math.min(pageCount.value, Math.max(1, nextPage))
   }
 
+  watch(pageCount, (maxPage) => {
+    if (page.value > maxPage) setPage(maxPage)
+  })
   watch([status, kind], () => {
     editor.closeDetail()
     if (page.value !== 1) page.value = 1
@@ -286,10 +313,14 @@ export function useReviewQueue() {
     editingNode: editor.editingNode,
     editingRelation: editor.editingRelation,
     error,
+    loadError,
+    contextError,
     isAggregate,
     kind,
     kindLabel,
     loading,
+    reloadQueue: load,
+    reloadContext: loadContext,
     nodeEdit: editor.nodeEdit,
     nodeEditError: editor.nodeEditError,
     nodeFieldErrors: editor.nodeFieldErrors,
@@ -297,6 +328,7 @@ export function useReviewQueue() {
     overallCounts,
     page,
     pageCount,
+    pageOffset,
     relationEdit: editor.relationEdit,
     relationEditError: editor.relationEditError,
     relationFieldErrors: editor.relationFieldErrors,

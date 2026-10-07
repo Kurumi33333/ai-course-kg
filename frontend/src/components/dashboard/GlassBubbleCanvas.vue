@@ -600,7 +600,7 @@ onBeforeUnmount(() => {
 
 .slogan-text {
   display: inline-block;
-  font-family: var(--swiss-font-art);
+  font-family: var(--swiss-font-text);
   font-size: calc(19px * var(--bubble-slogan-scale));
   font-weight: 500;
   line-height: 1.05;

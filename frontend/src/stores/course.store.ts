@@ -101,7 +101,7 @@ export const useCourseStore = defineStore('course', () => {
 
   async function loadCourse(id: number, options: PageRequestOptions = {}): Promise<Course | null> {
     const version = ++courseRequestVersion
-    // SWR: If already in memory cache or current, don't clear to avoid flashing skeleton
+    // SWR: Keep the current course visible while refreshing cached data.
     const cached = courseCache.value.get(id) || (currentCourse.value?.id === id ? currentCourse.value : null)
     if (cached) {
       currentCourse.value = cached

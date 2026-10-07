@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
   width: var(--kg-scrollbar-width);
   pointer-events: none;
   opacity: 0.78;
-  transition: opacity var(--swiss-duration-fast) var(--swiss-easing-default);
+  transition: opacity var(--motion-duration-quick) var(--motion-ease-out);
 }
 
 .overlay-scrollbar:not(.is-hovered):not(.is-dragging) {
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
   cursor: grab;
   pointer-events: auto;
   touch-action: none;
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default), border-color var(--swiss-duration-fast) var(--swiss-easing-default), box-shadow var(--swiss-duration-fast) var(--swiss-easing-default);
+  transition: background-color var(--motion-duration-quick) var(--motion-ease-out), border-color var(--motion-duration-quick) var(--motion-ease-out), box-shadow var(--motion-duration-quick) var(--motion-ease-out);
 }
 
 .overlay-scrollbar-thumb:hover,

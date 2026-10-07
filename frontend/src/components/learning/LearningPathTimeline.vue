@@ -16,6 +16,13 @@ defineProps<{
     class="learning-path-timeline"
     aria-label="推荐学习顺序"
   >
+    <header class="learning-path-sequence-header">
+      <h2>{{ pathNodes.length === 1 ? '学习内容' : '推荐顺序' }}</h2>
+      <span class="learning-path-sequence-count">
+        <strong>{{ pathNodes.length }}</strong>
+        <span>个知识点</span>
+      </span>
+    </header>
     <ol class="path-step-list">
       <li
         v-for="(step, index) in pathNodes"
@@ -40,16 +47,19 @@ defineProps<{
               <Badge variant="secondary">
                 {{ step.type }}
               </Badge>
+              <span
+                v-if="step.node_id === targetNodeId"
+                class="path-step-target"
+              >
+                目标
+              </span>
             </div>
             <p>{{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}</p>
           </div>
-          <span
-            class="path-step-entry"
+          <IconArrowRight
+            class="path-step-arrow"
             aria-hidden="true"
-          >
-            <span>查看知识</span>
-            <IconArrowRight class="path-step-arrow" />
-          </span>
+          />
         </AppCardLink>
       </li>
     </ol>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconChevronRight, IconClock, IconFileText } from '@tabler/icons-vue'
+import { IconClock, IconFileText, IconGraph } from '@tabler/icons-vue'
+import ErrorState from '../primitives/ErrorState.vue'
+import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import type { Course, ExtractionTask, KnowledgeNode, Resource } from '../../types'
-import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import { uiConfig } from '../../design/tokens'
 
 const props = withDefaults(defineProps<{
@@ -11,49 +12,32 @@ const props = withDefaults(defineProps<{
   resources?: Resource[]
   nodes?: KnowledgeNode[]
   tasks?: ExtractionTask[]
+  loadError?: boolean
 }>(), {
   course: null,
   resources: () => [],
   nodes: () => [],
   tasks: () => [],
+  loadError: false,
 })
-const { bindScope, hoverArrow } = useDashboardMotion()
+const emit = defineEmits<{ retry: [] }>()
+const hasCourseContent = computed(() => Boolean(props.course?.resource_count || props.course?.node_count))
 
-interface ContentItem {
-  id: string | number
+interface ActivityItem {
+  id: string
   title: string
   meta: string
   route: string
   icon: Component
-}
-
-interface ActivityItem extends ContentItem {
   dateValue: string
-  timestamp: string
+  timestamp: string | null
 }
-
-const recentResources = computed<ContentItem[]>(() => props.resources
-  .slice(0, uiConfig.dashboardActivityLimit)
-  .map((resource) => ({
-    id: resource.id,
-    title: resource.original_filename,
-    meta: `${resource.file_type.toUpperCase()} · 上传 ${formatDate(resource.created_at)}`,
-    route: props.course?.id ? `/courses/${props.course.id}/resources` : '/courses',
-    icon: IconFileText,
-  })))
-
-const recentKnowledge = computed(() => props.nodes.slice(0, uiConfig.dashboardActivityLimit).map((node) => ({
-  id: node.id,
-  title: node.name,
-  meta: `${node.type}${node.chapter ? ` · ${node.chapter}` : ''} · 更新 ${formatDate(node.updated_at || node.created_at)}`,
-  route: `/nodes/${node.id}`,
-})))
 
 const recentActivity = computed<ActivityItem[]>(() => {
   const resourceEvents: ActivityItem[] = props.resources.map((resource) => ({
     id: `resource-${resource.id}`,
-    title: '上传资料',
-    meta: resource.original_filename,
+    title: resource.original_filename,
+    meta: `资料 · ${resource.file_type.toUpperCase()} · 已上传`,
     route: props.course?.id ? `/courses/${props.course.id}/resources` : '/courses',
     icon: IconFileText,
     dateValue: resource.created_at,
@@ -61,21 +45,21 @@ const recentActivity = computed<ActivityItem[]>(() => {
   }))
   const nodeEvents: ActivityItem[] = props.nodes.map((node) => ({
     id: `node-${node.id}`,
-    title: '新增知识点',
-    meta: node.name,
+    title: node.name,
+    meta: `知识点 · ${node.type}${node.chapter ? ` · ${node.chapter}` : ''}`,
     route: `/nodes/${node.id}`,
-    icon: IconFileText,
-    dateValue: node.created_at || node.updated_at || '',
-    timestamp: formatTimestamp(node.created_at || node.updated_at),
+    icon: IconGraph,
+    dateValue: node.updated_at || node.created_at || '',
+    timestamp: formatTimestamp(node.updated_at || node.created_at),
   }))
   const taskEvents: ActivityItem[] = props.tasks.map((task) => ({
     id: `task-${task.id}`,
-    title: `抽取任务 #${task.id} · ${taskStatusLabel(task)}`,
-    meta: `${task.candidate_node_count} 个知识点 · ${task.candidate_relation_count} 条关系`,
+    title: `抽取任务 #${task.id}`,
+    meta: taskActivityLabel(task),
     route: `/courses/${task.course_id}/extraction`,
     icon: IconClock,
-    dateValue: task.created_at || '',
-    timestamp: formatTimestamp(task.created_at),
+    dateValue: task.updated_at || task.created_at || '',
+    timestamp: formatTimestamp(task.updated_at || task.created_at),
   }))
 
   return [...resourceEvents, ...nodeEvents, ...taskEvents]
@@ -84,12 +68,22 @@ const recentActivity = computed<ActivityItem[]>(() => {
 })
 
 function taskStatusLabel(task: ExtractionTask) {
+  if (task.status === 'failed') return '失败'
   if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
   if (task.status === 'running') return '识别中'
   if (task.status === 'pending') return '排队中'
-  if (task.status === 'failed') return '失败'
   if (task.status === 'completed') return '已完成'
   return '处理中'
+}
+
+function taskActivityLabel(task: ExtractionTask) {
+  const pendingCount = (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0)
+  if (task.status === 'failed') {
+    const failure = task.error_message ? `失败 · ${task.error_message}` : '识别失败'
+    return pendingCount ? `${failure} · 仍有 ${pendingCount} 个候选待审核` : failure
+  }
+
+  return `${taskStatusLabel(task)} · ${task.candidate_node_count} 个知识点 · ${task.candidate_relation_count} 条关系`
 }
 
 function toTime(value: string) {
@@ -97,21 +91,10 @@ function toTime(value: string) {
   return Number.isNaN(time) ? 0 : time
 }
 
-function formatDate(value?: string) {
-  if (!value) return '日期未知'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '日期未知'
-
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: 'numeric',
-    day: 'numeric',
-  }).format(date)
-}
-
 function formatTimestamp(value?: string) {
-  if (!value) return '时间未知'
+  if (!value) return null
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '时间未知'
+  if (Number.isNaN(date.getTime())) return null
 
   return new Intl.DateTimeFormat('zh-CN', {
     month: '2-digit',
@@ -125,44 +108,54 @@ function formatTimestamp(value?: string) {
 
 <template>
   <section
-    :ref="bindScope"
+    v-if="recentActivity.length || hasCourseContent || props.loadError"
     class="dashboard-bottom-section dashboard-content-section"
-    aria-label="课程内容"
+    aria-label="最近动态"
   >
-    <div class="dashboard-library-grid">
+    <AppMaterialCard
+      class="dashboard-recent-activity-card"
+      content-class="dashboard-recent-activity-card__content"
+    >
       <section
         class="dashboard-library-panel"
-        aria-labelledby="dashboard-resources-title"
+        aria-labelledby="dashboard-activity-title"
       >
         <header class="dashboard-library-panel__header">
-          <h3 id="dashboard-resources-title">
-            最近资料
-          </h3>
-          <RouterLink
-            class="dashboard-library-more"
-            :to="course?.id ? `/courses/${course.id}/resources` : '/courses'"
-            @pointerenter="hoverArrow($event, true)"
-            @pointerleave="hoverArrow($event, false)"
+          <h3
+            id="dashboard-activity-title"
+            class="dashboard-section-title"
           >
-            查看全部
-            <IconChevronRight data-motion-arrow />
-          </RouterLink>
+            <IconClock
+              class="dashboard-section-title-icon"
+              aria-hidden="true"
+            />
+            最近动态
+          </h3>
         </header>
 
+        <ErrorState
+          v-if="props.loadError"
+          class="mt-3"
+          title="近期工作加载失败"
+          message="近期工作记录未能完整加载。"
+          show-retry
+          retry-label="重试"
+          @retry="emit('retry')"
+        />
+
         <div
-          v-if="recentResources.length"
+          v-if="recentActivity.length"
           class="dashboard-library-list"
         >
           <RouterLink
-            v-for="item in recentResources"
+            v-for="item in recentActivity"
             :key="item.id"
-            class="dashboard-library-row"
+            class="dashboard-library-row dashboard-library-activity-row"
             :to="item.route"
-            @pointerenter="hoverArrow($event, true)"
-            @pointerleave="hoverArrow($event, false)"
+            :title="`${item.title}：${item.meta}`"
           >
             <span
-              class="dashboard-library-row__icon"
+              class="dashboard-row-icon dashboard-library-row__icon"
               aria-hidden="true"
             >
               <component :is="item.icon" />
@@ -171,124 +164,21 @@ function formatTimestamp(value?: string) {
               <span class="dashboard-library-row__title">{{ item.title }}</span>
               <span class="dashboard-library-row__meta">{{ item.meta }}</span>
             </span>
-            <IconChevronRight
-              class="dashboard-library-row__arrow"
-              data-motion-arrow
-            />
+            <time
+              v-if="item.timestamp"
+              class="dashboard-library-activity-time"
+              :datetime="item.dateValue || undefined"
+            >{{ item.timestamp }}</time>
           </RouterLink>
         </div>
         <p
-          v-else
-          class="dashboard-library-empty"
+          v-else-if="hasCourseContent && !props.loadError"
+          class="mt-4 text-sm text-muted-foreground"
           role="status"
         >
-          {{ course?.resource_count ? '资料列表暂时未能读取。' : '上传第一份资料后，课程内容会显示在这里。' }}
+          暂无近期工作记录。上传资料或处理候选后，最新活动会显示在这里。
         </p>
       </section>
-
-      <div class="dashboard-library-secondary-grid">
-        <section
-          class="dashboard-library-panel"
-          aria-labelledby="dashboard-knowledge-title"
-        >
-          <header class="dashboard-library-panel__header">
-            <h3 id="dashboard-knowledge-title">
-              近期知识点
-            </h3>
-            <RouterLink
-              class="dashboard-library-more"
-              :to="course?.id ? `/courses/${course.id}/graph` : '/courses'"
-            >
-              打开图谱
-              <IconChevronRight />
-            </RouterLink>
-          </header>
-
-          <div
-            v-if="recentKnowledge.length"
-            class="dashboard-library-list"
-          >
-            <RouterLink
-              v-for="item in recentKnowledge"
-              :key="item.id"
-              class="dashboard-library-row"
-              :to="item.route"
-            >
-              <span
-                class="dashboard-library-row__icon"
-                aria-hidden="true"
-              >
-                <IconFileText />
-              </span>
-              <span class="dashboard-library-row__copy">
-                <span class="dashboard-library-row__title">{{ item.title }}</span>
-                <span class="dashboard-library-row__meta">{{ item.meta }}</span>
-              </span>
-              <IconChevronRight class="dashboard-library-row__arrow" />
-            </RouterLink>
-          </div>
-          <p
-            v-else
-            class="dashboard-library-empty"
-            role="status"
-          >
-            通过审核的知识点会显示在这里。
-          </p>
-        </section>
-
-        <section
-          class="dashboard-library-panel"
-          aria-labelledby="dashboard-activity-title"
-        >
-          <header class="dashboard-library-panel__header">
-            <h3 id="dashboard-activity-title">
-              最近动态
-            </h3>
-            <RouterLink
-              class="dashboard-library-more"
-              :to="course?.id ? `/courses/${course.id}/extraction` : '/courses'"
-            >
-              查看任务
-              <IconChevronRight />
-            </RouterLink>
-          </header>
-
-          <div
-            v-if="recentActivity.length"
-            class="dashboard-library-list"
-          >
-            <RouterLink
-              v-for="item in recentActivity"
-              :key="item.id"
-              class="dashboard-library-row dashboard-library-activity-row"
-              :to="item.route"
-              :title="`${item.title}：${item.meta}`"
-            >
-              <span
-                class="dashboard-library-row__icon"
-                aria-hidden="true"
-              >
-                <component :is="item.icon" />
-              </span>
-              <span class="dashboard-library-row__copy">
-                <span class="dashboard-library-row__title">{{ item.title }}</span>
-                <span class="dashboard-library-row__meta">{{ item.meta }}</span>
-              </span>
-              <time
-                class="dashboard-library-activity-time"
-                :datetime="item.dateValue || undefined"
-              >{{ item.timestamp }}</time>
-            </RouterLink>
-          </div>
-          <p
-            v-else
-            class="dashboard-library-empty"
-            role="status"
-          >
-            上传资料或开始抽取后，近期动态会显示在这里。
-          </p>
-        </section>
-      </div>
-    </div>
+    </AppMaterialCard>
   </section>
 </template>

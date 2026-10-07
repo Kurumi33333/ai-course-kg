@@ -1,25 +1,17 @@
 /* Canonical dark workbench palette and semantic surface mapping. */
 .dark {
-  --dashboard-paper-overview: #1c2b3a;
-  --dashboard-paper-note: #172637;
-  --dashboard-paper-relief: rgb(173 197 222 / 28%);
+  --dashboard-paper-overview: var(--kg-workbench-surface);
+  --dashboard-paper-note: var(--kg-workbench-surface);
   --dashboard-paper-edge: rgb(168 198 229 / 34%);
-  --dashboard-paper-drop-shadow: drop-shadow(0 12px 22px rgb(0 0 0 / 22%));
-  --dashboard-paper-tape-background: linear-gradient(108deg, rgb(184 200 219 / 32%), rgb(108 138 168 / 18%) 52%, rgb(184 200 219 / 32%));
-  --dashboard-paper-tape-border: rgb(181 204 227 / 38%);
-  --dashboard-home-oil-wash: rgb(111 147 187 / 17%);
   --dashboard-home-oil-gold: #b7996e;
-  --dashboard-home-oil-highlight: color-mix(in srgb, var(--dashboard-home-oil-gold) 13%, transparent);
   --dashboard-home-oil-reflection: #bbcee2;
   --dashboard-home-oil-accent: var(--kg-workbench-accent);
   --dashboard-home-oil-accent-soft: color-mix(in srgb, var(--kg-workbench-accent) 16%, transparent);
-  --dashboard-home-oil-drop-saturation: 0.84;
-  --dashboard-home-workbench-canvas: radial-gradient(ellipse 36rem 26rem at 82% 14%, var(--dashboard-home-oil-wash), transparent 76%), radial-gradient(ellipse 24rem 20rem at 8% 88%, var(--dashboard-home-oil-highlight), transparent 80%), linear-gradient(158deg, #111a25 0%, var(--kg-workbench-background) 58%, #151d28 100%);
   --kg-dashboard-option2-art-opacity: 1;
-  --dashboard-glass-surface: rgb(255 255 255 / 4%);
-  --dashboard-glass-surface-hover: rgb(255 255 255 / 6%);
-  --dashboard-glass-border: rgb(255 255 255 / 24%);
-  --dashboard-glass-border-hover: rgb(255 255 255 / 40%);
+  --dashboard-glass-surface: var(--kg-workbench-surface);
+  --dashboard-glass-surface-hover: var(--kg-workbench-surface-strong);
+  --dashboard-glass-border: var(--kg-workbench-border);
+  --dashboard-glass-border-hover: var(--kg-workbench-border-strong);
   --dashboard-glass-surface-shadow: 0 16px 32px rgb(0 0 0 / 18%);
 }
 
@@ -51,7 +43,7 @@
   --dashboard-overview-resource-bar: color-mix(in srgb, var(--kg-workbench-primary) 72%, white);
   --dashboard-overview-knowledge-bar: color-mix(in srgb, var(--swiss-green) 72%, white);
   --dashboard-overview-relation-bar: color-mix(in srgb, #756887 72%, white);
-  --card: transparent;
+  --card: var(--kg-workbench-surface);
   --card-foreground: var(--dashboard-home-foreground);
   --muted: var(--dashboard-home-surface-soft);
   --muted-foreground: var(--dashboard-home-muted);

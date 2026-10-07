@@ -19,6 +19,12 @@
   --input: var(--kg-workbench-border);
   --ring: var(--kg-workbench-accent);
   --radius: var(--kg-apple-radius-control);
+  --kg-workbench-canvas-dot-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --kg-workbench-canvas-dot-size: 1px;
+  --kg-workbench-canvas-dot-spacing: 18px;
+  --kg-layer-canvas: 0;
+  --kg-layer-app: 1;
+  --kg-layer-page-loading: 2;
 
   --kg-brand-mark-surface: #ffffff;
 
@@ -41,8 +47,6 @@
   --chart-3: var(--kg-workbench-muted);
   --chart-4: var(--kg-workbench-border-strong);
   --chart-5: var(--kg-workbench-border);
-  --kg-skeleton-surface: var(--muted);
-  --kg-skeleton-highlight: rgb(255 255 255 / 75%);
 
   --kg-background: var(--background);
   --kg-foreground: var(--foreground);
@@ -86,9 +90,9 @@
   --kg-error-surface: var(--swiss-red-soft);
   --kg-error-foreground: var(--swiss-red-on);
   --kg-field-focus-ring: var(--swiss-focus-ring);
-  --kg-control-transition: var(--motion-duration-quick) var(--motion-ease-out);
-  /* Radius SSOT: compact 16, control 20, surface 28; pills are a shape exception. */
+  /* Canonical radius scale: compact 16, controls 20, surfaces 28; pills keep their shape. */
   --kg-apple-radius-compact: 16px;
+  --kg-radius-text-highlight: 3px;
   --kg-apple-radius-small: var(--kg-apple-radius-compact);
   --kg-apple-radius-control: 20px;
   --kg-apple-radius-large-control: var(--kg-apple-radius-control);
@@ -110,11 +114,11 @@
   --dashboard-card-radius: var(--kg-apple-radius-surface);
   --dashboard-glass-radius: var(--kg-apple-radius-surface);
   --dashboard-glass-blur: 12px;
-  --dashboard-glass-surface: rgb(255 255 255 / 58%);
-  --dashboard-glass-surface-hover: rgb(255 255 255 / 74%);
-  --dashboard-glass-border: rgb(0 0 0 / 8%);
-  --dashboard-glass-border-hover: rgb(0 0 0 / 14%);
-  --dashboard-glass-surface-shadow: 0 1px 3px rgb(0 0 0 / 5%), 0 8px 24px rgb(31 53 83 / 10%);
+  --dashboard-glass-surface: var(--kg-workbench-surface);
+  --dashboard-glass-surface-hover: var(--kg-workbench-surface-strong);
+  --dashboard-glass-border: var(--kg-workbench-border);
+  --dashboard-glass-border-hover: var(--kg-workbench-border-strong);
+  --dashboard-glass-surface-shadow: var(--swiss-shadow-sm);
   --dashboard-control-radius: var(--kg-apple-radius-control);
   --dashboard-command-radius: var(--kg-apple-radius-surface);
   --task-canvas-radius: var(--kg-apple-radius-large);
@@ -143,8 +147,6 @@
   --task-copy-measure: 68ch;
   --task-row-min-height: 72px;
   --task-canvas-min-height: 560px;
-  --task-motion-duration: var(--motion-duration-fast);
-  --task-motion-easing: var(--motion-ease-out);
   --kg-shadow-ambient: var(--swiss-shadow-lg);
   --kg-shadow-drop: var(--swiss-shadow-md);
   --kg-shadow-contact: var(--swiss-shadow-xs);
@@ -163,10 +165,8 @@
   --kg-profile-accent-surface: var(--muted);
   --kg-users-control-surface: var(--card);
   --kg-users-purple-surface: var(--muted);
-  --kg-path-step-surface: var(--card);
   --kg-path-target-surface: var(--swiss-green-soft);
   --kg-path-amber-surface: var(--swiss-amber-soft);
-  --kg-path-purple-surface: var(--muted);
   --kg-resource-file-surface: var(--muted);
   --kg-resource-document-foreground: var(--swiss-red-on);
   --kg-resource-document-surface: var(--swiss-red-soft);

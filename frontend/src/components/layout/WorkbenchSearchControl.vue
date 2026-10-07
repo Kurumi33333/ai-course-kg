@@ -76,7 +76,8 @@ function selectSuggestion(value: string) {
     <Button
       type="button"
       variant="ghost"
-      class="dashboard-search-surface dashboard-search-trigger-button cursor-pointer text-left"
+      :motion-feedback="false"
+      class="dashboard-search-surface dashboard-search-trigger-button cursor-pointer text-left active:bg-transparent"
       aria-label="搜索当前课程知识点"
       aria-haspopup="dialog"
       :aria-expanded="props.open"
@@ -240,19 +241,11 @@ function selectSuggestion(value: string) {
   -webkit-backdrop-filter: blur(var(--workbench-header-blur));
   backdrop-filter: blur(var(--workbench-header-blur));
   box-shadow: var(--swiss-shadow-xs);
-  transition: background-color var(--swiss-duration-fast) var(--swiss-easing-default),
-    border-color var(--swiss-duration-fast) var(--swiss-easing-default),
-    color var(--swiss-duration-fast) var(--swiss-easing-default);
 }
 
 .dashboard-search-trigger-button {
   justify-content: flex-start;
   outline: none;
-}
-
-.dashboard-search-trigger-button:active {
-  background: var(--workbench-header-surface-hover);
-  transition-duration: 0ms;
 }
 
 .dashboard-search-trigger-button:focus-visible {
@@ -262,18 +255,15 @@ function selectSuggestion(value: string) {
 }
 
 .dashboard-search-trigger-icon {
-  position: absolute;
-  inset-inline-start: var(--dashboard-search-padding);
-  inset-block-start: 50%;
+  display: block;
+  flex: 0 0 var(--dashboard-search-icon-size);
   width: var(--dashboard-search-icon-size);
   height: var(--dashboard-search-icon-size);
-  transform: translateY(-50%);
   pointer-events: none;
   color: var(--workbench-header-muted);
 }
 
 .dashboard-search-trigger-label {
-  padding-inline-start: calc(var(--dashboard-search-icon-size) + var(--dashboard-search-icon-gap));
   color: var(--workbench-header-muted);
   font-family: inherit;
   font-size: var(--type-body-sm);
@@ -301,8 +291,8 @@ function selectSuggestion(value: string) {
   border-radius: var(--kg-apple-radius-compact);
   background: var(--workbench-header-surface-hover);
   color: var(--workbench-header-muted);
-  font-family: var(--swiss-font-mono);
-  font-size: 11px;
+  font-family: var(--swiss-font-text);
+  font-size: var(--type-overline);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -318,11 +308,6 @@ function selectSuggestion(value: string) {
   .dashboard-search-surface {
     justify-content: center;
     padding-inline: 0;
-  }
-
-  .dashboard-search-trigger-icon {
-    inset-inline-start: 50%;
-    transform: translate(-50%, -50%);
   }
 
   .dashboard-search-trigger-label,

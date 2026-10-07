@@ -14,16 +14,8 @@ export function useDashboardMotion() {
     if (event.pointerType !== 'mouse') return
     const target = event.currentTarget
     if (!(target instanceof HTMLElement)) return
-    animate(target, { y: hovered && !reducedMotion.value ? motionTokens.hover.card.y : 0 },
-      reducedMotion.value ? { duration: 0 } : motionTokens.spring.smooth)
-  }
-
-  function pressButton(event: PointerEvent, pressed: boolean) {
-    if (pressed && event.button !== 0) return
-    const target = event.currentTarget
-    if (!(target instanceof HTMLElement) || target.matches(':disabled, [aria-disabled="true"]')) return
-    animate(target, { scale: pressed && !reducedMotion.value ? motionTokens.press.button.scale : 1 },
-      reducedMotion.value ? { duration: 0 } : pressed ? motionTokens.spring.buttonPress : motionTokens.spring.buttonRelease)
+    animate(target, { y: hovered && !reducedMotion.value ? -motionTokens.distance.cardHover : 0 },
+      reducedMotion.value ? { duration: 0 } : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
   }
 
   function hoverArrow(event: PointerEvent, hovered: boolean) {
@@ -32,9 +24,9 @@ export function useDashboardMotion() {
     if (!(target instanceof HTMLElement)) return
     const arrow = target.querySelector<SVGElement>('[data-motion-arrow]')
     if (!arrow) return
-    animate(arrow, { x: hovered && !reducedMotion.value ? motionTokens.hover.arrow.x : 0 },
-      reducedMotion.value ? { duration: 0 } : motionTokens.spring.snappy)
+    animate(arrow, { x: hovered && !reducedMotion.value ? motionTokens.distance.arrowHover : 0 },
+      reducedMotion.value ? { duration: 0 } : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
   }
 
-  return { scope, bindScope, hoverCard, pressButton, hoverArrow }
+  return { scope, bindScope, hoverCard, hoverArrow }
 }

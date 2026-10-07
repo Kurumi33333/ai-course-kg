@@ -11,7 +11,7 @@ function filterStyle(strength: number) {
 
 <template>
   <div
-    class="top-edge-blur pointer-events-none sticky top-0 z-30 h-0 transition-opacity duration-(--swiss-duration-fast)"
+    class="top-edge-blur pointer-events-none sticky top-0 z-30 h-0 transition-opacity duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
     data-material="page-edge"
     :data-active="active"
     :class="active ? 'opacity-100' : 'opacity-0'"

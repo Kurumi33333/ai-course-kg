@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconArrowUpRight } from '@tabler/icons-vue'
+import { IconArrowUpRight, IconGraph } from '@tabler/icons-vue'
 import type { GraphEdge, GraphNode } from '../../types'
 import { useTheme } from '../../composables/useTheme'
 import { createGraphNodeTheme } from '../graph/graphTheme'
@@ -13,16 +13,19 @@ const props = withDefaults(defineProps<{
   edges?: GraphEdge[]
   nodeCount?: number
   relationCount?: number
+  compact?: boolean
 }>(), {
   nodes: () => [],
   edges: () => [],
   nodeCount: 0,
   relationCount: 0,
+  compact: false,
 })
 
 const theme = useTheme()
 const arrowMarkerId = `dashboard-graph-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const isCompact = ref(false)
+const compactDiagram = computed(() => props.compact || isCompact.value)
 let mobileBreakpointQuery: MediaQueryList | null = null
 
 onMounted(() => {
@@ -165,7 +168,7 @@ const diagram = computed(() => {
     })[0]
 
   const pathNodes = bestPath?.nodes ?? []
-  const pathSlots = slotsForPath(pathNodes.length, isCompact.value)
+  const pathSlots = slotsForPath(pathNodes.length, compactDiagram.value)
   const focusIndex = pathNodes.reduce((currentIndex, node, index) => (
     (degree.get(node.id) ?? 0) > (degree.get(pathNodes[currentIndex]?.id ?? '') ?? 0)
       ? index
@@ -182,7 +185,7 @@ const diagram = computed(() => {
       soft: true,
     }),
     label: shortenLabel(node.label, 6),
-    width: isCompact.value
+    width: compactDiagram.value
       ? Math.max(68, Math.min(108, measureLabel(shortenLabel(node.label, 6)) + 18))
       : Math.max(68, Math.min(96, measureLabel(shortenLabel(node.label, 6)) + 18)),
   }))
@@ -201,7 +204,7 @@ const diagram = computed(() => {
   const lastPoint = points[points.length - 1]
   let overflow: { x: number; y: number; path: string; label: string; title: string } | null = null
 
-  if (hiddenNodeCount > 0 && focusPoint && isCompact.value && lastPoint) {
+  if (hiddenNodeCount > 0 && focusPoint && compactDiagram.value && lastPoint) {
     const overflowX = 150
     const overflowY = 140
     const startY = lastPoint.y + lastPoint.height / 2 + 3
@@ -239,7 +242,7 @@ const diagram = computed(() => {
     points,
     lines,
     overflow,
-    viewBox: isCompact.value ? '0 0 300 158' : '0 0 440 136',
+    viewBox: compactDiagram.value ? '0 0 300 158' : '0 0 440 136',
   }
 })
 
@@ -273,12 +276,19 @@ function measureLabel(value: string) {
     aria-labelledby="dashboard-graph-preview-title"
     class="dashboard-graph-preview"
     content-class="dashboard-graph-preview__content"
-    paper-tone="task"
-    paper-in-dark
   >
     <header class="dashboard-graph-preview__header">
       <div class="dashboard-graph-preview__heading">
-        <h2 id="dashboard-graph-preview-title">学习脉络路径</h2>
+        <h2
+          id="dashboard-graph-preview-title"
+          class="dashboard-section-title"
+        >
+          <IconGraph
+            class="dashboard-section-title-icon"
+            aria-hidden="true"
+          />
+          知识图谱预览
+        </h2>
       </div>
     </header>
 
@@ -384,14 +394,16 @@ function measureLabel(value: string) {
       class="dashboard-graph-preview__empty"
       role="status"
     >
-      <span class="dashboard-graph-preview__empty-mark" aria-hidden="true">
+      <span
+        class="dashboard-graph-preview__empty-mark"
+        aria-hidden="true"
+      >
         <i /><i /><i />
       </span>
-      <p>上传资料后，知识关系会在这里逐步展开。</p>
+      <p>暂无可展示的关联路径预览。</p>
     </div>
 
     <footer class="dashboard-graph-preview__footer">
-      <span>{{ summaryLabel }}</span>
       <RouterLink :to="`/courses/${courseId}/graph`">
         打开图谱
         <IconArrowUpRight aria-hidden="true" />

@@ -2,19 +2,17 @@
 import { RouterLink } from 'vue-router'
 import { IconArrowRight } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
-import type { DashboardNextAction } from '../../types'
-import { useDashboardMotion } from '../../composables/useDashboardMotion'
+import CourseCover from '../course/CourseCover.vue'
+import type { Course, DashboardNextAction } from '../../types'
 
 defineProps<{
-  courseName: string
+  course: Course
   nextAction: DashboardNextAction
 }>()
 
 const emit = defineEmits<{
   createTask: []
 }>()
-
-const { bindScope, pressButton } = useDashboardMotion()
 
 function handleCreateTask() {
   emit('createTask')
@@ -23,51 +21,53 @@ function handleCreateTask() {
 
 <template>
   <header
-    :ref="bindScope"
-    class="dashboard-welcome-hero relative w-full flex items-start justify-between"
+    class="dashboard-welcome-hero"
+    aria-label="当前课程"
   >
-    <div class="dashboard-welcome-content relative z-10">
-      <h1 class="dashboard-welcome-title">
-        下一步，从这里继续
-      </h1>
-      <p
-        class="dashboard-welcome-course"
-        :title="courseName"
-      >
-        <span>当前课程</span>
-        <strong>{{ courseName }}</strong>
-      </p>
+    <div class="dashboard-welcome-cover">
+      <CourseCover :course="course" />
+    </div>
 
-      <p class="dashboard-welcome-desc">
-        {{ nextAction.description }}
+    <div class="dashboard-welcome-content">
+      <p class="dashboard-welcome-eyebrow">
+        课程工作台
       </p>
+      <h1
+        id="dashboard-welcome-title"
+        class="dashboard-welcome-title"
+      >
+        {{ course.name }}
+      </h1>
+
+      <p class="dashboard-welcome-course-description">
+        {{ course.description || '管理课程资料、抽取任务与已确认的知识图谱。' }}
+      </p>
+    </div>
+
+    <div class="dashboard-welcome-next-step">
+      <div class="dashboard-welcome-next-copy">
+        <span class="dashboard-welcome-next-label">建议下一步</span>
+        <p>{{ nextAction.description }}</p>
+      </div>
 
       <div class="dashboard-welcome-actions">
-        <RouterLink
+        <Button
           v-if="nextAction.kind === 'link'"
-          class="dashboard-welcome-primary"
-          :to="nextAction.href || '/courses'"
-          @pointerdown="pressButton($event, true)"
-          @pointerup="pressButton($event, false)"
-          @pointercancel="pressButton($event, false)"
-          @pointerleave="pressButton($event, false)"
+          as-child
         >
-          <span>{{ nextAction.label }}</span>
-          <IconArrowRight
-            class="size-4 stroke-[2]"
-            aria-hidden="true"
-          />
-        </RouterLink>
+          <RouterLink :to="nextAction.href || '/courses'">
+            <span>{{ nextAction.label }}</span>
+            <IconArrowRight
+              class="size-4 stroke-[2]"
+              aria-hidden="true"
+            />
+          </RouterLink>
+        </Button>
 
         <Button
           v-else
           type="button"
           variant="default"
-          class="dashboard-welcome-primary"
-          @pointerdown="pressButton($event, true)"
-          @pointerup="pressButton($event, false)"
-          @pointercancel="pressButton($event, false)"
-          @pointerleave="pressButton($event, false)"
           @click="handleCreateTask"
         >
           <span>{{ nextAction.label }}</span>

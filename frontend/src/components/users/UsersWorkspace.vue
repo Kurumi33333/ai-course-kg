@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import {
   IconArrowLeft,
   IconArrowRight,
-  IconChevronRight,
 } from '@tabler/icons-vue'
 import type { User } from '../../types'
 import { vSmoothCorner } from '../../directives/smoothCorner'
@@ -12,6 +11,7 @@ import UserList from './UserList.vue'
 import { Button } from '../ui/button'
 import SearchField from '../search/SearchField.vue'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
+import DisclosureChevron from '../primitives/DisclosureChevron.vue'
 
 const props = defineProps<{
   users: User[]
@@ -57,7 +57,7 @@ function toggleGroup(role: UserRole) {
 <template>
   <section
     v-smooth-corner
-    class="workspace-section w-full overflow-hidden space-y-0"
+    class="users-directory-surface workspace-section w-full overflow-hidden space-y-0"
   >
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 px-4 py-3 border-b border-border/60 bg-card">
       <div class="space-y-0.5">
@@ -126,10 +126,9 @@ function toggleGroup(role: UserRole) {
           :aria-expanded="!collapsedGroups.includes(group.role)"
           @click="toggleGroup(group.role)"
         >
-          <IconChevronRight
-            class="size-4 transition-transform"
-            :class="!collapsedGroups.includes(group.role) ? 'rotate-90' : ''"
-            aria-hidden="true"
+          <DisclosureChevron
+            class="size-4"
+            :expanded="!collapsedGroups.includes(group.role)"
           />
           <span>{{ group.label }}</span>
           <span class="users-role-group-count">· {{ group.users.length }}</span>

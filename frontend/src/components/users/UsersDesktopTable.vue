@@ -3,13 +3,13 @@ import { computed, ref } from 'vue'
 import {
   IconBan,
   IconCheck,
-  IconChevronRight,
   IconUserCheck,
 } from '@tabler/icons-vue'
 import type { User } from '../../types'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import AppButton from '../primitives/AppButton.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
+import DisclosureChevron from '../primitives/DisclosureChevron.vue'
 
 const props = defineProps<{
   users: User[]
@@ -78,10 +78,9 @@ function initials(username: string) {
                 :aria-expanded="!collapsedGroups.includes(group.role)"
                 @click="toggleGroup(group.role)"
               >
-                <IconChevronRight
-                  class="size-4 transition-transform"
-                  :class="!collapsedGroups.includes(group.role) ? 'rotate-90' : ''"
-                  aria-hidden="true"
+                <DisclosureChevron
+                  class="size-4"
+                  :expanded="!collapsedGroups.includes(group.role)"
                 />
                 <span>{{ group.label }}</span>
                 <span class="users-role-group-count">· {{ group.users.length }}</span>
@@ -92,7 +91,7 @@ function initials(username: string) {
             <TableRow
               v-for="user in group.users"
               :key="user.id"
-              class="border-b border-border/40 hover:bg-muted/30 transition-colors"
+              class="border-b border-border/40 hover:bg-muted/30 transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
             >
               <TableCell class="py-2 px-3">
                 <div class="flex items-center gap-3">
@@ -113,7 +112,7 @@ function initials(username: string) {
                 </div>
               </TableCell>
 
-              <TableCell class="py-2 px-3 font-serif text-muted-foreground">
+              <TableCell class="py-2 px-3 text-muted-foreground">
                 <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
               </TableCell>
 
@@ -132,17 +131,18 @@ function initials(username: string) {
               </TableCell>
 
               <TableCell class="py-2 px-3 text-right">
-                <div class="flex items-center justify-end gap-1.5">
+                <div
+                  v-if="user.id !== currentUserId"
+                  class="flex items-center justify-end gap-1.5"
+                >
                   <div class="users-role-action inline-flex">
                     <AppButton
                       variant="secondary-outline"
                       size="sm"
-                      :disabled="user.id === currentUserId"
-                      :aria-label="user.id === currentUserId ? '当前账号' : '变更角色'"
                       @click="emit('role', user)"
                     >
                       <IconUserCheck class="size-3.5 text-muted-foreground" />
-                      <span>{{ user.id === currentUserId ? '当前账号' : '变更角色' }}</span>
+                      <span>变更角色</span>
                     </AppButton>
                   </div>
 
@@ -150,8 +150,6 @@ function initials(username: string) {
                     <AppButton
                       size="sm"
                       :variant="user.is_active ? 'danger-outline' : 'success-outline'"
-                      :disabled="user.id === currentUserId"
-                      :aria-label="user.id === currentUserId ? '不可操作' : user.is_active ? '停用' : '启用'"
                       @click="emit('status', user)"
                     >
                       <IconBan
@@ -162,10 +160,16 @@ function initials(username: string) {
                         v-else
                         class="size-3.5"
                       />
-                      <span>{{ user.id === currentUserId ? '不可操作' : user.is_active ? '停用' : '启用' }}</span>
+                      <span>{{ user.is_active ? '停用' : '启用' }}</span>
                     </AppButton>
                   </div>
                 </div>
+                <span
+                  v-else
+                  class="sr-only"
+                >
+                  当前账号不可操作
+                </span>
               </TableCell>
             </TableRow>
           </template>

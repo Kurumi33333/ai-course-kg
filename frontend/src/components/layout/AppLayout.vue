@@ -41,14 +41,13 @@ const pageTitle = computed(() => {
   if (route.path === '/users') return '用户管理'
   return '知识工作台'
 })
-const pageDescription = computed(() => route.path === '/dashboard' ? '掌握课程建设进度与待处理事项' : '')
+const displayName = computed(() => auth.user?.username || '当前用户')
+const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
+const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
 const isDashboardRoute = computed(() => (
   route.path === '/dashboard'
   || (typeof window !== 'undefined' && window.location.pathname === '/dashboard')
 ))
-const displayName = computed(() => auth.user?.username || '当前用户')
-const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
-const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
 // Keep one shared scroll source for title collapse and page chrome state.
 // Control opacity remains progressively driven by the CSS scroll timeline.
 const { y: scrollY } = useWindowScroll()
@@ -79,7 +78,8 @@ provide(pageChromeKey, {
 })
 
 watch(() => route.fullPath, () => {
-  activeTitleOwner.value = null
+  // Vue Router reuses page components for parameter-only navigation.
+  // Keep their mounted PageHeader registered until it actually unmounts.
   compactTitle.value = pageTitle.value
   titleCollapsed.value = false
 })
@@ -127,25 +127,21 @@ watch(routeCourseId, async (id) => {
     <WorkbenchSidebar
       :current-course="currentCourse"
       :courses="courseStore.courses"
-      :user="auth.user"
       :admin="auth.isAdmin"
-      @logout="logout"
     />
     <SidebarInset class="app-main app-main-flat flex flex-1 flex-col min-w-0 w-full">
       <TopEdgeBlur :active="isScrolled" />
       <WorkbenchSiteHeader
         :page-title="compactTitle"
-        :page-description="pageDescription"
-        :show-header-title="true"
+        :display-name="displayName"
+        :account-line="accountLine"
+        :initials="initials"
+        :admin="auth.isAdmin"
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
         :hide-top-search="props.hideTopSearch"
         :dashboard-route="isDashboardRoute"
         :current-course-id="currentCourse?.id"
-        :display-name="displayName"
-        :account-line="accountLine"
-        :initials="initials"
-        :admin="auth.isAdmin"
         @logout="logout"
       />
       <div class="app-shell-content flex flex-1 flex-col min-w-0 w-full">

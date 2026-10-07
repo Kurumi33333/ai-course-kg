@@ -7,7 +7,9 @@
     "baseUrl": ".",
     "ignoreDeprecations": "6.0",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@lucide/vue": ["./src/components/icons/lucide-motion-adapter.ts"],
+      "@tabler/icons-vue": ["./src/components/icons/lucide-motion-adapter.ts"]
     },
 
     /* Linting */

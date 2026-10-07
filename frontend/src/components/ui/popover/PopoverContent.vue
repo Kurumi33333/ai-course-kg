@@ -9,6 +9,7 @@ import {
 } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
+import MotionSurface from "@/components/motion/MotionSurface.vue"
 
 defineOptions({
   inheritAttrs: false,
@@ -34,6 +35,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       v-smooth-corner
       data-slot="popover-content"
       v-bind="{ ...$attrs, ...forwarded }"
+      :as-child="true"
       :class="
         cn(
           'bg-popover text-popover-foreground z-50 w-72 max-w-(--reka-popover-content-available-width) rounded-(--kg-apple-radius-floating) border p-4 shadow-md origin-(--reka-popover-content-transform-origin) outline-hidden',
@@ -41,7 +43,9 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         )
       "
     >
-      <slot />
+      <MotionSurface kind="menu" presence>
+        <slot />
+      </MotionSurface>
     </PopoverContent>
   </PopoverPortal>
 </template>

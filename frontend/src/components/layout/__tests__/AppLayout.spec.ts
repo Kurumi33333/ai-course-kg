@@ -73,6 +73,7 @@ describe('AppLayout', () => {
     expect(wrapper.findAll('[aria-label="打开或收起导航"]')).toHaveLength(1)
     expect(wrapper.findAll('[aria-label="通知"]')).toHaveLength(0)
     expect(wrapper.findAll('[aria-label="打开个人中心菜单"]')).toHaveLength(1)
+    expect(wrapper.findAll('.dashboard-account-trigger')).toHaveLength(0)
     expect(wrapper.find('.side-quick-search').exists()).toBe(false)
     expect(wrapper.find('a[href="/courses/1/resources"]').exists()).toBe(true)
     expect(wrapper.find('a[href="/courses/1/review"]').exists()).toBe(true)

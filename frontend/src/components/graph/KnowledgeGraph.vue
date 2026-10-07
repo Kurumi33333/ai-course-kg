@@ -12,7 +12,6 @@ const props = withDefaults(defineProps<{
   highlightedNodeIds?: number[]
   layoutMode?: 'circular' | 'force' | 'preset' | 'd3-force' | 'antv-dagre' | 'radial'
   appearance?: 'default' | 'soft' | 'cluster'
-  showEdgeLabels?: boolean
   interactive?: boolean
   accessibleNodes?: boolean
   selectedNodeId?: number | null
@@ -20,7 +19,6 @@ const props = withDefaults(defineProps<{
   highlightedNodeIds: () => [],
   layoutMode: 'force',
   appearance: 'default',
-  showEdgeLabels: true,
   interactive: true,
   accessibleNodes: true,
   selectedNodeId: null,
@@ -126,7 +124,7 @@ defineExpose({ zoomIn, zoomOut, fitView, focusNode })
       id="knowledge-graph-help"
       class="sr-only"
     >
-      画布支持拖动和缩放。使用下方节点列表选择知识点。
+      画布支持拖动和缩放。悬停连线可查看关系类型，点击知识点可打开详情，也可以使用下方节点列表选择知识点。
     </p>
     <div
       v-if="accessibleNodes"

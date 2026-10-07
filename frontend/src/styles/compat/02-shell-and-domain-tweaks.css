@@ -85,7 +85,7 @@
 
 .side-course-copy small {
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--type-overline);
 }
 
 @media (max-width: 767px) {
