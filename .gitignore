@@ -31,3 +31,15 @@ output/playwright
 
 # Local runtime and audit logs
 *.log
+
+# Local design / agent tool state
+.21st/
+.kilo/
+.impeccable/critique/
+.impeccable/live/
+frontend/.impeccable/
+
+# Local design & QA artifacts (output/ 为临时产物目录，仅保留已跟踪的参考素材)
+output/*
+!output/design-review/
+!output/references/
