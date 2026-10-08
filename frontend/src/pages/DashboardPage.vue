@@ -200,8 +200,8 @@ function handleTaskStarted(task: ExtractionTask) {
 watch(
   [currentCourse, () => courseStore.allCoursesLoaded],
   ([course, coursesLoaded]) => {
-    if (course) void load()
-    else if (coursesLoaded) loading.value = false
+    if (course || !coursesLoaded) void load()
+    else loading.value = false
   },
   { immediate: true, flush: 'post' },
 )

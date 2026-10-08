@@ -129,7 +129,9 @@ function formatTimestamp(value?: string) {
             <h3
               id="dashboard-activity-title"
               class="dashboard-section-title"
-            >最近动态</h3>
+            >
+              最近动态
+            </h3>
             <span
               class="task-board-count"
               :aria-label="`${recentActivity.length} 条动态`"

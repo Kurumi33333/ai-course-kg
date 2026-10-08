@@ -52,7 +52,9 @@ function formatCourseDate(value?: string, includeTime = false) {
     <h3
       id="dashboard-course-information-title"
       class="dashboard-section-title"
-    >课程信息</h3>
+    >
+      课程信息
+    </h3>
     <dl>
       <div
         v-for="item in courseInformation"

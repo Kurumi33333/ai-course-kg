@@ -32,6 +32,8 @@ try {
     Invoke-Checked "Backend bytecode compile" { & $python -m compileall -q backend\app }
     Invoke-Checked "Frontend tests" { pnpm --dir $frontend test:run }
     Invoke-Checked "Frontend lint" { pnpm --dir $frontend lint }
+    Invoke-Checked "Frontend style lint" { pnpm --dir $frontend lint:styles }
+    Invoke-Checked "Frontend CSS token check" { pnpm --dir $frontend check:tokens }
     Invoke-Checked "Frontend type-check and build" { pnpm --dir $frontend build }
 }
 finally {

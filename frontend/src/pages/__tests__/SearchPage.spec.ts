@@ -27,6 +27,27 @@ const course = {
   relation_count: 0,
 }
 
+async function mountSearchPage(initialQuery = '') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/search', component: SearchPage }],
+  })
+  await router.push(initialQuery ? `/search?q=${encodeURIComponent(initialQuery)}` : '/search')
+  await router.isReady()
+
+  const wrapper = mount(SearchPage, {
+    global: {
+      plugins: [createPinia(), router],
+      stubs: {
+        MotionPage: { template: '<div><slot /></div>' },
+        KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
+      },
+    },
+  })
+  await flushPromises()
+  return { router, wrapper }
+}
+
 describe('SearchPage', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -41,66 +62,29 @@ describe('SearchPage', () => {
     })
   })
 
-  it('does not request on an empty query, then searches real graph data', async () => {
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
+  it('waits for a query from global search and then renders results', async () => {
+    const { router, wrapper } = await mountSearchPage()
     expect(graphApi.search).not.toHaveBeenCalled()
+    expect(wrapper.find('input[aria-label="搜索内容"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('使用页面顶部搜索框检索课程知识点')
 
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('神经')
-    await wrapper.get('form[role="search"]').trigger('submit')
+    await router.push('/search?q=神经')
     await flushPromises()
 
     expect(graphApi.search).toHaveBeenCalledWith(1, '神经', expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(graphApi.graph).toHaveBeenCalledWith(1, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(wrapper.text()).toContain('神经网络')
     expect(localStorage.getItem('kg_recent_searches')).toContain('神经')
+    wrapper.unmount()
   })
 
-  it('reuses an in-flight course and keyword request', async () => {
+  it('loads an initial global-search query with a single request', async () => {
     let resolveSearch: ((value: SearchResult[]) => void) | undefined
     vi.mocked(graphApi.search).mockImplementation(() => new Promise((resolve) => {
       resolveSearch = resolve
     }))
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
 
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('注意力')
-    void wrapper.get('form[role="search"]').trigger('submit')
-    await Promise.resolve()
-    void wrapper.get('form[role="search"]').trigger('submit')
-    await Promise.resolve()
+    const { wrapper } = await mountSearchPage('注意力')
     expect(graphApi.search).toHaveBeenCalledTimes(1)
 
     resolveSearch?.([{ node_id: 10, name: '注意力机制', type: '概念', chapter: '第一章' }])
@@ -111,28 +95,7 @@ describe('SearchPage', () => {
 
   it('renders the real empty state when the search API returns no nodes', async () => {
     vi.mocked(graphApi.search).mockResolvedValue([])
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
-
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('不存在的知识点')
-    await wrapper.get('form[role="search"]').trigger('submit')
-    await flushPromises()
+    const { wrapper } = await mountSearchPage('不存在的知识点')
 
     expect(graphApi.search).toHaveBeenCalledWith(1, '不存在的知识点', expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(graphApi.graph).not.toHaveBeenCalled()
@@ -143,26 +106,7 @@ describe('SearchPage', () => {
 
   it('shows search failures without also presenting a no-results empty state', async () => {
     vi.mocked(graphApi.search).mockRejectedValueOnce(new Error('搜索服务暂不可用'))
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
-
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('故障恢复')
-    await wrapper.get('form[role="search"]').trigger('submit')
-    await flushPromises()
+    const { wrapper } = await mountSearchPage('故障恢复')
 
     expect(wrapper.get('.search-discovery-content .error-state').text()).toContain('搜索服务暂不可用')
     expect(wrapper.text()).not.toContain('没有匹配的知识点')
@@ -174,7 +118,7 @@ describe('SearchPage', () => {
     wrapper.unmount()
   })
 
-  it('ignores a stale response when a newer keyword wins the race', async () => {
+  it('ignores a stale response when a newer global-search query wins', async () => {
     const requests: Array<{
       keyword: string
       resolve: (value: SearchResult[]) => void
@@ -182,31 +126,12 @@ describe('SearchPage', () => {
     vi.mocked(graphApi.search).mockImplementation((_courseId, keyword) => new Promise((resolve) => {
       requests.push({ keyword, resolve })
     }))
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
+    const { router, wrapper } = await mountSearchPage()
 
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('旧查询')
-    void wrapper.get('form[role="search"]').trigger('submit')
-    await Promise.resolve()
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('注意力')
-    void wrapper.get('form[role="search"]').trigger('submit')
-    await Promise.resolve()
+    await router.push('/search?q=旧查询')
+    await flushPromises()
+    await router.push('/search?q=注意力')
+    await flushPromises()
     expect(requests.map((request) => request.keyword)).toEqual(['旧查询', '注意力'])
 
     requests[1].resolve([{ node_id: 11, name: '注意力机制', type: '概念', chapter: '第六章' }])
@@ -218,39 +143,21 @@ describe('SearchPage', () => {
     wrapper.unmount()
   })
 
-  it('does not write search state, recent searches, or route after unmount', async () => {
+  it('does not persist or render a response after unmount', async () => {
     let resolveSearch: ((value: SearchResult[]) => void) | undefined
     vi.mocked(graphApi.search).mockImplementation(() => new Promise((resolve) => {
       resolveSearch = resolve
     }))
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await flushPromises()
-
-    await wrapper.get('input[aria-label="搜索内容"]').setValue('卸载查询')
-    void wrapper.get('form[role="search"]').trigger('submit')
-    await Promise.resolve()
+    const { router, wrapper } = await mountSearchPage('卸载查询')
+    const replace = vi.spyOn(router, 'replace')
+    expect(graphApi.search).toHaveBeenCalledTimes(1)
+    expect(router.currentRoute.value.query.q).toBe('卸载查询')
     wrapper.unmount()
 
     resolveSearch?.([{ node_id: 99, name: '卸载后结果', type: '概念', chapter: '第一章' }])
     await flushPromises()
     expect(localStorage.getItem('kg_recent_searches')).toBeNull()
-    expect(router.currentRoute.value.query.q).toBeUndefined()
+    expect(replace).not.toHaveBeenCalled()
   })
 
   it('clears the active search when the route query is removed', async () => {
@@ -262,31 +169,13 @@ describe('SearchPage', () => {
         resolveSearch = resolve
       })
     })
-    const router = createRouter({
-      history: createMemoryHistory(),
-      routes: [{ path: '/search', component: SearchPage }],
-    })
-    await router.push('/search?q=学习')
-    await router.isReady()
-    const wrapper = mount(SearchPage, {
-      global: {
-        plugins: [createPinia(), router],
-        stubs: {
-          AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
-          MotionPage: { template: '<div><slot /></div>' },
-          KnowledgeGraph: { template: '<div data-testid="mini-graph" />' },
-        },
-      },
-    })
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(wrapper.get('input[aria-label="搜索内容"]').element).toHaveProperty('value', '学习')
+    const { router, wrapper } = await mountSearchPage('学习')
 
+    expect(graphApi.search).toHaveBeenCalledTimes(1)
     await router.push('/search')
     await flushPromises()
     expect(searchSignal?.aborted).toBe(true)
-    expect(wrapper.get('input[aria-label="搜索内容"]').element).toHaveProperty('value', '')
+    expect(wrapper.text()).toContain('从顶部搜索开始')
     expect(wrapper.find('.search-result-row').exists()).toBe(false)
     expect(wrapper.find('.search-mini-graph').exists()).toBe(false)
 

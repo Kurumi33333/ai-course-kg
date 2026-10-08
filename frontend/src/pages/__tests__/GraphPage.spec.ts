@@ -126,7 +126,7 @@ describe('GraphPage', () => {
     await wrapper.get('[data-testid="graph-node"]').trigger('keydown', { key: 'Enter' })
     await flushPromises()
     expect(graphApi.node).toHaveBeenCalledWith(1, expect.objectContaining({ signal: expect.any(AbortSignal) }))
-    expect(document.body.textContent).toContain('查看完整知识点')
+    expect(wrapper.text()).toContain('查看完整知识点')
   })
 
   it('selects an accessible graph node with Enter and Space', async () => {
@@ -298,12 +298,12 @@ describe('GraphPage', () => {
     await wrapper.get('[data-testid="node-b"]').trigger('click')
     nodeB.resolve({ id: 2, course_id: 1, name: '节点 B 详情', type: '概念', description: 'B', chapter: '第二章', keywords: [], created_by_ai: true } as never)
     await flushPromises()
-    expect(document.body.textContent).toContain('节点 B 详情')
+    expect(wrapper.text()).toContain('节点 B 详情')
 
     nodeA.resolve({ id: 1, course_id: 1, name: '节点 A 详情', type: '概念', description: 'A', chapter: '第一章', keywords: [], created_by_ai: true } as never)
     await flushPromises()
-    expect(document.body.textContent).toContain('节点 B 详情')
-    expect(document.body.textContent).not.toContain('节点 A 详情')
+    expect(wrapper.text()).toContain('节点 B 详情')
+    expect(wrapper.text()).not.toContain('节点 A 详情')
     wrapper.unmount()
   })
 })

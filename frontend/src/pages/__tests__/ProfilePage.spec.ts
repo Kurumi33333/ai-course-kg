@@ -44,7 +44,7 @@ describe('ProfilePage', () => {
     })
     await flushPromises()
 
-    expect(wrapper.text()).toContain('个人中心')
+    expect(wrapper.text()).toContain('账号设置')
     expect(wrapper.text()).toContain('teacher_zhang')
     expect(wrapper.text()).toContain('zhang@example.com')
     expect(wrapper.text()).toContain('管理员')

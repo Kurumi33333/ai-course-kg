@@ -17,8 +17,8 @@ from app.schemas.resource import ResourceRead, SegmentRead
 from app.services.resource_service import (
     create_resource_from_upload,
     delete_resource,
-    get_segments,
     get_resource,
+    get_segments,
     list_resources,
 )
 

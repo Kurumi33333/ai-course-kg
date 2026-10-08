@@ -129,7 +129,7 @@ describe('DashboardActivityTable tabs', () => {
     const reviewRows = wrapper.findAll('.task-row')
     expect(reviewRows).toHaveLength(1)
     expect(reviewRows[0].text()).toContain('抽取任务 #7')
-    expect(reviewRows[0].get('p').text()).toBe('2 个知识点 · 0 条关系')
+    expect(reviewRows[0].get('.task-row-meta').text()).toBe('2 个知识点 · 0 条关系')
     expect(reviewRows[0].attributes('href')).toBe('/courses/1/review/7')
 
     await wrapper.get('[aria-label="处理中 2 项"]').trigger('mousedown', { button: 0 })
