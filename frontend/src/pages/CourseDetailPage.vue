@@ -63,6 +63,13 @@ const pageDescription = computed(() => activeSection.value === 'resources'
   ? '整理课程相关的源材料，进行知识抽取并跟踪处理进度。'
   : '跟踪抽取任务与候选结果，经人工审核后写入知识图谱。')
 
+const hasLoadedResources = computed(() => (
+  activeSection.value === 'resources'
+  && !resourceLoading.value
+  && !resourcePageError.value
+  && resourceTotal.value > 0
+))
+
 function retryUpload() {
   if (selectedFile.value) void upload(selectedFile.value)
 }
@@ -80,9 +87,11 @@ function retryUpload() {
         title="资源与抽取"
         :description="pageDescription"
       >
-        <template #actions>
+        <template
+          v-if="isAdmin && pageCourse && hasLoadedResources"
+          #actions
+        >
           <AppFilePicker
-            v-if="isAdmin && pageCourse"
             :accept="resourceUploadAccept"
             label="上传资源"
             :selected-file-name="selectedFile?.name"
