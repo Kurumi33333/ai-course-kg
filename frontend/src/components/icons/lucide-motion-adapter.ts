@@ -37,6 +37,7 @@ import {
   FileStack as MotionFileStack,
   FileText as MotionFileText,
   Folder as MotionFolder,
+  FolderUp as MotionFolderUp,
   GitBranch as MotionGitBranch,
   GitGraph as MotionGitGraph,
   GraduationCap as MotionGraduationCap,
@@ -160,6 +161,7 @@ const FileCog = adaptIcon(MotionFileCog, 'FileCog')
 const FileStack = adaptIcon(MotionFileStack, 'FileStack')
 const FileText = adaptIcon(MotionFileText, 'FileText')
 const Folder = adaptIcon(MotionFolder, 'Folder')
+const FolderUp = adaptIcon(MotionFolderUp, 'FolderUp')
 const GitBranch = adaptIcon(MotionGitBranch, 'GitBranch')
 const GitGraph = adaptIcon(MotionGitGraph, 'GitGraph')
 const GraduationCap = adaptIcon(MotionGraduationCap, 'GraduationCap')
@@ -235,6 +237,7 @@ export {
   FileText,
   SlidersHorizontal as Filter,
   Folder,
+  FolderUp,
   GraduationCap,
   CircleHelp as HelpCircle,
   Home as House,

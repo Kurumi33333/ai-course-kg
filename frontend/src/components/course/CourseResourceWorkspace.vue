@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { motion } from 'motion-v'
 import CourseWorkspaceSection from './CourseWorkspaceSection.vue'
 import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ResourceList from './ResourceList.vue'
+import { FolderUp } from '../icons/lucide-motion-adapter'
+import { useReducedMotion } from '../../composables/useReducedMotion'
+import { motionTokens } from '../../design/motion'
 import type { ExtractionTask, Resource } from '../../types'
 
 type ResourceSummary = {
@@ -34,6 +39,19 @@ const emit = defineEmits<{
   extract: [resource: Resource]
   open: [resource: Resource]
 }>()
+
+const reducedMotion = useReducedMotion()
+const uploadIconAnimation = computed(() => (
+  reducedMotion.value
+    ? { y: 0 }
+    : { y: [0, -motionTokens.distance.cardHover] }
+))
+const uploadIconTransition = computed(() => ({
+  duration: reducedMotion.value ? 0 : motionTokens.duration.pulse,
+  ease: motionTokens.easing.out,
+  repeat: reducedMotion.value ? 0 : Infinity,
+  repeatType: 'reverse' as const,
+}))
 </script>
 
 <template>
@@ -74,8 +92,24 @@ const emit = defineEmits<{
       class="course-resource-empty"
       title="暂无资源"
       description="上传课程资料后，可继续解析并抽取知识。"
-      image="/images/course-resources-empty-v2.png"
-    />
+    >
+      <template #media>
+        <motion.span
+          class="course-resource-empty__upload-motion"
+          aria-hidden="true"
+          :initial="false"
+          :animate="uploadIconAnimation"
+          :transition="uploadIconTransition"
+        >
+          <FolderUp
+            :size="64"
+            class="course-resource-empty__upload-icon"
+            :animate-on-hover="false"
+          />
+        </motion.span>
+      </template>
+      <slot name="empty-action" />
+    </EmptyState>
 
     <ResourceList
       v-else-if="resources.length"

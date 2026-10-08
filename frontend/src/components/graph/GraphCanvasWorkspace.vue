@@ -12,12 +12,6 @@ import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Checkbox } from '../ui/checkbox'
 import { Spinner } from '../ui/spinner'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from '../ui/dialog'
 
 const props = defineProps<{
   courseId: number
@@ -29,7 +23,6 @@ const props = defineProps<{
   nodeTypes: readonly string[]
   selectedTypes: readonly string[]
   hasGraphData: boolean
-  highlightedNodeIds: number[]
   layoutMode: GraphLayoutMode
   selectedNode: GraphNode | null
   selectedNodeDetail: GraphNodeDetail | null
@@ -54,6 +47,18 @@ const emit = defineEmits<{
   'toggle-type': [type: string]
   'toggle-all-types': []
 }>()
+
+function closeInspectorOnEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || !props.detailOpen) return
+  event.preventDefault()
+  emit('update:detail-open', false)
+}
+
+watch(() => props.detailOpen, (open, _, onCleanup) => {
+  if (!open) return
+  window.addEventListener('keydown', closeInspectorOnEscape)
+  onCleanup(() => window.removeEventListener('keydown', closeInspectorOnEscape))
+})
 
 const graphRef = ref<InstanceType<typeof KnowledgeGraph> | null>(null)
 const graphScrollRef = ref<HTMLDivElement | null>(null)
@@ -144,11 +149,110 @@ defineExpose({ fitView, focusNode })
 <template>
   <div
     class="graph-workspace-body"
+    :data-panel="!hasGraphData ? 'empty' : detailOpen && selectedNode ? 'inspector' : 'filters'"
   >
     <aside
+      v-if="hasGraphData"
       class="graph-type-sidebar"
-      aria-label="节点类型筛选"
+      :class="{ 'graph-node-inspector': detailOpen && selectedNode }"
+      :aria-label="detailOpen && selectedNode ? '知识点详情与筛选' : '节点类型筛选'"
     >
+      <section
+        v-if="detailOpen && selectedNode"
+        class="graph-inspector-section"
+        aria-label="选中知识点"
+      >
+        <header class="graph-inspector-header">
+          <div class="graph-inspector-meta">
+            <span
+              class="graph-category-badge"
+              :style="{
+                backgroundColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}18`,
+                color: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type),
+                borderColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}36`,
+              }"
+            >
+              <i
+                class="graph-badge-dot"
+                :style="{ backgroundColor: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type) }"
+              />
+              {{ selectedNodeDetail?.type || selectedNode.type || '知识点' }}
+            </span>
+            <h2 class="graph-inspector-title">
+              {{ selectedNodeDetail?.name || selectedNode.label }}
+            </h2>
+            <span
+              v-if="selectedNodeDetail?.chapter || selectedNode.chapter"
+              class="graph-focus-chapter"
+            >
+              {{ selectedNodeDetail?.chapter || selectedNode.chapter }}
+            </span>
+          </div>
+          <AppIconButton
+            class="graph-inspector-close"
+            icon="x"
+            label="关闭知识点详情"
+            variant="ghost"
+            @click="emit('update:detail-open', false)"
+          />
+        </header>
+
+        <div
+          class="graph-inspector-content"
+          aria-live="polite"
+          :aria-busy="detailLoading"
+        >
+          <p
+            v-if="detailLoading"
+            class="graph-detail-loading"
+          >
+            <Spinner />正在加载知识点…
+          </p>
+          <ErrorState
+            v-else-if="detailError"
+            :message="detailError"
+          />
+          <p
+            v-else
+            class="graph-inspector-description"
+          >
+            {{ selectedNodeDetail?.description || '暂无知识点描述。' }}
+          </p>
+
+          <section
+            v-if="!detailLoading && !detailError && relatedNodes.length"
+            class="graph-inspector-related"
+            aria-label="关联知识点"
+          >
+            <h3>关联知识点</h3>
+            <ul>
+              <li
+                v-for="node in relatedNodes"
+                :key="node.id"
+                class="graph-related-chip"
+              >
+                <i
+                  class="graph-badge-dot"
+                  :style="{ backgroundColor: nodeCategoryColor(node.type) }"
+                  aria-hidden="true"
+                />
+                {{ node.name }}
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="graph-inspector-footer">
+          <AppTextLink
+            :to="`/nodes/${selectedNode.node_id}`"
+            label="查看完整知识点"
+            class="graph-inspector-full-link"
+          >
+            查看完整知识点
+          </AppTextLink>
+        </footer>
+      </section>
+
       <fieldset class="graph-type-filters">
         <legend>
           <span>节点类型</span>
@@ -199,7 +303,10 @@ defineExpose({ fitView, focusNode })
       </fieldset>
     </aside>
     <div class="graph-canvas-shell">
-      <p class="graph-mobile-pan-hint">
+      <p
+        v-if="hasGraphData"
+        class="graph-mobile-pan-hint"
+      >
         <span class="graph-mobile-pan-hint__desktop">悬停连线查看关系类型</span>
         <span class="graph-mobile-pan-hint__mobile">点选节点查看相邻关系 · 横向滑动画布</span>
       </p>
@@ -235,7 +342,6 @@ defineExpose({ fitView, focusNode })
           ref="graphRef"
           :nodes="nodes"
           :edges="edges"
-          :highlighted-node-ids="highlightedNodeIds"
           :layout-mode="layoutMode"
           :selected-node-id="selectedNode?.node_id"
           class="graph-main-canvas"
@@ -252,111 +358,5 @@ defineExpose({ fitView, focusNode })
         :fit-view="fitView"
       />
     </div>
-
-    <Dialog
-      v-if="selectedNode"
-      :open="detailOpen"
-      @update:open="emit('update:detail-open', $event)"
-    >
-      <DialogContent
-        class="graph-node-dialog"
-        :show-close-button="false"
-      >
-        <DialogDescription class="sr-only">
-          {{ detailLoading ? '正在加载知识点详情。' : detailError || selectedNodeDetail?.description || '暂无知识点描述。' }}
-        </DialogDescription>
-        <header class="graph-dialog-header">
-          <div class="graph-focus-dock-info">
-            <span
-              class="graph-category-badge"
-              :style="{
-                backgroundColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}18`,
-                color: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type),
-                borderColor: `${nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type)}36`,
-              }"
-            >
-              <i
-                class="graph-badge-dot"
-                :style="{ backgroundColor: nodeCategoryColor(selectedNodeDetail?.type || selectedNode.type) }"
-              />
-              {{ selectedNodeDetail?.type || selectedNode.type || '知识点' }}
-            </span>
-            <DialogTitle class="graph-dialog-title">
-              {{ selectedNodeDetail?.name || selectedNode.label }}
-            </DialogTitle>
-            <span
-              v-if="selectedNodeDetail?.chapter || selectedNode.chapter"
-              class="graph-focus-chapter"
-            >
-              {{ selectedNodeDetail?.chapter || selectedNode.chapter }}
-            </span>
-          </div>
-          <AppIconButton
-            class="graph-dialog-close"
-            icon="x"
-            label="关闭知识点详情"
-            variant="ghost"
-            @click="emit('update:detail-open', false)"
-          />
-        </header>
-
-        <div class="graph-dialog-body">
-          <section
-            class="graph-dialog-overview"
-            aria-live="polite"
-            :aria-busy="detailLoading"
-          >
-            <p
-              v-if="detailLoading"
-              class="graph-detail-loading"
-            >
-              <Spinner />正在加载知识点…
-            </p>
-            <ErrorState
-              v-else-if="detailError"
-              :message="detailError"
-            />
-            <p
-              v-else
-              class="graph-dialog-description"
-            >
-              {{ selectedNodeDetail?.description || '暂无知识点描述。' }}
-            </p>
-          </section>
-
-          <section
-            v-if="!detailLoading && !detailError && relatedNodes.length"
-            class="graph-dialog-related"
-            aria-label="关联知识点"
-          >
-            <h3>关联知识点</h3>
-            <ul>
-              <li
-                v-for="node in relatedNodes"
-                :key="node.id"
-                class="graph-related-chip"
-              >
-                <i
-                  class="graph-badge-dot"
-                  :style="{ backgroundColor: nodeCategoryColor(node.type) }"
-                  aria-hidden="true"
-                />
-                {{ node.name }}
-              </li>
-            </ul>
-          </section>
-        </div>
-
-        <footer class="graph-dialog-footer">
-          <AppTextLink
-            :to="`/nodes/${selectedNode.node_id}`"
-            label="查看完整知识点"
-            class="graph-dialog-full-link"
-          >
-            查看完整知识点
-          </AppTextLink>
-        </footer>
-      </DialogContent>
-    </Dialog>
   </div>
 </template>

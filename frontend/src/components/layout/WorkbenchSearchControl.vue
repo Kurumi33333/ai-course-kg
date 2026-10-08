@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { IconArrowRight, IconBook2, IconClock, IconSearch } from '@tabler/icons-vue'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const router = useRouter()
 const {
   applySuggestion,
   changeCourseScope,
@@ -44,6 +46,30 @@ const {
 })
 
 const trimmedQuery = computed(() => query.value.trim())
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function highlightSegments(value: string) {
+  const terms = [...new Set(trimmedQuery.value.split(/\s+/u).filter(Boolean))]
+    .sort((left, right) => right.length - left.length)
+  if (!terms.length) return [{ text: value, matched: false }]
+
+  const matcher = new RegExp(terms.map(escapeRegExp).join('|'), 'giu')
+  const segments: Array<{ text: string; matched: boolean }> = []
+  let cursor = 0
+
+  for (const match of value.matchAll(matcher)) {
+    const start = match.index ?? cursor
+    if (start > cursor) segments.push({ text: value.slice(cursor, start), matched: false })
+    segments.push({ text: match[0], matched: true })
+    cursor = start + match[0].length
+  }
+
+  if (cursor < value.length) segments.push({ text: value.slice(cursor), matched: false })
+  return segments.length ? segments : [{ text: value, matched: false }]
+}
 
 watch(() => props.currentCourseId, (courseId) => {
   const nextId = courseId ?? null
@@ -68,6 +94,20 @@ function selectResult(nodeId: number) {
 
 function selectSuggestion(value: string) {
   void applySuggestion(value)
+}
+
+function viewAllResults() {
+  const keyword = trimmedQuery.value
+  if (!keyword) return
+
+  emit('close')
+  void router.push({
+    path: '/search',
+    query: {
+      q: keyword,
+      ...(selectedCourseId.value ? { courseId: String(selectedCourseId.value) } : {}),
+    },
+  })
 }
 </script>
 
@@ -165,14 +205,63 @@ function selectSuggestion(value: string) {
               @select="selectResult(item.node_id)"
             >
               <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium">{{ item.name }}</span>
+                <span class="block truncate font-medium">
+                  <template
+                    v-for="(segment, index) in highlightSegments(item.name)"
+                    :key="`${item.node_id}-name-${index}`"
+                  >
+                    <mark
+                      v-if="segment.matched"
+                      class="dashboard-search-match"
+                    >{{ segment.text }}</mark>
+                    <template v-else>{{ segment.text }}</template>
+                  </template>
+                </span>
                 <span class="mt-0.5 block truncate text-xs text-muted-foreground">
-                  {{ item.chapter || currentCourse?.name || '课程知识点' }}
+                  <template
+                    v-for="(segment, index) in highlightSegments(item.chapter || currentCourse?.name || '课程知识点')"
+                    :key="`${item.node_id}-chapter-${index}`"
+                  >
+                    <mark
+                      v-if="segment.matched"
+                      class="dashboard-search-match"
+                    >{{ segment.text }}</mark>
+                    <template v-else>{{ segment.text }}</template>
+                  </template>
                 </span>
               </span>
               <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                {{ item.relation_type || item.type }}
+                <template
+                  v-for="(segment, index) in highlightSegments(item.relation_type || item.type)"
+                  :key="`${item.node_id}-type-${index}`"
+                >
+                  <mark
+                    v-if="segment.matched"
+                    class="dashboard-search-match"
+                  >{{ segment.text }}</mark>
+                  <template v-else>{{ segment.text }}</template>
+                </template>
               </span>
+              <IconArrowRight
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </CommandItem>
+          </CommandGroup>
+
+          <CommandGroup
+            v-if="trimmedQuery && searched && !loading && !error"
+            heading="更多结果"
+          >
+            <CommandItem
+              :value="`查看全部搜索结果 ${trimmedQuery}`"
+              @select="viewAllResults"
+            >
+              <IconSearch
+                class="size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span class="min-w-0 flex-1 truncate">查看“{{ trimmedQuery }}”的全部结果</span>
               <IconArrowRight
                 class="size-4 text-muted-foreground"
                 aria-hidden="true"
@@ -241,6 +330,13 @@ function selectSuggestion(value: string) {
   -webkit-backdrop-filter: blur(var(--workbench-header-blur));
   backdrop-filter: blur(var(--workbench-header-blur));
   box-shadow: var(--swiss-shadow-xs);
+}
+
+.dashboard-search-match {
+  border-radius: var(--kg-radius-text-highlight);
+  background: color-mix(in srgb, var(--primary) 14%, var(--card));
+  box-decoration-break: clone;
+  color: inherit;
 }
 
 .dashboard-search-trigger-button {

@@ -14,31 +14,11 @@ export type CourseSortOption = {
   label: string
 }
 
-export type CourseMetric = {
-  label: string
-  value: number
-}
-
 const sortOptions: CourseSortOption[] = [
   { value: 'knowledge', label: '知识点最多' },
   { value: 'newest', label: '最近添加' },
   { value: 'name', label: '名称' },
 ]
-
-const generatedCoverByCode: Record<string, string> = {
-  'UIQA-AI': '/images/course-ai-foundations-v2.png',
-  'UIQA-DS': '/images/course-data-structures-v2.png',
-  'UIQA-ML': '/images/course-machine-learning-v2.png',
-  'UIQA-NET': '/images/course-computer-networks-v2.png',
-  'UIQA-DB': '/images/course-database-principles-v2.png',
-  'UIQA-OS': '/images/course-operating-systems-v2.png',
-  'CS-405': '/images/course-ai-foundations-v2.png',
-  'CS-204': '/images/course-data-structures-v2.png',
-  'CS-401': '/images/course-machine-learning-v2.png',
-  'CS-303': '/images/course-computer-networks-v2.png',
-  'CS-301': '/images/course-database-principles-v2.png',
-  'CS-302': '/images/course-operating-systems-v2.png',
-}
 
 export function useCourseManagementWorkspace() {
   const auth = useAuthStore()
@@ -55,7 +35,7 @@ export function useCourseManagementWorkspace() {
   const nameError = ref('')
   const search = ref('')
   const sort = ref<CourseSort>('knowledge')
-  const denseGrid = ref(false)
+  const denseGrid = ref(true)
   const page = ref(1)
   const pageSize = ref(0)
   const pageTotal = ref(0)
@@ -78,22 +58,9 @@ export function useCourseManagementWorkspace() {
     || null
   ))
   const currentCourseId = computed(() => featuredCourse.value?.id ?? null)
-  const featuredArtSrc = computed(() => {
-    const course = featuredCourse.value
-    if (!course) return ''
-    return generatedCoverByCode[(course.code || '').toUpperCase()] || course.cover_url || ''
-  })
   const featuredCourseIsEmpty = computed(() => {
     const course = featuredCourse.value
     return Boolean(course && course.resource_count === 0 && course.node_count === 0 && course.relation_count === 0)
-  })
-  const featuredMetrics = computed<CourseMetric[]>(() => {
-    const course = featuredCourse.value
-    return course ? [
-      { label: '课程资源', value: course.resource_count },
-      { label: '知识点', value: course.node_count },
-      { label: '知识关系', value: course.relation_count },
-    ] : []
   })
   const visibleCourses = computed(() => {
     const keyword = search.value.trim().toLowerCase()
@@ -251,10 +218,8 @@ export function useCourseManagementWorkspace() {
     displayCourses,
     exporting,
     exportReport,
-    featuredArtSrc,
     featuredCourse,
     featuredCourseIsEmpty,
-    featuredMetrics,
     featuredReviewPendingCount,
     isAdmin,
     load,

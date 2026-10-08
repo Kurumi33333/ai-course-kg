@@ -42,7 +42,6 @@ void initializeApp()
   <template v-else>
     <AppLayout
       v-if="!route.meta.public && !route.meta.reference"
-      :hide-top-search="!!route.meta.hideTopSearch"
     >
       <RouteMotionView />
     </AppLayout>

@@ -26,17 +26,19 @@ const props = withDefaults(defineProps<{
   >
     <EmptyHeader>
       <EmptyMedia variant="icon">
-        <img
-          v-if="props.image"
-          class="empty-state-image"
-          :src="props.image"
-          alt=""
-          aria-hidden="true"
-        >
-        <AppIcon
-          v-else
-          :name="icon"
-        />
+        <slot name="media">
+          <img
+            v-if="props.image"
+            class="empty-state-image"
+            :src="props.image"
+            alt=""
+            aria-hidden="true"
+          >
+          <AppIcon
+            v-else
+            :name="icon"
+          />
+        </slot>
       </EmptyMedia>
       <EmptyTitle>{{ title }}</EmptyTitle>
       <EmptyDescription v-if="description">

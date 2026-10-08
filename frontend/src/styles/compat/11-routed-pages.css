@@ -318,7 +318,6 @@
     min-height: 40px;
   }
 
-  .graph-search,
   .graph-layout-select {
     min-height: var(--kg-graph-toolbar-height);
     height: var(--kg-graph-toolbar-height);

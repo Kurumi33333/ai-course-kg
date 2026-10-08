@@ -45,12 +45,12 @@ function updateSearch(value: string | number) {
     class="course-management-library-section"
     aria-labelledby="course-management-library-title"
   >
-    <div class="course-management-library-head app-frosted-surface">
+    <div class="course-management-library-head">
       <div class="course-management-library-title">
         <h2 id="course-management-library-title">
-          课程列表
+          课程库
         </h2>
-        <span>{{ pageTotal }} 门课程</span>
+        <span><strong>{{ pageTotal }}</strong> 门课程</span>
       </div>
 
       <div class="course-management-library-controls">
@@ -82,6 +82,7 @@ function updateSearch(value: string | number) {
               size="icon-sm"
               :class="{ 'is-active': !denseGrid }"
               aria-label="网格视图"
+              title="网格视图"
               :aria-pressed="!denseGrid"
               @click="denseGrid && $emit('toggle-density')"
             >
@@ -92,7 +93,8 @@ function updateSearch(value: string | number) {
               variant="ghost"
               size="icon-sm"
               :class="{ 'is-active': denseGrid }"
-              aria-label="紧凑视图"
+              aria-label="列表视图"
+              title="列表视图"
               :aria-pressed="denseGrid"
               @click="!denseGrid && $emit('toggle-density')"
             >
@@ -151,7 +153,7 @@ function updateSearch(value: string | number) {
         class="course-management-course-grid"
         :class="{ 'is-dense': denseGrid }"
         role="region"
-        aria-label="课程卡片列表"
+        aria-label="课程列表"
         tabindex="0"
       >
         <CourseCard

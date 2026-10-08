@@ -304,6 +304,10 @@ function formatTaskDate(value: string) {
             <span role="columnheader">任务内容</span>
             <span
               role="columnheader"
+              class="task-board-source-heading"
+            >来源</span>
+            <span
+              role="columnheader"
               class="task-board-time-heading"
             >提交时间</span>
             <span role="columnheader">状态</span>
@@ -326,12 +330,17 @@ function formatTaskDate(value: string) {
                 <IconFileText class="size-3.5 stroke-[1.8]" />
               </span>
               <span class="task-row-copy">
-                <span class="task-row-title">{{ taskSource(task) }}</span>
+                <span class="task-row-title">抽取任务 #{{ task.id }}</span>
                 <span class="task-row-meta">
-                  抽取任务 #{{ task.id }} · {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
+                  {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
                 </span>
               </span>
             </span>
+            <span
+              role="cell"
+              class="task-row-source"
+              :title="taskSource(task)"
+            >{{ taskSource(task) }}</span>
             <time
               v-if="task.created_at"
               role="cell"

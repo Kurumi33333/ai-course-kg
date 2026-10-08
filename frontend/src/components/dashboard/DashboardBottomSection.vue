@@ -27,6 +27,7 @@ interface ActivityItem {
   id: string
   title: string
   meta: string
+  category: string
   route: string
   icon: Component
   dateValue: string
@@ -38,6 +39,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     id: `resource-${resource.id}`,
     title: resource.original_filename,
     meta: `资料 · ${resource.file_type.toUpperCase()} · 已上传`,
+    category: '课程资源',
     route: props.course?.id ? `/courses/${props.course.id}/resources` : '/courses',
     icon: IconFileText,
     dateValue: resource.created_at,
@@ -46,7 +48,8 @@ const recentActivity = computed<ActivityItem[]>(() => {
   const nodeEvents: ActivityItem[] = props.nodes.map((node) => ({
     id: `node-${node.id}`,
     title: node.name,
-    meta: `知识点 · ${node.type}${node.chapter ? ` · ${node.chapter}` : ''}`,
+    meta: `${node.type}${node.chapter ? ` · ${node.chapter}` : ''}`,
+    category: '知识点',
     route: `/nodes/${node.id}`,
     icon: IconGraph,
     dateValue: node.updated_at || node.created_at || '',
@@ -56,6 +59,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     id: `task-${task.id}`,
     title: `抽取任务 #${task.id}`,
     meta: taskActivityLabel(task),
+    category: '抽取任务',
     route: `/courses/${task.course_id}/extraction`,
     icon: IconClock,
     dateValue: task.updated_at || task.created_at || '',
@@ -121,16 +125,16 @@ function formatTimestamp(value?: string) {
         aria-labelledby="dashboard-activity-title"
       >
         <header class="dashboard-library-panel__header">
-          <h3
-            id="dashboard-activity-title"
-            class="dashboard-section-title"
-          >
-            <IconClock
-              class="dashboard-section-title-icon"
-              aria-hidden="true"
-            />
-            最近动态
-          </h3>
+          <div class="dashboard-section-heading">
+            <h3
+              id="dashboard-activity-title"
+              class="dashboard-section-title"
+            >最近动态</h3>
+            <span
+              class="task-board-count"
+              :aria-label="`${recentActivity.length} 条动态`"
+            >{{ recentActivity.length }}</span>
+          </div>
         </header>
 
         <ErrorState
@@ -147,6 +151,14 @@ function formatTimestamp(value?: string) {
           v-if="recentActivity.length"
           class="dashboard-library-list"
         >
+          <div
+            class="dashboard-activity-table-head"
+            aria-hidden="true"
+          >
+            <span>时间</span>
+            <span>类型</span>
+            <span>内容</span>
+          </div>
           <RouterLink
             v-for="item in recentActivity"
             :key="item.id"
@@ -154,21 +166,21 @@ function formatTimestamp(value?: string) {
             :to="item.route"
             :title="`${item.title}：${item.meta}`"
           >
-            <span
-              class="dashboard-row-icon dashboard-library-row__icon"
-              aria-hidden="true"
-            >
-              <component :is="item.icon" />
+            <time
+              class="dashboard-library-activity-time"
+              :datetime="item.dateValue || undefined"
+            >{{ item.timestamp || '—' }}</time>
+            <span class="dashboard-library-activity-type">
+              <component
+                :is="item.icon"
+                aria-hidden="true"
+              />
+              <span>{{ item.category }}</span>
             </span>
-            <span class="dashboard-library-row__copy">
+            <span class="dashboard-library-row__copy dashboard-library-activity-copy">
               <span class="dashboard-library-row__title">{{ item.title }}</span>
               <span class="dashboard-library-row__meta">{{ item.meta }}</span>
             </span>
-            <time
-              v-if="item.timestamp"
-              class="dashboard-library-activity-time"
-              :datetime="item.dateValue || undefined"
-            >{{ item.timestamp }}</time>
           </RouterLink>
         </div>
         <p

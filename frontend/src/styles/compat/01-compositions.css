@@ -643,7 +643,7 @@
   .extraction-task-row > .app-button,
   .extraction-task-row > .extraction-task-state { grid-column: 2; justify-self: start; }
   .graph-command-bar { display: flex; flex-wrap: wrap; }
-  .graph-course-select, .graph-search { width: 100%; flex: 1 1 100%; }
+  .graph-course-select { width: 100%; flex: 1 1 100%; }
   .graph-canvas-shell { height: 480px; min-height: 480px; }
   .component-states-grid { grid-template-columns: 1fr; }
   .component-state-list-panel { grid-column: auto; }

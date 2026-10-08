@@ -1,14 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import {
-  IconArrowRight,
-  IconBook,
-  IconChevronRight,
-  IconClock,
-  IconGraph,
-  IconTrash,
-} from '@tabler/icons-vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { IconArrowRight, IconGraph } from '@tabler/icons-vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import PageHeader from '../components/app/PageHeader.vue'
 import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
@@ -18,7 +11,6 @@ import AppCardLink from '../components/primitives/AppCardLink.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
-import SearchField from '../components/search/SearchField.vue'
 import { Button } from '../components/ui/button'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -27,12 +19,19 @@ import { useKnowledgeSearch } from '../composables/useKnowledgeSearch'
 
 const KnowledgeGraph = defineAsyncComponent(() => import('../components/graph/KnowledgeGraph.vue'))
 const route = useRoute()
-const searchInput = ref<InstanceType<typeof SearchField> | null>(null)
+const router = useRouter()
+
+function parseCourseId(value: unknown) {
+  const candidate = Array.isArray(value) ? value[0] : value
+  const courseId = typeof candidate === 'string' || typeof candidate === 'number'
+    ? Number(candidate)
+    : NaN
+  return Number.isSafeInteger(courseId) && courseId > 0 ? courseId : null
+}
+
 const {
   activeType,
-  applySuggestion,
   changeCourseScope,
-  clearRecentSearches,
   courseStore,
   currentCourse,
   error,
@@ -42,35 +41,41 @@ const {
   openGraph,
   openNode,
   query,
-  recentSearches,
   results,
   searched,
   search,
-  searchSuggestions,
   selectedCourseId,
   typeTabs,
   visibleResults,
-} = useKnowledgeSearch()
+} = useKnowledgeSearch({ initialCourseId: parseCourseId(route.query.courseId) })
 
-async function focusSearchIfRequested() {
-  if (typeof route.query.focus === 'string' && route.query.focus) {
-    await nextTick()
-    searchInput.value?.focus()
-  }
-}
+const pageDescription = computed(() => (
+  query.value.trim()
+    ? `“${query.value.trim()}”的搜索结果，可按类型筛选并查看知识关系。`
+    : '使用页面顶部搜索框检索课程知识点，并在这里查看完整结果。'
+))
 
-onMounted(focusSearchIfRequested)
-watch(() => route.query.focus, focusSearchIfRequested)
+watch(() => route.query.courseId, (value) => {
+  const nextCourseId = parseCourseId(value)
+  if (nextCourseId === selectedCourseId.value) return
+
+  selectedCourseId.value = nextCourseId
+  const routeQuery = typeof route.query.q === 'string' ? route.query.q.trim() : ''
+  if (routeQuery === query.value.trim()) void changeCourseScope()
+}, { flush: 'sync' })
 
 async function handleCourseScope(value: unknown) {
-  selectedCourseId.value = typeof value === 'string' || typeof value === 'number' ? Number(value) || null : null
+  const nextCourseId = parseCourseId(value)
+  if (nextCourseId === selectedCourseId.value) return
+  selectedCourseId.value = nextCourseId
+  await router.replace({
+    path: '/search',
+    query: {
+      ...route.query,
+      courseId: nextCourseId ? String(nextCourseId) : undefined,
+    },
+  })
   await changeCourseScope()
-}
-
-function handleSearchKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Enter' || event.isComposing) return
-  event.preventDefault()
-  void search()
 }
 </script>
 
@@ -79,31 +84,17 @@ function handleSearchKeydown(event: KeyboardEvent) {
     <main class="workspace-page search-discovery-page">
       <PageHeader
         class="search-page-header"
-        title="智能搜索"
-        description="检索当前课程的知识点与关联关系。"
-      />
-
-      <form
-        v-smooth-corner
-        class="search-query-form workspace-section"
-        role="search"
-        @submit.prevent="search"
+        title="搜索结果"
+        :description="pageDescription"
       >
-        <div class="search-query-scope">
-          <div class="search-query-label">
-            <IconBook
-              class="size-4 shrink-0"
-              aria-hidden="true"
-            />
-            <span>课程范围</span>
-          </div>
+        <template #actions>
           <Select
             :model-value="selectedCourseId ? String(selectedCourseId) : undefined"
             @update:model-value="handleCourseScope"
           >
             <SelectTrigger
               aria-label="切换搜索课程"
-              class="search-course-select-control"
+              class="w-48 max-w-full"
             >
               <SelectValue placeholder="选择课程" />
             </SelectTrigger>
@@ -119,64 +110,8 @@ function handleSearchKeydown(event: KeyboardEvent) {
               </SelectGroup>
             </SelectContent>
           </Select>
-        </div>
-
-        <SearchField
-          ref="searchInput"
-          v-model="query"
-          embedded
-          aria-label="搜索内容"
-          placeholder="搜索知识点、章节或关键词…"
-          class="search-query-input"
-          input-class="search-query-input-control"
-          @keydown="handleSearchKeydown"
-        />
-      </form>
-
-      <div
-        v-if="recentSearches.length"
-        class="search-recent-row"
-      >
-        <div class="search-recent-label">
-          <IconClock
-            class="size-3.5"
-            aria-hidden="true"
-          />
-          <span>最近搜索</span>
-        </div>
-
-        <template
-          v-for="(suggestion, index) in searchSuggestions"
-          :key="suggestion"
-        >
-          <IconChevronRight
-            v-if="index === 0"
-            class="search-recent-separator"
-            aria-hidden="true"
-          />
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            class="search-recent-item"
-            @click="applySuggestion(suggestion)"
-          >
-            {{ suggestion }}
-          </Button>
         </template>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          type="button"
-          class="search-history-clear"
-          aria-label="清除最近搜索"
-          @click="clearRecentSearches"
-        >
-          <IconTrash class="size-3" />
-          <span>清空记录</span>
-        </Button>
-      </div>
+      </PageHeader>
 
       <div
         class="search-discovery-content"
@@ -221,44 +156,24 @@ function handleSearchKeydown(event: KeyboardEvent) {
           description="尝试缩短关键词、搜索章节名称，或切换当前课程。"
         />
 
-        <section
+        <EmptyState
           v-else-if="!searched"
-          class="search-discovery-start"
+          class="search-discovery-empty"
+          icon="search"
+          title="从顶部搜索开始"
+          description="使用页面顶部的全局搜索框输入关键词，完整结果会显示在这里。"
         >
-          <div class="search-discovery-copy">
-            <h2>
-              搜索课程中的知识
-            </h2>
-            <p>
-              输入概念、章节或关键词，查看说明和关联知识。
-            </p>
-            <dl class="search-scope-summary">
-              <div>
-                <dt>知识点</dt>
-                <dd>{{ currentCourse.node_count }}</dd>
-              </div>
-              <div>
-                <dt>关联关系</dt>
-                <dd>{{ currentCourse.relation_count }}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div
+          <AppActionLink
             v-if="selectedCourseId"
-            class="search-discovery-action"
+            :to="`/courses/${selectedCourseId}/graph`"
+            label="浏览当前课程知识图谱"
+            icon="graph"
+            size="sm"
+            variant="outline"
           >
-            <AppActionLink
-              :to="`/courses/${selectedCourseId}/graph`"
-              label="浏览当前课程知识图谱"
-              icon="graph"
-              size="sm"
-              variant="outline"
-            >
-              浏览完整图谱
-            </AppActionLink>
-          </div>
-        </section>
+            浏览完整图谱
+          </AppActionLink>
+        </EmptyState>
 
         <WorkspaceColumns
           v-else-if="searched"

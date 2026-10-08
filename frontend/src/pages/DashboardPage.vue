@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import DashboardActivityTable from '../components/dashboard/DashboardActivityTable.vue'
 import DashboardBottomSection from '../components/dashboard/DashboardBottomSection.vue'
+import DashboardCourseInformation from '../components/dashboard/DashboardCourseInformation.vue'
 import DashboardCourseOverview from '../components/dashboard/DashboardCourseOverview.vue'
 import DashboardGraphPreview from '../components/dashboard/DashboardGraphPreview.vue'
 import DashboardSectionCards from '../components/dashboard/DashboardSectionCards.vue'
@@ -305,6 +306,7 @@ watch(
               :relation-count="currentCourse.relation_count"
               compact
             />
+            <DashboardCourseInformation :course="currentCourse" />
           </template>
         </WorkspaceColumns>
       </template>

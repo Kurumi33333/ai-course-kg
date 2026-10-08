@@ -9,7 +9,6 @@ import {
   IconFolder,
   IconHome,
   IconListDetails,
-  IconSearch,
   IconSettings,
   IconShieldCheck,
   IconUsers,
@@ -93,7 +92,6 @@ const navSections = computed<NavSection[]>(() => [
     id: 'system',
     label: '系统工具',
     items: [
-      { title: '智能搜索', to: '/search', icon: IconSearch },
       { title: '账号设置', to: '/profile', icon: IconSettings },
       ...(props.admin ? [{ title: '用户管理', to: '/users', icon: IconUsers }] : []),
     ],
@@ -102,7 +100,7 @@ const navSections = computed<NavSection[]>(() => [
 
 function isActive(to: string) {
   if (to === '/dashboard' || to === '/courses') return route.path === to
-  if (to === '/search' || to === '/profile' || to === '/users') return route.path === to
+  if (to === '/profile' || to === '/users') return route.path === to
   if (to === '/learning-path') return route.path.startsWith('/learning-path')
   if (to.includes('/graph')) return route.path.includes('/graph') || route.path.startsWith('/nodes/')
   if (to.includes('/resources')) return route.path.includes('/resources') || route.path.includes('/extraction')

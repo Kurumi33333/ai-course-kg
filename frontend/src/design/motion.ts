@@ -28,6 +28,7 @@ export const motionTokens = {
     get quick() { return readMotionSeconds('--motion-duration-quick') },
     get standard() { return readMotionSeconds('--motion-duration-standard') },
     get slow() { return readMotionSeconds('--motion-duration-slow') },
+    get pulse() { return readMotionSeconds('--motion-duration-pulse') },
     get pageTransition() { return readMotionSeconds('--motion-duration-page-transition') },
     get reviewDismiss() { return readMotionSeconds('--motion-duration-review-dismiss') },
   },

@@ -26,7 +26,6 @@ const graph = ref<GraphResponse>({ nodes: [], edges: [] })
 const loading = ref(true)
 const error = ref('')
 const detailError = ref('')
-const query = ref('')
 const layoutMode = ref<GraphLayoutMode>('radial')
 const defaultNodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
 const nodeTypes = computed(() => {
@@ -60,14 +59,6 @@ const layoutOptions = [
 const nodeTypeCounts = computed(() => Object.fromEntries(
   nodeTypes.value.map((type) => [type, graph.value.nodes.filter((node) => node.type === type).length]),
 ))
-const highlighted = computed(() => {
-  const keyword = query.value.trim().toLowerCase()
-  const ids = graph.value.nodes
-    .filter((node) => keyword && `${node.label} ${node.type} ${node.chapter || ''}`.toLowerCase().includes(keyword))
-    .map((node) => node.node_id)
-  if (selectedNode.value && !ids.includes(selectedNode.value.node_id)) ids.push(selectedNode.value.node_id)
-  return ids
-})
 const displayGraph = computed<GraphResponse>(() => {
   const nodes = graph.value.nodes.filter((node) => selectedTypes.value.includes(node.type))
   const nodeIds = new Set(nodes.map((node) => node.id))
@@ -242,6 +233,7 @@ onBeforeUnmount(() => {
       >
         <template #actions>
           <div
+            v-if="graphSummary.nodes || graphSummary.relations"
             class="graph-page-summary"
             aria-label="图谱概览"
           >
@@ -278,11 +270,9 @@ onBeforeUnmount(() => {
           :course-options="courseOptions"
           :course-value="String(courseId)"
           :course-name="currentCourse?.name"
-          :query="query"
-          :highlighted-count="highlighted.length"
+          :has-graph-data="graph.nodes.length > 0"
           :layout-mode="layoutMode"
           :layout-options="layoutOptions"
-          @update:query="query = $event"
           @change-course="changeCourse"
           @change-layout="changeLayout"
           @reload="load"
@@ -299,7 +289,6 @@ onBeforeUnmount(() => {
           :node-types="nodeTypes"
           :selected-types="selectedTypes"
           :has-graph-data="graph.nodes.length > 0"
-          :highlighted-node-ids="highlighted"
           :layout-mode="layoutMode"
           :selected-node="selectedNode"
           :selected-node-detail="selectedNodeDetail"

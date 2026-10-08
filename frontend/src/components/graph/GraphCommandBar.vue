@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group'
 import AppIcon from '../primitives/AppIcon.vue'
 import AppIconButton from '../primitives/AppIconButton.vue'
 import AppSelectControl from '../primitives/AppSelectControl.vue'
@@ -10,71 +9,54 @@ defineProps<{
   courseOptions: readonly GraphSelectOption[]
   courseValue: string
   courseName?: string
-  query: string
-  highlightedCount: number
+  hasGraphData: boolean
   layoutMode: GraphLayoutMode
   layoutOptions: readonly GraphSelectOption[]
 }>()
 
 const emit = defineEmits<{
-  'update:query': [value: string]
   'change-course': [value: unknown]
   'change-layout': [value: unknown]
   reload: []
   fullscreen: []
 }>()
-
-function updateQuery(value: string | number) {
-  emit('update:query', String(value))
-}
 </script>
 
 <template>
   <aside
     class="graph-command-bar"
+    :data-has-graph-data="hasGraphData"
     aria-label="图谱控制台"
   >
-    <div
-      v-smooth-corner
-      class="graph-course-select"
-    >
-      <AppIcon name="book" />
-      <span>
-        <AppSelectControl
-          :model-value="courseValue"
-          aria-label="当前课程"
-          :options="courseOptions"
-          :placeholder="courseName || '选择课程'"
-          @update:model-value="emit('change-course', $event)"
-        />
-      </span>
-    </div>
-    <InputGroup class="graph-search">
-      <InputGroupAddon>
-        <AppIcon name="search" />
-      </InputGroupAddon>
-      <InputGroupInput
-        :model-value="query"
-        placeholder="搜索知识点、关键概念..."
-        aria-label="搜索图谱节点"
-        @update:model-value="updateQuery"
-      />
-      <InputGroupAddon
-        v-if="query"
-        align="inline-end"
+    <div class="graph-command-bar__controls">
+      <div
+        v-smooth-corner
+        class="graph-course-select"
       >
-        <small>{{ highlightedCount }} 项</small>
-      </InputGroupAddon>
-    </InputGroup>
-    <div class="graph-layout-select">
-      <span class="graph-control-label">画布布局</span>
-      <AppSelectControl
-        :model-value="layoutMode"
-        aria-label="图谱布局"
-        :options="layoutOptions"
-        placeholder="力导向拓扑"
-        @update:model-value="emit('change-layout', $event)"
-      />
+        <AppIcon name="book" />
+        <span>
+          <AppSelectControl
+            :model-value="courseValue"
+            aria-label="当前课程"
+            :options="courseOptions"
+            :placeholder="courseName || '选择课程'"
+            @update:model-value="emit('change-course', $event)"
+          />
+        </span>
+      </div>
+      <div
+        v-if="hasGraphData"
+        class="graph-layout-select"
+      >
+        <span class="graph-control-label">画布布局</span>
+        <AppSelectControl
+          :model-value="layoutMode"
+          aria-label="图谱布局"
+          :options="layoutOptions"
+          placeholder="力导向拓扑"
+          @update:model-value="emit('change-layout', $event)"
+        />
+      </div>
     </div>
     <div
       class="graph-command-bar__actions"
@@ -87,6 +69,7 @@ function updateQuery(value: string | number) {
         @click="emit('reload')"
       />
       <AppIconButton
+        v-if="hasGraphData"
         icon="fullscreen"
         label="全屏查看"
         @click="emit('fullscreen')"

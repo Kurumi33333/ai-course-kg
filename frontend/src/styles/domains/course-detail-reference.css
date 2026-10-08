@@ -255,7 +255,7 @@
   }
 }
 
-/* The resource library remains the primary surface; extraction stays beside it. */
+/* Primary content sits on the page canvas; the supporting side rail keeps its card. */
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-detail-content {
   min-width: 0;
   align-items: start;
@@ -264,6 +264,11 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.app-shell[data-dashboard-01-business] .course-detail-reference-page .course-detail-content > .workspace-context-rail.course-detail-context {
+  max-height: none;
+  overflow: visible;
 }
 
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-detail-content :is(.workspace-primary-column > .course-detail-reference-workspace, .workspace-context-rail > .course-detail-reference-workspace, .workspace-context-rail > .course-detail-extraction-overview) {
@@ -287,7 +292,7 @@
 
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-detail-content .workspace-context-rail > .course-detail-extraction-overview {
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   border-radius: var(--workspace-panel-radius);
   background: var(--kg-workbench-surface);
 }
@@ -562,7 +567,7 @@
 
 .course-extraction-overview__title { display: flex; align-items: center; gap: var(--swiss-space-2); }
 .course-extraction-overview__title svg { width: 19px; height: 19px; color: var(--primary); }
-.course-extraction-overview__title h2 { margin: 0; color: var(--foreground); font-family: var(--swiss-font-text); font-size: 20px; line-height: 1.35; font-weight: var(--swiss-weight-semibold); letter-spacing: var(--swiss-tracking-tight); }
+.course-extraction-overview__title h2 { margin: 0; color: var(--foreground); font-family: var(--swiss-font-text); font-size: var(--workspace-section-title-size); line-height: 1.35; font-weight: var(--swiss-weight-semibold); letter-spacing: var(--swiss-tracking-tight); }
 .course-extraction-overview__header p { margin: var(--swiss-space-1) 0 0; color: var(--muted-foreground); font-size: 13px; line-height: var(--swiss-leading-snug); }
 .course-overview-all-link { display: inline-flex; align-items: center; gap: 3px; flex: none; color: var(--muted-foreground); font-size: var(--type-overline); text-decoration: none; }
 .course-overview-all-link:hover { color: var(--primary); }
@@ -570,38 +575,38 @@
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-overview-all-link { display: none; }
 
 .course-overview-flow {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
-  margin: 22px 0 21px;
-  padding: 0 0 22px;
+  margin: var(--swiss-space-4) 0;
+  padding: 0 0 var(--swiss-space-4);
   border-bottom: 1px solid var(--border);
   list-style: none;
 }
 
-.course-overview-flow li { min-width: 0; position: relative; display: grid; grid-template-rows: 32px auto; justify-items: center; gap: 16px; text-align: center; }
-.course-overview-flow li:not(:last-child)::after { position: absolute; top: 15px; left: calc(50% + 15px); width: calc(100% - 30px); border-top: 2px dashed var(--border); content: ""; }
-.course-overview-flow li:first-child::after { border-top-style: solid; border-top-color: var(--primary); }
-.course-overview-flow__marker { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 50%; color: var(--primary); background: var(--dashboard-glass-surface); font-size: var(--type-caption); font-variant-numeric: tabular-nums; z-index: 1; }
+.course-overview-flow::before { position: absolute; top: 12px; bottom: 12px; left: 11px; border-left: 1px dashed var(--border); content: ""; }
+.course-overview-flow li { min-width: 0; position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--swiss-space-2); padding-block: 5px; text-align: left; }
+.course-overview-flow__marker { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 50%; color: var(--primary); background: var(--dashboard-glass-surface); font-size: var(--type-overline); font-variant-numeric: tabular-nums; z-index: 1; }
 .course-overview-flow li[data-state="complete"] .course-overview-flow__marker,
 .course-overview-flow li[data-state="active"] .course-overview-flow__marker { border-color: var(--primary); color: var(--primary-foreground); background: var(--primary); }
 .course-overview-flow li[data-state="active"] .course-overview-flow__marker { box-shadow: 0 0 0 var(--swiss-space-1) color-mix(in srgb, var(--primary) 16%, transparent); }
-.course-overview-flow li > div { min-width: 0; display: grid; gap: 3px; }
+.course-overview-flow li > div { min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: var(--swiss-space-2); }
 .course-overview-flow__link { color: inherit; text-decoration: none; }
 .course-overview-flow__link:hover { color: var(--primary); }
 .course-overview-flow strong { color: var(--foreground); font-size: 14px; font-weight: var(--swiss-weight-semibold); }
-.course-overview-flow small { color: var(--muted-foreground); font-size: var(--type-caption); line-height: 1.45; white-space: normal; }
+.course-overview-flow small { color: var(--muted-foreground); font-size: var(--type-overline); line-height: 1.45; text-align: right; white-space: normal; }
 .course-overview-flow li[data-state="error"] .course-overview-flow__marker { border-color: var(--destructive); color: var(--destructive-foreground); background: var(--destructive); }
 
 .course-overview-recent { min-height: 0; flex: 0 0 auto; }
 .course-overview-section-heading { margin-bottom: 3px; }
 .course-overview-section-heading h3 { margin: 0; color: var(--foreground); font-size: 14px; font-weight: var(--swiss-weight-semibold); }
 .course-overview-section-heading > span { color: var(--muted-foreground); font-size: var(--type-overline); font-variant-numeric: tabular-nums; }
-.course-overview-task-list { display: grid; gap: 8px; }
-.course-overview-task { min-width: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: var(--swiss-space-2); margin-inline: -8px; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); border-radius: var(--kg-course-resource-radius); background: color-mix(in srgb, var(--dashboard-glass-surface) 82%, transparent); }
-.course-overview-task:last-child { border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent); }
-.course-overview-task__icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--muted-foreground); background: var(--dashboard-glass-surface); }
-.course-overview-task__icon svg { width: 17px; height: 17px; }
+.course-overview-task-list { display: grid; }
+.course-overview-task { min-width: 0; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: start; gap: var(--swiss-space-2); margin: 0; padding: var(--swiss-space-2) 0; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 75%, transparent); border-radius: 0; background: transparent; }
+.course-overview-task:last-child { border-bottom: 0; }
+.course-overview-task__icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; color: var(--muted-foreground); background: transparent; }
+.course-overview-task__icon svg { width: 16px; height: 16px; }
 .course-overview-task[data-status="completed"] .course-overview-task__icon { color: var(--kg-success); }
 .course-overview-task[data-status="running"] .course-overview-task__icon { color: var(--kg-info); }
 .course-overview-task[data-status="failed"] .course-overview-task__icon { color: var(--destructive); }
@@ -631,6 +636,56 @@
 
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-resource-loading { min-height: 300px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .app-shell[data-dashboard-01-business] .course-detail-reference-page .course-resource-empty { min-height: 280px; }
+.app-shell[data-dashboard-01-business] .course-detail-reference-workspace .course-resource-empty [data-slot="empty-icon"] {
+  width: auto;
+  height: auto;
+  margin-bottom: var(--swiss-space-2);
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-workspace .course-resource-empty__upload-icon {
+  width: var(--swiss-space-16);
+  height: var(--swiss-space-16);
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-detail-content .workspace-primary-column > .course-detail-resource-workspace--flat {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-detail-resource-workspace--flat .course-resource-header {
+  padding: 0 0 var(--swiss-space-4);
+  border-bottom: 0;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-detail-resource-workspace--flat .course-resource-list {
+  padding-inline: 0;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-detail-resource-workspace--flat > .error-state {
+  margin: 0 0 var(--swiss-space-3);
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-resource-empty__upload-motion {
+  display: inline-grid;
+  place-items: center;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="extraction"] .course-detail-content .workspace-primary-column > .course-detail-extraction-workspace--flat {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="extraction"] .course-detail-content .workspace-primary-column > .course-detail-extraction-workspace--flat .course-extraction-header {
+  padding: 0 0 var(--swiss-space-4);
+  border-bottom: 0;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="extraction"] .course-detail-content .workspace-primary-column > .course-detail-extraction-workspace--flat .course-extraction-list {
+  padding-inline: 0;
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="extraction"] .course-detail-content .workspace-primary-column > .course-detail-extraction-workspace--flat > .error-state {
+  margin: 0 0 var(--swiss-space-3);
+}
+.app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="extraction"] .course-detail-content .workspace-primary-column > .course-detail-extraction-workspace--flat .course-workspace-pagination {
+  margin-inline: 0;
+}
 
 .app-shell[data-dashboard-01-business] .course-detail-reference-page[data-section="resources"] .course-extraction-list {
   display: grid;

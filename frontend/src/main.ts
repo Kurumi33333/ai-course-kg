@@ -10,3 +10,9 @@ createApp(App)
   .use(router)
   .directive('smooth-corner', vSmoothCorner)
   .mount('#app')
+
+if (import.meta.env.DEV) {
+  void import('./utils/shadowClippingAudit').then(({ auditShadowClipping }) => {
+    Object.assign(window, { auditShadowClipping })
+  })
+}

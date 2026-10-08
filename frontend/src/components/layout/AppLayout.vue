@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useWindowScroll } from '@vueuse/core'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
@@ -7,12 +7,10 @@ import WorkbenchSidebar from './WorkbenchSidebar.vue'
 import WorkbenchSiteHeader from './WorkbenchSiteHeader.vue'
 import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import OverlayScrollbar from './OverlayScrollbar.vue'
-import WorkbenchCommandPalette from '../command/WorkbenchCommandPalette.vue'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
 import { pageChromeKey } from './pageChrome'
 
-const props = defineProps<{ hideTopSearch?: boolean }>()
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const route = useRoute()
@@ -27,6 +25,12 @@ const currentCourse = computed(() => {
   }
   return courseStore.currentCourse || courseStore.featuredCourse
 })
+const headerSearchCourseId = computed(() => {
+  const routeScope = route.path === '/search' ? Number(route.query.courseId) : 0
+  return Number.isSafeInteger(routeScope) && routeScope > 0
+    ? routeScope
+    : currentCourse.value?.id
+})
 const pageTitle = computed(() => {
   if (route.path === '/dashboard') return '工作台'
   if (route.path === '/courses') return '课程管理'
@@ -35,7 +39,7 @@ const pageTitle = computed(() => {
   if (route.path.includes('/resources') || route.path.includes('/extraction')) return '资源与抽取'
   if (route.path.startsWith('/courses/')) return '课程详情'
   if (route.path.startsWith('/learning-path')) return '学习路径'
-  if (route.path === '/search') return '智能搜索'
+  if (route.path === '/search') return '搜索结果'
   if (route.path.startsWith('/nodes/')) return '知识点详情'
   if (route.path === '/profile') return '账号设置'
   if (route.path === '/users') return '用户管理'
@@ -54,7 +58,6 @@ const { y: scrollY } = useWindowScroll()
 const isScrolled = computed(() => scrollY.value > 0)
 const compactTitle = ref(pageTitle.value)
 const titleCollapsed = ref(false)
-const commandPaletteOpen = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 provide(pageChromeKey, {
   scrollY,
@@ -88,17 +91,6 @@ function logout() {
   auth.logout()
   void router.push('/login')
 }
-
-function onGlobalKeydown(event: KeyboardEvent) {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    if (!props.hideTopSearch) return
-    event.preventDefault()
-    commandPaletteOpen.value = true
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
 
 watch(routeCourseId, async (id) => {
   if (!courseStore.allCoursesLoaded) {
@@ -139,19 +131,14 @@ watch(routeCourseId, async (id) => {
         :admin="auth.isAdmin"
         :title-collapsed="titleCollapsed"
         :is-scrolled="isScrolled"
-        :hide-top-search="props.hideTopSearch"
         :dashboard-route="isDashboardRoute"
-        :current-course-id="currentCourse?.id"
+        :current-course-id="headerSearchCourseId"
         @logout="logout"
       />
       <div class="app-shell-content flex flex-1 flex-col min-w-0 w-full">
         <slot />
       </div>
     </SidebarInset>
-    <WorkbenchCommandPalette
-      v-model:open="commandPaletteOpen"
-      :current-course-id="currentCourse?.id"
-    />
     <OverlayScrollbar />
   </SidebarProvider>
 </template>

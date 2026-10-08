@@ -71,7 +71,7 @@
   --dashboard-home-page-inset-start: var(--workspace-page-padding-x);
   --dashboard-home-page-inset-end: var(--workspace-page-padding-x);
   --dashboard-home-column-gap: 32px;
-  --dashboard-home-rail-width: 392px;
+  --dashboard-home-rail-width: 402px;
   --dashboard-home-rail-offset: 40px;
   /* Responsive dashboard density tiers. These values intentionally adapt the
      measured desktop composition instead of scaling the whole page. */
@@ -106,7 +106,7 @@
   --dashboard-home-task-card-height: 224px;
   --dashboard-home-activity-card-height: 291px;
   --dashboard-home-workflow-card-height: 200px;
-  --dashboard-home-hero-title-size: 50px;
+  --dashboard-home-hero-title-size: clamp(var(--type-page-title), 3vw, 48px);
   --dashboard-home-hero-title-top-margin: 25px;
   --dashboard-home-hero-title-line-height: 1.08;
   --dashboard-home-bubble-mobile-opacity: 0.18;
@@ -147,6 +147,10 @@
   --dashboard-home-step-press-surface: color-mix(in srgb, var(--kg-workbench-accent) 26%, transparent);
   --dashboard-home-task-card-max-height: clamp(220px, 34vh, 320px);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
+  --dashboard-home-search-width: 568px;
+  --dashboard-home-hero-cover-size: 124px;
+  --dashboard-home-task-time-column-width: 134px;
+  --dashboard-home-task-status-column-width: 64px;
   --dashboard-home-quote-min-height: 112px;
   --dashboard-home-quote-padding-block: 12px;
   --dashboard-home-quote-padding-inline: 16px;

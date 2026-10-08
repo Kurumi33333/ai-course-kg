@@ -89,7 +89,10 @@ const cardHover = computed(() => ({
         >
           未初始化
         </Badge>
-        <div class="course-card-stats inline-flex items-center gap-2.5 text-muted-foreground text-xs">
+        <div
+          v-if="!isUninitialized"
+          class="course-card-stats inline-flex items-center gap-2.5 text-muted-foreground text-xs"
+        >
           <span
             class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'课程资源: ' + course.resource_count"

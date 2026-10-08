@@ -108,6 +108,7 @@ function retryUpload() {
         :course="pageCourse"
         :course-id="courseId"
         :active-section="activeSection"
+        :show-stats="activeSection === 'extraction'"
       />
 
       <ErrorState
@@ -142,7 +143,7 @@ function retryUpload() {
           context-class="course-detail-context"
         >
           <CourseResourceWorkspace
-            class="course-detail-reference-workspace course-detail-resource-workspace app-frosted-surface"
+            class="course-detail-reference-workspace course-detail-resource-workspace course-detail-resource-workspace--flat"
             :resources="resources"
             :tasks="tasks"
             :summary="resourceSummary"
@@ -159,7 +160,18 @@ function retryUpload() {
             @change-page="changeResourcePage"
             @extract="extract"
             @open="openResource"
-          />
+          >
+            <template #empty-action>
+              <AppFilePicker
+                v-if="isAdmin"
+                :accept="resourceUploadAccept"
+                label="上传课程资料"
+                :selected-file-name="selectedFile?.name"
+                :loading="uploading"
+                @select="upload"
+              />
+            </template>
+          </CourseResourceWorkspace>
 
           <template #context>
             <CourseExtractionOverview
@@ -185,7 +197,7 @@ function retryUpload() {
           context-class="course-detail-context"
         >
           <CourseExtractionWorkspace
-            class="course-detail-reference-workspace course-detail-extraction-workspace app-frosted-surface"
+            class="course-detail-reference-workspace course-detail-extraction-workspace course-detail-extraction-workspace--flat"
             :tasks="tasks"
             :summary="taskSummary"
             :operation-error="operationError"

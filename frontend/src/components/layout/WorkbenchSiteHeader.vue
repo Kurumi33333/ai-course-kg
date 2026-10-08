@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconLogout, IconSettings, IconUsers } from '@/components/icons/lucide-motion-adapter'
+import { IconChevronDown, IconLogout, IconSettings, IconUsers } from '@/components/icons/lucide-motion-adapter'
 import ThemeToggle from '../theme/ThemeToggle.vue'
 import WorkbenchSearchControl from './WorkbenchSearchControl.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -25,7 +25,6 @@ const props = defineProps<{
   admin: boolean
   titleCollapsed: boolean
   isScrolled: boolean
-  hideTopSearch?: boolean
   dashboardRoute?: boolean
   currentCourseId?: number
 }>()
@@ -38,10 +37,8 @@ const searchOpen = ref(false)
 
 function onKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    if (!props.hideTopSearch) {
-      event.preventDefault()
-      openSearch()
-    }
+    event.preventDefault()
+    openSearch()
     return
   }
   if (event.key === 'Escape' && searchOpen.value) {
@@ -66,6 +63,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     :is="props.dashboardRoute ? 'div' : 'header'"
     class="workspace-chrome"
     data-page-chrome
+    :data-dashboard-home="props.dashboardRoute ? 'true' : undefined"
     :data-scrolled="props.isScrolled"
     :data-title-collapsed="props.titleCollapsed"
     :data-search-open="searchOpen"
@@ -99,6 +97,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             variant="ghost"
             size="icon"
             class="workbench-account-trigger cursor-pointer"
+            :class="{ 'dashboard-home-account-trigger': props.dashboardRoute }"
             aria-label="打开个人中心菜单"
           >
             <Avatar class="page-chrome-avatar">
@@ -106,6 +105,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 {{ props.initials }}
               </AvatarFallback>
             </Avatar>
+            <span
+              v-if="props.dashboardRoute"
+              class="dashboard-home-account-name"
+            >{{ props.displayName }}</span>
+            <IconChevronDown
+              v-if="props.dashboardRoute"
+              class="dashboard-home-account-chevron"
+              aria-hidden="true"
+            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -159,7 +167,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       </DropdownMenu>
     </div>
     <WorkbenchSearchControl
-      v-if="!props.hideTopSearch"
       :open="searchOpen"
       :current-course-id="props.currentCourseId"
       @open="openSearch"

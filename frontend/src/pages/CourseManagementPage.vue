@@ -25,10 +25,8 @@ const {
   displayCourses,
   exporting,
   exportReport,
-  featuredArtSrc,
   featuredCourse,
   featuredCourseIsEmpty,
-  featuredMetrics,
   featuredReviewPendingCount,
   isAdmin,
   load,
@@ -114,9 +112,7 @@ const {
           <CourseManagementFeatured
             v-if="featuredCourse"
             :course="featuredCourse"
-            :art-src="featuredArtSrc"
             :is-empty="featuredCourseIsEmpty"
-            :metrics="featuredMetrics"
             :is-admin="isAdmin"
             :pending-review-count="featuredReviewPendingCount"
             :exporting="exporting"
