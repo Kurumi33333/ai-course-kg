@@ -5,7 +5,7 @@ import { reactiveOmit } from '@vueuse/core'
 import { motion } from 'motion-v'
 import { TabsIndicator } from 'reka-ui'
 import { cn } from '@/lib/utils'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useReducedMotion } from '@/design/useReducedMotion'
 import { motionTokens } from '@/design/motion'
 
 const props = defineProps<TabsIndicatorProps & { class?: HTMLAttributes['class'] }>()

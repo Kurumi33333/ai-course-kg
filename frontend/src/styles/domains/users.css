@@ -62,7 +62,7 @@
 .users-summary-item dt { color: var(--muted-foreground); font-size: var(--type-caption); }
 .users-summary-item dd { margin: 0; color: var(--foreground); font-size: var(--type-body-sm); font-weight: var(--swiss-weight-semibold); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 767px) {
+@media (--kg-viewport-mobile) {
   .users-directory-filters > .users-search-control,
   .users-directory-filters > .users-role-filter-control {
     width: 100%;
@@ -103,7 +103,7 @@
   font-family: var(--swiss-font-text);
   font-weight: var(--swiss-weight-bold);
 }
-@media (max-width: 767px) {
+@media (--kg-viewport-mobile) {
   .users-table-scroll { display: none; }
   .users-mobile-list {
     display: grid;
@@ -146,7 +146,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--workspace-control-gap) var(--workspace-group-gap);
+    gap: var(--workspace-control-gap) var(--workbench-group-gap);
     margin: 0;
   }
   .users-mobile-facts > div {

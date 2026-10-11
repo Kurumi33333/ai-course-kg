@@ -8,7 +8,6 @@ describe('ComponentStatesPage', () => {
       global: {
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           Sheet: {
             props: ['open', 'title'],
             template: '<div v-if="open" data-testid="component-sheet"><slot /></div>',

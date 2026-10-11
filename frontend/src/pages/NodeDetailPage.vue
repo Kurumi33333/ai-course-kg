@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { courseApi, graphApi, resourceApi } from '../api'
-import { errorText } from '../api/client'
-import PageContainer from '../components/layout/PageContainer.vue'
+import { useResourceOpening } from '../composables/useResourceOpening'
+import { useNodeDetailWorkspace } from '../composables/useNodeDetailWorkspace'
 import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -13,32 +12,19 @@ import AppCardLink from '../components/primitives/AppCardLink.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
+import { learningPathRoutes, nodeRoutes, parsePositiveRouteId, routePaths } from '../lib/routes'
 import StatusBadge from '../components/primitives/StatusBadge.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import { Badge } from '../components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { withMinDelay } from '../lib/utils'
-import { openUrlInNewTab } from '../lib/open-url'
 import { formatResourceSize, resourceActionLabel } from '../domain/resourceModel'
-import type { Course, KnowledgeNode, Resource } from '../types'
-
-type NodeDetail = KnowledgeNode & {
-  prerequisites?: KnowledgeNode[]
-  successors?: KnowledgeNode[]
-  applications?: KnowledgeNode[]
-  related?: KnowledgeNode[]
-  contains?: KnowledgeNode[]
-  contained_by?: KnowledgeNode[]
-}
 
 const route = useRoute()
 const router = useRouter()
-const loading = ref(true)
-const error = ref('')
-const node = ref<NodeDetail | null>(null)
-const course = ref<Course | null>(null)
-const resources = ref<Resource[]>([])
-const openingResourceId = ref<number | null>(null)
+const nodeId = computed(() => parsePositiveRouteId(route.params.nodeId) ?? 0)
+const { loading, error, node, course, resources, load } = useNodeDetailWorkspace(nodeId)
+const operationError = ref('')
+const { openingResourceId, open: openResource } = useResourceOpening(operationError)
 
 const prerequisiteItems = computed(() => node.value?.prerequisites || [])
 const successorItems = computed(() => [
@@ -57,66 +43,11 @@ function resourceTypeLabel(fileType: string) {
   return '课程资料'
 }
 
-async function openResource(resource: Resource) {
-  openingResourceId.value = resource.id
-  error.value = ''
-  try {
-    const result = await resourceApi.open(resource)
-    if (result.kind === 'external') {
-      openUrlInNewTab(result.url)
-      return
-    }
-    const objectUrl = URL.createObjectURL(result.blob)
-    openUrlInNewTab(objectUrl)
-  } catch (caught) {
-    error.value = errorText(caught)
-  } finally {
-    openingResourceId.value = null
-  }
-}
-
-let currentLoadId = 0
-async function load() {
-  const loadId = ++currentLoadId
-  loading.value = true
-  error.value = ''
-  const nodeId = Number(route.params.nodeId)
-  if (!Number.isFinite(nodeId) || nodeId <= 0) {
-    node.value = null
-    course.value = null
-    resources.value = []
-    loading.value = false
-    return
-  }
-  try {
-    const nodeData = await withMinDelay(graphApi.node(nodeId), 350)
-    if (loadId !== currentLoadId) return
-    const [courseData, resourceData] = await Promise.all([
-      courseApi.detail(nodeData.course_id),
-      resourceApi.list(nodeData.course_id),
-    ])
-    if (loadId !== currentLoadId) return
-    node.value = nodeData
-    course.value = courseData
-    resources.value = resourceData.items
-  } catch (err) {
-    if (loadId === currentLoadId) {
-      error.value = errorText(err)
-    }
-  } finally {
-    if (loadId === currentLoadId) {
-      loading.value = false
-    }
-  }
-}
-
-watch(() => route.params.nodeId, load)
-onMounted(load)
 </script>
 
 <template>
   <MotionPage>
-    <PageContainer class="node-page-container">
+    <main class="workspace-page node-page-container">
       <ErrorState
         v-if="error && !node"
         class="mb-4"
@@ -128,7 +59,7 @@ onMounted(load)
           <Button
             size="sm"
             variant="secondary"
-            @click="router.push('/courses')"
+            @click="router.push(routePaths.courses)"
           >
             返回课程管理
           </Button>
@@ -146,9 +77,9 @@ onMounted(load)
       />
       <template v-else>
         <ErrorState
-          v-if="error"
+          v-if="operationError"
           class="mb-4"
-          :message="error"
+          :message="operationError"
         />
         <PageHeader
           class="node-page-heading"
@@ -161,7 +92,7 @@ onMounted(load)
               tone="info"
             />
             <AppActionLink
-              :to="`/learning-path/${node.id}`"
+              :to="learningPathRoutes.detail(node.id)"
               label="生成学习路径"
               icon="path"
             >
@@ -260,7 +191,7 @@ onMounted(load)
                   <AppCardLink
                     v-for="item in prerequisiteItems"
                     :key="item.id"
-                    :to="`/nodes/${item.id}`"
+                    :to="nodeRoutes.detail(item.id)"
                     :label="`打开前置知识点 ${item.name}`"
                   >
                     <span class="node-relation-chip prerequisite">
@@ -299,7 +230,7 @@ onMounted(load)
                   <AppCardLink
                     v-for="item in successorItems"
                     :key="item.id"
-                    :to="`/nodes/${item.id}`"
+                    :to="nodeRoutes.detail(item.id)"
                     :label="`继续学习 ${item.name}`"
                   >
                     <span class="node-relation-chip successor">
@@ -325,6 +256,8 @@ onMounted(load)
           </template>
         </WorkspaceColumns>
       </template>
-    </PageContainer>
+    </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/node.css"></style>

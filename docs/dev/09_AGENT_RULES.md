@@ -1,44 +1,39 @@
-# Agent 开发硬规则
+# Agent 开发规则
 
-## 阅读顺序
-先读 `00_PROJECT_SCOPE.md` 和本文，再读技术栈、数据库、API、后端、前端、AI、图谱、设计系统和阶段文档。
+本文件是开发文档入口；冲突时以仓库根目录 `AGENTS.md` 为准。实现前先检查当前工作树、现有组件和模块边界，遵循“复用、扩展、抽象、新建”的顺序。
 
-## 最高优先级
-AI 抽取结果不得自动入正式图谱。必须先入候选表，Review 后才能写正式表。
+## 必须保持的业务不变量
 
-## 技术硬规则
-前端必须使用 Vue 3、TypeScript、Vite、Pinia、Tailwind、shadcn-vue、AntV G6、motion-v。后端必须使用 FastAPI、SQLite、JWT、bcrypt、SQLAlchemy/SQLModel、python-docx、pypdf、OpenAI-compatible LLM Client。
+- AI 抽取结果只能进入候选表；只有人工 Review 通过后才能写入正式图谱。
+- 课程资源、任务、候选、节点和关系必须按 `course_id` 隔离。
+- 保持中文 UI、现有认证和权限语义。不得通过前端隐藏入口替代后端鉴权。
+- 不改变 API、Pinia 业务状态或确认流程，除非当前任务明确要求。
 
-禁止 Neo4j、复杂 RBAC、Chatbot、在线考试、学习画像、移动端 App、OCR/PPT 作为 MVP 必需功能、AI 自动入库。
+## 模块边界与唯一真相源
 
-## 数据隔离
-所有课程相关查询必须限制 course_id。禁止跨课程混用资源、候选、节点和关系。
+- 页面负责路由上下文和功能组合；复杂请求、轮询、竞态保护和复用业务状态放在 composable/store。
+- `domain/` 保存纯领域规则和状态映射；`contracts/` 保存后端请求、响应 DTO；`api/` 负责请求及响应适配。
+- 前端请求经过 `frontend/src/api/request.ts`；禁止页面、业务组件和共享 UI 直接调用底层 API client。
+- API 类型由 OpenAPI 生成，设计数值由 `frontend/src/styles/tokens/` 管理，路由路径由 `frontend/src/lib/routes.ts` 管理。禁止另建平行类型、常量或业务逻辑。
+- 共享 UI 优先复用 `components/primitives/` 和 `components/ui/`。替代旧实现后删除旧代码，不保留兼容副本。
+- 新 CSS 按 Token、shared、domain 或组件自身归属；禁止向 `styles/compat/` 增加覆盖，避免无理由使用 `!important`。
 
-## 权限
-只有 user/admin 两类角色。所有写入接口必须 `require_admin`。前端隐藏入口不能替代后端权限。
+## Motion 与交互
 
-## AI
-Prompt 放在 `app/ai/prompts.py` 和 `prompt_builder.py`。LLM 输出必须 JSON 解析、修复、schema 校验、枚举校验、evidence 校验、去重、置信度修正。不得让 LLM 生成 SQL、写正式表或输出 Chatbot 答案。
+- `motion-v` 是 DOM 动效主库。先读 `frontend/src/design/motion-guidelines.md`，按场景选择是否动效及节奏。
+- 普通按钮按压、导航和弹层不默认使用 spring、bounce、stagger、缩放入场或级联动画。仅当交互直接操控且释放速度需要延续时使用 spring。
+- 同一属性只能由 CSS 或 Motion 其中一方控制；保留 Reka UI 的键盘、焦点、语义和 Portal 行为，并支持 reduced motion。
+- 只有确有 pin/scrub 或复杂多段时间轴需求时才考虑 GSAP。
 
-## 搜索
-LLM 意图检索只输出 intent + keyword。禁止返回 answer/message/assistant_response。失败降级关键词检索。
+## 样式与页面状态
 
-## 图谱
-正式图谱只读 `knowledge_nodes`、`knowledge_relations`。G6 id 用 `node-1/edge-1`，业务 id 用 node_id/relation_id。
+- 断点统一定义在 `frontend/src/styles/tokens/breakpoints.css`；CSS 自定义属性与 `@custom-media` 分别管理，不混为一类 Token。
+- 页面加载使用共享 `LoadingState` Spinner，不使用骨架屏或外层装饰容器。空态、错误态和加载态不能重叠；错误态应提供适用的重试入口。
+- 阴影裁切遵循 `frontend/src/design/shadow-clipping-guidelines.md`，核对目标元素完整祖先链和实际绘制边界。
+- 页面样式优先复用 Token 和已有域样式；不为视觉对齐而重建第二套标题、控件、卡片或布局原语。
 
-## 学习路径
-只基于 `前置关系`。source 是前置知识，target 是目标知识。必须防循环。
+## 验证与交付
 
-## 前端组件
-页面负责 API 和状态，业务组件默认不调 API。所有业务按钮必须用 AppButton。按钮 press 必须 motion-v spring。禁止 Tailwind active:scale、CSS keyframes 和业务组件自定义 spring。
-
-## 动画
-motion-v 是唯一主动画库。禁止 @formkit/auto-animate、@vueuse/motion、GSAP、anime.js。Tailwind transition 只允许颜色、边框、focus 等轻量状态。
-
-## 设计
-采用 iOS-like / Liquid Glass inspired。颜色、圆角、阴影、motion 参数必须来自设计系统 token，不得随机写。
-
-## 实现顺序
-Backend Foundation -> Auth -> Course/Resource -> Graph Base -> Candidate Flow -> AI Hybrid -> Frontend Core -> Graph/Search/Path -> Design/Motion -> Self-Test。
-
-先跑通“上传资源 -> 抽取候选 -> Review -> 正式入库 -> 图谱展示”，不要先做复杂 UI 或 LLM 炫技。
+- 运行与本次改动相关的现有检查；前端入口见 `frontend/package.json`，完整验证使用 `scripts/verify.ps1`。
+- 检查重复实现、无效旧代码、未引用模块、类型来源和 API 边界；构建成功不能代替浏览器视觉/交互验收。
+- 未经明确要求不修改 CI 工作流，不提交或推送代码。

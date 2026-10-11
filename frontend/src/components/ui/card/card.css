@@ -1,0 +1,10 @@
+[data-slot="card"] {
+  border-color: var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+
+[data-reference-dashboard-01] [data-slot="card"],
+.app-shell [data-slot="card"] {
+  box-shadow: var(--swiss-shadow-xs);
+}

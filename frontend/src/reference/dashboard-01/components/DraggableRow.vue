@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Row } from "@tanstack/vue-table"
-import type { z } from "zod"
-import type { schema } from "./DataTable.vue"
+import type { TableData } from "./tableTypes"
 import type { Features } from "./features"
 import { FlexRender } from "@tanstack/vue-table"
 import { useSortable } from "dnd-kit-vue"
@@ -10,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-const props = defineProps<{ row: Row<Features, z.infer<typeof schema>>, index: number }>()
+const props = defineProps<{ row: Row<Features, TableData>, index: number }>()
 
 const { elementRef, isDragging } = useSortable({
   id: props.row.original.id,

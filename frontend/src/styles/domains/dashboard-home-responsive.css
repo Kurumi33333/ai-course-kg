@@ -1,0 +1,159 @@
+@media (--kg-viewport-dashboard-desktop) {
+  .dashboard-flow-steps {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--swiss-space-2);
+  }
+
+}
+
+.dashboard-workbench-context .dashboard-workbench-flow {
+  padding-top: var(--workbench-group-gap);
+  border-top: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+}
+
+.dashboard-workbench-context .dashboard-flow-section > h2 {
+  font-size: var(--type-body-sm);
+}
+
+.dashboard-workbench-context .dashboard-flow-steps {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--swiss-space-1);
+  margin-top: var(--swiss-space-2);
+}
+
+.dashboard-workbench-context .dashboard-flow-step {
+  min-height: var(--workspace-control-height-compact);
+  padding: var(--swiss-space-1) 0;
+}
+
+.dashboard-workbench-context .dashboard-flow-step__detail,
+.dashboard-workbench-context .dashboard-flow-connector {
+  display: none;
+}
+
+@media (--kg-viewport-dashboard-small) {
+  h1.dashboard-welcome-title {
+    font-size: var(--workspace-title-mobile-size);
+  }
+  .dashboard-welcome-hero {
+    align-items: flex-start;
+    grid-template-columns: var(--kg-dashboard-course-cover-size) minmax(0, 1fr);
+    gap: var(--swiss-space-3);
+  }
+  .dashboard-welcome-cover {
+    width: var(--kg-dashboard-course-cover-size);
+    height: var(--kg-dashboard-course-cover-size);
+  }
+  .dashboard-welcome-next-step {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--swiss-space-3);
+  }
+  .dashboard-welcome-next-copy p {
+    max-width: 38ch;
+  }
+  .task-board-table-head,
+  .dashboard-task-row {
+    grid-template-columns: minmax(0, 1fr) var(--dashboard-home-task-status-column-width);
+  }
+  .task-board-time-heading,
+  .dashboard-task-row__time,
+  .task-board-source-heading,
+  .dashboard-task-row__source {
+    display: none;
+  }
+  .dashboard-activity-table-head {
+    display: none;
+  }
+  .dashboard-library-activity-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--swiss-space-2);
+    row-gap: var(--swiss-space-1);
+  }
+  .dashboard-library-activity-type {
+    grid-column: 2;
+  }
+  .dashboard-home-account-name,
+  .dashboard-home-account-chevron {
+    display: none;
+  }
+  .dashboard-library-activity-time {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dashboard-library-activity-copy {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: var(--swiss-space-1);
+  }
+  .dashboard-library-activity-copy .dashboard-library-row__title {
+    max-width: none;
+  }
+
+}
+
+@media (--kg-viewport-ultrawide) {
+  html body .app-shell .dashboard-sidebar .app-sidebar-header {
+    gap: var(--swiss-space-7);
+    padding: var(--swiss-space-5) var(--swiss-space-5) var(--swiss-space-4);
+  }
+
+  html body .app-shell .dashboard-brand > div:first-child > svg {
+    width: var(--type-title);
+    height: var(--type-title);
+  }
+
+  html body .app-shell .dashboard-brand-copy span:first-child {
+    font-size: var(--type-body);
+  }
+
+  html body .app-shell .dashboard-brand-copy span:last-child {
+    font-size: var(--type-caption);
+  }
+
+  html body .app-shell .dashboard-sidebar [data-slot="sidebar-content"] {
+    padding-inline: var(--swiss-space-2);
+  }
+
+  html body .app-shell .dashboard-sidebar [data-slot="sidebar-menu"] {
+    gap: var(--swiss-space-1);
+  }
+
+  html body .app-shell .dashboard-sidebar .dashboard-nav-item {
+    height: var(--kg-sidebar-nav-item-height-wide);
+    min-height: var(--kg-sidebar-nav-item-height-wide);
+    font-size: var(--kg-sidebar-nav-item-font-size-wide);
+  }
+
+}
+
+.dashboard-section-title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  color: var(--dashboard-home-foreground);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-heading);
+  font-weight: var(--swiss-weight-medium);
+  line-height: var(--swiss-leading-snug);
+  text-align: left;
+}
+
+.dashboard-section-title-icon {
+  display: none;
+}
+
+.dashboard-section-title::before {
+  width: var(--swiss-space-1);
+  height: var(--type-body);
+  flex: 0 0 var(--swiss-space-1);
+  margin-right: var(--swiss-space-3);
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--dashboard-home-primary);
+  content: "";
+}

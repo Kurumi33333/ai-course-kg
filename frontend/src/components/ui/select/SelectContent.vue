@@ -11,7 +11,8 @@ import {
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
 import MotionSurface from "@/components/motion/MotionSurface.vue"
-import { SelectScrollDownButton, SelectScrollUpButton } from "."
+import SelectScrollDownButton from "./SelectScrollDownButton.vue"
+import SelectScrollUpButton from "./SelectScrollUpButton.vue"
 
 defineOptions({
   inheritAttrs: false,

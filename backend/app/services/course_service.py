@@ -1,12 +1,37 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
-from app.core.errors import not_found
+from app.contracts.course import CourseCreate, CourseRead, CourseUpdate
+from app.domain.errors import not_found
 from app.models.course import Course
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.models.resource import CourseResource
-from app.schemas.course import CourseCreate, CourseRead, CourseUpdate
-from app.services.query import count_rows
+from app.services.query import count_rows, paginate_statement
+
+
+def _course_metric_columns() -> tuple[
+    ColumnElement[int],
+    ColumnElement[int],
+    ColumnElement[int],
+]:
+    return (
+        select(func.count(CourseResource.id))
+        .where(CourseResource.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+        .label("resource_count"),
+        select(func.count(KnowledgeNode.id))
+        .where(KnowledgeNode.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+        .label("node_count"),
+        select(func.count(KnowledgeRelation.id))
+        .where(KnowledgeRelation.course_id == Course.id)
+        .correlate(Course)
+        .scalar_subquery()
+        .label("relation_count"),
+    )
 
 
 def create_course(db: Session, payload: CourseCreate, user_id: int) -> Course:
@@ -19,34 +44,12 @@ def create_course(db: Session, payload: CourseCreate, user_id: int) -> Course:
 
 def list_courses(db: Session, page: int, page_size: int) -> tuple[list[CourseRead], int]:
     total = count_rows(db, Course)
-    resource_count = (
-        select(func.count())
-        .where(CourseResource.course_id == Course.id)
-        .correlate(Course)
-        .scalar_subquery()
-    )
-    node_count = (
-        select(func.count())
-        .where(KnowledgeNode.course_id == Course.id)
-        .correlate(Course)
-        .scalar_subquery()
-    )
-    relation_count = (
-        select(func.count())
-        .where(KnowledgeRelation.course_id == Course.id)
-        .correlate(Course)
-        .scalar_subquery()
-    )
     rows = db.execute(
-        select(
-            Course,
-            resource_count.label("resource_count"),
-            node_count.label("node_count"),
-            relation_count.label("relation_count"),
+        paginate_statement(
+            select(Course, *_course_metric_columns()).order_by(Course.id.desc()),
+            page,
+            page_size,
         )
-        .order_by(Course.id.desc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
     ).all()
 
     items: list[CourseRead] = []
@@ -87,9 +90,8 @@ def delete_course(db: Session, course_id: int) -> None:
 
 def course_to_read(db: Session, course: Course) -> CourseRead:
     data = CourseRead.model_validate(course)
-    data.resource_count = count_rows(db, CourseResource, CourseResource.course_id == course.id)
-    data.node_count = count_rows(db, KnowledgeNode, KnowledgeNode.course_id == course.id)
-    data.relation_count = count_rows(
-        db, KnowledgeRelation, KnowledgeRelation.course_id == course.id
-    )
+    metrics = db.execute(
+        select(*_course_metric_columns()).select_from(Course).where(Course.id == course.id)
+    ).one()
+    data.resource_count, data.node_count, data.relation_count = metrics
     return data

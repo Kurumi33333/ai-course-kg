@@ -1,18 +1,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { courseApi, extractionApi, graphApi, reviewApi, type PageRequestOptions } from '../api'
-import { errorText } from '../api/client'
+import { errorText } from '../lib/apiError'
+import { createLatestRequestScope, withMinDelay } from '../lib/async'
 import { exportDashboardReport } from '../lib/dashboardReport'
-import { withMinDelay } from '../lib/utils'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import type { Course } from '../types'
-
-export type CourseSort = 'knowledge' | 'name' | 'newest'
-
-export type CourseSortOption = {
-  value: CourseSort
-  label: string
-}
+import type { Course, CourseSort, CourseSortOption } from '../types'
 
 const sortOptions: CourseSortOption[] = [
   { value: 'knowledge', label: '知识点最多' },
@@ -48,8 +41,7 @@ export function useCourseManagementWorkspace() {
     selectedCourseId.value = id
   }
 
-  let loadVersion = 0
-  let loadController: AbortController | null = null
+  const loadRequestScope = createLatestRequestScope()
 
   const featuredCourse = computed(() => (
     displayCourses.value.find((c) => c.id === selectedCourseId.value)
@@ -77,55 +69,51 @@ export function useCourseManagementWorkspace() {
   })
   const isAdmin = computed(() => auth.isAdmin)
 
-  let reviewController: AbortController | null = null
-  watch([currentCourseId, isAdmin], async ([courseId, admin], _previous, onCleanup) => {
-    reviewController?.abort()
-    reviewController = null
+  const reviewRequestScope = createLatestRequestScope()
+  watch([currentCourseId, isAdmin], async ([courseId, admin]) => {
     featuredReviewPendingCount.value = 0
-    if (!courseId || !admin) return
+    if (!courseId || !admin) {
+      reviewRequestScope.cancel()
+      return
+    }
 
-    const controller = new AbortController()
-    reviewController = controller
-    onCleanup(() => controller.abort())
+    const request = reviewRequestScope.begin()
+    if (!request) return
     try {
-      const summary = await reviewApi.summary(courseId, { signal: controller.signal })
-      if (!controller.signal.aborted && currentCourseId.value === courseId) {
+      const summary = await reviewApi.summary(courseId, { signal: request.signal })
+      if (request.isCurrent() && currentCourseId.value === courseId) {
         featuredReviewPendingCount.value = summary.counts.pending
       }
     } catch {
-      if (!controller.signal.aborted) featuredReviewPendingCount.value = 0
+      if (request.isCurrent()) featuredReviewPendingCount.value = 0
     } finally {
-      if (reviewController === controller) reviewController = null
+      request.release()
     }
   }, { immediate: true })
 
   async function load(requestedPage = page.value) {
-    const version = ++loadVersion
-    loadController?.abort()
-    const controller = new AbortController()
-    loadController = controller
+    const request = loadRequestScope.begin()
+    if (!request) return
     if (displayCourses.value.length === 0) loading.value = true
     loadError.value = ''
     const options: PageRequestOptions = {
       page: requestedPage,
       ...(pageSize.value > 0 ? { pageSize: pageSize.value } : {}),
-      signal: controller.signal,
+      signal: request.signal,
     }
     try {
       const fetchPromise = courseStore.loadCoursePage(requestedPage, options)
       const response = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
-      if (version !== loadVersion || controller.signal.aborted || !response) return
+      if (!request.isCurrent() || !response) return
       displayCourses.value = response.items
       pageTotal.value = response.total
       page.value = response.page
       pageSize.value = response.page_size
     } catch (err) {
-      if (version === loadVersion && !controller.signal.aborted) loadError.value = errorText(err)
+      if (request.isCurrent()) loadError.value = errorText(err)
     } finally {
-      if (loadController === controller) {
-        loadController = null
-        if (version === loadVersion) loading.value = false
-      }
+      if (request.isCurrent()) loading.value = false
+      request.release()
     }
   }
 
@@ -170,11 +158,12 @@ export function useCourseManagementWorkspace() {
     saving.value = true
     createError.value = ''
     try {
-      await courseApi.create({
+      const createdCourse = await courseApi.create({
         name: name.value.trim(),
         code: code.value.trim(),
         description: description.value.trim(),
       })
+      courseStore.addCourse(createdCourse)
       name.value = ''
       code.value = ''
       description.value = ''
@@ -199,11 +188,8 @@ export function useCourseManagementWorkspace() {
 
   onMounted(load)
   onBeforeUnmount(() => {
-    loadVersion += 1
-    loadController?.abort()
-    loadController = null
-    reviewController?.abort()
-    reviewController = null
+    loadRequestScope.dispose()
+    reviewRequestScope.dispose()
   })
 
   return {

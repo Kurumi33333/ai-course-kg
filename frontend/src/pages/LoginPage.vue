@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IconLoader2, IconLogin } from '@tabler/icons-vue'
-import { errorText } from '../api/client'
+import { IconLoader2, IconLogin } from '@/components/icons/lucide-motion-adapter'
+import { routePaths } from '@/lib/routes'
+import { errorText } from '../lib/apiError'
 import AuthShell from '../components/layout/AuthShell.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
@@ -25,7 +26,7 @@ async function submit() {
   error.value = ''
   try {
     await auth.login(username.value, password.value)
-    router.push('/dashboard')
+    router.push(routePaths.dashboard)
   } catch (err) {
     error.value = errorText(err)
   } finally {
@@ -105,7 +106,7 @@ async function submit() {
       <template #footer>
         <span>还没有账号？</span>
         <AppTextLink
-          to="/register"
+          :to="routePaths.register"
           label="注册新账号"
         >
           注册新账号

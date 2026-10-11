@@ -5,8 +5,9 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.errors import forbidden
 from app.core.security import decode_access_token
+from app.domain.constants import UserRole
+from app.domain.errors import forbidden
 from app.models.user import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -27,7 +28,7 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_admin(current_user: CurrentUser) -> User:
-    if current_user.role != "admin":
+    if current_user.role != UserRole.ADMIN.value:
         raise forbidden("Admin permission required", "ADMIN_REQUIRED")
     return current_user
 

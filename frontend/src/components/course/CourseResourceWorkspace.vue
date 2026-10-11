@@ -7,7 +7,7 @@ import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ResourceList from './ResourceList.vue'
 import { FolderUp } from '../icons/lucide-motion-adapter'
-import { useReducedMotion } from '../../composables/useReducedMotion'
+import { useReducedMotion } from '../../design/useReducedMotion'
 import { motionTokens } from '../../design/motion'
 import type { ExtractionTask, Resource } from '../../types'
 

@@ -94,3 +94,5 @@ defineProps<{
     </section>
   </main>
 </template>
+
+<style src="../../styles/auth.css"></style>

@@ -5,7 +5,8 @@ import { RouterLink } from 'vue-router'
 import {
   IconFileText,
   IconSparkles,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
+import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
   courseId: number
@@ -17,13 +18,13 @@ const steps = computed(() => [
     key: 'resources',
     label: '准备资料',
     icon: IconFileText,
-    to: `/courses/${props.courseId}/resources`,
+    to: courseRoutes.resources(props.courseId),
   },
   {
     key: 'extraction',
     label: '抽取与审核',
     icon: IconSparkles,
-    to: `/courses/${props.courseId}/extraction`,
+    to: courseRoutes.extraction(props.courseId),
   },
 ] as const)
 </script>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { IconBook } from '@tabler/icons-vue'
+import { IconBook } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 
 const props = defineProps<{ course: Course }>()

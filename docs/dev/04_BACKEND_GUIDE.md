@@ -6,12 +6,15 @@
 不得实现 Chatbot、在线考试、学习画像、复杂 RBAC、Neo4j、AI 自动入库。
 
 ## 分层
-- `api/`：路由、依赖、请求响应。
+- `api/`：路由与 HTTP 依赖；把请求交给 service，并声明响应模型。
 - `services/`：业务逻辑。
 - `models/`：数据库模型。
-- `schemas/`：Pydantic 请求和响应。
+- `contracts/`：Pydantic 请求、响应和应用 DTO；分页/成功响应 envelope 仅由 API handler 使用。
+- `domain/`：业务状态、领域规则和应用错误，不依赖 FastAPI 或其他应用层。
+- `core/`：配置、数据库、安全、依赖注入和时间基础设施。
 - `ai/`：抽取、Prompt、LLM、校验、归一化。
 - `utils/`：文件解析、文本分段。
+- `tasks.py`：后台抽取任务入口。
 
 禁止在 router 写大量业务逻辑。
 

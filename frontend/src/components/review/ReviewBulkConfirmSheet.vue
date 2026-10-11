@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { IconCheck, IconSparkles } from '@tabler/icons-vue'
+import { IconCheck, IconSparkles } from '@/components/icons/lucide-motion-adapter'
+import { confidencePercent } from '../../domain/reviewModel'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
 
@@ -27,7 +28,7 @@ const emit = defineEmits<{
     >
       <SheetHeader class="pb-4 border-b border-border/50">
         <SheetTitle>批量通过高置信候选</SheetTitle>
-        <SheetDescription>{{ `置信度达到 ${Math.round(minimumConfidence * 100)}% 的候选将写入知识图谱` }}</SheetDescription>
+        <SheetDescription>{{ `置信度达到 ${confidencePercent(minimumConfidence)}% 的候选将写入知识图谱` }}</SheetDescription>
       </SheetHeader>
       <div class="mt-6 space-y-5">
         <div class="flex items-center gap-3 p-4 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30">
@@ -58,7 +59,7 @@ const emit = defineEmits<{
               最低置信度
             </dt>
             <dd class="font-bold tabular-nums text-foreground">
-              {{ Math.round(minimumConfidence * 100) }}%
+              {{ confidencePercent(minimumConfidence) }}%
             </dd>
           </div>
           <div class="flex justify-between">

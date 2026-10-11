@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
+from app.contracts.auth import LoginRequest, TokenResponse
+from app.contracts.user import UserCreate, UserRead
 from app.core.deps import CurrentUser, DbSession
-from app.schemas.auth import LoginRequest, TokenResponse
-from app.schemas.user import UserCreate, UserRead
 from app.services.auth_service import authenticate
 from app.services.user_service import create_user
 

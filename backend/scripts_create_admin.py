@@ -2,10 +2,11 @@ import argparse
 
 from sqlalchemy import select
 
+from app.contracts.user import UserCreate
 from app.core.database import SessionLocal
 from app.core.security import hash_password
+from app.domain.constants import UserRole
 from app.models.user import User
-from app.schemas.user import UserCreate
 from app.services.user_service import create_user
 
 
@@ -21,7 +22,7 @@ def main() -> None:
             select(User).where((User.username == args.username) | (User.email == args.email))
         )
         if user:
-            user.role = "admin"
+            user.role = UserRole.ADMIN.value
             user.password_hash = hash_password(args.password)
             db.commit()
             print(f"updated admin: {user.username}")
@@ -29,7 +30,7 @@ def main() -> None:
             user = create_user(
                 db,
                 UserCreate(username=args.username, email=args.email, password=args.password),
-                role="admin",
+                role=UserRole.ADMIN.value,
             )
             print(f"created admin: {user.username}")
     finally:

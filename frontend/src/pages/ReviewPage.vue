@@ -1,43 +1,33 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { AnimatePresence, motion } from 'motion-v'
-import {
-  IconCheck,
-  IconChevronLeft,
-  IconChevronRight,
-  IconSparkles,
-} from '@tabler/icons-vue'
-import { useEventListener } from '@vueuse/core'
-import { resourceApi } from '../api'
-import { errorText } from '../api/client'
+import { IconCheck } from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
 import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
 import ReviewDetailDialog from '../components/review/ReviewDetailDialog.vue'
 import ReviewEvidenceWorkspace from '../components/review/ReviewEvidenceWorkspace.vue'
+import ReviewHeaderActions from '../components/review/ReviewHeaderActions.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import EmptyState from '../components/primitives/EmptyState.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
-import { Button } from '../components/ui/button'
 import { useReviewQueue } from '../composables/useReviewQueue'
+import { useReviewCandidateNavigation } from '../composables/useReviewCandidateNavigation'
+import { useReviewSourceSegments } from '../composables/useReviewSourceSegments'
+import { useResourceOpening } from '../composables/useResourceOpening'
 import {
-  candidateNodeTypes as nodeTypes,
-  candidateRelationTypes as relationTypes,
-  canReviewCandidate,
   type ReviewCandidate,
 } from '../domain/reviewModel'
-import { uiConfig } from '../design/tokens'
-import { motionTokens } from '../design/motion'
-import { useReducedMotion } from '../composables/useReducedMotion'
-import { openUrlInNewTab } from '../lib/open-url'
-import type { Resource, ResourceSegment } from '../types'
+import { knowledgeNodeTypes, knowledgeRelationTypes } from '../domain/graphModel'
+import { appConfig } from '../config'
 
 const {
   bulkConfirmOpen,
   bulkResult,
   bulkLoading,
   bulkAccept,
+  bulkActionDisabled,
   busy,
   closeDetail,
   course,
@@ -48,7 +38,6 @@ const {
   editingRelation,
   error,
   isAggregate,
-  kind,
   loadError,
   contextError,
   loading,
@@ -56,6 +45,7 @@ const {
   nodeEditError,
   nodeFieldErrors,
   openDetail,
+  openBulkConfirm,
   overallCounts,
   page,
   pageCount,
@@ -79,133 +69,48 @@ const {
   total,
 } = useReviewQueue()
 
-const selectedIndex = ref(0)
-const candidateDirection = ref(1)
-const pendingPageDirection = ref<-1 | 1 | null>(null)
-const reducedMotion = useReducedMotion()
-const activeIndex = computed(() => Math.min(selectedIndex.value, Math.max(rows.value.length - 1, 0)))
-const currentPosition = computed(() => (
-  rows.value.length ? pageOffset.value + activeIndex.value + 1 : 0
-))
-const selectedCandidate = computed(() => rows.value[activeIndex.value] ?? null)
+const navigation = useReviewCandidateNavigation({
+  rows,
+  taskId,
+  loading,
+  page,
+  pageCount,
+  pageOffset,
+  busy,
+  setPage,
+  getShortcutCandidate: () => editingNode.value || editingRelation.value,
+  decide,
+})
+const {
+  activeIndex,
+  candidateDirection,
+  candidateTransition,
+  candidateVariants,
+  currentPosition,
+  moveCandidate,
+  reducedMotion,
+  selectedCandidate,
+  selectedIndex,
+} = navigation
 const selectedResource = computed(() => (
   selectedCandidate.value
     ? resources.value.find((resource) => resource.id === selectedCandidate.value?.resource_id) ?? null
     : null
 ))
-const openingResourceId = ref<number | null>(null)
-const loadingSourceIds = ref(new Set<number>())
-const resourceSegmentsById = ref<Record<number, ResourceSegment[]>>({})
-const resourceSegmentRequests = new Map<number, Promise<ResourceSegment[]>>()
-const selectedSourceSegments = computed(() => (
-  selectedResource.value ? resourceSegmentsById.value[selectedResource.value.id] ?? [] : []
-))
-const selectedSourceLoading = computed(() => (
-  selectedResource.value ? loadingSourceIds.value.has(selectedResource.value.id) : false
-))
+const resourceOpenError = ref('')
+const { openingResourceId, open: openSourceResource } = useResourceOpening(resourceOpenError)
+const {
+  selectedSourceSegments,
+  selectedSourceLoading,
+  selectedSourceError,
+  retrySelectedSourceSegments,
+} = useReviewSourceSegments(selectedResource)
 
-async function loadResourceSegments(resourceId: number) {
-  if (Object.hasOwn(resourceSegmentsById.value, resourceId)) return resourceSegmentsById.value[resourceId] ?? []
-
-  let request = resourceSegmentRequests.get(resourceId)
-  if (!request) {
-    const nextLoading = new Set(loadingSourceIds.value)
-    nextLoading.add(resourceId)
-    loadingSourceIds.value = nextLoading
-    request = resourceApi.segments(resourceId)
-      .catch(() => [])
-      .then((segments) => {
-        resourceSegmentsById.value = { ...resourceSegmentsById.value, [resourceId]: segments }
-        return segments
-      })
-      .finally(() => {
-        resourceSegmentRequests.delete(resourceId)
-        const updatedLoading = new Set(loadingSourceIds.value)
-        updatedLoading.delete(resourceId)
-        loadingSourceIds.value = updatedLoading
-      })
-    resourceSegmentRequests.set(resourceId, request)
-  }
-
-  return request
-}
-
-watch([taskId, status, kind], () => {
-  selectedIndex.value = 0
-  pendingPageDirection.value = null
+watch(() => selectedCandidate.value?.id, () => {
+  resourceOpenError.value = ''
 })
-watch([page, loading], ([, isLoading]) => {
-  if (isLoading || pendingPageDirection.value === null) return
-  selectedIndex.value = pendingPageDirection.value < 0 ? Math.max(0, rows.value.length - 1) : 0
-  pendingPageDirection.value = null
-}, { flush: 'post' })
-watch(selectedResource, (resource) => {
-  if (resource) void loadResourceSegments(resource.id)
-}, { immediate: true })
 
 const lastDetailTrigger = ref<HTMLElement | null>(null)
-
-function getShortcutCandidate() {
-  const editingCandidate = editingNode.value || editingRelation.value
-  if (editingCandidate) return editingCandidate
-  return selectedCandidate.value
-}
-
-function moveCandidate(direction: -1 | 1) {
-  if (loading.value || !rows.value.length) return
-  candidateDirection.value = direction
-  const nextIndex = activeIndex.value + direction
-  if (nextIndex >= 0 && nextIndex < rows.value.length) {
-    selectedIndex.value = nextIndex
-    return
-  }
-
-  const nextPage = page.value + direction
-  if (nextPage < 1 || nextPage > pageCount.value) return
-  pendingPageDirection.value = direction
-  setPage(nextPage)
-}
-
-const candidateVariants = {
-  enter: (custom: unknown) => {
-    const direction = typeof custom === 'number' ? custom : 1
-    return {
-      opacity: 0,
-      ...(reducedMotion.value ? {} : { x: direction * motionTokens.distance.surfaceEnter * 2 }),
-    }
-  },
-  center: () => reducedMotion.value ? { opacity: 1 } : { opacity: 1, x: 0 },
-  exit: (custom: unknown) => {
-    const direction = typeof custom === 'number' ? custom : 1
-    return {
-      opacity: 0,
-      ...(reducedMotion.value ? {} : { x: -direction * motionTokens.distance.surfaceEnter * 2 }),
-    }
-  },
-}
-const candidateTransition = computed(() => reducedMotion.value
-  ? { duration: 0 }
-  : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
-const reviewProgressTransition = computed(() => reducedMotion.value
-  ? { duration: 0 }
-  : { duration: motionTokens.duration.standard, ease: motionTokens.easing.out })
-
-async function openSourceResource(resource: Resource) {
-  openingResourceId.value = resource.id
-  error.value = ''
-  try {
-    const result = await resourceApi.open(resource)
-    if (result.kind === 'external') {
-      openUrlInNewTab(result.url)
-      return
-    }
-    openUrlInNewTab(URL.createObjectURL(result.blob))
-  } catch (caught) {
-    error.value = errorText(caught)
-  } finally {
-    openingResourceId.value = null
-  }
-}
 
 function handleDetail(candidate: ReviewCandidate) {
   lastDetailTrigger.value = document.activeElement instanceof HTMLElement
@@ -233,37 +138,6 @@ watch(detailOpen, (open, wasOpen) => {
   lastDetailTrigger.value = null
   void nextTick(() => trigger?.focus({ preventScroll: true }))
 })
-
-useEventListener(window, 'keydown', (event: KeyboardEvent) => {
-  const target = event.target as HTMLElement | null
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
-
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault()
-    moveCandidate(-1)
-  }
-
-  if (event.key === 'ArrowRight') {
-    event.preventDefault()
-    moveCandidate(1)
-  }
-
-  if ((event.key === 'a' || event.key === 'A') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = getShortcutCandidate()
-    if (candidate && canReviewCandidate(candidate) && busy.value !== candidate.id) {
-      event.preventDefault()
-      void decide(true, candidate)
-    }
-  }
-
-  if ((event.key === 'r' || event.key === 'R') && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const candidate = getShortcutCandidate()
-    if (candidate && busy.value !== candidate.id) {
-      event.preventDefault()
-      void decide(false, candidate)
-    }
-  }
-})
 </script>
 
 <template>
@@ -274,81 +148,24 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         title="审核中心"
       >
         <template #actions>
-          <div class="review-header-actions">
-            <div
-              class="review-header-progress"
-              role="meter"
-              :aria-valuemin="0"
-              :aria-valuemax="reviewTotal"
-              :aria-valuenow="reviewedCount"
-              :aria-label="`已完成 ${reviewedCount} / ${reviewTotal} 条审核`"
-            >
-              <span class="review-header-pending"><strong>{{ overallCounts.pending }}</strong> 待审核</span>
-              <span class="review-header-complete">已完成 {{ reviewedCount }}</span>
-              <span
-                class="review-header-progress-track"
-                aria-hidden="true"
-              >
-                <motion.span
-                  :initial="false"
-                  :animate="{ scaleX: reviewProgress / 100 }"
-                  :transition="reviewProgressTransition"
-                />
-              </span>
-            </div>
-            <nav
-              v-if="!loading && rows.length"
-              class="review-item-navigation"
-              aria-label="候选切换"
-            >
-              <Button
-                variant="outline"
-                size="sm"
-                :disabled="activeIndex === 0 && page <= 1"
-                aria-label="上一条候选"
-                @click="moveCandidate(-1)"
-              >
-                <IconChevronLeft
-                  class="size-4"
-                  aria-hidden="true"
-                />
-                <span>上一条</span>
-              </Button>
-              <span
-                class="review-item-position"
-                aria-live="polite"
-              >{{ currentPosition }} / {{ total }}</span>
-              <Button
-                variant="outline"
-                size="sm"
-                :disabled="activeIndex >= rows.length - 1 && page >= pageCount"
-                aria-label="下一条候选"
-                @click="moveCandidate(1)"
-              >
-                <span>下一条</span>
-                <IconChevronRight
-                  class="size-4"
-                  aria-hidden="true"
-                />
-              </Button>
-            </nav>
-            <span
-              v-else-if="isAggregate"
-              class="review-header-hint"
-            >
-              选择具体任务后可批量通过
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              class="review-header-bulk-button"
-              :disabled="overallCounts.pending === 0 || isAggregate"
-              @click="bulkConfirmOpen = true"
-            >
-              <IconSparkles class="size-3.5 text-foreground" />
-              <span>通过高置信候选</span>
-            </Button>
-          </div>
+          <ReviewHeaderActions
+            :pending-count="overallCounts.pending"
+            :reviewed-count="reviewedCount"
+            :review-total="reviewTotal"
+            :review-progress="reviewProgress"
+            :reduced-motion="reducedMotion"
+            :loading="loading"
+            :row-count="rows.length"
+            :active-index="activeIndex"
+            :page="page"
+            :page-count="pageCount"
+            :current-position="currentPosition"
+            :total="total"
+            :is-aggregate="isAggregate"
+            :bulk-disabled="bulkActionDisabled"
+            @move-candidate="moveCandidate"
+            @open-bulk-confirm="openBulkConfirm"
+          />
         </template>
       </PageHeader>
 
@@ -373,7 +190,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         :message="error"
       />
       <ErrorState
-        v-else-if="contextError && !loading"
+        v-if="contextError && !loading"
         class="mb-4"
         :message="contextError"
         show-retry
@@ -437,10 +254,13 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
                 :resource="selectedResource"
                 :source-segments="selectedSourceSegments"
                 :loading-source="selectedSourceLoading"
+                :source-error="selectedSourceError"
+                :resource-open-error="resourceOpenError"
                 :opening-resource="openingResourceId === selectedResource?.id"
                 @decide="decide"
                 @detail="handleDetail"
                 @open-resource="openSourceResource"
+                @retry-source="retrySelectedSourceSegments"
               />
             </motion.div>
           </AnimatePresence>
@@ -459,8 +279,8 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
         :relation-edit-error="relationEditError"
         :relation-field-errors="relationFieldErrors"
         :busy="busy"
-        :node-types="nodeTypes"
-        :relation-types="relationTypes"
+        :node-types="knowledgeNodeTypes"
+        :relation-types="knowledgeRelationTypes"
         @close="handleCloseDetail"
         @save-node="saveNode"
         @save-relation="saveRelation"
@@ -471,7 +291,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
       <ReviewBulkConfirmSheet
         :open="bulkConfirmOpen"
         :bulk-loading="bulkLoading"
-        :minimum-confidence="uiConfig.bulkAcceptMinConfidence"
+        :minimum-confidence="appConfig.bulkAcceptMinConfidence"
         :pending-count="overallCounts.pending"
         @update:open="bulkConfirmOpen = $event"
         @confirm="bulkAccept"
@@ -479,3 +299,6 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
     </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/review.css"></style>
+<style src="../styles/domains/review-workspace.css"></style>

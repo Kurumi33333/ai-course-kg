@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query
 
+from app.contracts.common import OkResponse, Page
+from app.contracts.course import CourseCreate, CourseRead, CourseUpdate
 from app.core.deps import AdminUser, CurrentUser, DbSession
-from app.schemas.common import Page
-from app.schemas.course import CourseCreate, CourseRead, CourseUpdate
 from app.services.course_service import (
     create_course,
     delete_course,
@@ -42,7 +42,7 @@ def update(course_id: int, payload: CourseUpdate, _: AdminUser, db: DbSession):
     return get_course_read(db, course.id)
 
 
-@router.delete("/{course_id}")
+@router.delete("/{course_id}", response_model=OkResponse)
 def delete(course_id: int, _: AdminUser, db: DbSession):
     delete_course(db, course_id)
     return {"ok": True}

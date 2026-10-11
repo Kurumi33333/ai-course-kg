@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { GraphEdge, GraphNode } from '../../types'
-import { getGraphNodeCategoryColor, getGraphRelationLegend } from './graphTheme'
-import KnowledgeGraph from './KnowledgeGraph.vue'
+import { getGraphNodeCategoryColor, getGraphRelationLegend } from '../../design/graphTheme'
+import { knowledgeNodeTypes } from '../../domain/graphModel'
+import { LazyKnowledgeGraph } from './lazyKnowledgeGraph'
 import AppIcon from '../primitives/AppIcon.vue'
 import AppIconButton from '../primitives/AppIconButton.vue'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -22,13 +23,10 @@ function updatePanel(panel: 'legend' | 'mini-map', open: boolean) {
   else if (activePanel.value === panel) activePanel.value = null
 }
 
-const graphLegend = [
-  { label: '概念', color: getGraphNodeCategoryColor('概念') },
-  { label: '算法', color: getGraphNodeCategoryColor('算法') },
-  { label: '模型', color: getGraphNodeCategoryColor('模型') },
-  { label: '应用', color: getGraphNodeCategoryColor('应用') },
-  { label: '章节', color: getGraphNodeCategoryColor('章节') },
-] as const
+const graphLegend = knowledgeNodeTypes.map((label) => ({
+  label,
+  color: getGraphNodeCategoryColor(label),
+}))
 const graphRelationLegend = getGraphRelationLegend()
 </script>
 
@@ -131,7 +129,7 @@ const graphRelationLegend = getGraphRelationLegend()
         aria-hidden="true"
         inert
       >
-        <KnowledgeGraph
+        <LazyKnowledgeGraph
           :nodes="nodes"
           :edges="edges"
           layout-mode="circular"

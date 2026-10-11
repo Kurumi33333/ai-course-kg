@@ -1,8 +1,17 @@
-import { api } from './client'
-import type { AuthResponse, User } from '../types'
+import { apiRequest } from './request'
+import { toAuthResponse, toUser, type ApiSchemas } from './adapters'
 
 export const authApi = {
-  register: (payload: { username: string; email: string; password: string }) => api.post<User>('/auth/register', payload).then((r) => r.data),
-  login: (payload: { username: string; password: string }) => api.post<AuthResponse>('/auth/login', payload).then((r) => r.data),
-  me: () => api.get<User>('/auth/me').then((r) => r.data),
+  register: async (payload: ApiSchemas['UserCreate']) => {
+    const response = await apiRequest({ path: '/api/auth/register', method: 'post', data: payload })
+    return toUser(response.data)
+  },
+  login: async (payload: ApiSchemas['LoginRequest']) => {
+    const response = await apiRequest({ path: '/api/auth/login', method: 'post', data: payload })
+    return toAuthResponse(response.data)
+  },
+  me: async () => {
+    const response = await apiRequest({ path: '/api/auth/me', method: 'get' })
+    return toUser(response.data)
+  },
 }

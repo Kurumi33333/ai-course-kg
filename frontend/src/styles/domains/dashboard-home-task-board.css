@@ -1,0 +1,245 @@
+
+.task-board-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--swiss-space-5);
+  border: 0;
+  border-radius: var(--workspace-panel-radius);
+  background: var(--dashboard-home-surface);
+  box-shadow: var(--dashboard-card-shadow);
+}
+
+.task-board-card > .dashboard-glass-card__content {
+  min-height: 0;
+  padding: 0;
+}
+
+.task-board-card header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--swiss-space-2);
+  padding-bottom: var(--swiss-space-3);
+  padding-inline: 0;
+  border-color: var(--dashboard-home-border-soft);
+}
+
+.task-board-heading {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--swiss-space-2);
+}
+
+.task-board-card h2 {
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-title-sm);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.task-board-count {
+  display: inline-flex;
+  min-width: var(--workspace-control-height-compact);
+  height: var(--workspace-control-height-compact);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--swiss-space-2);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-home-surface-soft);
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-board-heading .task-board-count {
+  background: var(--dashboard-home-step-active-surface);
+  color: var(--dashboard-home-primary);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.task-board-card header a {
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+}
+
+.task-board-guidance {
+  margin-block: var(--swiss-space-2);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+}
+
+[data-dashboard-task-filters] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--swiss-space-1);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--swiss-space-1);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-home-surface-soft);
+}
+
+.dashboard-task-signals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--swiss-space-2);
+  padding-top: var(--swiss-space-2);
+}
+
+.task-board-filter {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--swiss-space-1);
+  padding-inline: var(--swiss-space-1);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+  white-space: nowrap;
+}
+
+.task-board-filter[data-state="active"] {
+  background: var(--dashboard-paper-overview);
+  color: var(--dashboard-home-foreground);
+}
+
+.task-board-filter__count {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-board-list {
+  max-height: var(--dashboard-home-task-list-max-height);
+  margin-top: var(--swiss-space-2);
+  padding-right: var(--swiss-space-1);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dashboard-home-border) transparent;
+  overscroll-behavior: none;
+}
+
+.task-board-table-head,
+.dashboard-task-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(120px, 0.35fr)
+    var(--dashboard-home-task-time-column-width)
+    var(--dashboard-home-task-status-column-width);
+  align-items: center;
+  gap: var(--workbench-group-gap);
+}
+
+.task-board-table-head {
+  padding: var(--swiss-space-2) var(--swiss-space-5);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-home-surface-soft);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+}
+
+.task-board-table-head > :last-child {
+  justify-self: center;
+  text-align: center;
+}
+
+.task-board-time-heading {
+  white-space: nowrap;
+}
+
+.task-board-source-heading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-board-list::-webkit-scrollbar {
+  width: var(--workspace-border-width);
+}
+
+.dashboard-task-row {
+  min-width: 0;
+  padding: var(--swiss-space-3) var(--swiss-space-5);
+  border-radius: 0;
+  border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  color: var(--dashboard-home-foreground);
+  text-decoration: none;
+}
+
+.dashboard-task-row__main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--swiss-space-2);
+}
+
+.dashboard-task-row__copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--swiss-space-1);
+}
+
+.dashboard-task-row__title {
+  overflow: hidden;
+  color: var(--dashboard-home-foreground);
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-task-row__meta {
+  overflow: hidden;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-task-row__time {
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dashboard-task-row__source {
+  overflow: hidden;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-task-row__icon {
+  display: grid;
+  width: var(--kg-dashboard-metric-icon-size);
+  height: var(--kg-dashboard-metric-icon-size);
+  flex: 0 0 var(--kg-dashboard-metric-icon-size);
+  place-items: center;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-apple-radius-compact);
+  background: var(--dashboard-home-surface-soft);
+  color: var(--dashboard-home-accent);
+}
+
+.dashboard-task-row__icon svg {
+  width: var(--type-body-sm);
+  height: var(--type-body-sm);
+  stroke-width: 1.8;
+}
+
+.task-board-status {
+  justify-self: center;
+  font-size: var(--type-caption);
+  color: var(--dashboard-home-warning);
+  background: color-mix(in srgb, var(--dashboard-home-warning) 14%, transparent);
+}

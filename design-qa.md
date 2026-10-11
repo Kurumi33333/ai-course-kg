@@ -1,5 +1,7 @@
 # Product Design image-to-code QA
 
+> Historical visual-acceptance record from 2026-10-02. It verifies the captured code and browser state from that date, not the current worktree. Some screenshots are stored in ignored local artifact folders and may be absent from a fresh checkout; recapture the current route before using this record as present-day visual evidence.
+
 ## Course resources and extraction · 2026-10-02
 
 final result: passed

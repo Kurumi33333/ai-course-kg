@@ -37,7 +37,6 @@ describe('ProfilePage', () => {
         plugins: [pinia, router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },

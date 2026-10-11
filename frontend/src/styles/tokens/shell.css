@@ -1,4 +1,6 @@
 :root {
+  --workbench-section-gap: var(--workspace-section-gap);
+  --workbench-group-gap: var(--workspace-group-gap);
   --workbench-header-top: 16px;
   --workbench-header-inset: 24px;
   --workbench-header-control-size: 40px;
@@ -15,50 +17,13 @@
   --workbench-header-blur: 14px;
   /* Chrome is solid and dimensionally stable in every state. */
   --page-chrome-height: 48px;
-  --page-chrome-inset: 16px;
-  --page-chrome-inset-mobile: 12px;
-  --page-chrome-control-size: 32px;
-  --page-chrome-control-gap: 8px;
-  --page-chrome-control-gap-mobile: 4px;
-  --page-chrome-control-blur: 0px;
-  --page-chrome-control-saturation: 1;
-  --page-chrome-ui-opacity: 1;
-  --page-chrome-scrolled-ui-opacity: 1;
-  --page-chrome-control-surface-strength: 100%;
-  --page-chrome-control-base-surface-strength: 100%;
-  --page-chrome-control-scrolled-surface-strength: 100%;
-  --page-chrome-title-action-gap: 20px;
-  --page-chrome-title-action-gap-mobile: 8px;
-  --page-chrome-control-shadow: var(--swiss-shadow-none);
-  --page-chrome-control-scrolled-shadow: var(--swiss-shadow-none);
-  --page-chrome-control-hover-shadow: var(--swiss-shadow-xs);
-  --page-chrome-control-hover-strength: 100%;
-  --page-chrome-search-width: 224px;
-  --page-chrome-search-compact-width: 192px;
-  --page-chrome-search-padding: 10px;
   --page-chrome-search-icon-size: 18px;
-  --page-chrome-search-focus-ring: var(--swiss-focus-ring);
-  --page-chrome-title-size: var(--type-body-sm);
-  --page-chrome-title-max-width: min(24rem, 34vw);
-  --page-chrome-title-mobile-max-width: 28vw;
-  --page-chrome-title-tracking: var(--swiss-tracking-normal);
-  --page-chrome-search-expanded-width-mobile: min(13rem, calc(100vw - 6rem));
-  --page-large-title-size: var(--type-page-title);
-  --page-large-title-leading: var(--swiss-leading-tight);
-  --page-large-title-weight: var(--swiss-weight-bold);
-  --page-large-title-tracking: var(--swiss-tracking-tight);
-  --page-edge-scroll-range: 0px;
   --page-edge-blur-height: 0px;
   --page-edge-blur-mask: none;
   --kg-graph-scroll-margin-top: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
-  --page-edge-blur-radius: 8px;
-  --page-edge-blur-saturation: 1;
-  --page-edge-surface-strength: 100%;
   --page-edge-blur-opacity: 0;
   --page-edge-blur-opacity-min: 0;
   --page-edge-blur-opacity-max: 0;
-  --page-edge-fallback-strength: 100%;
-  --page-edge-reduced-solid-stop: 100%;
   --kg-scrollbar-width: 0.75rem;
   --kg-scrollbar-thumb-inset: 0.1875rem;
   --kg-scrollbar-thumb-min-size: 2.5rem;
@@ -70,13 +35,16 @@
 }
 
 /* Workbench spacing, migrated from legacy compositions without changing values. */
-.app-shell[data-dashboard-01-business] {
-  --workspace-section-gap: 14px;
-  --workspace-group-gap: 10px
+.app-shell {
+  --workbench-section-gap: 14px;
+  --workbench-group-gap: 10px
 }
-@media (max-width: 767px) {
-  .app-shell[data-dashboard-01-business] {
-    --workspace-section-gap: 12px;
-    --workspace-group-gap: 8px
+.workspace-chrome[data-dashboard-home="true"] {
+  --workbench-header-search-width: var(--dashboard-home-search-width);
+}
+@media (--kg-viewport-mobile) {
+  .app-shell {
+    --workbench-section-gap: 12px;
+    --workbench-group-gap: 8px
   }
 }

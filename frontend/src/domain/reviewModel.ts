@@ -1,28 +1,48 @@
-import type { CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit } from '../types'
+import type { CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit, ReviewQueueStatus } from '../types'
+import { candidateStatusValues } from '../types/review'
+import { knowledgeNodeTypes, knowledgeRelationTypes } from './graphModel'
 
-export type ReviewStatus = 'pending' | 'accepted' | 'rejected'
+export type ReviewStatus = ReviewQueueStatus
 export type ReviewKind = 'all' | 'nodes' | 'relations'
+export type ReviewDecisionStatus = typeof candidateStatusValues.accepted | typeof candidateStatusValues.rejected
 export type ReviewCandidate = CandidateNode | CandidateRelation
+export type CandidateNodeEditDraft = CandidateNodeEdit & { keywordsText: string }
 
 export const reviewStatuses: Array<{
   value: ReviewStatus
   label: string
   tone: 'warning' | 'success' | 'danger'
 }> = [
-  { value: 'pending', label: '待审核', tone: 'warning' },
-  { value: 'accepted', label: '已通过', tone: 'success' },
-  { value: 'rejected', label: '已拒绝', tone: 'danger' },
+  { value: candidateStatusValues.pending, label: '待审核', tone: 'warning' },
+  { value: candidateStatusValues.accepted, label: '已通过', tone: 'success' },
+  { value: candidateStatusValues.rejected, label: '已拒绝', tone: 'danger' },
 ]
 
-export const candidateNodeTypes = ['概念', '算法', '模型', '应用', '章节']
-export const candidateRelationTypes = ['包含关系', '前置关系', '相关关系', '应用关系']
+export const defaultReviewStatus = candidateStatusValues.pending
+
+export function createEmptyReviewCounts(): Record<ReviewStatus, number> {
+  return Object.fromEntries(reviewStatuses.map(({ value }) => [value, 0])) as Record<ReviewStatus, number>
+}
+
+export function applyReviewDecisionToCounts(
+  counts: Record<ReviewStatus, number>,
+  status: ReviewDecisionStatus,
+): Record<ReviewStatus, number> {
+  const nextCounts = { ...counts }
+  nextCounts[candidateStatusValues.pending] = Math.max(
+    0,
+    nextCounts[candidateStatusValues.pending] - 1,
+  )
+  nextCounts[status] += 1
+  return nextCounts
+}
 
 export type ReviewFieldErrors = Record<string, string>
 
 export function validateNodeEditFields(edit: CandidateNodeEdit): ReviewFieldErrors {
   const errors: ReviewFieldErrors = {}
   if (!edit.name.trim()) errors.name = '知识点名称不能为空。'
-  if (!candidateNodeTypes.includes(edit.type)) errors.type = '知识点类型不受支持。'
+  if (!knowledgeNodeTypes.some((type) => type === edit.type)) errors.type = '知识点类型不受支持。'
   return errors
 }
 
@@ -36,7 +56,7 @@ export function validateRelationEditFields(edit: CandidateRelationEdit): ReviewF
     errors.source_name = '源节点和目标节点不能相同。'
     errors.target_name = '源节点和目标节点不能相同。'
   }
-  if (!candidateRelationTypes.includes(edit.relation_type)) errors.relation_type = '关系类型不受支持。'
+  if (!knowledgeRelationTypes.some((type) => type === edit.relation_type)) errors.relation_type = '关系类型不受支持。'
   if (edit.confidence !== null && edit.confidence !== undefined && (edit.confidence < 0 || edit.confidence > 1)) {
     errors.confidence = '置信度必须在 0 到 1 之间。'
   }
@@ -93,6 +113,6 @@ export function candidateEvidence(candidate: ReviewCandidate) {
   return candidate.evidence_text || '打开详情核对抽取证据与原文。'
 }
 
-export function confidencePercent(candidate: ReviewCandidate) {
-  return Math.round(Number(candidate.confidence) * 100)
+export function confidencePercent(confidence: number | string | null | undefined) {
+  return Math.round(Number(confidence) * 100)
 }

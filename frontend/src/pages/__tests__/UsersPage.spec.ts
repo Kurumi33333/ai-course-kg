@@ -45,11 +45,11 @@ describe('UsersPage', () => {
       page_size: 20,
     })
     vi.mocked(userApi.role).mockResolvedValue({
-      ...mockUsers[1],
+      ...mockUsers[1]!,
       role: 'admin',
     })
     vi.mocked(userApi.status).mockResolvedValue({
-      ...mockUsers[1],
+      ...mockUsers[1]!,
       is_active: false,
     })
   })
@@ -78,7 +78,6 @@ describe('UsersPage', () => {
         plugins: [pinia, router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
           Sheet: { props: ['open'], template: '<div v-if="open" data-testid="user-confirm-sheet"><slot /></div>' },
           SheetContent: { template: '<div><slot /></div>' },
@@ -101,7 +100,7 @@ describe('UsersPage', () => {
     expect(adminRow?.find('.users-role-action').exists()).toBe(false)
 
     // Trigger role change for the other account.
-    await roleButtons[0].trigger('click')
+    await roleButtons[0]!.trigger('click')
     await flushPromises()
 
     expect(wrapper.find('[data-testid="user-confirm-sheet"]').exists()).toBe(true)

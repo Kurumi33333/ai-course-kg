@@ -13,7 +13,13 @@ indent-style = "space"
 line-ending = "lf"
 
 [tool.pyright]
-include = ["backend/app", "backend/tests", "backend/scripts_create_admin.py"]
+include = [
+    "backend/app",
+    "backend/tests",
+    "backend/scripts_create_admin.py",
+    "backend/scripts_create_test_user.py",
+    "backend/scripts/check_architecture.py",
+]
 exclude = ["backend/alembic/versions"]
 venvPath = "."
 venv = ".venv"

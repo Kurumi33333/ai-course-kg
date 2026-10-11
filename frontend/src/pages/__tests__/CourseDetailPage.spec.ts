@@ -4,9 +4,10 @@ import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CourseDetailPage from '../CourseDetailPage.vue'
 import { courseApi, extractionApi, resourceApi } from '../../api'
-import { uiConfig } from '../../design/tokens'
+import { appConfig } from '../../config'
 import { useAuthStore } from '../../stores/auth.store'
 import type { Course, ExtractionTask, Resource } from '../../types'
+import { courseFixture, extractionTaskFixture, resourceFixture } from '../../__tests__/apiFixtures'
 
 type Deferred<T> = {
   promise: Promise<T>
@@ -45,26 +46,22 @@ vi.mock('../../api', () => ({
   },
 }))
 
-const resource = {
+const resource: Resource = resourceFixture({
   id: 3,
   course_id: 1,
   original_filename: '课程讲义.pdf',
   file_type: 'pdf',
   file_size: 1024,
   parse_status: 'parsed',
-  created_at: '2026-01-01T00:00:00Z',
-}
+})
 
-const failedTask = {
+const failedTask: ExtractionTask = extractionTaskFixture({
   id: 7,
   course_id: 1,
   resource_id: 3,
-  mode: 'hybrid',
   status: 'failed',
   error_message: '解析服务暂时不可用',
-  candidate_node_count: 0,
-  candidate_relation_count: 0,
-}
+})
 
 describe('CourseDetailPage', () => {
   beforeEach(() => {
@@ -72,7 +69,7 @@ describe('CourseDetailPage', () => {
     teleportTarget.id = 'app'
     document.body.append(teleportTarget)
     vi.clearAllMocks()
-    vi.mocked(courseApi.detail).mockResolvedValue({
+    vi.mocked(courseApi.detail).mockResolvedValue(courseFixture({
       id: 1,
       name: '人工智能导论',
       code: 'AI-101',
@@ -81,7 +78,7 @@ describe('CourseDetailPage', () => {
       resource_count: 1,
       node_count: 2,
       relation_count: 1,
-    })
+    }))
     vi.mocked(resourceApi.list).mockResolvedValue({ items: [resource], total: 1, page: 1, page_size: 20 })
     vi.mocked(extractionApi.list).mockResolvedValue({ items: [failedTask], total: 1, page: 1, page_size: 20 })
     vi.mocked(extractionApi.start).mockResolvedValue({ ...failedTask, id: 8, status: 'pending' })
@@ -110,7 +107,6 @@ describe('CourseDetailPage', () => {
         plugins: [pinia, router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -126,6 +122,32 @@ describe('CourseDetailPage', () => {
     wrapper.unmount()
   })
 
+  it('does not start extraction when the task list failed to load', async () => {
+    vi.mocked(extractionApi.list).mockRejectedValue(new Error('任务列表暂时不可用'))
+    const router = createCourseDetailRouter()
+    await router.push('/courses/1')
+    await router.isReady()
+    const wrapper = mount(CourseDetailPage, {
+      global: {
+        plugins: [createPinia(), router],
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          MotionPage: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+
+    const extractAction = await openResourceExtractionAction(wrapper, resource.original_filename)
+    expect(extractAction).toBeTruthy()
+    extractAction?.click()
+    await flushPromises()
+
+    expect(extractionApi.list).toHaveBeenCalledTimes(1)
+    expect(extractionApi.start).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
   it('keeps the course workflow visible and marks the active step on both routes', async () => {
     const router = createCourseDetailRouter()
     await router.push('/courses/1')
@@ -135,7 +157,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -146,7 +167,7 @@ describe('CourseDetailPage', () => {
     expect(workflow().get('[aria-current="page"]').text()).toContain('准备资料')
     expect(wrapper.get('a[aria-label="查看正式知识图谱"]').text()).toContain('图谱')
     expect(wrapper.get('.course-overview-flow').text()).toContain('2 个正式节点')
-    expect(wrapper.findAll('.course-overview-flow li')[1].attributes('data-state')).toBe('error')
+    expect(wrapper.findAll('.course-overview-flow li')[1]!.attributes('data-state')).toBe('error')
     expect(wrapper.findAll('.course-overview-flow li[aria-current="step"]')).toHaveLength(1)
 
     await router.push('/courses/1/extraction')
@@ -165,7 +186,7 @@ describe('CourseDetailPage', () => {
     const oldCourse = deferred<Course>()
     const oldResources = deferred<{ items: Resource[]; total: number; page: number; page_size: number }>()
     const oldTasks = deferred<{ items: ExtractionTask[]; total: number; page: number; page_size: number }>()
-    const nextCourse = {
+    const nextCourse = courseFixture({
       id: 2,
       name: '新课程',
       code: 'AI-202',
@@ -174,7 +195,7 @@ describe('CourseDetailPage', () => {
       resource_count: 0,
       node_count: 0,
       relation_count: 0,
-    }
+    })
 
     vi.mocked(courseApi.detail).mockImplementation((id) => (
       id === 1 ? oldCourse.promise : Promise.resolve(nextCourse)
@@ -198,7 +219,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -209,7 +229,7 @@ describe('CourseDetailPage', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('新课程')
 
-    oldCourse.resolve({
+    oldCourse.resolve(courseFixture({
       id: 1,
       name: '旧课程',
       code: 'AI-101',
@@ -218,11 +238,11 @@ describe('CourseDetailPage', () => {
       resource_count: 1,
       node_count: 2,
       relation_count: 1,
-    })
+    }))
     oldResources.resolve({ items: [resource], total: 1, page: 1, page_size: 20 })
     oldTasks.resolve({ items: [{ ...failedTask, status: 'pending' }], total: 1, page: 1, page_size: 20 })
     await flushPromises()
-    vi.advanceTimersByTime(uiConfig.extractionPollMs * 2)
+    vi.advanceTimersByTime(appConfig.extractionPollMs * 2)
     await flushPromises()
 
     expect(wrapper.text()).toContain('新课程')
@@ -239,7 +259,7 @@ describe('CourseDetailPage', () => {
       return { promise, resolve }
     }
     const starts: Array<Deferred<ExtractionTask>> = []
-    const nextCourse = {
+    const nextCourse = courseFixture({
       id: 2,
       name: '新课程',
       code: 'AI-202',
@@ -248,12 +268,12 @@ describe('CourseDetailPage', () => {
       resource_count: 1,
       node_count: 0,
       relation_count: 0,
-    }
+    })
     const nextResource = { ...resource, id: 4, course_id: 2, original_filename: '新课程讲义.pdf' }
     const nextTask = { ...failedTask, id: 10, course_id: 2, resource_id: 4, status: 'pending' as const }
     let nextTaskVisible = false
     vi.mocked(courseApi.detail).mockImplementation((id) => id === 1
-      ? Promise.resolve({ id: 1, name: '人工智能导论', code: 'AI-101', description: '课程描述', cover_url: null, resource_count: 1, node_count: 2, relation_count: 1 })
+      ? Promise.resolve(courseFixture({ id: 1, name: '人工智能导论', code: 'AI-101', description: '课程描述', resource_count: 1, node_count: 2, relation_count: 1 }))
       : Promise.resolve(nextCourse))
     vi.mocked(resourceApi.list).mockImplementation((id) => Promise.resolve({
       items: id === 1 ? [resource] : [nextResource],
@@ -284,7 +304,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -302,17 +321,92 @@ describe('CourseDetailPage', () => {
     await flushPromises()
     expect(starts).toHaveLength(2)
 
-    starts[0].resolve({ ...failedTask, id: 9, status: 'pending' })
+    starts[0]!.resolve({ ...failedTask, id: 9, status: 'pending' })
     await flushPromises()
     const activeExtractAction = await openResourceExtractionAction(wrapper, nextResource.original_filename)
     expect(activeExtractAction?.getAttribute('aria-disabled')).toBe('true')
     expect(wrapper.text()).not.toContain('#9')
 
     nextTaskVisible = true
-    starts[1].resolve(nextTask)
+    starts[1]!.resolve(nextTask)
     await flushPromises()
     expect(wrapper.text()).toContain('新课程讲义.pdf')
     expect(wrapper.text()).toContain('排队中')
+    wrapper.unmount()
+  })
+
+  it('aborts the active-task preflight request when switching courses', async () => {
+    let preflightSignal: AbortSignal | undefined
+    let courseOneTaskListCalls = 0
+    const nextCourse = courseFixture({
+      id: 2,
+      name: '新课程',
+      code: 'AI-202',
+      description: '新课程描述',
+      cover_url: null,
+      resource_count: 0,
+      node_count: 0,
+      relation_count: 0,
+    })
+    vi.mocked(courseApi.detail).mockImplementation((id) => Promise.resolve(
+      id === 1 ? courseFixture({
+        id: 1,
+        name: '人工智能导论',
+        code: 'AI-101',
+        description: '课程描述',
+        resource_count: 1,
+        node_count: 2,
+        relation_count: 1,
+      }) : nextCourse,
+    ))
+    vi.mocked(resourceApi.list).mockImplementation((id) => Promise.resolve({
+      items: id === 1 ? [resource] : [],
+      total: id === 1 ? 1 : 0,
+      page: 1,
+      page_size: 20,
+    }))
+    vi.mocked(extractionApi.list).mockImplementation((id, options = {}) => {
+      if (id === 1 && ++courseOneTaskListCalls === 2) {
+        preflightSignal = options.signal
+        return new Promise((_resolve, reject) => {
+          options.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Request aborted', 'AbortError'))
+          }, { once: true })
+        })
+      }
+
+      return Promise.resolve({
+        items: id === 1 ? [failedTask] : [],
+        total: id === 1 ? 1 : 0,
+        page: 1,
+        page_size: 20,
+      })
+    })
+
+    const router = createCourseDetailRouter()
+    await router.push('/courses/1')
+    await router.isReady()
+    const wrapper = mount(CourseDetailPage, {
+      global: {
+        plugins: [createPinia(), router],
+        stubs: {
+          AppLayout: { template: '<div><slot /></div>' },
+          MotionPage: { template: '<div><slot /></div>' },
+        },
+      },
+    })
+    await flushPromises()
+    const extractAction = await openResourceExtractionAction(wrapper, resource.original_filename)
+    extractAction?.click()
+    await flushPromises()
+    expect(preflightSignal).toBeDefined()
+    expect(preflightSignal?.aborted).toBe(false)
+
+    await router.push('/courses/2')
+    await flushPromises()
+    expect(preflightSignal?.aborted).toBe(true)
+    expect(wrapper.text()).toContain('新课程')
+    expect(extractionApi.start).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 
@@ -323,7 +417,7 @@ describe('CourseDetailPage', () => {
       return { promise, resolve }
     }
     const starts: Array<Deferred<ExtractionTask>> = []
-    const nextCourse = {
+    const nextCourse = courseFixture({
       id: 2,
       name: '新课程',
       code: 'AI-202',
@@ -332,12 +426,12 @@ describe('CourseDetailPage', () => {
       resource_count: 1,
       node_count: 0,
       relation_count: 0,
-    }
+    })
     const nextResource = { ...resource, id: 4, course_id: 2, original_filename: '新课程讲义.pdf' }
     const failedNextTask = { ...failedTask, id: 11, course_id: 2, resource_id: 4 }
     let nextTaskResponse = failedNextTask
     vi.mocked(courseApi.detail).mockImplementation((id) => id === 1
-      ? Promise.resolve({ id: 1, name: '人工智能导论', code: 'AI-101', description: '课程描述', cover_url: null, resource_count: 1, node_count: 2, relation_count: 1 })
+      ? Promise.resolve(courseFixture({ id: 1, name: '人工智能导论', code: 'AI-101', description: '课程描述', resource_count: 1, node_count: 2, relation_count: 1 }))
       : Promise.resolve(nextCourse))
     vi.mocked(resourceApi.list).mockImplementation((id) => Promise.resolve({ items: id === 1 ? [resource] : [nextResource], total: 1, page: 1, page_size: 20 }))
     vi.mocked(extractionApi.list).mockImplementation((id) => Promise.resolve({
@@ -360,7 +454,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -374,14 +467,14 @@ describe('CourseDetailPage', () => {
     await Promise.resolve()
     expect(starts).toHaveLength(2)
 
-    starts[0].resolve({ ...failedTask, id: 12, status: 'pending' })
+    starts[0]!.resolve({ ...failedTask, id: 12, status: 'pending' })
     await flushPromises()
     const newRetryButton = wrapper.findAll('button').find((button) => button.text().includes('重试抽取'))
     expect(newRetryButton?.attributes('aria-busy')).toBe('true')
     expect(wrapper.text()).not.toContain('#12')
 
     nextTaskResponse = { ...failedNextTask, id: 13, status: 'pending' }
-    starts[1].resolve({ ...failedNextTask, id: 13, status: 'pending' })
+    starts[1]!.resolve({ ...failedNextTask, id: 13, status: 'pending' })
     await flushPromises()
     expect(wrapper.text()).toContain('#13')
     wrapper.unmount()
@@ -410,7 +503,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -471,7 +563,6 @@ describe('CourseDetailPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },

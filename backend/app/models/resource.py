@@ -4,6 +4,7 @@ from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.domain.statuses import ResourceParseStatus
 
 
 class CourseResource(Base):
@@ -19,7 +20,9 @@ class CourseResource(Base):
     file_type: Mapped[str] = mapped_column(String(32), nullable=False)
     file_path: Mapped[str] = mapped_column(String(500), nullable=False)
     file_size: Mapped[int] = mapped_column(nullable=False, default=0)
-    parse_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    parse_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=ResourceParseStatus.PENDING.value
+    )
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()

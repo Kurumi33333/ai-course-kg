@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 import {
   IconArrowLeft,
   IconArrowRight,
-} from '@tabler/icons-vue'
-import type { User } from '../../types'
+} from '@/components/icons/lucide-motion-adapter'
+import { groupUsersByRole, userRolePresentation } from '../../domain/userModel'
+import type { Role, User } from '../../types'
 import { vSmoothCorner } from '../../directives/smoothCorner'
 import UsersDesktopTable from './UsersDesktopTable.vue'
 import UserList from './UserList.vue'
@@ -40,14 +41,10 @@ function updateFilterRole(value: unknown) {
   if (typeof value === 'string') emit('update:filter-role', value)
 }
 
-type UserRole = 'admin' | 'user'
-const collapsedGroups = ref<UserRole[]>([])
-const mobileGroups = computed(() => [
-  { role: 'admin' as const, label: '管理员', users: props.users.filter((user) => user.role === 'admin') },
-  { role: 'user' as const, label: '学习者', users: props.users.filter((user) => user.role === 'user') },
-].filter((group) => group.users.length > 0))
+const collapsedGroups = ref<Role[]>([])
+const groups = computed(() => groupUsersByRole(props.users))
 
-function toggleGroup(role: UserRole) {
+function toggleGroup(role: Role) {
   collapsedGroups.value = collapsedGroups.value.includes(role)
     ? collapsedGroups.value.filter((item) => item !== role)
     : [...collapsedGroups.value, role]
@@ -96,10 +93,10 @@ function toggleGroup(role: UserRole) {
                 全部角色
               </SelectItem>
               <SelectItem value="user">
-                学习者
+                {{ userRolePresentation('user').label }}
               </SelectItem>
               <SelectItem value="admin">
-                管理员
+                {{ userRolePresentation('admin').label }}
               </SelectItem>
             </SelectGroup>
           </SelectContent>
@@ -108,15 +105,17 @@ function toggleGroup(role: UserRole) {
     </div>
 
     <UsersDesktopTable
-      :users="users"
+      :groups="groups"
       :current-user-id="currentUserId"
+      :collapsed-groups="collapsedGroups"
       @role="emit('role', $event)"
       @status="emit('status', $event)"
+      @toggle-group="toggleGroup"
     />
 
     <div class="users-mobile-groups">
       <section
-        v-for="group in mobileGroups"
+        v-for="group in groups"
         :key="group.role"
         class="users-mobile-group"
       >
@@ -143,7 +142,7 @@ function toggleGroup(role: UserRole) {
         />
       </section>
       <p
-        v-if="!mobileGroups.length"
+        v-if="!groups.length"
         class="users-mobile-empty text-muted-foreground"
       >
         当前筛选条件下没有匹配的用户。

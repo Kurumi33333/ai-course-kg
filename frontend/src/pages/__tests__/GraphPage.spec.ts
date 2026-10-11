@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import GraphPage from '../GraphPage.vue'
 import KnowledgeGraph from '../../components/graph/KnowledgeGraph.vue'
 import { courseApi, graphApi } from '../../api'
+import { courseFixture, graphNodeDetailFixture } from '../../__tests__/apiFixtures'
 
 const graphConfigs = vi.hoisted(() => [] as unknown[])
 const graphEventHandlers = vi.hoisted(() => new Map<string, Array<(event: unknown) => void>>())
@@ -33,6 +34,7 @@ vi.mock('../../vendor/g6Runtime', () => {
   return {
     CanvasEvent: { CLICK: 'CLICK' },
     EdgeEvent: { CLICK: 'CLICK', POINTER_ENTER: 'POINTER_ENTER', POINTER_LEAVE: 'POINTER_LEAVE' },
+    ensureG6LayoutRegistered: vi.fn().mockResolvedValue(undefined),
     Graph: FakeGraph,
     NodeEvent: { CLICK: 'CLICK' },
     graphConfigs,
@@ -55,7 +57,7 @@ const graph = {
   edges: [],
 }
 
-const course = {
+const course = courseFixture({
   id: 1,
   name: '人工智能导论',
   code: 'AI-101',
@@ -64,7 +66,7 @@ const course = {
   resource_count: 1,
   node_count: 1,
   relation_count: 0,
-}
+})
 
 describe('GraphPage', () => {
   beforeEach(() => {
@@ -75,7 +77,7 @@ describe('GraphPage', () => {
     vi.mocked(courseApi.list).mockResolvedValue({ items: [course], total: 1, page: 1, page_size: 20 })
     vi.mocked(courseApi.detail).mockResolvedValue(course)
     vi.mocked(graphApi.graph).mockResolvedValue(graph)
-    vi.mocked(graphApi.node).mockResolvedValue({
+    vi.mocked(graphApi.node).mockResolvedValue(graphNodeDetailFixture({
       id: 1,
       course_id: 1,
       name: '神经网络',
@@ -84,7 +86,7 @@ describe('GraphPage', () => {
       chapter: '第一章',
       keywords: [],
       created_by_ai: true,
-    } as never)
+    }))
   })
 
   it('loads API graph data and opens node details after selection', async () => {
@@ -110,7 +112,6 @@ describe('GraphPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
           KnowledgeGraph: graphStub,
         },
@@ -165,7 +166,7 @@ describe('GraphPage', () => {
     })
     await flushPromises()
     const defaultConfig = graphConfigs.at(-1) as { data: { edges: Array<{ style: { labelText: string } }> } }
-    expect(defaultConfig.data.edges[0].style.labelText).toBe('')
+    expect(defaultConfig.data.edges[0]!.style.labelText).toBe('')
     defaultWrapper.unmount()
   })
 
@@ -180,7 +181,7 @@ describe('GraphPage', () => {
     ]
     const wrapper = mount(KnowledgeGraph, {
       attachTo: document.body,
-      props: { nodes: [...graph.nodes, { ...graph.nodes[0], id: 'node-2', node_id: 2, label: '深度学习' }], edges },
+      props: { nodes: [...graph.nodes, { ...graph.nodes[0]!, id: 'node-2', node_id: 2, label: '深度学习' }], edges },
     })
     await flushPromises()
 
@@ -230,7 +231,6 @@ describe('GraphPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
           KnowledgeGraph: { template: '<div />' },
         },
@@ -278,7 +278,6 @@ describe('GraphPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
           KnowledgeGraph: {
             emits: ['node-click'],

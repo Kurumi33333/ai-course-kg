@@ -1,7 +1,7 @@
 /* Settings are a readable form, with a compact account summary above the actions. */
 .profile-settings-layout {
   display: grid;
-  gap: var(--workspace-section-gap);
+  gap: var(--workbench-section-gap);
   width: min(100%, var(--workspace-settings-max-width));
   min-width: 0;
 }
@@ -9,12 +9,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--workspace-section-gap);
+  gap: var(--workbench-section-gap);
 }
 .profile-summary-identity {
   display: flex;
   align-items: center;
-  gap: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
   min-width: 0;
 }
 .profile-summary-avatar {
@@ -54,7 +54,7 @@
 .profile-account-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--workspace-section-gap);
+  gap: var(--workbench-section-gap);
   margin: 0;
 }
 .profile-account-fact {
@@ -76,7 +76,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--workspace-section-gap);
+  gap: var(--workbench-section-gap);
   padding-block: var(--swiss-space-5);
   border-bottom: var(--workspace-border-width) solid var(--border);
 }
@@ -97,14 +97,14 @@
   white-space: nowrap;
 }
 .profile-access-section .app-action-link { white-space: nowrap; }
-@media (max-width: 960px) {
+@media (--kg-viewport-compact) {
   .profile-account-card { grid-template-columns: minmax(0, 1fr); }
   .profile-account-facts {
-    padding-top: var(--workspace-group-gap);
+    padding-top: var(--workbench-group-gap);
     border-top: var(--workspace-border-width) solid var(--border);
   }
 }
-@media (max-width: 767px) {
+@media (--kg-viewport-mobile) {
   .profile-settings-row {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

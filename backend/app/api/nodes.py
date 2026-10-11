@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query
 
+from app.contracts.common import OkResponse, Page
+from app.contracts.knowledge import NodeDetail, NodePayload, NodeRead, NodeUpdate
 from app.core.deps import AdminUser, CurrentUser, DbSession
-from app.schemas.common import Page
-from app.schemas.knowledge import NodeDetail, NodePayload, NodeRead, NodeUpdate
 from app.services.graph_service import node_detail_groups
 from app.services.knowledge_service import (
     create_node,
@@ -45,7 +45,7 @@ def update(node_id: int, payload: NodeUpdate, admin: AdminUser, db: DbSession):
     return update_node(db, node_id, payload, admin.id)
 
 
-@router.delete("/nodes/{node_id}")
+@router.delete("/nodes/{node_id}", response_model=OkResponse)
 def delete(node_id: int, _: AdminUser, db: DbSession):
     delete_node(db, node_id)
     return {"ok": True}

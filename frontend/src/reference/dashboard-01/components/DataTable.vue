@@ -1,19 +1,3 @@
-<script lang="ts">
-import { z } from "zod"
-import DraggableRow from "./DraggableRow.vue"
-import DragHandle from "./DragHandle.vue"
-
-export const schema = z.object({
-  id: z.number(),
-  header: z.string(),
-  type: z.string(),
-  status: z.string(),
-  target: z.string(),
-  limit: z.string(),
-  reviewer: z.string(),
-})
-</script>
-
 <script setup lang="ts">
 import { h, ref } from "vue"
 import type { RowSelectionState } from "@tanstack/vue-table"
@@ -29,7 +13,7 @@ import {
   IconLayoutColumns,
   IconLoader,
   IconPlus,
-} from "@tabler/icons-vue"
+} from "@/components/icons/lucide-motion-adapter"
 import {
   createColumnHelper,
   FlexRender,
@@ -37,6 +21,8 @@ import {
 } from "@tanstack/vue-table"
 import { DragDropProvider } from "dnd-kit-vue"
 import { Badge } from "@/components/ui/badge"
+import DraggableRow from "./DraggableRow.vue"
+import DragHandle from "./DragHandle.vue"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -73,20 +59,11 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 import { features } from "./features"
+import type { TableData } from "./tableTypes"
 
 const props = defineProps<{
   data: TableData[]
 }>()
-
-interface TableData {
-  id: number
-  header: string
-  type: string
-  status: string
-  target: string
-  limit: string
-  reviewer: string
-}
 
 const columnHelper = createColumnHelper<typeof features, TableData>()
 

@@ -1,4 +1,6 @@
-# Agent 分阶段开发任务
+# Agent 分阶段开发任务（历史规划）
+
+> 本文记录项目早期的建设顺序，不是当前架构或实现规范。当前目录、组件边界与验证方式以 `docs/dev/05_FRONTEND_SYSTEM.md`、`docs/dev/04_BACKEND_GUIDE.md` 和仓库根 `AGENTS.md` 为准；动效以 `frontend/src/design/motion-guidelines.md` 为准。
 
 ## 核心闭环
 注册登录 -> 创建课程 -> 上传资源 -> 解析文本 -> AI 抽取候选 -> Review 确认 -> 正式图谱入库 -> 图谱展示 -> 搜索与学习路径。
@@ -30,8 +32,8 @@ FastAPI 初始化、CORS、配置、数据库连接、统一错误、`GET /api/h
 ## Phase 8: Graph, Search, Learning Path
 完善 AntV G6、节点点击、详情面板、搜索定位、LLM intent、路径高亮、节点/关系编辑。
 
-## Phase 9: Design System and Motion Polish
-实现 tokens、motion.ts、SmoothCard、GlassPanel、MotionPage/Card/Sheet/Dialog/List、Pressable、统一 Badge、iOS-like 视觉。所有业务按钮使用 AppButton，press 必须 motion-v spring。
+## Phase 9: Design System and Motion Polish（历史方案）
+早期方案曾提出 `SmoothCard`、`GlassPanel`、`MotionPage` 等封装及按钮 spring。当前实现已经演进：共享原语与样式归属见前端系统指南；`motion-v` 按具体交互场景使用，不为所有按钮或页面强加动效，也不默认使用 spring。
 
 ## Phase 10: Self-Test and Delivery
 检查全流程：注册、登录、admin 角色、创建课程、上传、抽取、Review、正式入库、图谱、搜索、学习路径、编辑节点、编辑关系。不得临时加入 Chatbot、考试、学习分析、复杂后台、Neo4j、OCR/PPT。

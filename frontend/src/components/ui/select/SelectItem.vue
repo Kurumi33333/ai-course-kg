@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { SelectItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Check } from "@lucide/vue"
+import { Check } from "@/components/icons/lucide-motion-adapter"
 import { reactiveOmit } from "@vueuse/core"
 import {
   SelectItem,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconGripVertical } from "@tabler/icons-vue"
+import { IconGripVertical } from "@/components/icons/lucide-motion-adapter"
 import { useSortableContext } from "dnd-kit-vue"
 import { Button } from "@/components/ui/button"
 

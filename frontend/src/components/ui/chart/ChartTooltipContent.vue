@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import type { ChartConfig } from "."
+import type { ChartConfig } from "./chartConfig"
 import { computed } from "vue"
 import { cn } from "@/lib/utils"
 
@@ -8,13 +8,11 @@ const props = withDefaults(defineProps<{
   hideLabel?: boolean
   hideIndicator?: boolean
   indicator?: "line" | "dot" | "dashed"
-  nameKey?: string
   labelKey?: string
   labelFormatter?: (d: number | Date) => string
   payload?: Record<string, unknown>
   config?: ChartConfig
   class?: HTMLAttributes["class"]
-  color?: string
   x?: number | Date
 }>(), {
   payload: () => ({}),
@@ -22,12 +20,8 @@ const props = withDefaults(defineProps<{
   indicator: "dot",
 })
 
-// TODO: currently we use `createElement` and `render` to render the
-// const chartContext = useChart(null)
-
 const payload = computed(() => {
   return Object.entries(props.payload).map(([key, value]) => {
-    // const key = `${props.nameKey || item.name || item.dataKey || "value"}`
     const itemConfig = props.config[key]
     const fillColor = typeof props.payload.fill === "string" ? props.payload.fill : undefined
     const indicatorColor: string | undefined = props.config[key]?.color ?? fillColor

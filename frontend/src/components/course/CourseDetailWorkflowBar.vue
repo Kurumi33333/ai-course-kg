@@ -36,7 +36,7 @@ withDefaults(defineProps<{
 
     <div
       v-if="course && showStats"
-      class="flex min-w-0 flex-wrap items-center gap-4 px-2 py-1 text-xs text-muted-foreground border-t lg:border-t-0 lg:border-l border-border/60 lg:pl-5"
+      class="course-detail-workflow-stats flex min-w-0 flex-wrap items-center gap-4 px-2 py-1 text-xs text-muted-foreground border-t lg:border-t-0 lg:border-l border-border/60 lg:pl-5"
     >
       <span class="inline-flex items-center gap-1.5 font-medium">
         <span>资源</span>

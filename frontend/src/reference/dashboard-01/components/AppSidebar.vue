@@ -14,7 +14,7 @@ import {
   IconSearch,
   IconSettings,
   IconUsers,
-} from "@tabler/icons-vue"
+} from "@/components/icons/lucide-motion-adapter"
 
 import NavDocuments from "@/reference/dashboard-01/components/NavDocuments.vue"
 import NavMain from "@/reference/dashboard-01/components/NavMain.vue"

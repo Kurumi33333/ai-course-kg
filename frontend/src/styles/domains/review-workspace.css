@@ -1,0 +1,248 @@
+
+/* Review desk: queue, source evidence, and human decision share one reading path. */
+.review-decision-page .workspace-page-header {
+  align-items: center;
+  gap: var(--workbench-section-gap);
+}
+
+.review-header-actions {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--workbench-group-gap);
+}
+
+.review-header-progress {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto auto minmax(var(--swiss-space-12), 1fr);
+  align-items: center;
+  gap: var(--workspace-control-gap);
+  white-space: nowrap;
+}
+
+.review-header-pending,
+.review-header-complete,
+.review-header-hint {
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-normal);
+}
+
+.review-header-pending strong {
+  color: var(--foreground);
+  font-size: var(--type-title-sm);
+  font-weight: var(--swiss-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-header-progress-track,
+.review-inspector-confidence-track {
+  height: var(--kg-review-confidence-height);
+  overflow: hidden;
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--muted);
+}
+
+.review-header-progress-track > span,
+.review-inspector-confidence-track > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.review-header-progress-track > span { transform-origin: left center; }
+.review-header-bulk-button { flex: none; white-space: nowrap; }
+
+.review-item-navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-control-gap);
+}
+
+.review-item-position {
+  min-width: var(--swiss-space-12);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.review-decision-desk {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(var(--kg-review-queue-min-width), 0.65fr) minmax(0, 3fr);
+  align-items: stretch;
+  gap: var(--workbench-group-gap);
+}
+
+.review-evidence-stage { min-height: 0; display: flex; align-self: stretch; }
+.review-evidence-stage > .review-evidence-workspace { flex: 1 1 auto; }
+
+.review-candidate-queue,
+.review-evidence-workspace {
+  min-width: 0;
+  max-height: var(--kg-review-workspace-height);
+}
+
+.review-candidate-queue,
+.review-evidence-inspector {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.review-candidate-queue-heading h2,
+.review-document-file-copy h2,
+.review-inspector-agent h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--workspace-section-title-size);
+  font-weight: var(--swiss-weight-semibold);
+  line-height: var(--swiss-leading-snug);
+}
+
+
+.review-evidence-workspace.workspace-columns {
+  align-items: stretch;
+  gap: var(--workbench-group-gap);
+}
+
+.review-evidence-document-column,
+.review-evidence-inspector {
+  max-height: inherit;
+}
+
+.review-evidence-document-column { display: flex; }
+
+.review-document-toolbar,
+.review-inspector-toolbar {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-control-gap);
+  border-bottom: var(--workspace-border-width) solid var(--border);
+  padding: var(--swiss-space-3) var(--workspace-panel-padding);
+}
+
+.review-document-file-icon,
+.review-inspector-avatar,
+.review-inspector-source-icon {
+  width: var(--workspace-control-height-compact);
+  height: var(--workspace-control-height-compact);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--kg-apple-radius-control);
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+.review-document-file-icon svg,
+.review-inspector-avatar svg,
+.review-inspector-source-icon svg {
+  width: var(--swiss-space-4);
+  height: var(--swiss-space-4);
+}
+
+.review-document-file-copy,
+.review-inspector-agent,
+.review-inspector-source-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: var(--swiss-space-1);
+}
+
+.review-document-file-copy > span,
+.review-inspector-agent > span,
+.review-inspector-source-copy > span {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--type-overline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-document-open,
+.review-inspector-detail,
+.review-inspector-source-open {
+  flex: none;
+}
+
+.review-evidence-workspace > .review-evidence-inspector {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (--kg-viewport-desktop-down) {
+  .review-decision-page .workspace-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .review-decision-page .workspace-actions { width: 100%; }
+  .review-header-actions { justify-content: flex-start; }
+
+  .review-decision-desk {
+    height: var(--kg-review-workspace-height);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .review-candidate-queue,
+  .review-evidence-workspace { max-height: none; }
+
+  .review-candidate-queue,
+  .review-evidence-workspace,
+  .review-evidence-document-column,
+  .review-evidence-document,
+  .review-evidence-inspector {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .review-decision-page .review-evidence-workspace.workspace-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    height: 100%;
+    max-height: none;
+  }
+
+  .review-evidence-document-column,
+  .review-evidence-document {
+    overflow: hidden;
+  }
+}
+
+@media (--kg-viewport-review-tablet-wide) {
+  .review-decision-page .review-evidence-workspace.workspace-columns {
+    grid-template-columns: minmax(0, 1.2fr) minmax(var(--workspace-context-rail-min-width), 0.85fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+@media (--kg-viewport-mobile) {
+  .review-header-progress { width: 100%; }
+  .review-item-navigation { justify-content: space-between; width: 100%; }
+
+  .review-decision-desk {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-decision-page .review-evidence-workspace.workspace-columns {
+    grid-template-rows: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    height: var(--kg-review-workspace-height);
+    max-height: var(--kg-review-workspace-height);
+  }
+}

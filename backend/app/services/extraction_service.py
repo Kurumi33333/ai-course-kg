@@ -1,13 +1,15 @@
-from datetime import datetime
-
-from sqlalchemy import select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.ai.extraction_pipeline import run_sync
 from app.ai.normalizer import keywords_text
 from app.ai.prompts import PROMPT_VERSION
-from app.core.database import SessionLocal
-from app.core.errors import bad_request, not_found
+from app.ai.types import SegmentPayload
+from app.contracts.extraction import ExtractionTaskRead
+from app.core.time import utc_now_naive
+from app.domain.constants import EXTRACTION_MODES
+from app.domain.errors import bad_request, not_found
+from app.domain.statuses import CandidateStatus, ExtractionTaskStatus, ResourceParseStatus
 from app.models.course import Course
 from app.models.extraction import (
     ExtractionCandidateNode,
@@ -15,26 +17,28 @@ from app.models.extraction import (
     ExtractionTask,
 )
 from app.models.resource import CourseResource, ResourceSegment
-from app.schemas.common import EXTRACTION_MODES
-from app.services.query import count_rows
+from app.services.candidate_types import CandidateModel
+from app.services.query import count_rows, paginate_statement
+from app.services.resource_service import get_resource
 
 
 def start_extraction(db: Session, resource_id: int, mode: str, user_id: int) -> ExtractionTask:
     if mode not in EXTRACTION_MODES:
         raise bad_request("Invalid extraction mode", "INVALID_EXTRACTION_MODE")
-    resource = db.get(CourseResource, resource_id)
-    if not resource:
-        raise not_found("Resource not found", "RESOURCE_NOT_FOUND")
-    if resource.parse_status not in {"parsed", "completed"}:
+    resource = get_resource(db, resource_id)
+    if resource.parse_status not in {
+        ResourceParseStatus.PARSED.value,
+        ResourceParseStatus.COMPLETED.value,
+    }:
         raise bad_request("Resource must be parsed before extraction", "RESOURCE_NOT_PARSED")
     task = ExtractionTask(
         course_id=resource.course_id,
         resource_id=resource.id,
         mode=mode,
-        status="running",
+        status=ExtractionTaskStatus.RUNNING.value,
         prompt_version=PROMPT_VERSION,
         created_by=user_id,
-        started_at=datetime.utcnow(),
+        started_at=utc_now_naive(),
     )
     db.add(task)
     db.commit()
@@ -42,8 +46,7 @@ def start_extraction(db: Session, resource_id: int, mode: str, user_id: int) -> 
     return task
 
 
-def run_extraction_task(task_id: int) -> None:
-    db = SessionLocal()
+def process_extraction_task(db: Session, task_id: int) -> None:
     try:
         task = db.get(ExtractionTask, task_id)
         if not task:
@@ -55,73 +58,66 @@ def run_extraction_task(task_id: int) -> None:
             .where(ResourceSegment.resource_id == task.resource_id)
             .order_by(ResourceSegment.segment_index)
         ).all()
-        segment_payloads = [
+        segment_payloads: list[SegmentPayload] = [
             {
-                "id": seg.id,
-                "course_id": seg.course_id,
-                "resource_id": seg.resource_id,
                 "segment_index": seg.segment_index,
                 "title": seg.title,
                 "content": seg.content,
                 "position_label": seg.position_label,
-                "char_count": seg.char_count,
             }
             for seg in segments
         ]
         segment_id_by_index = {seg.segment_index: seg.id for seg in segments}
-        try:
-            result, warning = run_sync(
-                course.name if course else "",
-                resource.original_filename if resource else "",
-                segment_payloads,
-                task.mode,
+        result, warning = run_sync(
+            course.name if course else "",
+            resource.original_filename if resource else "",
+            segment_payloads,
+            task.mode,
+        )
+        for node in result["nodes"]:
+            db.add(
+                ExtractionCandidateNode(
+                    task_id=task.id,
+                    course_id=task.course_id,
+                    resource_id=task.resource_id,
+                    source_segment_id=segment_id_by_index.get(node["source_segment_index"]),
+                    name=node["name"],
+                    type=node["type"],
+                    chapter=node.get("chapter"),
+                    description=node.get("description"),
+                    keywords=node.get("keywords") or [],
+                    keywords_text=keywords_text(node.get("keywords")),
+                    confidence=node["confidence"],
+                    evidence_text=node["evidence_text"],
+                    status=CandidateStatus.PENDING.value,
+                )
             )
-            for node in result["nodes"]:
-                db.add(
-                    ExtractionCandidateNode(
-                        task_id=task.id,
-                        course_id=task.course_id,
-                        resource_id=task.resource_id,
-                        source_segment_id=segment_id_by_index.get(node["source_segment_index"]),
-                        name=node["name"],
-                        type=node["type"],
-                        chapter=node.get("chapter"),
-                        description=node.get("description"),
-                        keywords=node.get("keywords") or [],
-                        keywords_text=keywords_text(node.get("keywords")),
-                        confidence=node["confidence"],
-                        evidence_text=node["evidence_text"],
-                        status="pending",
-                    )
+        for rel in result["relations"]:
+            db.add(
+                ExtractionCandidateRelation(
+                    task_id=task.id,
+                    course_id=task.course_id,
+                    resource_id=task.resource_id,
+                    source_segment_id=segment_id_by_index.get(rel["source_segment_index"]),
+                    source_name=rel["source"],
+                    target_name=rel["target"],
+                    relation_type=rel["relation_type"],
+                    confidence=rel["confidence"],
+                    evidence_text=rel["evidence_text"],
+                    status=CandidateStatus.PENDING.value,
                 )
-            for rel in result["relations"]:
-                db.add(
-                    ExtractionCandidateRelation(
-                        task_id=task.id,
-                        course_id=task.course_id,
-                        resource_id=task.resource_id,
-                        source_segment_id=segment_id_by_index.get(rel["source_segment_index"]),
-                        source_name=rel["source"],
-                        target_name=rel["target"],
-                        relation_type=rel["relation_type"],
-                        confidence=rel["confidence"],
-                        evidence_text=rel["evidence_text"],
-                        status="pending",
-                    )
-                )
-            task.status = "completed"
-            task.error_message = warning
-            task.finished_at = datetime.utcnow()
-        except Exception as exc:
-            db.rollback()
-            failed_task = db.get(ExtractionTask, task_id)
-            if failed_task:
-                failed_task.status = "failed"
-                failed_task.error_message = str(exc)
-                failed_task.finished_at = datetime.utcnow()
-        db.commit()
-    finally:
-        db.close()
+            )
+        task.status = ExtractionTaskStatus.COMPLETED.value
+        task.error_message = warning
+        task.finished_at = utc_now_naive()
+    except Exception as exc:
+        db.rollback()
+        failed_task = db.get(ExtractionTask, task_id)
+        if failed_task:
+            failed_task.status = ExtractionTaskStatus.FAILED.value
+            failed_task.error_message = str(exc)
+            failed_task.finished_at = utc_now_naive()
+    db.commit()
 
 
 def get_task(db: Session, task_id: int) -> ExtractionTask:
@@ -136,40 +132,58 @@ def list_tasks(
 ) -> tuple[list[ExtractionTask], int]:
     total = count_rows(db, ExtractionTask, ExtractionTask.course_id == course_id)
     items = db.scalars(
-        select(ExtractionTask)
-        .where(ExtractionTask.course_id == course_id)
-        .order_by(ExtractionTask.updated_at.desc(), ExtractionTask.id.desc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
+        paginate_statement(
+            select(ExtractionTask)
+            .where(ExtractionTask.course_id == course_id)
+            .order_by(ExtractionTask.updated_at.desc(), ExtractionTask.id.desc()),
+            page,
+            page_size,
+        )
     ).all()
     return list(items), total
 
 
-def count_task_candidates(db: Session, task_id: int) -> tuple[int, int]:
-    nodes = count_rows(
-        db,
-        ExtractionCandidateNode,
-        ExtractionCandidateNode.task_id == task_id,
-    )
-    relations = count_rows(
-        db,
-        ExtractionCandidateRelation,
-        ExtractionCandidateRelation.task_id == task_id,
-    )
-    return nodes, relations
+def _candidate_counts_by_task(
+    db: Session,
+    model: type[CandidateModel],
+    task_ids: list[int],
+) -> dict[int, tuple[int, int]]:
+    rows = db.execute(
+        select(
+            model.task_id,
+            func.count(model.id),
+            func.sum(case((model.status == CandidateStatus.PENDING.value, 1), else_=0)),
+        )
+        .where(model.task_id.in_(task_ids))
+        .group_by(model.task_id)
+    ).all()
+    return {task_id: (int(total), int(pending or 0)) for task_id, total, pending in rows}
 
 
-def count_pending_task_candidates(db: Session, task_id: int) -> tuple[int, int]:
-    nodes = count_rows(
-        db,
-        ExtractionCandidateNode,
-        ExtractionCandidateNode.task_id == task_id,
-        ExtractionCandidateNode.status == "pending",
-    )
-    relations = count_rows(
-        db,
-        ExtractionCandidateRelation,
-        ExtractionCandidateRelation.task_id == task_id,
-        ExtractionCandidateRelation.status == "pending",
-    )
-    return nodes, relations
+def tasks_to_read(db: Session, tasks: list[ExtractionTask]) -> list[ExtractionTaskRead]:
+    if not tasks:
+        return []
+
+    task_ids = [task.id for task in tasks]
+    node_counts = _candidate_counts_by_task(db, ExtractionCandidateNode, task_ids)
+    relation_counts = _candidate_counts_by_task(db, ExtractionCandidateRelation, task_ids)
+    return [_task_to_read(task, node_counts, relation_counts) for task in tasks]
+
+
+def _task_to_read(
+    task: ExtractionTask,
+    node_counts: dict[int, tuple[int, int]],
+    relation_counts: dict[int, tuple[int, int]],
+) -> ExtractionTaskRead:
+    candidate_nodes, pending_nodes = node_counts.get(task.id, (0, 0))
+    candidate_relations, pending_relations = relation_counts.get(task.id, (0, 0))
+    data = ExtractionTaskRead.model_validate(task)
+    data.candidate_node_count = candidate_nodes
+    data.candidate_relation_count = candidate_relations
+    data.pending_candidate_node_count = pending_nodes
+    data.pending_candidate_relation_count = pending_relations
+    return data
+
+
+def task_to_read(db: Session, task: ExtractionTask) -> ExtractionTaskRead:
+    return tasks_to_read(db, [task])[0]

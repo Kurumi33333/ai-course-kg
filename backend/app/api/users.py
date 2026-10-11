@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query
 
+from app.contracts.common import Page
+from app.contracts.user import UserRead, UserRoleUpdate, UserStatusUpdate
 from app.core.deps import AdminUser, DbSession
-from app.schemas.common import Page
-from app.schemas.user import UserRead, UserRoleUpdate, UserStatusUpdate
 from app.services.user_service import list_users, update_role, update_status
 
 router = APIRouter(prefix="/users", tags=["users"])

@@ -4,9 +4,8 @@ import {
   IconChevronRight,
   IconLayoutGrid,
   IconList,
-} from '@tabler/icons-vue'
-import type { CourseSort, CourseSortOption } from '../../composables/useCourseManagementWorkspace'
-import type { Course } from '../../types'
+} from '@/components/icons/lucide-motion-adapter'
+import type { Course, CourseSort, CourseSortOption } from '../../types'
 import EmptyState from '../primitives/EmptyState.vue'
 import AppSelectControl from '../primitives/AppSelectControl.vue'
 import CourseCard from './CourseCard.vue'

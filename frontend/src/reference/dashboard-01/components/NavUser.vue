@@ -5,7 +5,7 @@ import {
   IconLogout,
   IconNotification,
   IconUserCircle,
-} from "@tabler/icons-vue"
+} from "@/components/icons/lucide-motion-adapter"
 
 import {
   Avatar,

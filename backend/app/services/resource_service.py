@@ -1,19 +1,30 @@
+import logging
 import os
+import re
 import uuid
 from pathlib import Path
 
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.errors import bad_request, not_found
-from app.models.course import Course
+from app.domain.errors import bad_request, not_found
+from app.domain.statuses import ResourceParseStatus
 from app.models.resource import CourseResource, ResourceSegment
-from app.services.query import count_rows
-from app.utils.file_parser import parse_text_file
-from app.utils.text_splitter import split_text
+from app.services.course_service import get_course
+from app.services.query import count_rows, paginate_statement
+from app.services.resource_parsing import parse_and_persist_resource_segments
 
 ALLOWED_TYPES = {"txt", "docx", "pdf"}
+logger = logging.getLogger(__name__)
+
+
+def _remove_uncommitted_upload_file(file_path: Path) -> None:
+    try:
+        file_path.unlink(missing_ok=True)
+    except OSError:
+        logger.exception("Failed to remove uncommitted upload file")
 
 
 def create_resource_from_upload(
@@ -23,8 +34,7 @@ def create_resource_from_upload(
     content: bytes,
     user_id: int,
 ) -> CourseResource:
-    if not db.get(Course, course_id):
-        raise not_found("Course not found", "COURSE_NOT_FOUND")
+    get_course(db, course_id)
     suffix = Path(original_filename).suffix.lower().lstrip(".")
     if suffix not in ALLOWED_TYPES:
         raise bad_request("Only txt/docx/pdf files are supported", "UNSUPPORTED_FILE_TYPE")
@@ -35,7 +45,11 @@ def create_resource_from_upload(
     upload_root.mkdir(parents=True, exist_ok=True)
     filename = f"{uuid.uuid4().hex}.{suffix}"
     file_path = upload_root / filename
-    file_path.write_bytes(content)
+    try:
+        file_path.write_bytes(content)
+    except OSError:
+        _remove_uncommitted_upload_file(file_path)
+        raise
 
     resource = CourseResource(
         course_id=course_id,
@@ -44,47 +58,62 @@ def create_resource_from_upload(
         file_type=suffix,
         file_path=str(file_path),
         file_size=len(content),
-        parse_status="pending",
+        parse_status=ResourceParseStatus.PENDING.value,
         uploaded_by=user_id,
     )
     db.add(resource)
-    db.commit()
-    db.refresh(resource)
-
     try:
-        text = parse_text_file(str(file_path), suffix)
-        segments = split_text(text)
-        if not segments:
-            raise ValueError("No valid text segment found")
-        for item in segments:
-            db.add(ResourceSegment(course_id=course_id, resource_id=resource.id, **item))
-        resource.parse_status = "parsed"
         db.commit()
-    except Exception:
+    except SQLAlchemyError:
         db.rollback()
-        failed_resource = db.get(CourseResource, resource.id)
-        if failed_resource is None:
-            raise
-        failed_resource.parse_status = "failed"
-        db.commit()
+        _remove_uncommitted_upload_file(file_path)
         raise
     db.refresh(resource)
+
+    parse_and_persist_resource_segments(db, resource)
     return resource
 
 
 def list_resources(
     db: Session, course_id: int, page: int, page_size: int
 ) -> tuple[list[CourseResource], int]:
-    if not db.get(Course, course_id):
-        raise not_found("Course not found", "COURSE_NOT_FOUND")
+    get_course(db, course_id)
     query = (
         select(CourseResource)
         .where(CourseResource.course_id == course_id)
         .order_by(CourseResource.id.desc())
     )
     total = count_rows(db, CourseResource, CourseResource.course_id == course_id)
-    items = db.scalars(query.offset((page - 1) * page_size).limit(page_size)).all()
+    items = db.scalars(paginate_statement(query, page, page_size)).all()
     return list(items), total
+
+
+def get_resource_previews(db: Session, resources: list[CourseResource]) -> dict[int, str]:
+    if not resources:
+        return {}
+
+    resources_by_id = {resource.id: resource for resource in resources}
+    rows = db.execute(
+        select(ResourceSegment.resource_id, ResourceSegment.title, ResourceSegment.content)
+        .where(ResourceSegment.resource_id.in_(resources_by_id))
+        .order_by(ResourceSegment.resource_id, ResourceSegment.segment_index)
+    ).all()
+
+    previews: dict[int, str] = {}
+    for resource_id, title, content in rows:
+        if resource_id in previews:
+            continue
+        text = " ".join((content or "").split())
+        resource_name = Path(resources_by_id[resource_id].original_filename).stem
+        for prefix in (resource_name, title):
+            if prefix and text.startswith(prefix):
+                text = text[len(prefix) :].lstrip(" ：:，、")
+        text = re.split(r"(?<=[。！？])", text, maxsplit=1)[0]
+        if len(text) > 42:
+            text = f"{text[:39].rstrip()}…"
+        if text:
+            previews[resource_id] = text
+    return previews
 
 
 def get_resource(db: Session, resource_id: int) -> CourseResource:

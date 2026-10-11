@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconPlus } from '@tabler/icons-vue'
+import { IconPlus } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Button } from '../ui/button'
 import { LiquidButton } from '../ui/liquid-button'

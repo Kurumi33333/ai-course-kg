@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import type { AlertVariants } from "."
+import type { AlertVariants } from "./alertVariants"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
-import { alertVariants } from "."
+import { alertVariants } from "./alertVariants"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]

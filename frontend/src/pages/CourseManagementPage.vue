@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconPlus } from '@tabler/icons-vue'
+import { IconPlus } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../components/ui/button'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -139,3 +139,5 @@ const {
     />
   </MotionPage>
 </template>
+
+<style src="../styles/domains/course-management-layout.css"></style>

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { CheckboxRootEmits, CheckboxRootProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Check } from "@lucide/vue"
+import { Check } from "@/components/icons/lucide-motion-adapter"
 import { reactiveOmit } from "@vueuse/core"
 import { motion } from "motion-v"
 import { CheckboxIndicator, CheckboxRoot, useForwardPropsEmits } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
-import { useReducedMotion } from "@/composables/useReducedMotion"
+import { useReducedMotion } from "@/design/useReducedMotion"
 import { motionTokens } from "@/design/motion"
 
 const props = defineProps<CheckboxRootProps & { class?: HTMLAttributes["class"] }>()

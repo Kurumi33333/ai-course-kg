@@ -30,7 +30,6 @@ const attrs = useAttrs()
     >
       <Spinner
         class="size-6 text-foreground"
-        aria-hidden="true"
       />
     </div>
   </Teleport>

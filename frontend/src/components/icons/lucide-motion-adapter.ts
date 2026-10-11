@@ -84,19 +84,74 @@ import {
   UsersRound as MotionUsersRound,
   Workflow as MotionWorkflow,
   X as MotionX,
-  iconsMeta,
 } from '@respeak/lucide-motion-vue'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useReducedMotion } from '@/design/useReducedMotion'
 
 const interactiveTrigger =
   'closest:button:not(:disabled):not([aria-disabled="true"]), a[href]:not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])'
 
-const originalAnimationByName = new Map(
-  iconsMeta.map((icon) => [
-    icon.pascal,
-    icon.animations.find((animation) => animation.source === 'lucide-animated')?.name,
-  ]),
-)
+// Keep the app's animation selection local instead of bundling the full 546-icon metadata catalogue.
+const originalAnimationByName = {
+  ArrowLeft: 'lucide-animated',
+  ArrowRight: 'lucide-animated',
+  ArrowUpRight: 'default',
+  BadgeAlert: 'default',
+  Bell: 'lucide-animated',
+  BookText: 'default',
+  Bookmark: 'default',
+  BookmarkCheck: 'default',
+  Cctv: 'lucide-animated',
+  Check: 'lucide-animated',
+  ChevronDown: 'lucide-animated',
+  ChevronFirst: 'default',
+  ChevronLeft: 'lucide-animated',
+  ChevronRight: 'lucide-animated',
+  ChevronUp: 'lucide-animated',
+  CircleCheck: 'lucide-animated',
+  CircleDashed: 'default',
+  CircleHelp: 'default',
+  Download: 'lucide-animated',
+  Eye: 'default',
+  FileChartLine: 'default',
+  FileCheck: 'default',
+  FileCog: 'default',
+  FileStack: 'default',
+  FileText: 'default',
+  FolderUp: 'default',
+  GitBranch: 'default',
+  GitGraph: 'default',
+  GraduationCap: 'default',
+  GripVertical: 'default',
+  Home: 'default',
+  IdCard: 'default',
+  LayoutGrid: 'default',
+  LayoutPanelTop: 'default',
+  Loader: 'lucide-animated',
+  LoaderCircle: 'lucide-animated',
+  LockKeyhole: 'lucide-animated',
+  Mailbox: 'default',
+  Maximize2: 'default',
+  Menu: 'lucide-animated',
+  MonitorCheck: 'default',
+  Moon: 'alt',
+  Play: 'lucide-animated',
+  Plus: 'alt',
+  RefreshCw: 'lucide-animated',
+  Route: 'lucide-animated',
+  Search: 'lucide-animated',
+  Send: 'alt',
+  Settings: 'lucide-animated',
+  ShieldCheck: 'default',
+  SlidersHorizontal: 'lucide-animated',
+  Sun: 'alt',
+  TrendingDown: 'default',
+  TrendingUp: 'default',
+  Upload: 'lucide-animated',
+  UserCheck: 'default',
+  Users: 'lucide-animated',
+  Workflow: 'default',
+  X: 'alt',
+} satisfies Record<string, string>
 
 function adaptIcon(component: Component, iconName: string) {
   return defineComponent({
@@ -106,7 +161,7 @@ function adaptIcon(component: Component, iconName: string) {
       const prefersReducedMotion = useReducedMotion()
 
       return () => {
-        const preferredAnimation = originalAnimationByName.get(iconName)
+        const preferredAnimation = originalAnimationByName[iconName as keyof typeof originalAnimationByName]
         const props: Record<string, unknown> = {
           ...attrs,
           size: attrs.size ?? 24,

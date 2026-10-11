@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
-import { computed } from 'vue'
-import { IconChevronRight } from '@tabler/icons-vue'
+import { computed, type HTMLAttributes } from 'vue'
+import { IconChevronRight } from '@/components/icons/lucide-motion-adapter'
 import { motion } from 'motion-v'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useReducedMotion } from '@/design/useReducedMotion'
 import { motionTokens } from '@/design/motion'
 
 const props = defineProps<{

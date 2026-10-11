@@ -1,0 +1,155 @@
+.review-inspector-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: none;
+  display: grid;
+  align-content: start;
+  gap: var(--workbench-group-gap);
+  padding: var(--workspace-panel-padding);
+}
+
+.review-inspector-title-row { display: grid; gap: var(--workspace-control-gap); }
+
+.review-inspector-title-copy {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--workspace-control-gap);
+}
+
+.review-inspector-title-copy h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--type-section-title);
+  font-weight: var(--swiss-weight-semibold);
+  line-height: var(--swiss-leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.review-inspector-confidence {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--workspace-control-gap);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+}
+
+.review-inspector-confidence strong {
+  color: var(--foreground);
+  font-weight: var(--swiss-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-inspector-confidence-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+}
+
+.review-inspector-validation {
+  margin: 0;
+  border: var(--workspace-border-width) solid var(--kg-danger-border);
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--kg-danger-soft-surface);
+  padding: var(--workspace-control-gap);
+  color: var(--kg-danger-soft-foreground);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-normal);
+}
+
+.review-inspector-section {
+  display: grid;
+  gap: var(--workspace-control-gap);
+  border-top: var(--workspace-border-width) solid var(--border);
+  padding-top: var(--workbench-group-gap);
+}
+
+.review-inspector-section h3,
+.review-inspector-footer h3 {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+  line-height: var(--swiss-leading-normal);
+}
+
+.review-inspector-description {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--workspace-body-size);
+  line-height: var(--swiss-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.review-inspector-description.is-muted { color: var(--muted-foreground); }
+.review-inspector-fields { margin: 0; }
+
+.review-inspector-fields > div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--workspace-control-gap);
+  padding-block: var(--swiss-space-1);
+}
+
+.review-inspector-fields dt {
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-normal);
+}
+
+.review-inspector-fields dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.review-inspector-source {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--workspace-control-gap);
+}
+
+.review-inspector-source-copy strong {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-inspector-footer {
+  flex: none;
+  display: grid;
+  gap: var(--workspace-control-gap);
+  border-top: var(--workspace-border-width) solid var(--border);
+  padding: var(--workspace-panel-padding);
+}
+
+.review-inspector-actions { display: flex; gap: var(--workspace-control-gap); }
+.review-inspector-actions > button { flex: 1; }
+
+.review-inspector-reject:hover {
+  border-color: var(--kg-danger-border);
+  background: var(--kg-danger-soft-surface);
+  color: var(--kg-danger-soft-foreground);
+}
+
+.review-inspector-actions kbd {
+  border: var(--workspace-border-width) solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--kg-apple-radius-compact);
+  padding-inline: var(--swiss-space-1);
+  font-family: inherit;
+  font-size: var(--type-overline);
+  line-height: var(--swiss-leading-snug);
+}

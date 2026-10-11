@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { ListboxFilterProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Search } from "@lucide/vue"
+import { Search } from "@/components/icons/lucide-motion-adapter"
 import { reactiveOmit } from "@vueuse/core"
 import { ListboxFilter, useForwardProps } from "reka-ui"
 import { watch } from "vue"
 import { cn } from "@/lib/utils"
-import { useCommand } from "."
+import { useCommand } from "./commandContext"
 import { vSmoothCorner } from "@/directives/smoothCorner"
 
 defineOptions({

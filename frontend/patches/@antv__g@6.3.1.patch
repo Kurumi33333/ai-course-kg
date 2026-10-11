@@ -1,0 +1,30 @@
+diff --git a/dist/index.esm.js b/dist/index.esm.js
+index dbe8e3d6feabe761b3c54947e283daeb5206e147..52ed9f4e535219da2398beeb9bc5d53ff46768ce 100644
+--- a/dist/index.esm.js
++++ b/dist/index.esm.js
+@@ -19,7 +19,6 @@ import { quat, mat4, vec3 } from 'gl-matrix';
+ import _regeneratorRuntime from '@babel/runtime/helpers/regeneratorRuntime';
+ import _objectWithoutProperties from '@babel/runtime/helpers/objectWithoutProperties';
+ import _asyncToGenerator from '@babel/runtime/helpers/asyncToGenerator';
+-import html2canvas from 'html2canvas';
+ import _createForOfIteratorHelper from '@babel/runtime/helpers/createForOfIteratorHelper';
+ import _objectSpread from '@babel/runtime/helpers/objectSpread2';
+ import _defineProperty from '@babel/runtime/helpers/defineProperty';
+@@ -2160,7 +2159,7 @@ var ImageExporter = /*#__PURE__*/function () {
+                 break;
+               }
+               _context.next = 3;
+-              return html2canvas($dom.parentElement, {
++              return import('html2canvas').then(({ default: html2canvas }) => html2canvas($dom.parentElement, {
+                 backgroundColor: null,
+                 width: width,
+                 height: height,
+@@ -2172,7 +2171,7 @@ var ImageExporter = /*#__PURE__*/function () {
+                   }
+                   return _ignoreElements && _ignoreElements(element);
+                 }
+-              });
++              }));
+             case 3:
+               _canvas = _context.sent;
+               _context.next = 4;

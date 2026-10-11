@@ -8,44 +8,13 @@
   box-shadow: var(--dashboard-glass-surface-shadow);
 }
 
-.app-shell[data-dashboard-01-business] :is(
+.app-shell :is(
   .workspace-section,
-  .workspace-activity,
-  .workspace-workflow,
-  .dashboard-panel,
-  .dashboard-data-card,
-  .dashboard-activity-section,
-  .dashboard-command-center,
-  .dashboard-course-focus,
-  .dashboard-course-primary,
-  .dashboard-course-overview,
-  .dashboard-home-build,
-  .dashboard-home-side-card,
-  .dashboard-featured-course,
-  .dashboard-task-panel,
-  .dashboard-activity-panel,
-  .dashboard-knowledge-panel,
-  .app-metric-strip,
   .workspace-course-card,
-  .course-summary-row,
-  .course-feature-card,
-  .course-library-card,
-  .course-workflow-step,
-  .course-catalog-canvas,
-  .course-context-deck,
-  .resource-workspace,
-  .extraction-workspace,
-  .review-detail-panel,
   .review-candidate-queue,
   .review-evidence-document,
   .review-evidence-inspector,
-  .graph-workspace,
-  .graph-panel,
-  .graph-node-detail-panel,
-  .node-panel,
-  .node-stat-card,
-  .profile-account-panel,
-  .users-workspace
+  .graph-workspace
 ) {
   border: 0;
   border-radius: var(--workspace-panel-radius);

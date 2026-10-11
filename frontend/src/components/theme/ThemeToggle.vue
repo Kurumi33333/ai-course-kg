@@ -4,7 +4,7 @@ import {
   IconDeviceDesktop,
   IconMoon,
   IconSun,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { toRef, watch } from 'vue'
 import {
   Dialog,
   DialogContent,
@@ -15,11 +15,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import AppIcon from '../primitives/AppIcon.vue'
-import { errorText } from '../../api/client'
-import { extractionApi, resourceApi } from '../../api'
-import { uiConfig } from '../../design/tokens'
-import { isExtractableResource } from '../../domain/resourceModel'
-import type { ExtractionTask, Resource } from '../../types'
+import { useDashboardTaskDialog } from '../../composables/useDashboardTaskDialog'
+import type { ExtractionTask } from '../../types'
 
 const props = defineProps<{
   courseId: number
@@ -30,66 +27,27 @@ const emit = defineEmits<{
   started: [task: ExtractionTask]
 }>()
 
-const resources = ref<Resource[]>([])
-const tasks = ref<ExtractionTask[]>([])
-const selectedResourceId = ref('')
-const loading = ref(false)
-const submitting = ref(false)
-const error = ref('')
-const submitError = ref('')
-let requestVersion = 0
-
-const extractableResources = computed(() => resources.value.filter(isExtractableResource))
-const activeResourceIds = computed(() => new Set(
-  tasks.value
-    .filter((task) => task.status === 'pending' || task.status === 'running')
-    .map((task) => task.resource_id),
-))
-const availableResources = computed(() => extractableResources.value.filter((resource) => !activeResourceIds.value.has(resource.id)))
+const {
+  resources,
+  selectedResourceId,
+  loading,
+  submitting,
+  error,
+  submitError,
+  availableResources,
+  loadResources,
+  startTask,
+} = useDashboardTaskDialog(toRef(props, 'courseId'))
 
 function close() {
   if (!submitting.value) emit('update:open', false)
 }
 
-async function loadResources() {
-  const version = ++requestVersion
-  loading.value = true
-  error.value = ''
-  submitError.value = ''
-  selectedResourceId.value = ''
-  try {
-    const [resourcePage, taskPage] = await Promise.all([
-      resourceApi.list(props.courseId, { pageSize: uiConfig.dashboardResourcePageSize }),
-      extractionApi.list(props.courseId, { pageSize: uiConfig.dashboardExtractionPageSize }),
-    ])
-    if (version !== requestVersion) return
-    resources.value = resourcePage.items
-    tasks.value = taskPage.items
-  } catch (caught) {
-    if (version === requestVersion) error.value = errorText(caught)
-  } finally {
-    if (version === requestVersion) loading.value = false
-  }
-}
-
-async function startTask() {
-  submitError.value = ''
-  const resourceId = Number(selectedResourceId.value)
-  if (!resourceId) {
-    submitError.value = '请选择一份可用于识别的课程资料。'
-    return
-  }
-
-  submitting.value = true
-  try {
-    const task = await extractionApi.start(resourceId)
-    emit('started', task)
-    emit('update:open', false)
-  } catch (caught) {
-    submitError.value = errorText(caught)
-  } finally {
-    submitting.value = false
-  }
+async function handleStartTask() {
+  const task = await startTask()
+  if (!task) return
+  emit('started', task)
+  emit('update:open', false)
 }
 
 watch(() => props.open, (open) => {
@@ -144,7 +102,7 @@ watch(() => props.open, (open) => {
       <form
         v-else
         class="dashboard-task-dialog-form"
-        @submit.prevent="startTask"
+        @submit.prevent="handleStartTask"
       >
         <FieldGroup>
           <Field :data-invalid="Boolean(submitError) || undefined">

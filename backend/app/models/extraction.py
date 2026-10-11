@@ -4,6 +4,7 @@ from sqlalchemy import JSON, DateTime, ForeignKey, Index, Numeric, String, Text,
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
+from app.domain.statuses import CandidateStatus, ExtractionTaskStatus
 
 
 class ExtractionTask(Base):
@@ -22,7 +23,9 @@ class ExtractionTask(Base):
         ForeignKey("course_resources.id", ondelete="CASCADE"), nullable=False
     )
     mode: Mapped[str] = mapped_column(String(32), nullable=False, default="hybrid")
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=ExtractionTaskStatus.PENDING.value
+    )
     prompt_version: Mapped[str | None] = mapped_column(String(64))
     model_name: Mapped[str | None] = mapped_column(String(255))
     created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
@@ -67,13 +70,15 @@ class ExtractionCandidateNode(Base):
     keywords_text: Mapped[str | None] = mapped_column(String(1000))
     confidence: Mapped[float] = mapped_column(Numeric(5, 4), nullable=False, default=0)
     evidence_text: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=CandidateStatus.PENDING.value
+    )
     final_node_id: Mapped[int | None] = mapped_column(
         ForeignKey("knowledge_nodes.id", ondelete="SET NULL")
     )
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime)
-    edited_payload: Mapped[dict | None] = mapped_column(JSON)
+    edited_payload: Mapped[dict[str, object] | None] = mapped_column(JSON)
     review_note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
@@ -110,15 +115,17 @@ class ExtractionCandidateRelation(Base):
     relation_type: Mapped[str] = mapped_column(String(32), nullable=False)
     confidence: Mapped[float] = mapped_column(Numeric(5, 4), nullable=False, default=0)
     evidence_text: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=CandidateStatus.PENDING.value
+    )
     final_relation_id: Mapped[int | None] = mapped_column(
         ForeignKey("knowledge_relations.id", ondelete="SET NULL")
     )
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime)
-    edited_payload: Mapped[dict | None] = mapped_column(JSON)
+    edited_payload: Mapped[dict[str, object] | None] = mapped_column(JSON)
     review_note: Mapped[str | None] = mapped_column(Text)
-    auto_created_nodes: Mapped[list[dict] | None] = mapped_column(JSON)
+    auto_created_nodes: Mapped[list[dict[str, object]] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
     )

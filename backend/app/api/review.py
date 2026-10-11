@@ -1,32 +1,32 @@
-from typing import Literal
-
 from fastapi import APIRouter, Query
 
-from app.core.deps import AdminUser, DbSession
-from app.schemas.common import Page
-from app.schemas.extraction import (
+from app.contracts.common import Page
+from app.contracts.extraction import (
     BulkAcceptRequest,
     BulkAcceptResponse,
     CandidateNodeEdit,
     CandidateNodeRead,
     CandidateRelationEdit,
     CandidateRelationRead,
-    ExtractionTaskRead,
     RejectRequest,
+    ReviewCandidateFilterStatus,
     ReviewSummary,
 )
-from app.services.extraction_service import count_pending_task_candidates, count_task_candidates
-from app.services.review_service import (
+from app.core.deps import AdminUser, DbSession
+from app.services.extraction_service import tasks_to_read
+from app.services.review_decisions import (
     accept_node,
     accept_relation,
     bulk_accept,
+    reject_node,
+    reject_relation,
+)
+from app.services.review_queries import (
     get_review_summary,
     list_candidate_nodes,
     list_candidate_relations,
     list_course_candidate_nodes,
     list_course_candidate_relations,
-    reject_node,
-    reject_relation,
 )
 
 router = APIRouter(tags=["review"])
@@ -35,16 +35,7 @@ router = APIRouter(tags=["review"])
 @router.get("/courses/{course_id}/review-summary", response_model=ReviewSummary)
 def review_summary(course_id: int, _: AdminUser, db: DbSession):
     counts, node_counts, relation_counts, tasks = get_review_summary(db, course_id)
-    task_reads = []
-    for task in tasks:
-        nodes, relations = count_task_candidates(db, task.id)
-        pending_nodes, pending_relations = count_pending_task_candidates(db, task.id)
-        task_read = ExtractionTaskRead.model_validate(task)
-        task_read.candidate_node_count = nodes
-        task_read.candidate_relation_count = relations
-        task_read.pending_candidate_node_count = pending_nodes
-        task_read.pending_candidate_relation_count = pending_relations
-        task_reads.append(task_read)
+    task_reads = tasks_to_read(db, tasks)
     return {
         "course_id": course_id,
         "counts": counts,
@@ -59,12 +50,14 @@ def course_candidate_nodes(
     course_id: int,
     _: AdminUser,
     db: DbSession,
-    status: Literal["pending", "accepted", "rejected"] | None = "pending",
+    status: ReviewCandidateFilterStatus | None = ReviewCandidateFilterStatus.PENDING,
     task_id: int | None = Query(default=None, ge=1),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
 ):
-    items, total = list_course_candidate_nodes(db, course_id, status, task_id, page, page_size)
+    items, total = list_course_candidate_nodes(
+        db, course_id, status.value if status else None, task_id, page, page_size
+    )
     return Page(items=items, total=total, page=page, page_size=page_size)
 
 
@@ -76,12 +69,14 @@ def course_candidate_relations(
     course_id: int,
     _: AdminUser,
     db: DbSession,
-    status: Literal["pending", "accepted", "rejected"] | None = "pending",
+    status: ReviewCandidateFilterStatus | None = ReviewCandidateFilterStatus.PENDING,
     task_id: int | None = Query(default=None, ge=1),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
 ):
-    items, total = list_course_candidate_relations(db, course_id, status, task_id, page, page_size)
+    items, total = list_course_candidate_relations(
+        db, course_id, status.value if status else None, task_id, page, page_size
+    )
     return Page(items=items, total=total, page=page, page_size=page_size)
 
 

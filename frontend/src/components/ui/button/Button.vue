@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { PrimitiveProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
-import type { ButtonVariants } from '.'
+import type { ButtonVariants } from './buttonVariants'
 import { Primitive } from 'reka-ui'
 import { vSmoothCorner } from '@/directives/smoothCorner'
 import { cn } from '@/lib/utils'
-import { useMotionFeedback } from '@/composables/useMotionFeedback'
-import { buttonVariants } from '.'
+import { useMotionFeedback } from '@/design/useMotionFeedback'
+import { buttonVariants } from './buttonVariants'
 
 interface Props extends PrimitiveProps {
   variant?: ButtonVariants['variant']

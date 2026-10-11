@@ -25,8 +25,8 @@ describe('TopEdgeBlur', () => {
 
     const filters = wrapper.findAll('.top-edge-blur-filter')
     expect(filters).toHaveLength(7)
-    expect(filters[0].attributes('style')).toContain('--top-edge-blur-strength: 1px')
-    expect(filters[6].attributes('style')).toContain('--top-edge-blur-strength: 64px')
+    expect(filters[0]!.attributes('style')).toContain('--top-edge-blur-strength: 1px')
+    expect(filters[6]!.attributes('style')).toContain('--top-edge-blur-strength: 64px')
     wrapper.unmount()
   })
 })

@@ -9,14 +9,28 @@ html.dark {
   background-attachment: fixed;
 }
 
+html:has(.app-shell) {
+  scrollbar-width: none;
+}
+
+html:has(.app-shell)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 body,
 #app,
-.app-shell[data-dashboard-01-business],
-.app-shell[data-dashboard-01-business] :is(.app-main, .app-main-flat, .app-shell-content, [data-slot='sidebar-inset']),
+.app-shell,
+.app-shell :is(.app-main, .app-shell-content, [data-slot='sidebar-inset']),
 .auth-shell,
 [data-reference-dashboard-01],
 [data-reference-dashboard-01] [data-slot='sidebar-inset'] {
   background: transparent;
+}
+
+body {
+  overflow-x: clip;
 }
 
 #app {

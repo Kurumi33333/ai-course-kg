@@ -3,7 +3,8 @@ import {
   IconBan,
   IconCheck,
   IconShield,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
+import { userRolePresentation, userStatusPresentation } from '../../domain/userModel'
 import type { User } from '../../types'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
@@ -93,7 +94,7 @@ function updateOpen(value: boolean) {
                 当前角色
               </dt>
               <dd class="font-semibold text-foreground">
-                {{ pendingUser.role === 'admin' ? '管理员' : '学习者' }}
+                {{ userRolePresentation(pendingUser.role).label }}
               </dd>
             </div>
             <div class="flex items-center justify-between py-2">
@@ -111,7 +112,7 @@ function updateOpen(value: boolean) {
                 当前状态
               </dt>
               <dd class="font-semibold text-foreground">
-                {{ pendingUser.is_active ? '启用' : '停用' }}
+                {{ userStatusPresentation(pendingUser.is_active).label }}
               </dd>
             </div>
             <div class="flex items-center justify-between py-2">

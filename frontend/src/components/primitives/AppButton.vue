@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import type { AppIconName } from '../icons/app-icon-map'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{
@@ -10,7 +11,7 @@ const props = defineProps<{
   loading?: boolean
   variant?: 'primary' | 'secondary' | 'secondary-outline' | 'ghost' | 'danger' | 'primary-outline' | 'success-outline' | 'danger-outline'
   size?: 'sm' | 'md' | 'lg' | 'wide' | 'hero' | 'icon' | 'block'
-  icon?: string
+  icon?: AppIconName
   label?: string
   expanded?: boolean
   pressed?: boolean

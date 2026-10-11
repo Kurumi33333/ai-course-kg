@@ -10,13 +10,14 @@ import {
   IconShieldCheck,
   IconSparkles,
   IconUpload,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { Button } from '../ui/button'
 import { Badge } from '@/components/ui/badge'
 import CourseCover from './CourseCover.vue'
 import CourseMoreActionsMenu, { type CourseMoreActionsMenuItem } from './CourseMoreActionsMenu.vue'
+import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
   course: Course
@@ -31,13 +32,13 @@ defineEmits<{
 }>()
 
 const menuItems = computed<CourseMoreActionsMenuItem[]>(() => [
-  { id: 'details', label: '课程详情', icon: IconInfoCircle, to: `/courses/${props.course.id}` },
-  { id: 'resources', label: '管理课程资源', icon: IconFiles, to: `/courses/${props.course.id}/resources` },
+  { id: 'details', label: '课程详情', icon: IconInfoCircle, to: courseRoutes.detail(props.course.id) },
+  { id: 'resources', label: '管理课程资源', icon: IconFiles, to: courseRoutes.resources(props.course.id) },
   ...(props.course.resource_count > 0
-    ? [{ id: 'extraction', label: '自动抽取知识', icon: IconSparkles, to: `/courses/${props.course.id}/extraction` }]
+    ? [{ id: 'extraction', label: '自动抽取知识', icon: IconSparkles, to: courseRoutes.extraction(props.course.id) }]
     : []),
   ...(props.isAdmin && props.pendingReviewCount === 0
-    ? [{ id: 'review', label: '审核与优化', icon: IconShieldCheck, to: `/courses/${props.course.id}/review` }]
+    ? [{ id: 'review', label: '审核与优化', icon: IconShieldCheck, to: courseRoutes.review(props.course.id) }]
     : []),
   { id: 'divider', label: '', separator: true },
   { id: 'export', label: props.exporting ? '正在生成报告…' : '导出报告', icon: IconDownload, disabled: props.exporting },
@@ -47,23 +48,23 @@ const primaryAction = computed(() => {
   const course = props.course
   if (props.isAdmin && props.pendingReviewCount > 0) {
     return {
-      to: `/courses/${course.id}/review`,
+      to: courseRoutes.review(course.id),
       label: `审核 ${props.pendingReviewCount} 项待处理`,
       icon: IconShieldCheck,
     }
   }
   if (course.resource_count === 0) {
-    return { to: `/courses/${course.id}/resources`, label: '上传课程资源', icon: IconUpload }
+    return { to: courseRoutes.resources(course.id), label: '上传课程资源', icon: IconUpload }
   }
   if (course.node_count === 0) {
-    return { to: `/courses/${course.id}/extraction`, label: '开始抽取知识', icon: IconSparkles }
+    return { to: courseRoutes.extraction(course.id), label: '开始抽取知识', icon: IconSparkles }
   }
-  return { to: `/courses/${course.id}`, label: '进入图谱工作台', icon: IconArrowRight }
+  return { to: courseRoutes.detail(course.id), label: '进入图谱工作台', icon: IconArrowRight }
 })
 
-const secondaryAction = computed(() => primaryAction.value.to === `/courses/${props.course.id}`
-  ? { to: `/courses/${props.course.id}/graph`, label: '查看图谱' }
-  : { to: `/courses/${props.course.id}`, label: '进入图谱工作台' })
+const secondaryAction = computed(() => primaryAction.value.to === courseRoutes.detail(props.course.id)
+  ? { to: courseRoutes.graph(props.course.id), label: '查看图谱' }
+  : { to: courseRoutes.detail(props.course.id), label: '进入图谱工作台' })
 
 const courseMetrics = computed(() => [
   { label: '资源', value: props.course.resource_count },

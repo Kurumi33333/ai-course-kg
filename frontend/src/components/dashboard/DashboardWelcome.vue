@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { IconArrowRight } from '@tabler/icons-vue'
+import { IconArrowRight } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '@/components/ui/button'
 import CourseCover from '../course/CourseCover.vue'
-import type { Course, DashboardNextAction } from '../../types'
+import type { Course, DashboardNextActionView } from '../../types'
 
 defineProps<{
   course: Course
-  nextAction: DashboardNextAction
+  nextAction: DashboardNextActionView
 }>()
 
 const emit = defineEmits<{
@@ -55,7 +55,7 @@ function handleCreateTask() {
           v-if="nextAction.kind === 'link'"
           as-child
         >
-          <RouterLink :to="nextAction.href || '/courses'">
+          <RouterLink :to="nextAction.href">
             <span>{{ nextAction.label }}</span>
             <IconArrowRight
               class="size-4 stroke-[2]"

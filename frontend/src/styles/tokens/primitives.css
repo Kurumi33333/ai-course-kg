@@ -2,7 +2,6 @@
   /* Canonical workbench palette shared by the shell and routed pages. */
   --kg-workbench-background: #f7f4ef;
   --kg-workbench-sidebar: #f8f3ea;
-  --kg-workbench-header: #f7f4ef;
   --kg-workbench-surface: #fffdf7;
   --kg-workbench-surface-strong: #fffefa;
   --kg-workbench-surface-soft: #f3eee5;
@@ -16,24 +15,10 @@
   --kg-workbench-primary: #456482;
   --kg-workbench-primary-foreground: #ffffff;
 
-  /* Legacy Swiss names remain aliases so existing domain styles share the palette. */
-  --swiss-ink: var(--kg-workbench-foreground);
-  --swiss-ink-soft: var(--kg-workbench-foreground);
-  --swiss-ink-muted: var(--kg-workbench-muted);
+  /* Legacy Swiss aliases remain for domain styles that still consume them. */
   --swiss-ink-faint: var(--kg-workbench-muted);
   --swiss-blue: var(--kg-workbench-primary);
-  --swiss-blue-mid: var(--kg-workbench-accent);
-  --swiss-blue-light: var(--kg-workbench-accent);
-  --swiss-blue-soft: var(--kg-workbench-surface-soft);
-  --swiss-blue-wash: var(--kg-workbench-surface-soft);
-  --swiss-blue-on: var(--kg-workbench-primary-foreground);
-  --swiss-cream: var(--kg-workbench-background);
-  --swiss-cream-deep: var(--kg-workbench-surface-soft);
-  --swiss-paper: var(--kg-workbench-surface);
-  --swiss-white: var(--kg-workbench-surface-strong);
   --swiss-sand: var(--kg-workbench-border);
-  --swiss-sand-light: var(--kg-workbench-border-soft);
-  --swiss-sand-deep: var(--kg-workbench-border-strong);
   --swiss-red: #a84f4a;
   --swiss-red-soft: #f4e9e7;
   --swiss-red-on: #793c39;
@@ -43,9 +28,6 @@
   --swiss-amber: #8a6a25;
   --swiss-amber-soft: #f3eddd;
   --swiss-amber-on: #705425;
-  --swiss-violet: var(--kg-workbench-primary);
-  --swiss-violet-soft: var(--kg-workbench-surface-soft);
-  --swiss-violet-on: var(--kg-workbench-foreground);
   /* The interface uses one legible sans family; serif is reserved for display titles. */
   --swiss-font-text: "Noto Sans SC", sans-serif;
   --swiss-font-serif: "Noto Serif SC", serif;
@@ -61,14 +43,6 @@
   --type-heading: 24px;
   --type-page-title: 30px;
   --type-workspace-title: var(--type-page-title);
-  --swiss-text-xs: var(--type-overline);
-  --swiss-text-sm: var(--type-caption);
-  --swiss-text-base: var(--type-body);
-  --swiss-text-md: var(--type-title-sm);
-  --swiss-text-lg: var(--type-section-title);
-  --swiss-text-xl: var(--type-title);
-  --swiss-text-2xl: var(--type-heading);
-  --swiss-text-3xl: var(--type-page-title);
   --swiss-leading-tight: 1.15;
   --swiss-leading-snug: 1.35;
   --swiss-leading-normal: 1.55;
@@ -80,7 +54,6 @@
   --swiss-tracking-tight: -0.02em;
   --swiss-tracking-normal: 0;
   --swiss-tracking-wide: 0.04em;
-  --swiss-space-0: 0px;
   --swiss-space-1: 4px;
   --swiss-space-2: 8px;
   --swiss-space-3: 12px;
@@ -94,37 +67,10 @@
   --swiss-space-14: 56px;
   --swiss-space-16: 64px;
   /* --radius is declared once above; keep this layer for legacy Swiss aliases. */
-  --swiss-radius-none: 0px;
-  --swiss-radius-xs: var(--kg-apple-radius-compact);
-  --swiss-radius-sm: var(--kg-apple-radius-compact);
-  --swiss-radius-md: var(--kg-apple-radius-control);
-  --swiss-radius-lg: var(--radius);
-  --swiss-radius-xl: var(--kg-apple-radius-surface);
-  --swiss-radius-2xl: var(--kg-apple-radius-surface);
-  --swiss-radius-3xl: var(--kg-apple-radius-surface);
   --swiss-radius-full: var(--kg-apple-radius-pill);
-  --swiss-shadow-none: none;
   --swiss-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
   --swiss-shadow-sm: 0 2px 5px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
   --swiss-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
-  --swiss-shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
-  --swiss-shadow-xl: 0 20px 32px -6px rgba(0, 0, 0, 0.1), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-  --swiss-border-width: 1px;
-  --swiss-border-color: var(--border);
-  --swiss-border-strong: var(--kg-workbench-border-strong);
-  --swiss-border-subtle: var(--kg-workbench-border-soft);
-  --swiss-border-focus: var(--ring);
-  --swiss-border-error: var(--destructive);
-  --kg-menu-morph-size: var(--swiss-space-7);
-  --kg-menu-morph-width: 220px;
-  --kg-menu-morph-radius-closed: var(--kg-apple-radius-pill);
-  --kg-menu-morph-radius-open: var(--kg-apple-radius-control);
-  --kg-menu-morph-radius-item: var(--kg-radius-indicator);
-  --kg-menu-morph-gap: 2px;
-  --kg-menu-morph-bar-width: 3px;
-  --kg-menu-morph-icon-size: var(--swiss-space-4);
-  --kg-menu-morph-separator-space: 6px;
-  --kg-menu-morph-font-size: var(--swiss-text-sm);
   --swiss-focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
   --swiss-focus-ring-error: 0 0 0 2px var(--background), 0 0 0 4px var(--destructive);
 }

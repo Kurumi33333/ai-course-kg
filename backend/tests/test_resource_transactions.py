@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.models.course import Course
 from app.models.resource import CourseResource, ResourceSegment
 from app.models.user import User
-from app.services import resource_service
+from app.services import resource_parsing, resource_service
 
 
 def test_parse_failure_rolls_back_partial_segments(
@@ -18,9 +18,9 @@ def test_parse_failure_rolls_back_partial_segments(
     session_factory: sessionmaker[Session],
 ) -> None:
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
-    monkeypatch.setattr(resource_service, "parse_text_file", lambda *_args: "source")
+    monkeypatch.setattr(resource_parsing, "parse_text_file", lambda *_args: "source")
     monkeypatch.setattr(
-        resource_service,
+        resource_parsing,
         "split_text",
         lambda _text: [
             {

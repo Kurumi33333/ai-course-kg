@@ -11,8 +11,7 @@
     "06_AI_KG_EXTRACTION_SYSTEM.md",
     "07_GRAPH_SEARCH_LEARNING_PATH.md",
     "08_IMPLEMENTATION_PHASES.md",
-    "09_AGENT_RULES.md",
-    "10_DESIGN_SYSTEM.md"
+    "09_AGENT_RULES.md"
   ],
   "notes": "Integrated engineering development docs. Frontend/component/motion, AI KG extraction/prompt/validation, graph/search/path, and design system are consolidated to avoid fragmented context."
 }

@@ -1,0 +1,99 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: min(100%, var(--workspace-content-max));
+  margin: 0 auto;
+  padding: var(--swiss-space-12) var(--workspace-page-padding-x);
+  color: var(--foreground);
+  font-family: var(--swiss-font-text);
+  background: var(--background);
+}
+
+header,
+section {
+  margin-bottom: var(--swiss-space-6);
+  border: var(--workspace-border-width) solid var(--border);
+  border-radius: var(--workspace-panel-radius);
+  padding: var(--swiss-space-6);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+header {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-page-title);
+  line-height: var(--swiss-leading-relaxed);
+}
+
+h2 {
+  margin-bottom: var(--swiss-space-3);
+  font-size: var(--type-section-title);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+p {
+  margin-top: var(--swiss-space-2);
+  font-size: var(--type-body);
+  line-height: var(--swiss-leading-relaxed);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--workspace-context-rail-min-width)), 1fr));
+  gap: var(--swiss-space-3);
+  margin-top: var(--swiss-space-6);
+}
+
+.meta div {
+  border-radius: var(--workspace-control-radius);
+  padding: var(--swiss-space-3);
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.meta strong,
+.meta span {
+  display: block;
+}
+
+.meta strong {
+  font-size: var(--type-heading);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.meta span {
+  margin-top: var(--swiss-space-2);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body-sm);
+}
+
+th,
+td {
+  border-bottom: var(--workspace-border-width) solid var(--border);
+  padding: var(--swiss-space-3) var(--swiss-space-2);
+  text-align: left;
+}
+
+th {
+  color: var(--muted-foreground);
+  font-weight: var(--swiss-weight-medium);
+}

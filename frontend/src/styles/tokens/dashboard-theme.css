@@ -1,24 +1,16 @@
 /* Canonical dark workbench palette and semantic surface mapping. */
 .dark {
   --dashboard-paper-overview: var(--kg-workbench-surface);
-  --dashboard-paper-note: var(--kg-workbench-surface);
   --dashboard-paper-edge: rgb(168 198 229 / 34%);
-  --dashboard-home-oil-gold: #b7996e;
-  --dashboard-home-oil-reflection: #bbcee2;
-  --dashboard-home-oil-accent: var(--kg-workbench-accent);
   --dashboard-home-oil-accent-soft: color-mix(in srgb, var(--kg-workbench-accent) 16%, transparent);
-  --kg-dashboard-option2-art-opacity: 1;
   --dashboard-glass-surface: var(--kg-workbench-surface);
   --dashboard-glass-surface-hover: var(--kg-workbench-surface-strong);
-  --dashboard-glass-border: var(--kg-workbench-border);
-  --dashboard-glass-border-hover: var(--kg-workbench-border-strong);
   --dashboard-glass-surface-shadow: 0 16px 32px rgb(0 0 0 / 18%);
 }
 
-.dark .app-shell[data-dashboard-01-business] {
+.dark .app-shell {
   --dashboard-home-background: var(--kg-workbench-background);
   --dashboard-home-sidebar: var(--kg-workbench-sidebar);
-  --dashboard-home-header: var(--kg-workbench-header);
   --dashboard-home-foreground: var(--kg-workbench-foreground);
   --dashboard-home-muted: var(--kg-workbench-muted);
   --dashboard-home-faint: var(--kg-workbench-muted);
@@ -26,22 +18,14 @@
   --dashboard-home-primary: var(--kg-workbench-primary);
   --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
   --dashboard-home-surface: var(--kg-workbench-surface);
-  --dashboard-home-surface-strong: var(--kg-workbench-surface-strong);
   --dashboard-home-surface-soft: var(--kg-workbench-surface-soft);
   --dashboard-home-border: var(--kg-workbench-border);
   --dashboard-home-border-soft: var(--kg-workbench-border-soft);
-  --dashboard-home-step-paint-one: var(--dashboard-home-oil-accent);
-  --dashboard-home-step-paint-two: var(--dashboard-home-oil-gold);
-  --dashboard-home-step-paint-three: var(--dashboard-home-oil-reflection);
-  --dashboard-home-step-paint-blend-mode: screen;
-  --dashboard-home-step-paint-ink: var(--kg-workbench-foreground);
   --dashboard-shell-active-foreground: var(--dashboard-home-foreground);
 
 }
 
-.dark .app-shell[data-dashboard-01-business][data-dashboard-route="true"] {
-  --dashboard-overview-resource-bar: color-mix(in srgb, var(--kg-workbench-primary) 72%, white);
-  --dashboard-overview-knowledge-bar: color-mix(in srgb, var(--swiss-green) 72%, white);
+.dark .app-shell[data-dashboard-route="true"] {
   --dashboard-overview-relation-bar: color-mix(in srgb, #756887 72%, white);
   --card: var(--kg-workbench-surface);
   --card-foreground: var(--dashboard-home-foreground);

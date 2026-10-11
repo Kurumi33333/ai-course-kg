@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
-import { computed, nextTick, ref, useAttrs } from 'vue'
-import { IconSearch, IconX } from '@tabler/icons-vue'
+import { computed, nextTick, ref, useAttrs, type HTMLAttributes } from 'vue'
+import { IconSearch, IconX } from '@/components/icons/lucide-motion-adapter'
 import {
   InputGroup,
   InputGroupAddon,

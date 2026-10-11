@@ -78,11 +78,11 @@ function retryUpload() {
 <template>
   <MotionPage>
     <main
-      class="workspace-page course-detail-reference-page"
+      class="workspace-page course-detail-page"
       :data-section="activeSection"
     >
       <PageHeader
-        class="course-detail-reference-header"
+        class="course-detail-header"
         :eyebrow="courseEyebrow"
         title="资源与抽取"
         :description="pageDescription"
@@ -104,7 +104,7 @@ function retryUpload() {
 
       <CourseDetailWorkflowBar
         v-if="pageCourse && !loading && !loadError"
-        class="course-detail-reference-toolbar"
+        class="course-detail-toolbar"
         :course="pageCourse"
         :course-id="courseId"
         :active-section="activeSection"
@@ -143,7 +143,7 @@ function retryUpload() {
           context-class="course-detail-context"
         >
           <CourseResourceWorkspace
-            class="course-detail-reference-workspace course-detail-resource-workspace course-detail-resource-workspace--flat"
+            class="course-detail-workspace course-detail-resource-workspace course-detail-resource-workspace--flat"
             :resources="resources"
             :tasks="tasks"
             :summary="resourceSummary"
@@ -197,7 +197,7 @@ function retryUpload() {
           context-class="course-detail-context"
         >
           <CourseExtractionWorkspace
-            class="course-detail-reference-workspace course-detail-extraction-workspace course-detail-extraction-workspace--flat"
+            class="course-detail-workspace course-detail-extraction-workspace course-detail-extraction-workspace--flat"
             :tasks="tasks"
             :summary="taskSummary"
             :operation-error="operationError"
@@ -214,7 +214,7 @@ function retryUpload() {
 
           <template #context>
             <CourseResourceWorkspace
-              class="course-detail-reference-workspace course-detail-resource-workspace app-frosted-surface"
+              class="course-detail-workspace course-detail-resource-workspace app-frosted-surface"
               compact
               :resources="resources"
               :tasks="tasks"
@@ -239,3 +239,5 @@ function retryUpload() {
     </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/course-detail-page.css"></style>

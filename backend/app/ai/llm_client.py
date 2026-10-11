@@ -2,6 +2,8 @@ import json
 
 import httpx
 
+from app.ai.json_utils import as_json_array, as_json_object
+from app.ai.types import ChatMessage
 from app.core.config import settings
 
 
@@ -10,7 +12,7 @@ class LLMError(RuntimeError):
 
 
 class LLMClient:
-    async def _chat(self, messages: list[dict]) -> str:
+    async def _chat(self, messages: list[ChatMessage]) -> str:
         if (
             not settings.llm_enabled
             or not settings.llm_base_url
@@ -33,26 +35,31 @@ class LLMClient:
             async with httpx.AsyncClient(timeout=60) as client:
                 response = await client.post(url, headers=headers, json=payload)
                 response.raise_for_status()
-                data = response.json()
-            content = data["choices"][0]["message"]["content"]
+                response_data = as_json_object(response.json())
+                choices = as_json_array(response_data.get("choices")) if response_data else None
+                if not choices:
+                    raise ValueError("missing choices")
+                first_choice = as_json_object(choices[0])
+                message = as_json_object(first_choice.get("message")) if first_choice else None
+                content = message.get("content") if message else None
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
             raise LLMError(f"Invalid LLM response: {exc}") from exc
         if not isinstance(content, str) or not content.strip():
             raise LLMError("Invalid LLM response: empty content")
         return content
 
-    async def extract_knowledge_graph(self, messages: list[dict]) -> str:
+    async def extract_knowledge_graph(self, messages: list[ChatMessage]) -> str:
         return await self._chat(messages)
 
-    async def repair_json(self, messages: list[dict]) -> str:
+    async def repair_json(self, messages: list[ChatMessage]) -> str:
         return await self._chat(messages)
 
-    async def parse_search_intent(self, messages: list[dict]) -> dict:
+    async def parse_search_intent(self, messages: list[ChatMessage]) -> dict[str, object]:
         raw = await self._chat(messages)
         try:
-            payload = json.loads(raw)
+            payload = as_json_object(json.loads(raw))
         except json.JSONDecodeError as exc:
             raise LLMError("Invalid LLM search intent JSON") from exc
-        if not isinstance(payload, dict):
+        if payload is None:
             raise LLMError("Invalid LLM search intent payload")
         return payload

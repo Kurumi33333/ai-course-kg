@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { ComponentPublicInstance } from 'vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, type ComponentPublicInstance } from 'vue'
 import { Motion } from 'motion-v'
-import { useReducedMotion } from '@/composables/useReducedMotion'
+import { useReducedMotion } from '@/design/useReducedMotion'
 import { motionTokens } from '@/design/motion'
 
 type MotionSurfaceKind = 'menu' | 'modal' | 'sheet' | 'overlay' | 'tooltip' | 'tab' | 'collapsible'

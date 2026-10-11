@@ -7,13 +7,14 @@ import {
   IconFileText,
   IconGitBranch,
   IconSparkles,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import { Badge } from '@/components/ui/badge'
 import type { Course } from '../../types'
 import CourseCover from './CourseCover.vue'
 import { vSmoothCorner } from '../../directives/smoothCorner'
-import { useReducedMotion } from '../../composables/useReducedMotion'
+import { useReducedMotion } from '../../design/useReducedMotion'
 import { motionTokens } from '../../design/motion'
+import { courseRoutes } from '@/lib/routes'
 
 const props = withDefaults(defineProps<{
   course: Course
@@ -63,7 +64,7 @@ const cardHover = computed(() => ({
       <div class="workspace-title-row">
         <h3>
           <RouterLink
-            :to="`/courses/${course.id}`"
+            :to="courseRoutes.detail(course.id)"
             class="hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xs"
             @click.stop
           >
@@ -125,7 +126,7 @@ const cardHover = computed(() => ({
           </span>
         </div>
         <RouterLink
-          :to="`/courses/${course.id}`"
+          :to="courseRoutes.detail(course.id)"
           class="ml-auto inline-flex items-center text-muted-foreground group-hover:text-foreground transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
           :aria-label="`进入课程 ${course.name}`"
           @click.stop

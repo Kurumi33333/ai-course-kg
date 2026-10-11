@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { authApi } from '../api/auth'
+import { authApi } from '../api'
+import { STORAGE_KEYS } from '../lib/storageKeys'
 import type { User } from '../types'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref(localStorage.getItem('kg_token') || '')
+  const token = ref(localStorage.getItem(STORAGE_KEYS.authToken) || '')
   const user = ref<User | null>(null)
   const isAdmin = computed(() => user.value?.role === 'admin')
   const isAuthenticated = computed(() => Boolean(token.value))
@@ -13,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
     const res = await authApi.login({ username, password })
     token.value = res.access_token
     user.value = res.user
-    localStorage.setItem('kg_token', res.access_token)
+    localStorage.setItem(STORAGE_KEYS.authToken, res.access_token)
   }
 
   async function register(username: string, email: string, password: string) {
@@ -29,7 +30,7 @@ export const useAuthStore = defineStore('auth', () => {
   function logout() {
     token.value = ''
     user.value = null
-    localStorage.removeItem('kg_token')
+    localStorage.removeItem(STORAGE_KEYS.authToken)
   }
 
   return { token, user, isAdmin, isAuthenticated, login, register, loadMe, logout }

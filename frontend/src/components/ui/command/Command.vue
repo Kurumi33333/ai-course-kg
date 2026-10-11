@@ -5,7 +5,7 @@ import { reactiveOmit } from "@vueuse/core"
 import { ListboxRoot, useFilter, useForwardPropsEmits } from "reka-ui"
 import { reactive, ref, toRef, watch } from "vue"
 import { cn } from "@/lib/utils"
-import { provideCommandContext } from "."
+import { provideCommandContext } from "./commandContext"
 import { vSmoothCorner } from "@/directives/smoothCorner"
 
 const props = withDefaults(defineProps<ListboxRootProps & {

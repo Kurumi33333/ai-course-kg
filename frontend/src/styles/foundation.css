@@ -83,44 +83,16 @@
     [data-squircle-mode="excluded"],
     [data-slot="avatar"],
     [data-slot="badge"],
-    [data-slot="progress"],
-    [data-slot="progress-indicator"],
     [data-slot="tabs-indicator"],
-    [data-slot="scroll-area-thumb"],
     .rounded-full,
     [class*="rounded-full"],
     [class*="rounded-pill"],
     [class*="radius-pill"],
     [class*="rounded-(--kg-apple-radius-pill)"],
     [class*="rounded-[var(--kg-apple-radius-pill)]"],
-    .is-pill,
     [data-shape="pill"],
-    .course-management-course-code,
-    .course-management-course-status,
-    .dashboard-header-search,
-    .dashboard-header-search-form,
-    .app-avatar-link,
-    .users-avatar,
-    .course-feature-open
+    .users-avatar
   ) {
     corner-shape: round !important;
   }
-}
-
-@utility squircle {
-  corner-shape: squircle;
-}
-
-@utility squircle-round {
-  corner-shape: round;
-}
-
-@utility bg-dot-grid {
-  background-image: radial-gradient(currentColor 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-@utility bg-dot-grid-subtle {
-  background-image: radial-gradient(rgba(120, 120, 130, 0.15) 1px, transparent 1px);
-  background-size: 18px 18px;
 }

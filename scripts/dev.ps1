@@ -37,7 +37,7 @@ function Get-FrontendCommand {
 
     $viteEntry = Join-Path $WorkingDirectory "node_modules\vite\bin\vite.js"
     if (-not (Test-Path -LiteralPath $viteEntry)) {
-        throw "Frontend dependencies are missing. Run 'pnpm install' in frontend first."
+        throw "Frontend dependencies are missing. Run 'pnpm install --frozen-lockfile' in frontend first."
     }
 
     return @"
@@ -58,4 +58,4 @@ Start-Process -FilePath $shell -ArgumentList @("-NoLogo", "-NoExit", "-Command",
 
 Write-Host "Started backend and frontend in separate PowerShell windows."
 Write-Host "Backend health: http://localhost:8000/api/health"
-Write-Host "Frontend: http://localhost:5173"
+Write-Host "Frontend defaults to http://127.0.0.1:5175; if busy, use the actual URL printed by Vite."

@@ -3,6 +3,7 @@
  * Keep this order: raw primitives -> semantic aliases -> shell/layout -> domains -> themes.
  */
 @import "./motion.css";
+@import "./breakpoints.css";
 @import "./primitives.css";
 @import "./semantic.css";
 @import "./shell.css";

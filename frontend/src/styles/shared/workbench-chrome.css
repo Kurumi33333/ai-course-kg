@@ -1,5 +1,5 @@
 /* One shell geometry and material for every authenticated route. */
-.app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome {
+.workspace-chrome[data-dashboard-home="true"] {
   position: fixed;
   inset: 0 0 auto var(--dashboard-home-sidebar-width);
   z-index: 40;
@@ -12,7 +12,7 @@
   pointer-events: none;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome-leading {
+.workspace-chrome[data-dashboard-home="true"] .workspace-chrome-leading {
   position: absolute;
   top: var(--workbench-header-top);
   left: var(--workbench-header-inset);
@@ -22,11 +22,11 @@
   pointer-events: auto;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome-leading > div {
+.workspace-chrome[data-dashboard-home="true"] .workspace-chrome-leading > div {
   display: none;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome-actions {
+.workspace-chrome[data-dashboard-home="true"] .workspace-chrome-actions {
   position: absolute;
   top: var(--workbench-header-top);
   right: var(--workbench-header-inset);
@@ -37,10 +37,10 @@
   pointer-events: auto;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .dashboard-search-control {
+.workspace-chrome[data-dashboard-home="true"] .dashboard-search-control {
   position: absolute;
   top: var(--workbench-header-top);
-  left: 50%;
+  left: calc(50% - var(--workspace-page-padding-x) - var(--swiss-space-1));
   width: min(
     var(--workbench-header-search-width),
     calc(100% - var(--workbench-header-inset) - var(--workbench-header-inset) - var(--workbench-header-control-size) - var(--workbench-header-control-gap))
@@ -49,19 +49,16 @@
   flex: 0 1 auto;
   pointer-events: auto;
   transform: translateX(-50%);
-}
-
-.app-shell[data-dashboard-01-business][data-dashboard-route] .dashboard-search-control {
   height: var(--workbench-header-control-size);
   min-height: var(--workbench-header-control-size);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .dashboard-search-surface:hover {
+.workspace-chrome[data-dashboard-home="true"] .dashboard-search-surface:hover {
   border-color: var(--workbench-header-border-hover);
   background: var(--workbench-header-surface-hover);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] :is(.dashboard-theme-toggle, .workbench-account-trigger) {
+.workspace-chrome[data-dashboard-home="true"] :is(.dashboard-theme-toggle, .workbench-account-trigger) {
   display: inline-grid;
   width: var(--workbench-header-control-size);
   min-width: var(--workbench-header-control-size);
@@ -79,17 +76,17 @@
   backdrop-filter: blur(var(--workbench-header-blur));
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] :is(.dashboard-theme-toggle, .workbench-account-trigger):hover {
+.workspace-chrome[data-dashboard-home="true"] :is(.dashboard-theme-toggle, .workbench-account-trigger):hover {
   border-color: var(--workbench-header-border-hover);
   background: var(--workbench-header-surface-hover);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] :is(.dashboard-theme-toggle, .workbench-account-trigger):focus-visible {
+.workspace-chrome[data-dashboard-home="true"] :is(.dashboard-theme-toggle, .workbench-account-trigger):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .page-chrome-avatar {
+.workspace-chrome[data-dashboard-home="true"] .page-chrome-avatar {
   width: calc(var(--workbench-header-control-size) - 8px);
   height: calc(var(--workbench-header-control-size) - 8px);
   border: 1px solid var(--workbench-header-border);
@@ -100,53 +97,53 @@
   font-weight: 600;
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .page-chrome-avatar--menu {
+.workspace-chrome[data-dashboard-home="true"] .page-chrome-avatar--menu {
   width: calc(var(--workbench-header-control-size) - 10px);
   height: calc(var(--workbench-header-control-size) - 10px);
   flex: 0 0 calc(var(--workbench-header-control-size) - 10px);
 }
 
-.app-shell[data-dashboard-01-business][data-dashboard-route] .workbench-avatar-fallback {
+.workspace-chrome[data-dashboard-home="true"] .workbench-avatar-fallback {
   background: transparent;
   color: inherit;
 }
 
-@media (max-width: 767px) {
-  .app-shell[data-dashboard-01-business][data-dashboard-route] {
+@media (--kg-viewport-mobile) {
+  .workspace-chrome[data-dashboard-home="true"] {
     --workbench-header-inset: 16px;
     --workbench-header-control-gap: 8px;
   }
 
-  .app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome-leading {
+  .workspace-chrome[data-dashboard-home="true"] .workspace-chrome-leading {
     display: flex;
   }
 
-  .app-shell[data-dashboard-01-business][data-dashboard-route] .dashboard-search-control {
+  .workspace-chrome[data-dashboard-home="true"] .dashboard-search-control {
     width: var(--workbench-header-control-size);
     max-width: var(--workbench-header-control-size);
     flex: 0 0 var(--workbench-header-control-size);
   }
 
-  .app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome-leading [data-sidebar='trigger'] {
+  .workspace-chrome[data-dashboard-home="true"] .workspace-chrome-leading [data-sidebar='trigger'] {
     width: var(--workbench-header-control-size);
     min-width: var(--workbench-header-control-size);
     height: var(--workbench-header-control-size);
     min-height: var(--workbench-header-control-size);
   }
 
-  .app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome[data-search-open='true'] .workspace-chrome-leading {
+  .workspace-chrome[data-dashboard-home="true"][data-search-open='true'] .workspace-chrome-leading {
     visibility: hidden;
   }
 }
 
-@media (max-width: 960px) {
-  .app-shell[data-dashboard-01-business][data-dashboard-route] .workspace-chrome {
+@media (--kg-viewport-compact) {
+  .workspace-chrome[data-dashboard-home="true"] {
     left: 0;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .app-shell[data-dashboard-01-business][data-dashboard-route] :is(.dashboard-search-surface, .dashboard-theme-toggle, .workbench-account-trigger) {
+  .workspace-chrome[data-dashboard-home="true"] :is(.dashboard-search-surface, .dashboard-theme-toggle, .workbench-account-trigger) {
     background: var(--dashboard-paper-overview);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

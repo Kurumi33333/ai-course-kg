@@ -1,29 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { IconCheck, IconFileDescription, IconX } from '@tabler/icons-vue'
+import { IconFileDescription, IconX } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../ui/button'
-import { Field, FieldLabel } from '../ui/field'
-import { Input } from '../ui/input'
-import AppSelectControl from '../primitives/AppSelectControl.vue'
-import { Textarea } from '../ui/textarea'
+import type { CandidateNodeEditDraft } from '../../domain/reviewModel'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
-import type { CandidateNodeEdit } from '../../types'
-
-type NodeEditDraft = CandidateNodeEdit & { keywordsText: string }
+import ReviewNodeEditForm from './ReviewNodeEditForm.vue'
+import ReviewRelationEditForm from './ReviewRelationEditForm.vue'
 
 const props = withDefaults(defineProps<{
   detailOpen: boolean
   editingNode: CandidateNode | null
   editingRelation: CandidateRelation | null
-  nodeEdit: NodeEditDraft
+  nodeEdit: CandidateNodeEditDraft
   nodeEditError: string
   nodeFieldErrors: Record<string, string>
   relationEdit: CandidateRelationEdit
   relationEditError: string
   relationFieldErrors: Record<string, string>
   busy: number | null
-  nodeTypes: string[]
-  relationTypes: string[]
+  nodeTypes: readonly string[]
+  relationTypes: readonly string[]
   showHeader?: boolean
 }>(), {
   showHeader: true,
@@ -33,54 +28,10 @@ const emit = defineEmits<{
   close: []
   saveNode: []
   saveRelation: []
-  'update:nodeEdit': [value: Partial<NodeEditDraft>]
+  'update:nodeEdit': [value: Partial<CandidateNodeEditDraft>]
   'update:relationEdit': [value: Partial<CandidateRelationEdit>]
 }>()
 
-const nodeName = computed({
-  get: () => props.nodeEdit.name,
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { name: String(value ?? '') }),
-})
-const nodeType = computed({
-  get: () => props.nodeEdit.type,
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { type: String(value ?? '') }),
-})
-const nodeChapter = computed({
-  get: () => props.nodeEdit.chapter ?? '',
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { chapter: value == null ? null : String(value) }),
-})
-const nodeKeywords = computed({
-  get: () => props.nodeEdit.keywordsText,
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { keywordsText: String(value ?? '') }),
-})
-const nodeDescription = computed({
-  get: () => props.nodeEdit.description ?? '',
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { description: value == null ? null : String(value) }),
-})
-const nodeEvidence = computed({
-  get: () => props.nodeEdit.evidence_text ?? '',
-  set: (value: string | number | null | undefined) => emit('update:nodeEdit', { evidence_text: value == null ? null : String(value) }),
-})
-const relationSource = computed({
-  get: () => props.relationEdit.source_name,
-  set: (value: string | number | null | undefined) => emit('update:relationEdit', { source_name: String(value ?? '') }),
-})
-const relationTarget = computed({
-  get: () => props.relationEdit.target_name,
-  set: (value: string | number | null | undefined) => emit('update:relationEdit', { target_name: String(value ?? '') }),
-})
-const relationType = computed({
-  get: () => props.relationEdit.relation_type,
-  set: (value: string | number | null | undefined) => emit('update:relationEdit', { relation_type: String(value ?? '') }),
-})
-const relationConfidence = computed({
-  get: () => props.relationEdit.confidence ?? '',
-  set: (value: string | number | null | undefined) => emit('update:relationEdit', { confidence: value == null || value === '' ? null : Number(value) }),
-})
-const relationEvidence = computed({
-  get: () => props.relationEdit.evidence_text ?? '',
-  set: (value: string | number | null | undefined) => emit('update:relationEdit', { evidence_text: value == null ? null : String(value) }),
-})
 </script>
 
 <template>
@@ -132,267 +83,30 @@ const relationEvidence = computed({
         </Button>
       </header>
 
-      <!-- Edit Node Form -->
-      <form
+      <ReviewNodeEditForm
         v-if="props.editingNode"
-        class="space-y-3.5"
-        @submit.prevent="emit('saveNode')"
-      >
-        <p
-          v-if="props.nodeEditError"
-          class="p-2.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-xs font-medium"
-          role="alert"
-        >
-          {{ props.nodeEditError }}
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-node-name"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>名称 <span class="text-destructive">*</span></span>
-              <span
-                v-if="props.nodeFieldErrors.name"
-                class="text-xs text-destructive font-normal"
-              >{{ props.nodeFieldErrors.name }}</span>
-            </FieldLabel>
-            <Input
-              id="review-node-name"
-              v-model="nodeName"
-              placeholder="输入知识点名称"
-              required
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-node-type"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>类型 <span class="text-destructive">*</span></span>
-              <span
-                v-if="props.nodeFieldErrors.type"
-                class="text-xs text-destructive font-normal"
-              >{{ props.nodeFieldErrors.type }}</span>
-            </FieldLabel>
-            <AppSelectControl
-              id="review-node-type"
-              v-model="nodeType"
-              aria-label="类型"
-              :options="props.nodeTypes.map(value => ({ value, label: value }))"
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-node-chapter"
-              class="text-xs font-semibold text-foreground"
-            >
-              章节
-            </FieldLabel>
-            <Input
-              id="review-node-chapter"
-              v-model="nodeChapter"
-              placeholder="例如：第一章 绪论"
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-node-keywords"
-              class="text-xs font-semibold text-foreground"
-            >
-              关键词
-            </FieldLabel>
-            <Input
-              id="review-node-keywords"
-              v-model="nodeKeywords"
-              placeholder="逗号或空格分隔"
-            />
-          </Field>
-
-          <Field class="sm:col-span-2 space-y-1.5">
-            <FieldLabel
-              for="review-node-description"
-              class="text-xs font-semibold text-foreground"
-            >
-              描述
-            </FieldLabel>
-            <Textarea
-              id="review-node-description"
-              v-model="nodeDescription"
-              rows="3"
-              placeholder="输入对知识点的详细解释..."
-            />
-          </Field>
-
-          <Field class="sm:col-span-2 space-y-1.5">
-            <FieldLabel
-              for="review-node-evidence"
-              class="text-xs font-semibold text-foreground"
-            >
-              证据
-            </FieldLabel>
-            <Textarea
-              id="review-node-evidence"
-              v-model="nodeEvidence"
-              rows="2"
-              placeholder="提取自源文档的原文句子..."
-            />
-          </Field>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            @click="emit('close')"
-          >
-            取消
-          </Button>
-          <Button
-            type="submit"
-            size="sm"
-            :disabled="props.busy === props.editingNode.id"
-          >
-            <IconCheck class="size-3.5" />
-            <span>保存并通过</span>
-          </Button>
-        </div>
-      </form>
-
-      <!-- Edit Relation Form -->
-      <form
+        :candidate-id="props.editingNode.id"
+        :node-edit="props.nodeEdit"
+        :node-edit-error="props.nodeEditError"
+        :node-field-errors="props.nodeFieldErrors"
+        :busy="props.busy"
+        :node-types="props.nodeTypes"
+        @close="emit('close')"
+        @save="emit('saveNode')"
+        @update:node-edit="emit('update:nodeEdit', $event)"
+      />
+      <ReviewRelationEditForm
         v-if="props.editingRelation"
-        class="space-y-3.5"
-        @submit.prevent="emit('saveRelation')"
-      >
-        <p
-          v-if="props.relationEditError"
-          class="p-2.5 rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-xs font-medium"
-          role="alert"
-        >
-          {{ props.relationEditError }}
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-relation-source"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>源节点 <span class="text-destructive">*</span></span>
-              <span
-                v-if="props.relationFieldErrors.source_name"
-                class="text-xs text-destructive font-normal"
-              >{{ props.relationFieldErrors.source_name }}</span>
-            </FieldLabel>
-            <Input
-              id="review-relation-source"
-              v-model="relationSource"
-              placeholder="起始知识点"
-              required
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-relation-target"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>目标节点 <span class="text-destructive">*</span></span>
-              <span
-                v-if="props.relationFieldErrors.target_name"
-                class="text-xs text-destructive font-normal"
-              >{{ props.relationFieldErrors.target_name }}</span>
-            </FieldLabel>
-            <Input
-              id="review-relation-target"
-              v-model="relationTarget"
-              placeholder="指向知识点"
-              required
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-relation-type"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>关系类型 <span class="text-destructive">*</span></span>
-              <span
-                v-if="props.relationFieldErrors.relation_type"
-                class="text-xs text-destructive font-normal"
-              >{{ props.relationFieldErrors.relation_type }}</span>
-            </FieldLabel>
-            <AppSelectControl
-              id="review-relation-type"
-              v-model="relationType"
-              aria-label="关系类型"
-              :options="props.relationTypes.map(value => ({ value, label: value }))"
-            />
-          </Field>
-
-          <Field class="space-y-1.5">
-            <FieldLabel
-              for="review-relation-confidence"
-              class="text-xs font-semibold text-foreground flex items-center justify-between"
-            >
-              <span>置信度 (0 ~ 1)</span>
-              <span
-                v-if="props.relationFieldErrors.confidence"
-                class="text-xs text-destructive font-normal"
-              >{{ props.relationFieldErrors.confidence }}</span>
-            </FieldLabel>
-            <Input
-              id="review-relation-confidence"
-              v-model="relationConfidence"
-              type="number"
-              min="0"
-              max="1"
-              step="0.01"
-              placeholder="0.95"
-            />
-          </Field>
-
-          <Field class="sm:col-span-2 space-y-1.5">
-            <FieldLabel
-              for="review-relation-evidence"
-              class="text-xs font-semibold text-foreground"
-            >
-              证据
-            </FieldLabel>
-            <Textarea
-              id="review-relation-evidence"
-              v-model="relationEvidence"
-              rows="2"
-              placeholder="提取自源文档的关系证据..."
-            />
-          </Field>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border/50">
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            @click="emit('close')"
-          >
-            取消
-          </Button>
-          <Button
-            type="submit"
-            size="sm"
-            :disabled="props.busy === props.editingRelation.id"
-          >
-            <IconCheck class="size-3.5" />
-            <span>保存并通过</span>
-          </Button>
-        </div>
-      </form>
+        :candidate-id="props.editingRelation.id"
+        :relation-edit="props.relationEdit"
+        :relation-edit-error="props.relationEditError"
+        :relation-field-errors="props.relationFieldErrors"
+        :busy="props.busy"
+        :relation-types="props.relationTypes"
+        @close="emit('close')"
+        @save="emit('saveRelation')"
+        @update:relation-edit="emit('update:relationEdit', $event)"
+      />
     </div>
   </div>
 </template>

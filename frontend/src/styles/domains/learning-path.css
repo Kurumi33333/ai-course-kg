@@ -1,8 +1,8 @@
 /* Learning path uses the shared workbench frame and a quiet, readable sequence. */
-.app-shell[data-dashboard-01-business] .workspace-page.learning-path-page {
+.app-shell .workspace-page.learning-path-page {
   display: grid;
   align-content: start;
-  gap: var(--workspace-section-gap);
+  gap: var(--workbench-section-gap);
 }
 
 .learning-path-actions {
@@ -15,7 +15,7 @@
 .learning-path-overview {
   display: grid;
   min-width: 0;
-  gap: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
 }
 
 .learning-path-destination {
@@ -84,13 +84,13 @@
   min-width: 0;
   gap: var(--workspace-control-gap);
   border-top: var(--workspace-border-width) solid var(--border);
-  padding-top: var(--workspace-group-gap);
+  padding-top: var(--workbench-group-gap);
 }
 
 .learning-path-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
   margin: 0;
 }
 
@@ -133,7 +133,7 @@
   min-width: 0;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
   border-bottom: var(--workspace-border-width) solid var(--border);
   padding-bottom: var(--workspace-control-gap);
 }
@@ -186,10 +186,10 @@
   display: grid;
   grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
   min-width: 0;
   border-radius: var(--kg-apple-radius-compact);
-  padding: var(--workspace-group-gap) var(--workspace-control-gap);
+  padding: var(--workbench-group-gap) var(--workspace-control-gap);
   color: inherit;
   transition: background-color var(--motion-control-transition);
 }
@@ -266,7 +266,7 @@
   color: var(--primary);
 }
 
-@media (max-width: 640px) {
+@media (--kg-viewport-phone) {
   .learning-path-metrics {
     gap: var(--workspace-control-gap);
   }

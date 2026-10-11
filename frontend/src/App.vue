@@ -4,27 +4,16 @@ import { useRoute } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import RouteMotionView from '@/components/motion/RouteMotionView.vue'
 import { router } from '@/router'
-import { useAuthStore } from '@/stores/auth.store'
-import { useCourseStore } from '@/stores/course.store'
 import LoadingState from '@/components/primitives/LoadingState.vue'
 
 const route = useRoute()
-const auth = useAuthStore()
-const courseStore = useCourseStore()
 const bootstrapping = ref(true)
-
 
 async function initializeApp() {
   try {
     await router.isReady()
-    const currentRoute = route
-    if (auth.isAuthenticated && !currentRoute.meta.public && !currentRoute.meta.reference) {
-      try {
-        await courseStore.ensureAllCoursesLoaded()
-      } catch {
-        // Page-level states own the retry and error presentation.
-      }
-    }
+  } catch {
+    // RouteMotionView renders the navigation recovery state.
   } finally {
     bootstrapping.value = false
   }

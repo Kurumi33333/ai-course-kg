@@ -2,12 +2,13 @@
 import type { HTMLAttributes } from 'vue'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { cn } from '@/lib/utils'
+import type { AppIconName } from '../icons/app-icon-map'
 import AppIcon from './AppIcon.vue'
 
 const props = withDefaults(defineProps<{
   title: string
   description?: string
-  icon?: string
+  icon?: AppIconName
   image?: string
   class?: HTMLAttributes['class']
 }>(), {

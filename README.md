@@ -31,12 +31,12 @@ API health check: `GET http://localhost:8000/api/health`
 
 ```powershell
 cd frontend
-pnpm install
+pnpm install --frozen-lockfile
 copy .env.example .env
 pnpm dev
 ```
 
-Frontend default URL: `http://localhost:5173`
+Frontend defaults to `http://127.0.0.1:5175`. If that port is occupied, Vite selects the next available port; use the URL printed at startup.
 
 ## Verification
 
@@ -52,6 +52,6 @@ Frontend default URL: `http://localhost:5173`
 .\scripts\verify.ps1
 ```
 
-门禁包含 Ruff lint/format、Pyright、pytest、Python 字节码编译、Vue ESLint、Stylelint、CSS Token 检查、TypeScript 检查和生产构建。
+门禁包含 Ruff lint/format、Pyright、pytest、Python 字节码编译、后端依赖边界与环境配置模板一致性检查、Vue ESLint、Stylelint、CSS Token 与前端依赖架构检查、TypeScript 检查和生产构建。
 
 开发环境默认使用 `backend/course_kg.db`，无需安装或启动独立数据库。

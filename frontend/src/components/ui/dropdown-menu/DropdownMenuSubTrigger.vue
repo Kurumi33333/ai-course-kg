@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DropdownMenuSubTriggerProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronRight } from "@lucide/vue"
+import { ChevronRight } from "@/components/icons/lucide-motion-adapter"
 import { reactiveOmit } from "@vueuse/core"
 import {
   DropdownMenuSubTrigger,

@@ -6,10 +6,11 @@ from app.ai.prompts import (
     SEARCH_INTENT_SYSTEM_PROMPT,
     SEARCH_INTENT_USER_PROMPT_TEMPLATE,
 )
+from app.ai.types import ChatMessage, SegmentPayload
 
 
-def build_segments_text(segments: list[dict]) -> str:
-    parts = []
+def build_segments_text(segments: list[SegmentPayload]) -> str:
+    parts: list[str] = []
     for seg in segments:
         parts.append(
             "\n".join(
@@ -25,8 +26,11 @@ def build_segments_text(segments: list[dict]) -> str:
 
 
 def build_extraction_messages(
-    course_name: str, resource_name: str, batch_index: int, segments: list[dict]
-) -> list[dict]:
+    course_name: str,
+    resource_name: str,
+    batch_index: int,
+    segments: list[SegmentPayload],
+) -> list[ChatMessage]:
     return [
         {"role": "system", "content": KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT},
         {
@@ -41,14 +45,14 @@ def build_extraction_messages(
     ]
 
 
-def build_json_repair_messages(raw_output: str) -> list[dict]:
+def build_json_repair_messages(raw_output: str) -> list[ChatMessage]:
     return [
         {"role": "system", "content": JSON_REPAIR_SYSTEM_PROMPT},
         {"role": "user", "content": JSON_REPAIR_USER_PROMPT_TEMPLATE.format(raw_output=raw_output)},
     ]
 
 
-def build_search_intent_messages(query: str) -> list[dict]:
+def build_search_intent_messages(query: str) -> list[ChatMessage]:
     return [
         {"role": "system", "content": SEARCH_INTENT_SYSTEM_PROMPT},
         {"role": "user", "content": SEARCH_INTENT_USER_PROMPT_TEMPLATE.format(query=query)},

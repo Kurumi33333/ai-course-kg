@@ -1,5 +1,6 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from importlib import import_module
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import (
     auth,
     courses,
+    error_handlers,
     extraction,
     graph,
     nodes,
@@ -18,17 +20,19 @@ from app.api import (
 )
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.models import *  # noqa: F401,F403
+
+import_module("app.models")  # register mapped tables before create_all
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     if settings.env == "development":
         Base.metadata.create_all(bind=engine)
     yield
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+error_handlers.register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

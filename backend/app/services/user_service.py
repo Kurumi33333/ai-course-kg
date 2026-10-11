@@ -1,15 +1,15 @@
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import bad_request, conflict, not_found
+from app.contracts.user import UserCreate
 from app.core.security import hash_password
+from app.domain.constants import USER_ROLES, UserRole
+from app.domain.errors import bad_request, conflict, not_found
 from app.models.user import User
-from app.schemas.common import USER_ROLES
-from app.schemas.user import UserCreate
-from app.services.query import count_rows
+from app.services.query import count_rows, paginate_statement
 
 
-def create_user(db: Session, payload: UserCreate, role: str = "user") -> User:
+def create_user(db: Session, payload: UserCreate, role: str = UserRole.USER.value) -> User:
     if role not in USER_ROLES:
         raise bad_request("Invalid role", "INVALID_ROLE")
     exists = db.scalar(
@@ -31,7 +31,7 @@ def create_user(db: Session, payload: UserCreate, role: str = "user") -> User:
 
 def list_users(db: Session, page: int, page_size: int) -> tuple[list[User], int]:
     total = count_rows(db, User)
-    users = db.scalars(select(User).offset((page - 1) * page_size).limit(page_size)).all()
+    users = db.scalars(paginate_statement(select(User), page, page_size)).all()
     return list(users), total
 
 
@@ -57,9 +57,11 @@ def update_status(db: Session, user_id: int, is_active: bool, actor_user_id: int
         raise bad_request(
             "You cannot change your own active status", "SELF_STATUS_CHANGE_FORBIDDEN"
         )
-    if user.is_active and not is_active and user.role == "admin":
+    if user.is_active and not is_active and user.role == UserRole.ADMIN.value:
         active_admin_count = db.scalar(
-            select(func.count(User.id)).where(User.role == "admin", User.is_active.is_(True))
+            select(func.count(User.id)).where(
+                User.role == UserRole.ADMIN.value, User.is_active.is_(True)
+            )
         )
         if active_admin_count is not None and active_admin_count <= 1:
             raise bad_request(

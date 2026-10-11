@@ -1,10 +1,19 @@
 import re
+from typing import TypedDict
 
 from app.core.config import settings
 
 TITLE_RE = re.compile(
     r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*[\.、]?)\s*(.+)?$"
 )
+
+
+class TextSegment(TypedDict):
+    segment_index: int
+    title: str | None
+    content: str
+    position_label: str
+    char_count: int
 
 
 def clean_text(text: str) -> str:
@@ -14,12 +23,12 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
-def split_text(text: str) -> list[dict]:
+def split_text(text: str) -> list[TextSegment]:
     text = clean_text(text)
     if not text:
         return []
     blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
-    segments: list[dict] = []
+    segments: list[TextSegment] = []
     current: list[str] = []
     current_title: str | None = None
 
@@ -52,7 +61,7 @@ def split_text(text: str) -> list[dict]:
         current.append(block)
     flush()
 
-    normalized: list[dict] = []
+    normalized: list[TextSegment] = []
     for seg in segments:
         content = seg["content"]
         if len(content) <= settings.segment_max_chars:

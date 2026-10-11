@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query
 
+from app.contracts.graph import GraphResponse, LearningPathResponse, NodeNeighborsResponse
 from app.core.config import settings
 from app.core.deps import CurrentUser, DbSession
-from app.schemas.graph import GraphResponse, LearningPathResponse
 from app.services.graph_service import get_course_graph, get_learning_path, get_node_neighbors
 
 router = APIRouter(tags=["graph"])
@@ -13,7 +13,7 @@ def graph(course_id: int, _: CurrentUser, db: DbSession):
     return get_course_graph(db, course_id)
 
 
-@router.get("/nodes/{node_id}/neighbors")
+@router.get("/nodes/{node_id}/neighbors", response_model=NodeNeighborsResponse)
 def neighbors(node_id: int, _: CurrentUser, db: DbSession):
     return get_node_neighbors(db, node_id)
 

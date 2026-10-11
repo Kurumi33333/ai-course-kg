@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconArrowUpRight, IconGraph } from '@tabler/icons-vue'
+import { IconArrowUpRight, IconGraph } from '@/components/icons/lucide-motion-adapter'
 import type { GraphEdge, GraphNode } from '../../types'
-import { useTheme } from '../../composables/useTheme'
-import { createGraphNodeTheme } from '../graph/graphTheme'
+import { createDashboardGraphPreview } from './graphPreviewLayout'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
+import { courseRoutes } from '@/lib/routes'
 
 const props = withDefaults(defineProps<{
   courseId: number
@@ -22,186 +22,31 @@ const props = withDefaults(defineProps<{
   compact: false,
 })
 
-const theme = useTheme()
 const arrowMarkerId = `dashboard-graph-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const isCompact = ref(false)
 const compactDiagram = computed(() => props.compact || isCompact.value)
-let mobileBreakpointQuery: MediaQueryList | null = null
 
 onMounted(() => {
-  const breakpoint = getComputedStyle(document.documentElement)
-    .getPropertyValue('--workspace-mobile-breakpoint')
-    .trim()
-
-  if (!breakpoint) return
-
-  mobileBreakpointQuery = window.matchMedia(`(max-width: ${breakpoint})`)
-  isCompact.value = mobileBreakpointQuery.matches
-  mobileBreakpointQuery.addEventListener('change', handleBreakpointChange)
+  syncViewportMode()
+  window.addEventListener('resize', syncViewportMode, { passive: true })
 })
 
 onUnmounted(() => {
-  mobileBreakpointQuery?.removeEventListener('change', handleBreakpointChange)
+  window.removeEventListener('resize', syncViewportMode)
 })
 
-function handleBreakpointChange(event: MediaQueryListEvent) {
-  isCompact.value = event.matches
+function syncViewportMode() {
+  isCompact.value = getComputedStyle(document.documentElement)
+    .getPropertyValue('--kg-viewport-is-mobile')
+    .trim() === '1'
 }
 
-function slotsForNetwork(neighborCount: number, compact: boolean) {
-  const center = compact ? { x: 150, y: 105 } : { x: 220, y: 104 }
-  const neighbors = compact
-    ? [
-        { x: 150, y: 30 },
-        { x: 245, y: 78 },
-        { x: 220, y: 174 },
-        { x: 80, y: 174 },
-        { x: 55, y: 78 },
-      ]
-    : [
-        { x: 220, y: 28 },
-        { x: 370, y: 75 },
-        { x: 335, y: 174 },
-        { x: 105, y: 174 },
-        { x: 70, y: 75 },
-      ]
-
-  return [center, ...neighbors.slice(0, neighborCount)]
-}
-
-function makeEdgePath(source: { x: number; y: number; width: number; height: number }, target: { x: number; y: number; width: number; height: number }) {
-  const isHorizontal = Math.abs(target.x - source.x) >= Math.abs(target.y - source.y)
-
-  if (isHorizontal) {
-    const direction = Math.sign(target.x - source.x) || 1
-    const startX = source.x + direction * (source.width / 2 + 2)
-    const endX = target.x - direction * (target.width / 2 + 7)
-    const curveOffset = Math.min(18, Math.abs(endX - startX) * 0.35)
-
-    return [
-      'M', startX, source.y,
-      'C', startX + direction * curveOffset, source.y,
-      endX - direction * curveOffset, target.y,
-      endX, target.y,
-    ].join(' ')
-  }
-
-  const direction = Math.sign(target.y - source.y) || 1
-  const startY = source.y + direction * (source.height / 2 + 2)
-  const endY = target.y - direction * (target.height / 2 + 7)
-  const curveOffset = Math.min(18, Math.abs(endY - startY) * 0.35)
-
-  return [
-    'M', source.x, startY,
-    'C', source.x, startY + direction * curveOffset,
-    target.x, endY - direction * curveOffset,
-    target.x, endY,
-  ].join(' ')
-}
-
-const diagram = computed(() => {
-  const nodeById = new Map(props.nodes.map((node) => [node.id, node]))
-  const degree = new Map(props.nodes.map((node) => [node.id, 0]))
-  const validEdges = props.edges.filter((edge) => nodeById.has(edge.source) && nodeById.has(edge.target))
-
-  for (const edge of validEdges) {
-    degree.set(edge.source, (degree.get(edge.source) ?? 0) + 1)
-    degree.set(edge.target, (degree.get(edge.target) ?? 0) + 1)
-  }
-
-  const orderedNodes = [...props.nodes].sort((left, right) => (
-    (degree.get(right.id) ?? 0) - (degree.get(left.id) ?? 0)
-    || left.node_id - right.node_id
-  ))
-  const focusNode = orderedNodes[0]
-  if (!focusNode) {
-    return {
-      points: [],
-      lines: [],
-      overflow: null,
-      viewBox: compactDiagram.value ? '0 0 300 216' : '0 0 440 232',
-    }
-  }
-
-  const incidentEdges = validEdges
-    .filter((edge) => edge.source === focusNode.id || edge.target === focusNode.id)
-    .sort((left, right) => left.relation_id - right.relation_id)
-  const neighborsById = new Map<string, { node: GraphNode; edge: GraphEdge | null }>()
-  for (const edge of incidentEdges) {
-    const neighborId = edge.source === focusNode.id ? edge.target : edge.source
-    const node = nodeById.get(neighborId)
-    if (node && !neighborsById.has(node.id)) neighborsById.set(node.id, { node, edge })
-  }
-
-  let neighbors = [...neighborsById.values()]
-    .sort((left, right) => (
-      (degree.get(right.node.id) ?? 0) - (degree.get(left.node.id) ?? 0)
-      || left.node.node_id - right.node.node_id
-    ))
-    .slice(0, 5)
-
-  if (!neighbors.length) {
-    neighbors = orderedNodes.slice(1, 6).map((node) => ({ node, edge: null }))
-  }
-
-  const visibleNodes = [focusNode, ...neighbors.map(({ node }) => node)]
-  const networkSlots = slotsForNetwork(neighbors.length, compactDiagram.value)
-  const points = visibleNodes.map((node, index) => ({
-    node,
-    ...networkSlots[index],
-    isFocus: index === 0,
-    height: index === 0 ? 30 : 28,
-    theme: createGraphNodeTheme(node.type, theme.isDark.value, {
-      active: index === 0,
-      central: index === 0,
-      soft: true,
-    }),
-    label: shortenLabel(node.label, 6),
-    width: compactDiagram.value
-      ? Math.max(68, Math.min(108, measureLabel(shortenLabel(node.label, 6)) + 18))
-      : Math.max(68, Math.min(96, measureLabel(shortenLabel(node.label, 6)) + 18)),
-  }))
-  const pointById = new Map(points.map((point) => [point.node.id, point]))
-  const lines = neighbors.flatMap(({ edge }) => {
-    if (!edge) return []
-    const source = pointById.get(edge.source)
-    const target = pointById.get(edge.target)
-    if (!source || !target) return []
-
-    return {
-      id: edge.id,
-      path: makeEdgePath(source, target),
-      label: edge.label,
-    }
-  })
-  const focusPoint = points[0]
-  const hiddenNodeCount = Math.max(0, Math.max(props.nodeCount, props.nodes.length) - points.length)
-  let overflow: { x: number; y: number; path: string; label: string; title: string } | null = null
-
-  if (hiddenNodeCount > 0 && focusPoint) {
-    const overflowX = compactDiagram.value ? 150 : 220
-    const overflowY = compactDiagram.value ? 204 : 220
-    overflow = {
-      x: overflowX,
-      y: overflowY,
-      path: [
-        'M', focusPoint.x, focusPoint.y + focusPoint.height / 2,
-        'C', focusPoint.x, focusPoint.y + 48,
-        overflowX, overflowY - 40,
-        overflowX, overflowY - 14,
-      ].join(' '),
-      label: hiddenNodeCount > 99 ? '99+' : '+' + hiddenNodeCount,
-      title: '另有 ' + hiddenNodeCount + ' 个知识点',
-    }
-  }
-
-  return {
-    points,
-    lines,
-    overflow,
-    viewBox: compactDiagram.value ? '0 0 300 216' : '0 0 440 232',
-  }
-})
+const diagram = computed(() => createDashboardGraphPreview({
+  nodes: props.nodes,
+  edges: props.edges,
+  nodeCount: props.nodeCount,
+  compact: compactDiagram.value,
+}))
 
 const summaryLabel = computed(() => (
   `${props.nodeCount || props.nodes.length} 个知识点 · ${props.relationCount || props.edges.length} 条关系`
@@ -219,17 +64,6 @@ const diagramAriaLabel = computed(() => {
 
   return '知识图谱预览，' + relationDescription + additionalNodes + '。' + summaryLabel.value
 })
-
-function shortenLabel(value: string, maxCharacters: number) {
-  const characters = Array.from(value.trim())
-  return characters.length > maxCharacters ? `${characters.slice(0, maxCharacters - 1).join('')}…` : value.trim()
-}
-
-function measureLabel(value: string) {
-  return Array.from(value).reduce((width, character) => (
-    width + (character.charCodeAt(0) > 255 ? 11 : 7)
-  ), 0)
-}
 </script>
 
 <template>
@@ -374,7 +208,7 @@ function measureLabel(value: string) {
         <span><i data-tone="node" />知识点</span>
         <span><i data-tone="relation" />知识关系</span>
       </div>
-      <RouterLink :to="`/courses/${courseId}/graph`">
+      <RouterLink :to="courseRoutes.graph(courseId)">
         打开图谱
         <IconArrowUpRight aria-hidden="true" />
       </RouterLink>

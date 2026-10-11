@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { IconBookmark, IconDownload } from '@tabler/icons-vue'
-import { graphApi } from '../api'
-import { errorText } from '../api/client'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { IconBookmark, IconDownload } from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -14,26 +11,18 @@ import LearningPathOverview from '../components/learning/LearningPathOverview.vu
 import LearningPathTimeline from '../components/learning/LearningPathTimeline.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import { Button } from '../components/ui/button'
-import { uiConfig } from '../design/tokens'
-import { withMinDelay } from '../lib/utils'
-import { useCourseStore } from '../stores/course.store'
-import type { LearningPathResponse } from '../types'
+import { useLearningPathWorkspace } from '../composables/useLearningPathWorkspace'
+import { courseRoutes, nodeRoutes, routePaths } from '../lib/routes'
+import { learningPathStorageKey } from '../lib/storageKeys'
+import { appConfig } from '../config'
 
-const route = useRoute()
-const router = useRouter()
-const courseStore = useCourseStore()
-const loading = ref(true)
-const error = ref('')
-const selectedNodeId = ref<number | null>(null)
-const courseId = ref<number | null>(null)
-const pathResult = ref<LearningPathResponse | null>(null)
+const { loading, error, selectedNodeId, courseId, pathResult, load } = useLearningPathWorkspace()
 const saved = ref(false)
 const exportedUrl = ref<string | null>(null)
 let exportTimer: number | null = null
-let loadGeneration = 0
-let loadController: AbortController | null = null
 
 const pathNodes = computed(() => pathResult.value?.path ?? [])
+const firstPathNode = computed(() => pathNodes.value[0] ?? null)
 const targetNode = computed(() => {
   const lastNode = pathNodes.value.at(-1)
   return lastNode && lastNode.node_id === pathResult.value?.target_node_id ? lastNode : null
@@ -48,9 +37,7 @@ const pathSummary = computed(() => {
   if (!first) return `按正式前置关系逐步抵达“${target}”。`
   return `从“${first}”开始，依次完成 ${prerequisiteCount.value} 个先修知识点，最终抵达“${target}”。`
 })
-const savedPathKey = computed(() => (
-  `kg-learning-path:${courseId.value ?? 'unknown'}:${selectedNodeId.value ?? 'unknown'}`
-))
+const savedPathKey = computed(() => learningPathStorageKey(courseId.value, selectedNodeId.value))
 
 function loadSavedState() {
   saved.value = false
@@ -72,62 +59,6 @@ function toggleSavedState() {
   }
 }
 
-function isCurrentLoad(generation: number, controller: AbortController) {
-  return generation === loadGeneration && loadController === controller && !controller.signal.aborted
-}
-
-async function resolveNodeId(signal: AbortSignal, generation: number) {
-  const routeNodeId = Number(route.params.nodeId)
-  if (Number.isFinite(routeNodeId) && routeNodeId > 0) return { nodeId: routeNodeId, courseId: null }
-  if (courseStore.courseTotal === 0 || courseStore.courses.length < courseStore.courseTotal) {
-    await courseStore.loadAllCourses({ signal })
-  }
-  if (generation !== loadGeneration || signal.aborted) return { nodeId: null, courseId: null }
-  const course = [...courseStore.courses].sort((a, b) => b.node_count - a.node_count || a.id - b.id)[0]
-  if (!course) return { nodeId: null, courseId: null }
-  const graph = await graphApi.graph(course.id, { signal })
-  if (generation !== loadGeneration || signal.aborted) return { nodeId: null, courseId: null }
-  return { nodeId: graph.nodes[0]?.node_id || null, courseId: course.id }
-}
-
-async function load() {
-  const generation = ++loadGeneration
-  loadController?.abort()
-  const controller = new AbortController()
-  loadController = controller
-  loading.value = true
-  error.value = ''
-  courseId.value = null
-  pathResult.value = null
-  try {
-    const resolved = await resolveNodeId(controller.signal, generation)
-    if (!isCurrentLoad(generation, controller)) return
-    const nodeId = resolved.nodeId
-    courseId.value = resolved.courseId
-    selectedNodeId.value = nodeId
-    if (!nodeId) return
-    const nextPath = await withMinDelay(graphApi.path(nodeId, { signal: controller.signal }), 350)
-    if (!isCurrentLoad(generation, controller)) return
-    const pathTarget = nextPath.path.at(-1)
-    if (nextPath.path.length > 0 && pathTarget?.node_id !== nextPath.target_node_id) {
-      throw new Error('学习路径顺序异常，请重试。')
-    }
-    pathResult.value = nextPath
-    if (!courseId.value && pathResult.value.path[0]) {
-      const detail = await graphApi.node(pathResult.value.path[0].node_id, { signal: controller.signal })
-      if (!isCurrentLoad(generation, controller)) return
-      courseId.value = detail.course_id
-    }
-    if (!route.params.nodeId && isCurrentLoad(generation, controller)) await router.replace(`/learning-path/${nodeId}`)
-  } catch (caught) {
-    if (isCurrentLoad(generation, controller) && !controller.signal.aborted) error.value = errorText(caught)
-  } finally {
-    const current = isCurrentLoad(generation, controller)
-    if (loadController === controller) loadController = null
-    if (current) loading.value = false
-  }
-}
-
 function releaseExportUrl() {
   if (!exportedUrl.value) return
   URL.revokeObjectURL(exportedUrl.value)
@@ -145,19 +76,11 @@ function exportPath() {
   link.href = url
   link.download = `${targetNode.value?.label || '学习目标'}学习路径.txt`
   link.click()
-  exportTimer = window.setTimeout(releaseExportUrl, uiConfig.exportReleaseDelayMs)
+  exportTimer = window.setTimeout(releaseExportUrl, appConfig.exportReleaseDelayMs)
 }
 
-watch(() => route.params.nodeId, (nodeId) => {
-  if (Number(nodeId) === selectedNodeId.value) return
-  void load()
-})
 watch([courseId, selectedNodeId], loadSavedState, { immediate: true })
-onMounted(load)
 onBeforeUnmount(() => {
-  loadGeneration += 1
-  loadController?.abort()
-  loadController = null
   if (exportTimer !== null) window.clearTimeout(exportTimer)
   releaseExportUrl()
 })
@@ -219,7 +142,7 @@ onBeforeUnmount(() => {
         description="当前目标没有正式前置关系，系统无法生成学习路径。请先从知识图谱选择有前置关系的知识点。"
       >
         <AppActionLink
-          :to="courseId ? `/courses/${courseId}/graph` : '/courses'"
+          :to="courseId ? courseRoutes.graph(courseId) : routePaths.courses"
           label="从知识图谱选择目标"
           icon="graph"
         >
@@ -245,7 +168,8 @@ onBeforeUnmount(() => {
             >
               <template #actions>
                 <AppActionLink
-                  :to="`/nodes/${pathNodes[0].node_id}`"
+                  v-if="firstPathNode"
+                  :to="nodeRoutes.detail(firstPathNode.node_id)"
                   :label="pathNodes.length === 1 ? '开始学习目标' : '开始学习路径'"
                   icon="play"
                 >
@@ -259,3 +183,5 @@ onBeforeUnmount(() => {
     </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/learning-path.css"></style>

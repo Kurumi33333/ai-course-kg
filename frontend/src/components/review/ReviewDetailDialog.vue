@@ -1,33 +1,31 @@
 <script setup lang="ts">
-import { IconFileDescription } from '@tabler/icons-vue'
-import type { CandidateNode, CandidateNodeEdit, CandidateRelation, CandidateRelationEdit } from '../../types'
-import type { ReviewKind } from '../../domain/reviewModel'
+import { IconFileDescription } from '@/components/icons/lucide-motion-adapter'
+import type { CandidateNodeEditDraft, ReviewKind } from '../../domain/reviewModel'
+import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
 import ReviewDetailForm from './ReviewDetailForm.vue'
 import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from '../ui/dialog'
-
-type NodeEditDraft = CandidateNodeEdit & { keywordsText: string }
 
 defineProps<{
   open: boolean
   kind: ReviewKind
   editingNode: CandidateNode | null
   editingRelation: CandidateRelation | null
-  nodeEdit: NodeEditDraft
+  nodeEdit: CandidateNodeEditDraft
   nodeEditError: string
   nodeFieldErrors: Record<string, string>
   relationEdit: CandidateRelationEdit
   relationEditError: string
   relationFieldErrors: Record<string, string>
   busy: number | null
-  nodeTypes: string[]
-  relationTypes: string[]
+  nodeTypes: readonly string[]
+  relationTypes: readonly string[]
 }>()
 
 const emit = defineEmits<{
   close: []
   'save-node': []
   'save-relation': []
-  'update:node-edit': [value: Partial<NodeEditDraft>]
+  'update:node-edit': [value: Partial<CandidateNodeEditDraft>]
   'update:relation-edit': [value: Partial<CandidateRelationEdit>]
 }>()
 </script>

@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Query
 
+from app.contracts.common import OkResponse, Page
+from app.contracts.knowledge import RelationPayload, RelationRead, RelationUpdate
 from app.core.deps import AdminUser, CurrentUser, DbSession
-from app.schemas.common import Page
-from app.schemas.knowledge import RelationPayload, RelationRead, RelationUpdate
 from app.services.knowledge_service import (
     create_relation,
     delete_relation,
@@ -35,7 +35,7 @@ def update(relation_id: int, payload: RelationUpdate, admin: AdminUser, db: DbSe
     return update_relation(db, relation_id, payload, admin.id)
 
 
-@router.delete("/relations/{relation_id}")
+@router.delete("/relations/{relation_id}", response_model=OkResponse)
 def delete(relation_id: int, _: AdminUser, db: DbSession):
     delete_relation(db, relation_id)
     return {"ok": True}

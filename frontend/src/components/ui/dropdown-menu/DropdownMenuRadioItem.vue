@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DropdownMenuRadioItemEmits, DropdownMenuRadioItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Circle } from "@lucide/vue"
+import { Circle } from "@/components/icons/lucide-motion-adapter"
 import { reactiveOmit } from "@vueuse/core"
 import {
   DropdownMenuItemIndicator,

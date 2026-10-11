@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { ref } from 'vue'
 import { useAuthStore } from '../stores/auth.store'
+import { routePaths, routePatterns } from '../lib/routes'
+
+export const routeLoadError = ref(false)
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -7,32 +11,36 @@ export const router = createRouter({
     return { top: 0 }
   },
   routes: [
-    { path: '/', redirect: '/dashboard' },
-    { path: '/login', component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
-    { path: '/register', component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
+    { path: routePaths.root, redirect: routePaths.dashboard },
+    { path: routePaths.login, component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
+    { path: routePaths.register, component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
     ...(import.meta.env.DEV ? [
-      { path: '/__reference/dashboard-01', component: () => import('../reference/dashboard-01/page.vue'), meta: { reference: true } },
+      { path: routePaths.referenceDashboard, component: () => import('../reference/dashboard-01/page.vue'), meta: { reference: true } },
     ] : []),
-    { path: '/dashboard', component: () => import('../pages/DashboardPage.vue') },
+    { path: routePaths.dashboard, component: () => import('../pages/DashboardPage.vue') },
     ...(import.meta.env.DEV ? [
-      { path: '/component-states', component: () => import('../pages/ComponentStatesPage.vue'), meta: { utility: true } },
+      { path: routePaths.componentStates, component: () => import('../pages/ComponentStatesPage.vue'), meta: { utility: true } },
     ] : []),
-    { path: '/courses', component: () => import('../pages/CourseManagementPage.vue') },
-    { path: '/courses/:courseId/resources', component: () => import('../pages/CourseDetailPage.vue') },
-    { path: '/courses/:courseId/extraction', component: () => import('../pages/CourseDetailPage.vue') },
-    { path: '/courses/:courseId/review/:taskId?', component: () => import('../pages/ReviewPage.vue'), meta: { admin: true } },
-    { path: '/courses/:courseId', component: () => import('../pages/CourseDetailPage.vue') },
-    { path: '/courses/:courseId/graph', component: () => import('../pages/GraphPage.vue') },
-    { path: '/search', component: () => import('../pages/SearchPage.vue') },
-    { path: '/learning-path/:nodeId?', component: () => import('../pages/LearningPathPage.vue') },
-    { path: '/nodes/:nodeId', component: () => import('../pages/NodeDetailPage.vue') },
-    { path: '/profile', component: () => import('../pages/ProfilePage.vue') },
-    { path: '/users', component: () => import('../pages/UsersPage.vue'), meta: { admin: true } },
-    { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
+    { path: routePaths.courses, component: () => import('../pages/CourseManagementPage.vue') },
+    { path: routePatterns.courseResources, component: () => import('../pages/CourseDetailPage.vue') },
+    { path: routePatterns.courseExtraction, component: () => import('../pages/CourseDetailPage.vue') },
+    { path: routePatterns.courseReview, component: () => import('../pages/ReviewPage.vue'), meta: { admin: true } },
+    { path: routePatterns.courseDetail, component: () => import('../pages/CourseDetailPage.vue') },
+    { path: routePatterns.courseGraph, component: () => import('../pages/GraphPage.vue') },
+    { path: routePatterns.learningPath, component: () => import('../pages/LearningPathPage.vue') },
+    { path: routePatterns.nodeDetail, component: () => import('../pages/NodeDetailPage.vue') },
+    { path: routePaths.profile, component: () => import('../pages/ProfilePage.vue') },
+    { path: routePaths.users, component: () => import('../pages/UsersPage.vue'), meta: { admin: true } },
+    { path: routePatterns.notFound, redirect: routePaths.dashboard },
   ],
 })
 
+router.onError(() => {
+  routeLoadError.value = true
+})
+
 router.beforeEach(async (to) => {
+  routeLoadError.value = false
   const auth = useAuthStore()
   if (to.meta.reference) return true
   if (auth.token && !auth.user) {
@@ -42,8 +50,8 @@ router.beforeEach(async (to) => {
       auth.logout()
     }
   }
-  if (!to.meta.public && !auth.isAuthenticated) return '/login'
-  if (to.meta.admin && !auth.isAdmin) return '/dashboard'
-  if (to.meta.public && auth.isAuthenticated) return '/dashboard'
+  if (!to.meta.public && !auth.isAuthenticated) return routePaths.login
+  if (to.meta.admin && !auth.isAdmin) return routePaths.dashboard
+  if (to.meta.public && auth.isAuthenticated) return routePaths.dashboard
   return true
 })

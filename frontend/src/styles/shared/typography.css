@@ -1,0 +1,51 @@
+/* Shared workbench typography scale for routed surfaces. */
+html,
+body,
+#app,
+.app-shell {
+  font-family: var(--swiss-font-text);
+}
+
+body {
+  font-size: var(--type-body);
+  line-height: var(--swiss-leading-normal);
+}
+
+.app-shell h1 {
+  font-size: var(--type-page-title);
+}
+
+.app-shell h2 {
+  font-size: var(--type-section-title);
+}
+
+.app-shell h3 {
+  font-size: var(--type-title-sm);
+}
+
+.app-shell h4 {
+  font-size: var(--type-body);
+}
+
+.app-shell p,
+.app-shell td {
+  font-size: var(--type-body);
+}
+
+.app-shell label,
+.app-shell th {
+  font-size: var(--type-body-sm);
+}
+
+.app-shell small,
+.app-shell code,
+.app-shell kbd,
+.app-shell [data-slot='badge'] {
+  font-size: var(--type-caption);
+}
+
+@media (--kg-viewport-mobile) {
+  .app-shell h1 {
+    font-size: var(--type-heading);
+  }
+}

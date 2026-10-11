@@ -6,7 +6,7 @@ import {
   IconFolder,
   IconShare3,
   IconTrash,
-} from "@tabler/icons-vue"
+} from "@/components/icons/lucide-motion-adapter"
 
 import {
   DropdownMenu,

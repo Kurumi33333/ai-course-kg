@@ -1,0 +1,136 @@
+.top-edge-blur {
+  position: sticky;
+  z-index: 29;
+  top: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  opacity: var(--page-edge-blur-opacity-min, var(--page-edge-blur-opacity, 1));
+  pointer-events: none;
+  transition: none;
+}
+
+.top-edge-blur[data-active='true'] {
+  opacity: var(--page-edge-blur-opacity-max, 1);
+}
+
+.top-edge-blur-layer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--page-chrome-height) + var(--page-edge-blur-height));
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image: var(--page-edge-blur-mask);
+  mask-image: var(--page-edge-blur-mask);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-edge-blur {
+    transition: none;
+  }
+
+  .top-edge-blur[data-active='true'] {
+    opacity: var(--page-edge-blur-opacity-max, 1);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .top-edge-blur-layer {
+    background: var(--background);
+  }
+
+  .top-edge-blur {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .top-edge-blur-layer {
+    border-bottom: 1px solid var(--kg-border-strong);
+    background: var(--background);
+  }
+
+  .top-edge-blur {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+.app-shell .top-edge-blur {
+  display: block;
+  z-index: 30;
+  height: 0;
+  opacity: 0;
+  transition: opacity var(--motion-control-transition);
+}
+
+.app-shell .top-edge-blur[data-active="true"] {
+  opacity: 1;
+}
+
+.app-shell .top-edge-blur-layer {
+  height: var(--dashboard-home-header-edge-height);
+  border-bottom: 0;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.app-shell .top-edge-blur-filter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: blur(var(--top-edge-blur-strength));
+  -webkit-backdrop-filter: blur(var(--top-edge-blur-strength));
+}
+
+.app-shell .top-edge-blur-filter:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 44%, black 66%, black 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 44%, black 66%, black 86%, transparent 100%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 36%, black 58%, black 80%, transparent 94%);
+  mask-image: linear-gradient(to bottom, transparent 36%, black 58%, black 80%, transparent 94%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(3) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 28%, black 50%, black 72%, transparent 88%);
+  mask-image: linear-gradient(to bottom, transparent 28%, black 50%, black 72%, transparent 88%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(4) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, black 42%, black 64%, transparent 82%);
+  mask-image: linear-gradient(to bottom, transparent 20%, black 42%, black 64%, transparent 82%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(5) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 10%, black 32%, black 54%, transparent 74%);
+  mask-image: linear-gradient(to bottom, transparent 10%, black 32%, black 54%, transparent 74%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(6) {
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 44%, transparent 64%);
+  mask-image: linear-gradient(to bottom, black 0%, black 44%, transparent 64%);
+}
+
+.app-shell .top-edge-blur-filter:nth-child(7) {
+  z-index: 10;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 36%, transparent 56%);
+  mask-image: linear-gradient(to bottom, black 0%, black 36%, transparent 56%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-shell .top-edge-blur-layer {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell .top-edge-blur-layer {
+    background: transparent;
+  }
+}

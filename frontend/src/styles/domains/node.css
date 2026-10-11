@@ -1,7 +1,7 @@
 /* Let the reading column and compact relationship rail use the full workbench width. */
-.node-learning-flow { align-items: start; margin-top: var(--workspace-group-gap); }
+.node-learning-flow { align-items: start; margin-top: var(--workbench-group-gap); }
 .node-primary-column { min-width: 0; padding: var(--swiss-space-4); border-radius: var(--workspace-panel-radius); background: var(--card); }
-.node-context-column { min-width: 0; gap: var(--workspace-group-gap); }
+.node-context-column { min-width: 0; gap: var(--workbench-group-gap); }
 .node-learning-section { min-width: 0; padding-block: var(--swiss-space-4); }
 .node-learning-section + .node-learning-section { border-top: var(--workspace-border-width) solid var(--border); }
 .node-learning-section.node-definition-panel { padding-top: 0; padding-bottom: var(--swiss-space-4); }
@@ -30,6 +30,7 @@
 .node-resource-action.app-button { min-width: 0; width: 100%; height: auto; min-height: 0; justify-content: flex-start; border: 0; border-bottom: var(--workspace-border-width) solid var(--border); border-radius: 0; padding: var(--swiss-space-3) var(--swiss-space-1); background: transparent; text-align: left; white-space: normal; }
 .node-resource-action.app-button:last-child { border-bottom: 0; }
 .node-resource-row { width: 100%; min-height: var(--workspace-control-height-compact); display: grid; grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) auto; align-items: center; gap: var(--swiss-space-3); }
+.app-shell .node-resource-row { border-color: var(--border); }
 .node-resource-action.app-button:hover:not(:disabled) { background: var(--kg-workbench-surface-soft); }
 .node-resource-icon { width: var(--workspace-control-height-compact); height: var(--workspace-control-height-compact); display: grid; place-items: center; border-radius: var(--kg-icon-tile-radius); color: var(--muted-foreground); background: var(--muted); }
 .node-resource-copy { min-width: 0; display: grid; gap: var(--swiss-space-1); }
@@ -37,7 +38,7 @@
 .node-resource-copy small { color: var(--muted-foreground); font-size: var(--type-caption); }
 .node-resource-row > svg { color: var(--muted-foreground); }
 
-@media (max-width: 1199px) {
+@media (--kg-viewport-desktop-down) {
   .node-page-heading,
   .node-learning-flow { max-width: var(--workspace-copy-max); }
 }

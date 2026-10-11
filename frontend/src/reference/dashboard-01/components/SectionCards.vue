@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-vue"
+import { IconTrendingDown, IconTrendingUp } from "@/components/icons/lucide-motion-adapter"
 
 import { Badge } from "@/components/ui/badge"
 import {

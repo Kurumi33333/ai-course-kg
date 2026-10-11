@@ -1,0 +1,88 @@
+.review-evidence-document {
+  min-height: 0;
+  max-height: inherit;
+  overflow: hidden;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.review-document-page {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: none;
+  padding: var(--workspace-panel-padding);
+}
+
+.review-document-sections {
+  display: grid;
+  gap: var(--workbench-section-gap);
+}
+
+.review-document-section {
+  min-width: 0;
+  border-bottom: var(--workspace-border-width) solid var(--border);
+  padding-bottom: var(--workbench-section-gap);
+}
+
+.review-document-section:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.review-document-section h2 {
+  margin: 0 0 var(--workspace-control-gap);
+  color: var(--muted-foreground);
+  font-size: var(--type-label);
+  font-weight: var(--swiss-weight-medium);
+  line-height: var(--swiss-leading-normal);
+}
+
+.review-document-section.is-current h2 { color: var(--foreground); }
+
+.review-document-copy,
+.review-document-empty,
+.review-document-loading,
+.review-document-note {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--workspace-body-size);
+  line-height: var(--swiss-leading-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-document-empty,
+.review-document-loading,
+.review-document-note { color: var(--muted-foreground); }
+
+.review-document-note {
+  margin-top: var(--workspace-control-gap);
+  font-size: var(--type-caption);
+}
+
+.review-document-copy mark,
+.review-document-evidence-note mark {
+  border-radius: var(--kg-radius-text-highlight);
+  background: color-mix(in srgb, var(--primary) 14%, var(--card));
+  box-decoration-break: clone;
+  color: inherit;
+}
+
+.review-document-evidence-note {
+  display: grid;
+  gap: var(--workspace-control-gap);
+  margin: var(--workbench-section-gap) 0 0;
+  border-radius: var(--kg-apple-radius-control);
+  background: var(--muted);
+  padding: var(--workspace-panel-padding);
+  color: var(--foreground);
+  font-size: var(--workspace-body-size);
+  line-height: var(--swiss-leading-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.review-document-evidence-note > span {
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+}

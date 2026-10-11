@@ -2,19 +2,15 @@
 import { nextTick, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { useTheme } from '../../composables/useTheme'
-import { useKnowledgeGraphRenderer } from '../../composables/useKnowledgeGraphRenderer'
-import type { GraphEdge, GraphNode } from '../../types'
-import { createGraphNodeTheme } from './graphTheme'
+import ErrorState from '../primitives/ErrorState.vue'
+import GraphLoadingState from './GraphLoadingState.vue'
+import { useKnowledgeGraphRenderer } from './useKnowledgeGraphRenderer'
+import { createGraphNodeTheme } from '../../design/graphTheme'
+import type { GraphNode } from '../../types'
+import type { KnowledgeGraphRendererProps } from './graphTypes'
 
-const props = withDefaults(defineProps<{
-  nodes: GraphNode[]
-  edges: GraphEdge[]
-  highlightedNodeIds?: number[]
-  layoutMode?: 'circular' | 'force' | 'preset' | 'd3-force' | 'antv-dagre' | 'radial'
-  appearance?: 'default' | 'soft' | 'cluster'
-  interactive?: boolean
+const props = withDefaults(defineProps<KnowledgeGraphRendererProps & {
   accessibleNodes?: boolean
-  selectedNodeId?: number | null
 }>(), {
   highlightedNodeIds: () => [],
   layoutMode: 'force',
@@ -74,11 +70,14 @@ function moveAccessibleNode(event: KeyboardEvent, index: number) {
 }
 
 function nodeAccent(type: string) {
-  return createGraphNodeTheme(type, isDark.value).accent
+  return createGraphNodeTheme(type).accent
 }
 
 const {
   showZoomHint,
+  renderLoading,
+  renderError,
+  retryRender,
   zoomIn,
   zoomOut,
   fitView,
@@ -104,16 +103,37 @@ defineExpose({ zoomIn, zoomOut, fitView, focusNode })
 </script>
 
 <template>
-  <div class="knowledge-graph">
+  <div
+    class="knowledge-graph"
+    :aria-busy="renderLoading"
+  >
     <div
       ref="container"
       class="knowledge-graph-canvas"
       aria-label="知识图谱画布"
       aria-describedby="knowledge-graph-help"
     />
+    <div
+      v-if="renderLoading"
+      class="knowledge-graph-render-state"
+    >
+      <GraphLoadingState />
+    </div>
+    <div
+      v-else-if="renderError"
+      class="knowledge-graph-render-state"
+    >
+      <ErrorState
+        class="graph-loading-error"
+        title="图谱加载失败"
+        :message="renderError"
+        show-retry
+        @retry="retryRender"
+      />
+    </div>
     <Transition name="fade">
       <div
-        v-if="showZoomHint"
+        v-if="showZoomHint && !renderLoading && !renderError"
         class="knowledge-graph-zoom-hint"
         aria-live="polite"
       >

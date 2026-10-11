@@ -53,7 +53,7 @@ const emit = defineEmits<{
             <strong :title="candidateName(candidate)">{{ candidateName(candidate) }}</strong>
             <span class="review-queue-item-meta">
               <span>{{ candidateType(candidate) }}</span>
-              <span>{{ confidencePercent(candidate) }}%</span>
+              <span>{{ confidencePercent(candidate.confidence) }}%</span>
             </span>
             <span
               class="review-queue-item-source"
@@ -65,3 +65,5 @@ const emit = defineEmits<{
     </ol>
   </aside>
 </template>
+
+<style scoped src="./ReviewCandidateQueue.css" />

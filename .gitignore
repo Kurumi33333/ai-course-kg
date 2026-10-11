@@ -33,6 +33,7 @@ output/playwright
 *.log
 
 # Local design / agent tool state
+.workbuddy-ai/
 .21st/
 .kilo/
 .impeccable/critique/

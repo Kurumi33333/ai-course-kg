@@ -18,12 +18,12 @@
 .auth-form { display: grid; gap: var(--kg-auth-form-gap); margin-top: var(--swiss-space-6); }
 .auth-card-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--swiss-space-2); border-top: 1px solid var(--border); margin-top: var(--swiss-space-6); padding-top: var(--swiss-space-4); color: var(--muted-foreground); font-size: var(--type-caption); }
 
-@media (max-width: 960px) {
+@media (--kg-viewport-compact) {
   .auth-stage { grid-template-columns: 1fr; min-height: 0; }
   .auth-story { padding: var(--kg-auth-card-padding); border-right: 0; border-bottom: 1px solid var(--border); }
   .auth-feature-list { display: none; }
 }
-@media (max-width: 640px) {
+@media (--kg-viewport-phone) {
   .auth-shell { place-items: start center; }
   .auth-story-copy { display: none; }
   .auth-story { padding: var(--swiss-space-4) var(--kg-auth-card-padding); }

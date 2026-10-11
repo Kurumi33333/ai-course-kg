@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import PageContainer from '../components/layout/PageContainer.vue'
 import AppButton from '../components/primitives/AppButton.vue'
 import AppFormField from '../components/primitives/AppFormField.vue'
 import AppIcon from '../components/primitives/AppIcon.vue'
@@ -41,7 +40,7 @@ const buttonStates = [
 
 <template>
   <MotionPage>
-    <PageContainer class="component-states-page">
+    <main class="workspace-page component-states-page">
       <header class="component-states-hero">
         <div>
           <span class="dashboard-eyebrow"><AppIcon
@@ -438,7 +437,7 @@ const buttonStates = [
           </div>
         </section>
       </div>
-    </PageContainer>
+    </main>
     <Sheet
       :open="sheetOpen"
       @update:open="sheetOpen = $event"
@@ -477,3 +476,5 @@ const buttonStates = [
     </div>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/component-states.css"></style>

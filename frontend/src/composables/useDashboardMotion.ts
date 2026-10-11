@@ -1,5 +1,5 @@
 import { useAnimate } from 'motion-v'
-import { useReducedMotion } from './useReducedMotion'
+import { useReducedMotion } from '../design/useReducedMotion'
 import { motionTokens } from '../design/motion'
 
 export function useDashboardMotion() {

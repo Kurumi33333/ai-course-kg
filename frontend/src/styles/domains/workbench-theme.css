@@ -4,13 +4,12 @@
  * Keep this mapping at shell scope so dashboard, sidebar and routed pages
  * share the same semantic surfaces and do not drift into local hex values.
  */
-.dark .app-shell[data-dashboard-01-business] .app-main,
-.dark .app-shell[data-dashboard-01-business] .app-main-flat,
-.dark .app-shell[data-dashboard-01-business] .app-shell-content {
+.dark .app-shell .app-main,
+.dark .app-shell .app-shell-content {
   background: transparent;
   color: var(--dashboard-home-foreground);
 }
 
-.dark .app-shell[data-dashboard-01-business] .dashboard-brand-mark {
+.dark .app-shell .dashboard-brand-mark {
   box-shadow: 0 0 16px color-mix(in srgb, var(--dashboard-shell-accent) 18%, transparent);
 }

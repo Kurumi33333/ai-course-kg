@@ -1,46 +1,28 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import {
   IconBan,
   IconCheck,
   IconUserCheck,
-} from '@tabler/icons-vue'
-import type { User } from '../../types'
+} from '@/components/icons/lucide-motion-adapter'
+import type { Role, User } from '../../types'
+import { userInitials, userRolePresentation, userStatusActionLabel, userStatusPresentation, type UserRoleGroup } from '../../domain/userModel'
+import { formatDate } from '../../lib/dateFormat'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import AppButton from '../primitives/AppButton.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 import DisclosureChevron from '../primitives/DisclosureChevron.vue'
 
 const props = defineProps<{
-  users: User[]
+  groups: UserRoleGroup[]
+  collapsedGroups: Role[]
   currentUserId?: number
 }>()
 
 const emit = defineEmits<{
   role: [user: User]
   status: [user: User]
+  'toggle-group': [role: Role]
 }>()
-
-type UserRole = 'admin' | 'user'
-const collapsedGroups = ref<UserRole[]>([])
-const groups = computed(() => [
-  { role: 'admin' as const, label: '管理员', users: props.users.filter((user) => user.role === 'admin') },
-  { role: 'user' as const, label: '学习者', users: props.users.filter((user) => user.role === 'user') },
-].filter((group) => group.users.length > 0))
-
-function toggleGroup(role: UserRole) {
-  collapsedGroups.value = collapsedGroups.value.includes(role)
-    ? collapsedGroups.value.filter((item) => item !== role)
-    : [...collapsedGroups.value, role]
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value))
-}
-
-function initials(username: string) {
-  return username.slice(0, 2).toUpperCase()
-}
 </script>
 
 <template>
@@ -67,7 +49,7 @@ function initials(username: string) {
       </TableHeader>
       <TableBody>
         <template
-          v-for="group in groups"
+          v-for="group in props.groups"
           :key="group.role"
         >
           <TableRow class="users-role-group-row hover:bg-transparent">
@@ -75,19 +57,19 @@ function initials(username: string) {
               <button
                 type="button"
                 class="users-role-group-toggle"
-                :aria-expanded="!collapsedGroups.includes(group.role)"
-                @click="toggleGroup(group.role)"
+                :aria-expanded="!props.collapsedGroups.includes(group.role)"
+                @click="emit('toggle-group', group.role)"
               >
                 <DisclosureChevron
                   class="size-4"
-                  :expanded="!collapsedGroups.includes(group.role)"
+                  :expanded="!props.collapsedGroups.includes(group.role)"
                 />
                 <span>{{ group.label }}</span>
                 <span class="users-role-group-count">· {{ group.users.length }}</span>
               </button>
             </TableCell>
           </TableRow>
-          <template v-if="!collapsedGroups.includes(group.role)">
+          <template v-if="!props.collapsedGroups.includes(group.role)">
             <TableRow
               v-for="user in group.users"
               :key="user.id"
@@ -96,7 +78,7 @@ function initials(username: string) {
               <TableCell class="py-2 px-3">
                 <div class="flex items-center gap-3">
                   <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground shrink-0">
-                    {{ initials(user.username) }}
+                    {{ userInitials(user.username) }}
                   </div>
                   <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-2">
@@ -113,20 +95,20 @@ function initials(username: string) {
               </TableCell>
 
               <TableCell class="py-2 px-3 text-muted-foreground">
-                <time :datetime="user.created_at">{{ formatDate(user.created_at) }}</time>
+                <time :datetime="user.created_at">{{ formatDate(user.created_at, 'date') ?? '—' }}</time>
               </TableCell>
 
               <TableCell class="py-2 px-3">
                 <StatusBadge
-                  :value="user.is_active ? '启用' : '停用'"
-                  :tone="user.is_active ? 'success' : 'danger'"
+                  :value="userStatusPresentation(user.is_active).label"
+                  :tone="userStatusPresentation(user.is_active).tone"
                 />
               </TableCell>
 
               <TableCell class="py-2 px-3">
                 <StatusBadge
-                  :value="user.role === 'admin' ? '管理员' : '学习者'"
-                  :tone="user.role === 'admin' ? 'info' : 'muted'"
+                  :value="userRolePresentation(user.role).label"
+                  :tone="userRolePresentation(user.role).tone"
                 />
               </TableCell>
 
@@ -160,7 +142,7 @@ function initials(username: string) {
                         v-else
                         class="size-3.5"
                       />
-                      <span>{{ user.is_active ? '停用' : '启用' }}</span>
+                      <span>{{ userStatusActionLabel(user.is_active) }}</span>
                     </AppButton>
                   </div>
                 </div>
@@ -175,7 +157,7 @@ function initials(username: string) {
           </template>
         </template>
 
-        <TableRow v-if="!groups.length">
+        <TableRow v-if="!props.groups.length">
           <TableCell
             colspan="5"
             class="py-12 text-center text-muted-foreground text-xs"

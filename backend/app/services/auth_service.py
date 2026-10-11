@@ -1,8 +1,8 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import forbidden
 from app.core.security import create_access_token, verify_password
+from app.domain.errors import forbidden
 from app.models.user import User
 
 

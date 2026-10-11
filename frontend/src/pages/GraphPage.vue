@@ -1,47 +1,49 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { courseApi, graphApi } from '../api'
-import { errorText } from '../api/client'
 import GraphCanvasWorkspace from '../components/graph/GraphCanvasWorkspace.vue'
 import GraphCommandBar from '../components/graph/GraphCommandBar.vue'
-import type { GraphLayoutMode, GraphNodeDetail } from '../components/graph/graphTypes'
-import PageContainer from '../components/layout/PageContainer.vue'
+import type { GraphLayoutMode } from '../components/graph/graphTypes'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import { vSmoothCorner } from '../directives/smoothCorner'
-import { withMinDelay } from '../lib/utils'
+import { useGraphWorkspace } from '../composables/useGraphWorkspace'
 import { useCourseStore } from '../stores/course.store'
+import { courseRoutes, parsePositiveRouteId, routePaths } from '../lib/routes'
+import { knowledgeNodeTypes } from '../domain/graphModel'
 import type { GraphNode, GraphResponse } from '../types'
 
 const route = useRoute()
 const router = useRouter()
 const courseStore = useCourseStore()
+const courseId = computed(() => parsePositiveRouteId(route.params.courseId) ?? 0)
+const {
+  currentCourse,
+  detailError,
+  detailLoading,
+  error,
+  graph,
+  load: loadGraph,
+  loadNodeDetail,
+  loading,
+  selectedNodeDetail,
+  clearNodeDetail,
+  dispose,
+} = useGraphWorkspace(courseId)
 const graphCanvasRef = ref<InstanceType<typeof GraphCanvasWorkspace> | null>(null)
 const graphShell = ref<HTMLElement | null>(null)
-const graph = ref<GraphResponse>({ nodes: [], edges: [] })
-const loading = ref(true)
-const error = ref('')
-const detailError = ref('')
 const layoutMode = ref<GraphLayoutMode>('radial')
-const defaultNodeTypes = ['概念', '算法', '模型', '应用', '章节'] as const
 const nodeTypes = computed(() => {
-  const types = new Set<string>(defaultNodeTypes)
+  const types = new Set<string>(knowledgeNodeTypes)
   graph.value.nodes.forEach((node) => types.add(node.type))
   return [...types]
 })
-const selectedTypes = ref<string[]>([...defaultNodeTypes])
+const selectedTypes = ref<string[]>([...knowledgeNodeTypes])
 const selectedNode = ref<GraphNode | null>(null)
-const selectedNodeDetail = ref<GraphNodeDetail | null>(null)
 const nodeDetailOpen = ref(false)
-const detailLoading = ref(false)
-const courseId = computed(() => Number(route.params.courseId))
-const currentCourse = computed(() => (
-  courseStore.currentCourse?.id === courseId.value ? courseStore.currentCourse : null
-))
 const graphSummary = computed(() => ({
   nodes: graph.value.nodes.length,
   relations: graph.value.edges.length,
@@ -68,28 +70,6 @@ const displayGraph = computed<GraphResponse>(() => {
   }
 })
 
-let courseLoadVersion = 0
-let courseLoadController: AbortController | null = null
-let nodeDetailVersion = 0
-let nodeDetailController: AbortController | null = null
-
-function isCurrentCourseLoad(version: number, requestedCourseId: number) {
-  return version === courseLoadVersion && requestedCourseId === courseId.value
-}
-
-function isCurrentNodeDetail(version: number, requestedCourseId: number, courseVersion: number) {
-  return version === nodeDetailVersion
-    && courseVersion === courseLoadVersion
-    && requestedCourseId === courseId.value
-}
-
-function abortNodeDetail() {
-  nodeDetailVersion += 1
-  nodeDetailController?.abort()
-  nodeDetailController = null
-  detailLoading.value = false
-}
-
 function restorePagePosition(position: { left: number; top: number }) {
   nextTick(() => {
     requestAnimationFrame(() => {
@@ -100,43 +80,17 @@ function restorePagePosition(position: { left: number; top: number }) {
 }
 
 async function load() {
-  const requestedCourseId = courseId.value
-  const version = ++courseLoadVersion
-  courseLoadController?.abort()
-  const controller = new AbortController()
-  courseLoadController = controller
-  abortNodeDetail()
-  loading.value = true
-  error.value = ''
-  courseStore.currentCourse = null
-  graph.value = { nodes: [], edges: [] }
-  selectedTypes.value = [...nodeTypes.value]
   selectedNode.value = null
-  selectedNodeDetail.value = null
   nodeDetailOpen.value = false
-  try {
-    const [allCourses, course] = await Promise.all([
-      courseStore.loadAllCourses({ signal: controller.signal }),
-      courseApi.detail(requestedCourseId, { signal: controller.signal }),
-    ])
-    if (!allCourses || !isCurrentCourseLoad(version, requestedCourseId) || controller.signal.aborted) return
-    courseStore.currentCourse = course
-    const graphResponse = await withMinDelay(graphApi.graph(requestedCourseId, { signal: controller.signal }), 350)
-    if (!isCurrentCourseLoad(version, requestedCourseId) || controller.signal.aborted) return
-    graph.value = graphResponse
-    selectedTypes.value = [...nodeTypes.value]
-  } catch (caught) {
-    if (isCurrentCourseLoad(version, requestedCourseId) && !controller.signal.aborted) error.value = errorText(caught)
-  } finally {
-    if (courseLoadController === controller) courseLoadController = null
-    if (isCurrentCourseLoad(version, requestedCourseId)) loading.value = false
-  }
+  selectedTypes.value = [...nodeTypes.value]
+  const graphResponse = await loadGraph()
+  if (graphResponse) selectedTypes.value = [...nodeTypes.value]
 }
 
 function changeCourse(value: unknown) {
   if (typeof value !== 'string' && typeof value !== 'number') return
-  const id = Number(value)
-  if (id && id !== courseId.value) void router.push(`/courses/${id}/graph`)
+  const id = parsePositiveRouteId(value)
+  if (id !== null && id !== courseId.value) void router.push(courseRoutes.graph(id))
 }
 
 function changeLayout(value: unknown) {
@@ -169,29 +123,12 @@ async function openNode(nodeId: number) {
   const node = graph.value.nodes.find((item) => item.node_id === nodeId)
   if (!node) return
   const pagePosition = { left: window.scrollX, top: window.scrollY }
-  const requestedCourseId = courseId.value
-  const courseVersion = courseLoadVersion
-  const version = ++nodeDetailVersion
-  nodeDetailController?.abort()
-  const controller = new AbortController()
-  nodeDetailController = controller
   selectedNode.value = node
-  selectedNodeDetail.value = null
   nodeDetailOpen.value = true
-  detailError.value = ''
-  detailLoading.value = true
   graphCanvasRef.value?.focusNode(nodeId)
   try {
-    const detail = await graphApi.node(nodeId, { signal: controller.signal })
-    if (!isCurrentNodeDetail(version, requestedCourseId, courseVersion) || controller.signal.aborted) return
-    selectedNodeDetail.value = detail as GraphNodeDetail
-  } catch (caught) {
-    if (isCurrentNodeDetail(version, requestedCourseId, courseVersion) && !controller.signal.aborted) detailError.value = errorText(caught)
+    await loadNodeDetail(nodeId)
   } finally {
-    if (nodeDetailController === controller) {
-      nodeDetailController = null
-      if (isCurrentNodeDetail(version, requestedCourseId, courseVersion)) detailLoading.value = false
-    }
     restorePagePosition(pagePosition)
   }
 }
@@ -200,19 +137,14 @@ function handleCanvasClick() {
   nodeDetailOpen.value = false
   if (selectedNode.value) {
     selectedNode.value = null
-    selectedNodeDetail.value = null
+    clearNodeDetail()
     graphCanvasRef.value?.fitView()
   }
 }
 
 watch(() => route.params.courseId, load)
 onMounted(load)
-onBeforeUnmount(() => {
-  courseLoadVersion += 1
-  courseLoadController?.abort()
-  courseLoadController = null
-  abortNodeDetail()
-})
+onBeforeUnmount(dispose)
 </script>
 
 <template>
@@ -222,9 +154,9 @@ onBeforeUnmount(() => {
       placement="page"
       label="加载图谱数据"
     />
-    <PageContainer
+    <main
       v-else
-      class="graph-page-container graph-page-optimized"
+      class="workspace-page graph-page-container graph-page-optimized"
     >
       <PageHeader
         class="graph-page-heading"
@@ -252,7 +184,7 @@ onBeforeUnmount(() => {
       >
         <template #actions>
           <AppActionLink
-            to="/courses"
+            :to="routePaths.courses"
             label="返回课程管理"
             icon="back"
           >
@@ -302,6 +234,9 @@ onBeforeUnmount(() => {
           @toggle-all-types="toggleAllTypes"
         />
       </section>
-    </PageContainer>
+    </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/graph-composition.css"></style>
+<style src="../styles/domains/graph.css"></style>

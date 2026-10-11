@@ -1,9 +1,38 @@
 .dark {
   --kg-graph-edge-stroke: #98a7bc;
+  --kg-graph-node-concept-accent: #a9bed4;
+  --kg-graph-node-concept-fill: rgba(155, 181, 208, 0.14);
+  --kg-graph-node-concept-stroke: var(--kg-workbench-accent);
+  --kg-graph-node-concept-glow: rgba(155, 181, 208, 0.24);
+  --kg-graph-node-algorithm-accent: var(--swiss-green-on);
+  --kg-graph-node-algorithm-fill: rgba(145, 177, 157, 0.16);
+  --kg-graph-node-algorithm-stroke: var(--swiss-green);
+  --kg-graph-node-algorithm-glow: rgba(145, 177, 157, 0.24);
+  --kg-graph-node-model-accent: #c0bdd0;
+  --kg-graph-node-model-fill: rgba(171, 167, 191, 0.16);
+  --kg-graph-node-model-stroke: #aba7bf;
+  --kg-graph-node-model-glow: rgba(171, 167, 191, 0.24);
+  --kg-graph-node-application-accent: var(--swiss-amber-on);
+  --kg-graph-node-application-fill: rgba(199, 165, 106, 0.16);
+  --kg-graph-node-application-stroke: var(--swiss-amber);
+  --kg-graph-node-application-glow: rgba(199, 165, 106, 0.24);
+  --kg-graph-node-chapter-accent: var(--swiss-red-on);
+  --kg-graph-node-chapter-fill: rgba(195, 131, 123, 0.16);
+  --kg-graph-node-chapter-stroke: var(--swiss-red);
+  --kg-graph-node-chapter-glow: rgba(195, 131, 123, 0.24);
+  --kg-graph-node-active-fill: #536b82;
+  --kg-graph-node-surface-fill: rgba(17, 25, 35, 0.97);
+  --kg-graph-node-active-label-fill: var(--kg-workbench-foreground);
+  --kg-graph-node-label-fill: var(--kg-workbench-foreground);
+  --kg-graph-node-soft-stroke: var(--kg-workbench-border-strong);
+  --kg-graph-node-inactive-shadow: rgba(0, 0, 0, 0.35);
+  --kg-graph-edge-muted-stroke: rgba(163, 176, 191, 0.18);
+  --kg-graph-edge-label-fill: var(--kg-workbench-muted);
+  --kg-graph-edge-label-background-fill: var(--kg-graph-node-surface-fill);
+  --kg-graph-edge-label-background-stroke: var(--kg-graph-edge-muted-stroke);
   /* One blue-charcoal palette feeds shell, controls, and routed workspaces. */
   --kg-workbench-background: #111923;
   --kg-workbench-sidebar: #0d151f;
-  --kg-workbench-header: #111a24;
   --kg-workbench-surface: #18232f;
   --kg-workbench-surface-strong: #202c39;
   --kg-workbench-surface-soft: #1c2936;
@@ -37,12 +66,7 @@
   --input: var(--kg-workbench-border);
   --ring: var(--kg-workbench-accent);
 
-  --task-line: color-mix(in srgb, var(--kg-workbench-border) 76%, transparent);
-  --task-surface: var(--kg-workbench-surface);
-  --task-surface-subtle: var(--kg-workbench-surface-soft);
-  --task-surface-blue: var(--kg-workbench-surface-soft);
 
-  --sidebar: var(--kg-workbench-sidebar);
   --sidebar-background: var(--kg-workbench-sidebar);
   --sidebar-foreground: var(--kg-workbench-foreground);
   --sidebar-primary: var(--kg-workbench-primary);
@@ -51,6 +75,7 @@
   --sidebar-accent-foreground: var(--kg-workbench-foreground);
   --sidebar-border: var(--kg-workbench-border-soft);
   --sidebar-ring: var(--kg-workbench-accent);
+  --kg-sidebar-active-shadow: inset 0 0 0 1px var(--sidebar-border);
 
   --success: var(--swiss-green);
   --warning: var(--swiss-amber);
@@ -62,24 +87,10 @@
   --chart-4: var(--kg-workbench-border-strong);
   --chart-5: var(--kg-workbench-border);
 
-  /* Legacy Swiss names remain aliases so dark routes share one palette. */
-  --swiss-ink: var(--kg-workbench-foreground);
-  --swiss-ink-soft: var(--kg-workbench-foreground);
-  --swiss-ink-muted: var(--kg-workbench-muted);
+  /* Legacy Swiss aliases remain for domain styles that still consume them. */
   --swiss-ink-faint: var(--kg-workbench-muted);
   --swiss-blue: var(--kg-workbench-primary);
-  --swiss-blue-mid: var(--kg-workbench-accent);
-  --swiss-blue-light: var(--kg-workbench-accent);
-  --swiss-blue-soft: var(--kg-workbench-border);
-  --swiss-blue-wash: var(--kg-workbench-surface-soft);
-  --swiss-blue-on: var(--kg-workbench-primary-foreground);
-  --swiss-cream: var(--kg-workbench-background);
-  --swiss-cream-deep: var(--kg-workbench-surface-soft);
-  --swiss-paper: var(--kg-workbench-surface);
-  --swiss-white: var(--kg-workbench-surface-strong);
   --swiss-sand: var(--kg-workbench-border);
-  --swiss-sand-light: var(--kg-workbench-border-soft);
-  --swiss-sand-deep: var(--kg-workbench-border-strong);
   --swiss-red: #c3837b;
   --swiss-red-soft: rgb(195 131 123 / 14%);
   --swiss-red-on: #e4b0a9;

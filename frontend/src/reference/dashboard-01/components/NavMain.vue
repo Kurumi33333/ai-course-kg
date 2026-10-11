@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from "vue"
-import { IconCirclePlusFilled, IconMail } from "@tabler/icons-vue"
+import { IconCirclePlusFilled, IconMail } from "@/components/icons/lucide-motion-adapter"
 
 import { Button } from "@/components/ui/button"
 import {

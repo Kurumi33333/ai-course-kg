@@ -1,16 +1,29 @@
 import asyncio
 import re
+from collections.abc import Iterable
+from typing import Literal
 
-from sqlalchemy import or_, select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.ai.llm_client import LLMClient, LLMError
 from app.ai.prompt_builder import build_search_intent_messages
+from app.contracts.search import IntentSearchResponse, SearchResult
+from app.domain.constants import SEARCH_INTENTS, KnowledgeRelationType, SearchIntent
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
-from app.schemas.common import SEARCH_INTENTS
+
+RelationDirection = Literal["incoming", "outgoing"]
+
+_DIRECTIONAL_RELATION_SEARCHES: dict[str, tuple[KnowledgeRelationType, RelationDirection]] = {
+    SearchIntent.PREREQUISITE_SEARCH.value: (KnowledgeRelationType.PREREQUISITE, "incoming"),
+    SearchIntent.SUCCESSOR_SEARCH.value: (KnowledgeRelationType.PREREQUISITE, "outgoing"),
+    SearchIntent.APPLICATION_SEARCH.value: (KnowledgeRelationType.APPLICATION, "outgoing"),
+}
 
 
-def keyword_search(db: Session, course_id: int, keyword: str, limit: int = 20) -> list[dict]:
+def keyword_search(
+    db: Session, course_id: int, keyword: str, limit: int = 20
+) -> list[SearchResult]:
     kw = f"%{keyword}%"
     nodes = db.scalars(
         select(KnowledgeNode)
@@ -25,30 +38,33 @@ def keyword_search(db: Session, course_id: int, keyword: str, limit: int = 20) -
         )
         .limit(limit)
     ).all()
-    return [_result(node) for node in nodes]
+    return _results(nodes)
 
 
-def intent_search(db: Session, course_id: int, query: str) -> dict:
+def intent_search(db: Session, course_id: int, query: str) -> IntentSearchResponse:
     try:
         intent_payload = asyncio.run(
             LLMClient().parse_search_intent(build_search_intent_messages(query))
         )
-        intent = intent_payload.get("intent", "keyword_search")
-        keyword = intent_payload.get("keyword", query)
+        raw_intent = intent_payload.get("intent")
+        raw_keyword = intent_payload.get("keyword")
+        intent = raw_intent if isinstance(raw_intent, str) else "keyword_search"
+        keyword = raw_keyword if isinstance(raw_keyword, str) else query
         if intent not in SEARCH_INTENTS:
             raise ValueError("invalid intent")
     except (LLMError, ValueError):
         intent = _local_intent(query)
         keyword = _strip_question(query)
-    return {
-        "intent": intent,
-        "keyword": keyword,
-        "results": _run_intent(db, course_id, intent, keyword),
-    }
+    results = _run_intent(db, course_id, intent, keyword)
+    return IntentSearchResponse(
+        intent=intent,
+        keyword=keyword,
+        results=results,
+    )
 
 
-def _run_intent(db: Session, course_id: int, intent: str, keyword: str) -> list[dict]:
-    if intent == "keyword_search":
+def _run_intent(db: Session, course_id: int, intent: str, keyword: str) -> list[SearchResult]:
+    if intent == SearchIntent.KEYWORD_SEARCH.value:
         return keyword_search(db, course_id, keyword)
     target = db.scalar(
         select(KnowledgeNode).where(
@@ -57,79 +73,104 @@ def _run_intent(db: Session, course_id: int, intent: str, keyword: str) -> list[
     )
     if not target:
         return keyword_search(db, course_id, keyword)
-    if intent == "prerequisite_search":
-        rels = db.scalars(
-            select(KnowledgeRelation).where(
-                KnowledgeRelation.course_id == course_id,
-                KnowledgeRelation.target_node_id == target.id,
-                KnowledgeRelation.relation_type == "前置关系",
-            )
-        ).all()
-        return [_result(db.get(KnowledgeNode, rel.source_node_id), "前置关系") for rel in rels]
-    if intent == "successor_search":
-        rels = db.scalars(
-            select(KnowledgeRelation).where(
-                KnowledgeRelation.course_id == course_id,
-                KnowledgeRelation.source_node_id == target.id,
-                KnowledgeRelation.relation_type == "前置关系",
-            )
-        ).all()
-        return [_result(db.get(KnowledgeNode, rel.target_node_id), "前置关系") for rel in rels]
-    if intent == "related_search":
-        rels = db.scalars(
-            select(KnowledgeRelation).where(
-                KnowledgeRelation.course_id == course_id,
-                KnowledgeRelation.relation_type == "相关关系",
+    directional_search = _DIRECTIONAL_RELATION_SEARCHES.get(intent)
+    if directional_search:
+        relation_type, direction = directional_search
+        return _search_directional_relations(
+            db,
+            course_id,
+            target.id,
+            relation_type,
+            direction,
+        )
+    if intent == SearchIntent.RELATED_SEARCH.value:
+        related_nodes = db.scalars(
+            select(KnowledgeNode)
+            .join(
+                KnowledgeRelation,
                 or_(
-                    KnowledgeRelation.source_node_id == target.id,
-                    KnowledgeRelation.target_node_id == target.id,
+                    and_(
+                        KnowledgeRelation.source_node_id == target.id,
+                        KnowledgeRelation.target_node_id == KnowledgeNode.id,
+                    ),
+                    and_(
+                        KnowledgeRelation.target_node_id == target.id,
+                        KnowledgeRelation.source_node_id == KnowledgeNode.id,
+                    ),
                 ),
             )
-        ).all()
-        return [
-            _result(
-                db.get(
-                    KnowledgeNode,
-                    rel.target_node_id if rel.source_node_id == target.id else rel.source_node_id,
-                ),
-                "相关关系",
-            )
-            for rel in rels
-        ]
-    if intent == "application_search":
-        rels = db.scalars(
-            select(KnowledgeRelation).where(
+            .where(
                 KnowledgeRelation.course_id == course_id,
-                KnowledgeRelation.source_node_id == target.id,
-                KnowledgeRelation.relation_type == "应用关系",
+                KnowledgeRelation.relation_type == KnowledgeRelationType.RELATED.value,
+                KnowledgeNode.course_id == course_id,
             )
         ).all()
-        return [_result(db.get(KnowledgeNode, rel.target_node_id), "应用关系") for rel in rels]
+        return _results(
+            related_nodes,
+            KnowledgeRelationType.RELATED.value,
+        )
     return keyword_search(db, course_id, keyword)
 
 
-def _result(node: KnowledgeNode | None, relation_type: str | None = None) -> dict:
-    if not node:
-        return {}
-    return {
-        "node_id": node.id,
-        "name": node.name,
-        "type": node.type,
-        "chapter": node.chapter,
-        "relation_type": relation_type,
-    }
+def _search_directional_relations(
+    db: Session,
+    course_id: int,
+    target_node_id: int,
+    relation_type: KnowledgeRelationType,
+    direction: RelationDirection,
+) -> list[SearchResult]:
+    is_incoming = direction == "incoming"
+    neighbor_id = (
+        KnowledgeRelation.source_node_id if is_incoming else KnowledgeRelation.target_node_id
+    )
+    target_id = (
+        KnowledgeRelation.target_node_id if is_incoming else KnowledgeRelation.source_node_id
+    )
+    neighbors = db.scalars(
+        select(KnowledgeNode)
+        .join(KnowledgeRelation, neighbor_id == KnowledgeNode.id)
+        .where(
+            KnowledgeRelation.course_id == course_id,
+            KnowledgeRelation.relation_type == relation_type.value,
+            target_id == target_node_id,
+            KnowledgeNode.course_id == course_id,
+        )
+    ).all()
+    return _results(
+        neighbors,
+        relation_type.value,
+    )
+
+
+def _results(
+    nodes: Iterable[KnowledgeNode | None], relation_type: str | None = None
+) -> list[SearchResult]:
+    results = (_result(node, relation_type) for node in nodes)
+    return [result for result in results if result is not None]
+
+
+def _result(node: KnowledgeNode | None, relation_type: str | None = None) -> SearchResult | None:
+    if node is None:
+        return None
+    return SearchResult(
+        node_id=node.id,
+        name=node.name,
+        type=node.type,
+        chapter=node.chapter,
+        relation_type=relation_type,
+    )
 
 
 def _local_intent(query: str) -> str:
     if "之前" in query or "前置" in query or "先学" in query:
-        return "prerequisite_search"
+        return SearchIntent.PREREQUISITE_SEARCH.value
     if "之后" in query or "后续" in query:
-        return "successor_search"
+        return SearchIntent.SUCCESSOR_SEARCH.value
     if "相关" in query:
-        return "related_search"
+        return SearchIntent.RELATED_SEARCH.value
     if "应用" in query or "用于" in query:
-        return "application_search"
-    return "keyword_search"
+        return SearchIntent.APPLICATION_SEARCH.value
+    return SearchIntent.KEYWORD_SEARCH.value
 
 
 def _strip_question(query: str) -> str:

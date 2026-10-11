@@ -9,54 +9,54 @@ import TopEdgeBlur from '../primitives/TopEdgeBlur.vue'
 import OverlayScrollbar from './OverlayScrollbar.vue'
 import { useAuthStore } from '../../stores/auth.store'
 import { useCourseStore } from '../../stores/course.store'
+import {
+  courseRouteSections,
+  getCourseRouteKind,
+  parsePositiveRouteId,
+  routePaths,
+  routePresentation,
+} from '../../lib/routes'
 import { pageChromeKey } from './pageChrome'
+import { userRolePresentation } from '../../domain/userModel'
 
 const auth = useAuthStore()
 const courseStore = useCourseStore()
 const route = useRoute()
 const router = useRouter()
 
-const routeCourseId = computed(() => Number(route.params.courseId))
+const routeCourseId = computed(() => parsePositiveRouteId(route.params.courseId) ?? 0)
 const currentCourse = computed(() => {
   if (routeCourseId.value > 0) {
     return courseStore.currentCourse?.id === routeCourseId.value
       ? courseStore.currentCourse
       : courseStore.courses.find((course) => course.id === routeCourseId.value) || null
   }
-  return courseStore.currentCourse || courseStore.featuredCourse
+  return courseStore.featuredCourse
 })
-const headerSearchCourseId = computed(() => {
-  const routeScope = route.path === '/search' ? Number(route.query.courseId) : 0
-  return Number.isSafeInteger(routeScope) && routeScope > 0
-    ? routeScope
-    : currentCourse.value?.id
-})
+const headerSearchCourseId = computed(() => currentCourse.value?.id)
+const courseRouteKind = computed(() => getCourseRouteKind(route.path))
 const pageTitle = computed(() => {
-  if (route.path === '/dashboard') return '工作台'
-  if (route.path === '/courses') return '课程管理'
-  if (route.path.includes('/graph')) return '知识图谱'
-  if (route.path.includes('/review')) return '审核中心'
-  if (route.path.includes('/resources') || route.path.includes('/extraction')) return '资源与抽取'
-  if (route.path.startsWith('/courses/')) return '课程详情'
-  if (route.path.startsWith('/learning-path')) return '学习路径'
-  if (route.path === '/search') return '搜索结果'
-  if (route.path.startsWith('/nodes/')) return '知识点详情'
-  if (route.path === '/profile') return '账号设置'
-  if (route.path === '/users') return '用户管理'
-  return '知识工作台'
+  if (route.path === routePaths.dashboard) return routePresentation.dashboard.pageTitle
+  if (route.path === routePaths.courses) return routePresentation.courses.pageTitle
+  if (courseRouteKind.value === courseRouteSections.graph) return routePresentation.graph.pageTitle
+  if (courseRouteKind.value === courseRouteSections.review) return routePresentation.review.pageTitle
+  if (courseRouteKind.value === courseRouteSections.resources || courseRouteKind.value === courseRouteSections.extraction) return routePresentation.resources.pageTitle
+  if (courseRouteKind.value === 'detail') return routePresentation.courseDetail.pageTitle
+  if (route.path.startsWith(routePaths.learningPath)) return routePresentation.learningPath.pageTitle
+  if (route.path.startsWith(`${routePaths.nodes}/`)) return routePresentation.nodeDetail.pageTitle
+  if (route.path === routePaths.profile) return routePresentation.profile.pageTitle
+  if (route.path === routePaths.users) return routePresentation.users.pageTitle
+  return routePresentation.fallback.pageTitle
 })
 const displayName = computed(() => auth.user?.username || '当前用户')
-const accountLine = computed(() => auth.user?.email || (auth.user ? (auth.isAdmin ? '管理员' : '学习者') : '当前会话'))
+const accountLine = computed(() => auth.user?.email || (auth.user ? userRolePresentation(auth.user.role).label : '当前会话'))
 const initials = computed(() => displayName.value.trim().slice(0, 2).toUpperCase() || 'U')
-const isDashboardRoute = computed(() => (
-  route.path === '/dashboard'
-  || (typeof window !== 'undefined' && window.location.pathname === '/dashboard')
-))
+const isDashboardRoute = computed(() => route.path === routePaths.dashboard)
 // Keep one shared scroll source for title collapse and page chrome state.
 // Control opacity remains progressively driven by the CSS scroll timeline.
 const { y: scrollY } = useWindowScroll()
 const isScrolled = computed(() => scrollY.value > 0)
-const compactTitle = ref(pageTitle.value)
+const compactTitle = ref<string>(pageTitle.value)
 const titleCollapsed = ref(false)
 const activeTitleOwner = ref<symbol | null>(null)
 provide(pageChromeKey, {
@@ -89,20 +89,13 @@ watch(() => route.fullPath, () => {
 
 function logout() {
   auth.logout()
-  void router.push('/login')
+  void router.push(routePaths.login)
 }
 
-watch(routeCourseId, async (id) => {
+watch(routeCourseId, async () => {
   if (!courseStore.allCoursesLoaded) {
     try {
       await courseStore.ensureAllCoursesLoaded()
-    } catch {
-      // Page-level states own API error presentation.
-    }
-  }
-  if (id > 0 && courseStore.currentCourse?.id !== id) {
-    try {
-      await courseStore.loadCourse(id)
     } catch {
       // Page-level states own API error presentation.
     }
@@ -113,7 +106,6 @@ watch(routeCourseId, async (id) => {
 <template>
   <SidebarProvider
     class="app-shell min-h-screen text-foreground"
-    data-dashboard-01-business
     :data-dashboard-route="isDashboardRoute"
   >
     <WorkbenchSidebar
@@ -121,7 +113,10 @@ watch(routeCourseId, async (id) => {
       :courses="courseStore.courses"
       :admin="auth.isAdmin"
     />
-    <SidebarInset class="app-main app-main-flat flex flex-1 flex-col min-w-0 w-full">
+    <SidebarInset
+      variant="flat"
+      class="app-main flex flex-1 flex-col min-w-0 w-full"
+    >
       <TopEdgeBlur :active="isScrolled" />
       <WorkbenchSiteHeader
         :page-title="compactTitle"

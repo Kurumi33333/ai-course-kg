@@ -2,7 +2,8 @@
 import type { HTMLAttributes } from "vue"
 import { Primitive } from "reka-ui"
 import { computed } from "vue"
-import { THEMES, useChart } from "."
+import { THEMES } from "./chartConfig"
+import { useChart } from "./chartContext"
 
 defineProps<{
   id?: HTMLAttributes["id"]

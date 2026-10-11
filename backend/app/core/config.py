@@ -13,16 +13,14 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
     cors_origins: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
     ]
     upload_dir: str = "uploads"
     max_upload_size_mb: int = 20
-    segment_min_chars: int = 800
     segment_max_chars: int = 1500
     extraction_batch_size: int = 4
     extraction_batch_max_chars: int = 6000
-    bulk_accept_min_confidence: float = 0.85
     learning_path_max_depth: int = 5
     llm_enabled: bool = True
     llm_base_url: str = ""

@@ -1,7 +1,8 @@
 import { computed, ref, type Ref } from 'vue'
 import { reviewApi } from '../api'
-import { errorText } from '../api/client'
+import { errorText } from '../lib/apiError'
 import {
+  type CandidateNodeEditDraft,
   isCandidateNode,
   type ReviewCandidate,
   validateNodeEditFields,
@@ -14,18 +15,18 @@ import type {
   CandidateRelationEdit,
 } from '../types'
 
-type NodeEditDraft = CandidateNodeEdit & { keywordsText: string }
-
 type CandidateReviewEditorOptions = {
   busy: Ref<number | null>
   error: Ref<string>
   reload: () => Promise<void>
+  isActive: () => boolean
+  getContextKey: () => string
 }
 
 export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) {
   const editingNode = ref<CandidateNode | null>(null)
   const editingRelation = ref<CandidateRelation | null>(null)
-  const nodeEdit = ref<NodeEditDraft>({ name: '', type: '概念', keywordsText: '' })
+  const nodeEdit = ref<CandidateNodeEditDraft>({ name: '', type: '概念', keywordsText: '' })
   const relationEdit = ref<CandidateRelationEdit>({
     source_name: '',
     target_name: '',
@@ -36,6 +37,10 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
   const nodeFieldErrors = ref<Record<string, string>>({})
   const relationFieldErrors = ref<Record<string, string>>({})
   const detailOpen = computed(() => Boolean(editingNode.value || editingRelation.value))
+
+  function isContextActive(contextKey: string) {
+    return options.isActive() && options.getContextKey() === contextKey
+  }
 
   function openDetail(candidate: ReviewCandidate) {
     nodeEditError.value = ''
@@ -81,6 +86,7 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
 
   async function saveNode() {
     if (!editingNode.value) return
+    const contextKey = options.getContextKey()
 
     const { keywordsText, ...payload } = nodeEdit.value
     const nodePayload: CandidateNodeEdit = {
@@ -98,17 +104,19 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
     options.error.value = ''
     try {
       await reviewApi.acceptNodeEdit(editingNode.value.id, nodePayload)
+      if (!isContextActive(contextKey)) return
       closeDetail()
       await options.reload()
     } catch (caught) {
-      options.error.value = errorText(caught)
+      if (isContextActive(contextKey)) options.error.value = errorText(caught)
     } finally {
-      options.busy.value = null
+      if (isContextActive(contextKey)) options.busy.value = null
     }
   }
 
   async function saveRelation() {
     if (!editingRelation.value) return
+    const contextKey = options.getContextKey()
 
     relationFieldErrors.value = validateRelationEditFields(relationEdit.value)
     relationEditError.value = Object.values(relationFieldErrors.value)[0] || ''
@@ -118,12 +126,13 @@ export function useCandidateReviewEditor(options: CandidateReviewEditorOptions) 
     options.error.value = ''
     try {
       await reviewApi.acceptRelationEdit(editingRelation.value.id, relationEdit.value)
+      if (!isContextActive(contextKey)) return
       closeDetail()
       await options.reload()
     } catch (caught) {
-      options.error.value = errorText(caught)
+      if (isContextActive(contextKey)) options.error.value = errorText(caught)
     } finally {
-      options.busy.value = null
+      if (isContextActive(contextKey)) options.busy.value = null
     }
   }
 

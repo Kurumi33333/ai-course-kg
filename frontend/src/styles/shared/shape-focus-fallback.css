@@ -1,0 +1,6 @@
+/* Keep keyboard focus visible when the clip-path squircle fallback clips shadows. */
+[data-squircle-mode='figma-clip-path']:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ring) 70%, transparent);
+  outline-offset: 2px;
+  box-shadow: none;
+}

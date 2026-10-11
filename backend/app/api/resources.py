@@ -1,23 +1,20 @@
 import mimetypes
-import re
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.responses import FileResponse
-from sqlalchemy import select
-from starlette.exceptions import HTTPException
 
+from app.contracts.common import OkResponse, Page
+from app.contracts.resource import ResourceRead, SegmentRead
 from app.core.deps import AdminUser, CurrentUser, DbSession
-from app.core.errors import bad_request
-from app.models.resource import ResourceSegment
-from app.schemas.common import Page
-from app.schemas.resource import ResourceRead, SegmentRead
+from app.domain.errors import bad_request
 from app.services.resource_service import (
     create_resource_from_upload,
     delete_resource,
     get_resource,
+    get_resource_previews,
     get_segments,
     list_resources,
 )
@@ -33,14 +30,7 @@ async def upload(
     file: Annotated[UploadFile, File()],
 ):
     content = await file.read()
-    try:
-        return create_resource_from_upload(
-            db, course_id, file.filename or "upload", content, admin.id
-        )
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise bad_request(str(exc), "PARSE_FAILED") from exc
+    return create_resource_from_upload(db, course_id, file.filename or "upload", content, admin.id)
 
 
 @router.get("/courses/{course_id}/resources", response_model=Page[ResourceRead])
@@ -52,28 +42,7 @@ def resources(
     page_size: int = Query(20, ge=1, le=100),
 ):
     items, total = list_resources(db, course_id, page, page_size)
-    previews: dict[int, str] = {}
-    resource_ids = [item.id for item in items]
-    if resource_ids:
-        preview_rows = db.execute(
-            select(ResourceSegment.resource_id, ResourceSegment.title, ResourceSegment.content)
-            .where(ResourceSegment.resource_id.in_(resource_ids))
-            .order_by(ResourceSegment.resource_id, ResourceSegment.segment_index)
-        ).all()
-        resource_by_id = {item.id: item for item in items}
-        for resource_id, title, content in preview_rows:
-            if resource_id in previews:
-                continue
-            text = " ".join((content or "").split())
-            resource_name = Path(resource_by_id[resource_id].original_filename).stem
-            for prefix in (resource_name, title):
-                if prefix and text.startswith(prefix):
-                    text = text[len(prefix) :].lstrip(" ：:，、")
-            text = re.split(r"(?<=[。！？])", text, maxsplit=1)[0]
-            if len(text) > 42:
-                text = f"{text[:39].rstrip()}…"
-            if text:
-                previews[resource_id] = text
+    previews = get_resource_previews(db, items)
 
     return Page(
         items=[
@@ -117,7 +86,7 @@ def open_resource(resource_id: int, _: CurrentUser, db: DbSession):
     return FileResponse(path, media_type=media_type, filename=current.original_filename)
 
 
-@router.delete("/resources/{resource_id}")
+@router.delete("/resources/{resource_id}", response_model=OkResponse)
 def delete(resource_id: int, _: AdminUser, db: DbSession):
     delete_resource(db, resource_id)
     return {"ok": True}

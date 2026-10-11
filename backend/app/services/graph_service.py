@@ -1,8 +1,22 @@
+from typing import Literal
+
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.contracts.graph import (
+    GraphEdge,
+    GraphNode,
+    GraphResponse,
+    LearningPathResponse,
+    NodeNeighborsResponse,
+)
+from app.contracts.knowledge import RelationRead
+from app.domain.constants import KnowledgeRelationType
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
-from app.schemas.graph import GraphEdge, GraphNode, GraphResponse, LearningPathResponse
+
+NodeRelationGroup = Literal[
+    "prerequisites", "successors", "related", "applications", "contains", "contained_by"
+]
 
 
 def get_course_graph(db: Session, course_id: int) -> GraphResponse:
@@ -37,10 +51,10 @@ def get_course_graph(db: Session, course_id: int) -> GraphResponse:
     return GraphResponse(nodes=graph_nodes, edges=graph_edges)
 
 
-def get_node_neighbors(db: Session, node_id: int) -> dict:
+def get_node_neighbors(db: Session, node_id: int) -> NodeNeighborsResponse:
     node = db.get(KnowledgeNode, node_id)
     if not node:
-        return {"nodes": [], "relations": []}
+        return NodeNeighborsResponse(nodes=[], relations=[])
     relations = db.scalars(
         select(KnowledgeRelation).where(
             KnowledgeRelation.course_id == node.course_id,
@@ -55,7 +69,10 @@ def get_node_neighbors(db: Session, node_id: int) -> dict:
         neighbor_ids.add(rel.source_node_id)
         neighbor_ids.add(rel.target_node_id)
     nodes = db.scalars(select(KnowledgeNode).where(KnowledgeNode.id.in_(neighbor_ids))).all()
-    return {"nodes": [_to_graph_node(item) for item in nodes], "relations": list(relations)}
+    return NodeNeighborsResponse(
+        nodes=[_to_graph_node(item) for item in nodes],
+        relations=[RelationRead.model_validate(relation) for relation in relations],
+    )
 
 
 def get_learning_path(db: Session, node_id: int, max_depth: int) -> LearningPathResponse:
@@ -74,7 +91,7 @@ def get_learning_path(db: Session, node_id: int, max_depth: int) -> LearningPath
             .where(
                 KnowledgeRelation.course_id == target.course_id,
                 KnowledgeRelation.target_node_id == current_id,
-                KnowledgeRelation.relation_type == "前置关系",
+                KnowledgeRelation.relation_type == KnowledgeRelationType.PREREQUISITE.value,
             )
             .order_by(
                 KnowledgeRelation.source_node_id,
@@ -104,7 +121,7 @@ def node_detail_groups(db: Session, node: KnowledgeNode) -> dict[str, list[Knowl
             ),
         )
     ).all()
-    groups = {
+    groups: dict[str, list[KnowledgeNode]] = {
         "prerequisites": [],
         "successors": [],
         "related": [],
@@ -112,25 +129,44 @@ def node_detail_groups(db: Session, node: KnowledgeNode) -> dict[str, list[Knowl
         "contains": [],
         "contained_by": [],
     }
+
+    def append_neighbor(group: NodeRelationGroup, node_id: int) -> None:
+        neighbor = db.get(KnowledgeNode, node_id)
+        if neighbor is not None:
+            groups[group].append(neighbor)
+
     for rel in relations:
-        if rel.relation_type == "前置关系" and rel.target_node_id == node.id:
-            groups["prerequisites"].append(db.get(KnowledgeNode, rel.source_node_id))
-        elif rel.relation_type == "前置关系" and rel.source_node_id == node.id:
-            groups["successors"].append(db.get(KnowledgeNode, rel.target_node_id))
-        elif rel.relation_type == "相关关系":
-            groups["related"].append(
-                db.get(
-                    KnowledgeNode,
-                    rel.target_node_id if rel.source_node_id == node.id else rel.source_node_id,
-                )
+        if (
+            rel.relation_type == KnowledgeRelationType.PREREQUISITE.value
+            and rel.target_node_id == node.id
+        ):
+            append_neighbor("prerequisites", rel.source_node_id)
+        elif (
+            rel.relation_type == KnowledgeRelationType.PREREQUISITE.value
+            and rel.source_node_id == node.id
+        ):
+            append_neighbor("successors", rel.target_node_id)
+        elif rel.relation_type == KnowledgeRelationType.RELATED.value:
+            append_neighbor(
+                "related",
+                rel.target_node_id if rel.source_node_id == node.id else rel.source_node_id,
             )
-        elif rel.relation_type == "应用关系" and rel.source_node_id == node.id:
-            groups["applications"].append(db.get(KnowledgeNode, rel.target_node_id))
-        elif rel.relation_type == "包含关系" and rel.source_node_id == node.id:
-            groups["contains"].append(db.get(KnowledgeNode, rel.target_node_id))
-        elif rel.relation_type == "包含关系" and rel.target_node_id == node.id:
-            groups["contained_by"].append(db.get(KnowledgeNode, rel.source_node_id))
-    return {key: [item for item in value if item] for key, value in groups.items()}
+        elif (
+            rel.relation_type == KnowledgeRelationType.APPLICATION.value
+            and rel.source_node_id == node.id
+        ):
+            append_neighbor("applications", rel.target_node_id)
+        elif (
+            rel.relation_type == KnowledgeRelationType.CONTAINS.value
+            and rel.source_node_id == node.id
+        ):
+            append_neighbor("contains", rel.target_node_id)
+        elif (
+            rel.relation_type == KnowledgeRelationType.CONTAINS.value
+            and rel.target_node_id == node.id
+        ):
+            append_neighbor("contained_by", rel.source_node_id)
+    return groups
 
 
 def _to_graph_node(node: KnowledgeNode) -> GraphNode:

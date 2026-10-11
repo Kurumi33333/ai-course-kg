@@ -7,8 +7,9 @@ import AppLayout from '../AppLayout.vue'
 import PageHeader from '../../app/PageHeader.vue'
 import { courseApi, graphApi } from '../../../api'
 import { useAuthStore } from '../../../stores/auth.store'
+import { courseFixture } from '../../../__tests__/apiFixtures'
 
-const course = {
+const course = courseFixture({
   id: 1,
   name: '人工智能导论',
   code: 'AI-101',
@@ -17,14 +18,13 @@ const course = {
   resource_count: 1,
   node_count: 2,
   relation_count: 1,
-}
+})
 
 function createTestRouter() {
   return createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/dashboard', component: { template: '<div />' } },
-      { path: '/search', component: { template: '<div />' } },
       { path: '/courses', component: { template: '<div />' } },
       { path: '/courses/:courseId/:section?', component: { template: '<div />' } },
     ],

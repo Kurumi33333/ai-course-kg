@@ -11,8 +11,6 @@
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-linear: linear;
   --motion-control-transition: var(--motion-duration-quick) var(--motion-ease-out);
-  --motion-micro-transition: var(--motion-duration-micro) var(--motion-ease-out);
-  --motion-standard-transition: var(--motion-duration-standard) var(--motion-ease-out);
   --motion-scale-control-press: 0.98;
   --motion-distance-card-hover: 2px;
   --motion-distance-arrow-hover: 3px;

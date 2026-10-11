@@ -1,37 +1,28 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { computed, onMounted, ref } from "vue"
+import { computed } from "vue"
 import { cn } from "@/lib/utils"
-import { useChart } from "."
+import { useChart } from "./chartContext"
 
 const props = withDefaults(defineProps<{
-  hideIcon?: boolean
-  nameKey?: string
   verticalAlign?: "bottom" | "top"
-  // payload?: any[]
   class?: HTMLAttributes["class"]
 }>(), {
   verticalAlign: "bottom",
 })
 
-const { id, config } = useChart()
+const { config } = useChart()
 
 const payload = computed(() => Object.entries(config.value).map(([key, value]) => {
   return {
-    key: props.nameKey || key,
+    key,
     itemConfig: value,
   }
 }))
-
-const containerSelector = ref("")
-onMounted(() => {
-  containerSelector.value = `[data-chart="chart-${id}"]>[data-vis-xy-container]`
-})
 </script>
 
 <template>
   <div
-    v-if="containerSelector"
     :class="cn(
       'flex items-center justify-center gap-4',
       verticalAlign === 'top' ? 'pb-3' : 'pt-3',

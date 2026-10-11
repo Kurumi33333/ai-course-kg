@@ -2,12 +2,13 @@
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { Button, type ButtonVariants } from '../ui/button'
+import type { AppIconName } from '../icons/app-icon-map'
 import AppIcon from './AppIcon.vue'
 
 const props = withDefaults(defineProps<{
   to: RouteLocationRaw
   label: string
-  icon?: string
+  icon?: AppIconName
   variant?: ButtonVariants['variant']
   size?: ButtonVariants['size']
   class?: string

@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import {
   IconChartBar,
-  IconChevronDown,
   IconFileDescription,
   IconFolder,
   IconHome,
@@ -12,19 +10,18 @@ import {
   IconSettings,
   IconShieldCheck,
   IconUsers,
-} from '@tabler/icons-vue'
-import { vSmoothCorner } from '@/directives/smoothCorner'
-import CourseCover from '../course/CourseCover.vue'
+} from '@/components/icons/lucide-motion-adapter'
 import AppBrandMark from '../primitives/AppBrandMark.vue'
+import WorkbenchCourseSwitcher from './WorkbenchCourseSwitcher.vue'
 import { PRODUCT_BRAND } from '../../lib/brand'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  courseRouteSections,
+  courseRoutes,
+  getCourseRouteKind,
+  parsePositiveRouteId,
+  routePaths,
+  routePresentation,
+} from '../../lib/routes'
 import {
   Sidebar,
   SidebarContent,
@@ -37,7 +34,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarTrigger,
-  useSidebar,
 } from '@/components/ui/sidebar'
 import type { Course } from '../../types'
 
@@ -60,57 +56,68 @@ const props = defineProps<{
 }>()
 
 const route = useRoute()
-const router = useRouter()
-const { isMobile } = useSidebar()
 
-const currentCourseId = computed(() => Number(route.params.courseId) || props.currentCourse?.id || props.courses[0]?.id)
+const currentCourseId = computed(() => (
+  parsePositiveRouteId(route.params.courseId)
+  ?? props.currentCourse?.id
+))
+const activeCourseRouteKind = computed(() => getCourseRouteKind(route.path))
 
-function currentCourseRoute(suffix: string) {
-  if (!currentCourseId.value) return '/courses'
-  return `/courses/${currentCourseId.value}${suffix}`
+function currentCourseRoute(section: keyof typeof courseRouteSections) {
+  if (!currentCourseId.value) return routePaths.courses
+  return courseRoutes[section](currentCourseId.value)
 }
 
 const navSections = computed<NavSection[]>(() => [
   {
     id: 'main',
     items: [
-      { title: '概览', to: '/dashboard', icon: IconHome },
-      { title: '课程管理', to: '/courses', icon: IconListDetails },
+      { title: routePresentation.dashboard.navigationLabel, to: routePaths.dashboard, icon: IconHome },
+      { title: routePresentation.courses.navigationLabel, to: routePaths.courses, icon: IconListDetails },
     ],
   },
   {
     id: 'knowledge',
     label: '课程建设与图谱',
     items: [
-      { title: '知识图谱', to: currentCourseRoute('/graph'), icon: IconChartBar },
-      { title: '资源与抽取', to: currentCourseRoute('/resources'), icon: IconFolder },
-      ...(props.admin ? [{ title: '审核中心', to: currentCourseRoute('/review'), icon: IconShieldCheck }] : []),
-      { title: '学习路径', to: '/learning-path', icon: IconFileDescription },
+      { title: routePresentation.graph.navigationLabel, to: currentCourseRoute(courseRouteSections.graph), icon: IconChartBar },
+      { title: routePresentation.resources.navigationLabel, to: currentCourseRoute(courseRouteSections.resources), icon: IconFolder },
+      ...(props.admin ? [{ title: routePresentation.review.navigationLabel, to: currentCourseRoute(courseRouteSections.review), icon: IconShieldCheck }] : []),
+      { title: routePresentation.learningPath.navigationLabel, to: routePaths.learningPath, icon: IconFileDescription },
     ],
   },
   {
     id: 'system',
     label: '系统工具',
     items: [
-      { title: '账号设置', to: '/profile', icon: IconSettings },
-      ...(props.admin ? [{ title: '用户管理', to: '/users', icon: IconUsers }] : []),
+      { title: routePresentation.profile.navigationLabel, to: routePaths.profile, icon: IconSettings },
+      ...(props.admin ? [{ title: routePresentation.users.navigationLabel, to: routePaths.users, icon: IconUsers }] : []),
     ],
   },
 ])
 
 function isActive(to: string) {
-  if (to === '/dashboard' || to === '/courses') return route.path === to
-  if (to === '/profile' || to === '/users') return route.path === to
-  if (to === '/learning-path') return route.path.startsWith('/learning-path')
-  if (to.includes('/graph')) return route.path.includes('/graph') || route.path.startsWith('/nodes/')
-  if (to.includes('/resources')) return route.path.includes('/resources') || route.path.includes('/extraction')
-  if (to.includes('/review')) return route.path.includes('/review')
-  return route.path.includes(to.split('/').pop() || '')
+  if (to === routePaths.dashboard || to === routePaths.courses) return route.path === to
+  if (to === routePaths.profile || to === routePaths.users) return route.path === to
+  if (to === routePaths.learningPath) {
+    return route.path === routePaths.learningPath || route.path.startsWith(`${routePaths.learningPath}/`)
+  }
+
+  const targetCourseRouteKind = getCourseRouteKind(to)
+  if (targetCourseRouteKind === courseRouteSections.graph) {
+    return activeCourseRouteKind.value === courseRouteSections.graph
+      || route.path.startsWith(`${routePaths.nodes}/`)
+  }
+  if (targetCourseRouteKind === courseRouteSections.resources) {
+    return activeCourseRouteKind.value === courseRouteSections.resources
+      || activeCourseRouteKind.value === courseRouteSections.extraction
+  }
+  if (targetCourseRouteKind === courseRouteSections.review) {
+    return activeCourseRouteKind.value === courseRouteSections.review
+  }
+  return route.path === to
 }
 
-function selectCourse(courseId: number) {
-  void router.push(`/courses/${courseId}`)
-}
 </script>
 
 <template>
@@ -128,8 +135,8 @@ function selectCourse(courseId: number) {
             <AppBrandMark class="size-5" />
           </div>
           <div class="dashboard-brand-copy grid flex-1 text-left leading-tight min-w-0">
-            <span class="truncate">{{ PRODUCT_BRAND.name }}</span>
-            <span class="truncate">{{ PRODUCT_BRAND.workspace }}</span>
+            <span class="dashboard-brand-name truncate">{{ PRODUCT_BRAND.name }}</span>
+            <span class="dashboard-brand-workspace truncate">{{ PRODUCT_BRAND.workspace }}</span>
           </div>
         </div>
         <SidebarTrigger
@@ -138,78 +145,10 @@ function selectCourse(courseId: number) {
         />
       </div>
 
-      <!-- Course Switcher (Streamlined without redundant label) -->
-      <div class="dashboard-course-switcher mt-2 group-data-[collapsible=icon]:invisible group-data-[collapsible=icon]:pointer-events-none">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <SidebarMenuButton
-                  size="default"
-                  class="dashboard-course-switcher-trigger cursor-pointer"
-                >
-                  <div
-                    v-smooth-corner
-                    class="dashboard-course-cover dashboard-course-cover--brand shrink-0"
-                  >
-                    <CourseCover
-                      v-if="props.currentCourse"
-                      :course="props.currentCourse"
-                      class="object-cover"
-                    />
-                    <IconFolder
-                      v-else
-                      class="size-4 text-muted-foreground"
-                    />
-                  </div>
-                  <div class="grid min-w-0 flex-1 text-left leading-tight ml-1.5">
-                    <span class="truncate">{{ props.currentCourse?.name || '选择课程空间' }}</span>
-                    <span class="truncate">{{ props.currentCourse?.code || '点击切换课程' }}</span>
-                  </div>
-                  <IconChevronDown class="ml-auto size-3.5 shrink-0 text-muted-foreground" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                class="workbench-menu w-(--reka-dropdown-menu-trigger-width) min-w-56"
-                align="start"
-                :side="isMobile ? 'bottom' : 'right'"
-                :side-offset="4"
-              >
-                <DropdownMenuLabel class="px-2 py-1 text-xs font-semibold text-muted-foreground">
-                  所有课程空间 ({{ props.courses.length }})
-                </DropdownMenuLabel>
-                <DropdownMenuItem
-                  v-for="course in props.courses"
-                  :key="course.id"
-                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
-                  :class="course.id === props.currentCourse?.id ? 'bg-muted font-medium' : ''"
-                  @select="selectCourse(course.id)"
-                >
-                  <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
-                    <IconFolder class="size-3" />
-                  </div>
-                  <div class="min-w-0 flex-1 truncate">
-                    <span class="font-medium text-foreground">{{ course.name }}</span>
-                  </div>
-                  <span class="text-2xs text-muted-foreground border border-border/60 bg-muted px-1.5 py-0.2 rounded-(--kg-apple-radius-compact)">{{ course.code || '课程' }}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator class="my-1" />
-                <DropdownMenuItem
-                  as-child
-                  class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
-                >
-                  <RouterLink to="/courses">
-                    <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
-                      <IconListDetails class="size-3" />
-                    </div>
-                    <span class="font-medium text-foreground">进入课程管理中心</span>
-                  </RouterLink>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </div>
+      <WorkbenchCourseSwitcher
+        :current-course="props.currentCourse"
+        :courses="props.courses"
+      />
     </SidebarHeader>
 
     <SidebarContent>
@@ -236,6 +175,7 @@ function selectCourse(courseId: number) {
             >
               <SidebarMenuButton
                 as-child
+                size="lg"
                 class="dashboard-nav-item cursor-pointer"
                 :is-active="isActive(item.to)"
                 :tooltip="item.title"

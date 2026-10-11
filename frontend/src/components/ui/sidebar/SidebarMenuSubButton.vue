@@ -4,7 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { Primitive } from "reka-ui"
 import { cn } from "@/lib/utils"
 import { vSmoothCorner } from "@/directives/smoothCorner"
-import { useMotionFeedback } from "@/composables/useMotionFeedback"
+import { useMotionFeedback } from "@/design/useMotionFeedback"
 
 const props = withDefaults(defineProps<PrimitiveProps & {
   size?: "sm" | "md"

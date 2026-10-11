@@ -7,7 +7,28 @@
   box-shadow: none;
 }
 
-.app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .graph-page-container {
+.knowledge-graph-accessible-list {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: auto;
+  gap: 6px;
+  max-height: var(--kg-graph-accessible-list-max-height);
+  border-top: 1px solid var(--border);
+  padding: 8px 12px;
+  background: var(--card);
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--kg-mobile-content-padding);
+}
+
+.graph-page-container .graph-workspace,
+.graph-page-container .graph-main-canvas,
+.graph-page-container .knowledge-graph-accessible-node {
+  scroll-margin-top: var(--kg-graph-scroll-margin-top);
+}
+
+.app-shell:not([data-dashboard-route="true"]) .graph-page-container {
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -22,8 +43,8 @@
 .graph-page-heading.workspace-page-header {
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--workspace-group-gap);
-  margin-bottom: var(--workspace-group-gap);
+  gap: var(--workbench-group-gap);
+  margin-bottom: var(--workbench-group-gap);
   padding-bottom: 0;
   border-bottom: 0;
 }
@@ -114,6 +135,7 @@
 .graph-course-select > svg { width: var(--swiss-space-4); height: var(--swiss-space-4); flex: none; color: var(--muted-foreground); }
 .graph-course-select > span { min-width: 0; flex: 1; display: grid; }
 .graph-course-select .app-select-control { width: 100%; min-width: 0; height: auto; justify-content: space-between; border: 0; background: transparent; padding: 0; box-shadow: none; font-weight: var(--swiss-weight-medium); }
+.graph-course-select .app-select-control:focus-visible { border-color: transparent; box-shadow: none; }
 
 .graph-layout-select { min-width: 0; display: flex; align-items: center; gap: var(--workspace-control-gap); }
 .graph-control-label { color: var(--muted-foreground); font-size: var(--type-caption); white-space: nowrap; }
@@ -160,12 +182,11 @@
 .graph-inspector-description { margin: 0; color: var(--foreground); font-size: var(--type-body-sm); line-height: var(--swiss-leading-relaxed); white-space: pre-line; overflow-wrap: anywhere; }
 .graph-inspector-related h3 { margin: var(--swiss-space-4) 0 var(--swiss-space-2); color: var(--foreground); font-size: var(--type-body-sm); font-weight: var(--swiss-weight-semibold); }
 .graph-inspector-related ul { display: flex; flex-wrap: wrap; gap: var(--swiss-space-2); margin: 0; padding: 0; list-style: none; }
-.graph-inspector-related .graph-related-chip { min-height: var(--workspace-control-height-compact); display: inline-flex; align-items: center; gap: var(--swiss-space-2); padding: var(--swiss-space-1) var(--swiss-space-2); border: 0; border-radius: var(--kg-apple-radius-compact); color: var(--foreground); background: var(--muted); font-size: var(--type-caption); line-height: var(--swiss-leading-snug); overflow-wrap: anywhere; }
+.graph-inspector-related .graph-related-chip { min-height: var(--workspace-control-height-compact); display: inline-flex; align-items: center; gap: var(--swiss-space-2); padding: var(--swiss-space-1) var(--swiss-space-2); border: 0; border-radius: var(--kg-apple-radius-compact); color: var(--foreground); background: var(--muted); font-size: var(--type-caption); font-weight: var(--swiss-weight-medium); line-height: var(--swiss-leading-snug); overflow-wrap: anywhere; }
+.graph-inspector-related .graph-related-chip:hover { color: var(--accent-foreground); background: var(--muted); }
 .graph-related-chip .graph-badge-dot { width: var(--swiss-space-2); height: var(--swiss-space-2); flex: none; }
 .graph-inspector-footer { display: flex; align-items: center; }
 .graph-inspector-full-link { color: var(--primary); font-size: var(--type-body-sm); font-weight: var(--swiss-weight-medium); text-underline-offset: var(--swiss-space-1); }
-.graph-type-filters--inspector { margin-top: var(--swiss-space-2); padding-top: var(--swiss-space-3); border-top: var(--workspace-border-width) solid var(--border); }
-
 .graph-type-filters { min-width: 0; margin: 0; padding: 0; border: 0; }
 .graph-type-filters legend { display: flex; align-items: baseline; justify-content: space-between; gap: var(--swiss-space-2); width: 100%; margin-bottom: var(--swiss-space-2); color: var(--muted-foreground); font-size: var(--type-caption); font-weight: var(--swiss-weight-medium); }
 .graph-type-filters legend small { font-size: var(--type-caption); font-variant-numeric: tabular-nums; }
@@ -210,9 +231,18 @@
   overflow: hidden;
 }
 
-/* Required to neutralize compat/01's !important G6 host height reset. */
-.graph-main-canvas { position: relative; width: 100%; height: 0 !important; flex: 1 1 auto; min-height: 0 !important; display: flex; flex-direction: column; }
-.graph-page-optimized .graph-main-canvas .knowledge-graph-canvas { flex: 1 1 auto; min-height: 0 !important; background: transparent; background-image: none; box-shadow: none; }
+.graph-loading-state {
+  height: 100%;
+  min-height: 0;
+}
+
+.graph-loading-error {
+  align-self: center;
+}
+
+/* The graph host fills the flex viewport; the renderer measures its inner canvas. */
+.graph-main-canvas { position: relative; width: 100%; height: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.graph-page-optimized .graph-main-canvas .knowledge-graph-canvas { flex: 1 1 auto; height: auto; min-height: 0; background: transparent; background-image: none; box-shadow: none; }
 .graph-empty-state { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .graph-filter-empty-state { flex: 1; min-height: 0; display: grid; align-content: center; justify-items: center; gap: var(--swiss-space-2); padding: var(--swiss-space-6); color: var(--foreground); text-align: center; }
 .graph-filter-empty-state strong { font-size: var(--type-body); font-weight: var(--swiss-weight-semibold); }
@@ -254,9 +284,9 @@
 .graph-mini-map { width: min(var(--kg-graph-mini-map-width), calc(100vw - var(--swiss-space-6))); max-width: var(--reka-popover-content-available-width); height: var(--kg-graph-mini-map-height) !important; min-height: var(--kg-graph-mini-map-height) !important; overflow: hidden; padding: 0; border: var(--workspace-border-width) solid var(--border); border-radius: var(--workspace-panel-radius); background: var(--dashboard-paper-overview); box-shadow: var(--swiss-shadow-sm); pointer-events: auto; }
 .graph-mini-map-canvas { width: 100%; height: 100% !important; min-height: 0 !important; border: 0 !important; pointer-events: none; }
 .graph-mini-map-canvas .knowledge-graph-canvas { height: 100% !important; min-height: 0 !important; }
-.graph-mini-map-header { min-height: var(--kg-fix-graph-mini-header-height); display: flex; align-items: center; justify-content: space-between; padding-inline: var(--swiss-space-2); color: var(--muted-foreground); font-size: var(--type-caption); }
+.graph-mini-map-header { min-height: var(--kg-graph-mini-map-header-height); display: flex; align-items: center; justify-content: space-between; padding-inline: var(--swiss-space-2); color: var(--muted-foreground); font-size: var(--type-caption); }
 .graph-mini-map-header > span { display: inline-flex; align-items: center; gap: var(--swiss-space-2); }
-.graph-mini-map-visual { height: calc(100% - var(--kg-fix-graph-mini-header-height)); min-height: 0; pointer-events: none; }
+.graph-mini-map-visual { height: calc(100% - var(--kg-graph-mini-map-header-height)); min-height: 0; pointer-events: none; }
 
 /* Keyboard access remains available without occupying the graph's reading area. */
 .graph-page-optimized .knowledge-graph-accessible-list { position: absolute; z-index: 1; inset: auto var(--swiss-space-3) var(--swiss-space-3); width: 1px; height: 1px; max-height: 1px; padding: 0; border: 0; clip-path: inset(50%); overflow: hidden; background: var(--popover); }
@@ -270,13 +300,13 @@
 .graph-detail-loading { min-height: var(--swiss-space-12); display: flex; align-items: center; gap: var(--swiss-space-2); margin: 0; color: var(--muted-foreground); font-size: var(--type-body-sm); }
 .graph-page-optimized .graph-workspace:fullscreen { border: 0; border-radius: 0; background: var(--card); }
 
-@media (max-width: 1199px) {
+@media (--kg-viewport-desktop-down) {
   .graph-command-bar__controls { flex: 1; }
   .graph-course-select,
   .graph-layout-select { flex: 1 1 0; }
   .graph-layout-select .graph-control-label { display: none; }
   .graph-layout-select .app-select-control { width: 100%; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-workspace-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app-shell .graph-page-optimized .graph-workspace-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .graph-page-optimized .graph-type-sidebar { grid-column: 1; grid-row: 1; padding: var(--swiss-space-2) var(--swiss-space-3); }
   .graph-page-optimized .graph-node-inspector { max-height: var(--kg-graph-inspector-mobile-height); }
   .graph-type-filters legend { margin-bottom: var(--swiss-space-1); }
@@ -287,27 +317,38 @@
   .graph-page-optimized .graph-canvas-shell { grid-column: 1; grid-row: 2; }
 }
 
-@media (max-width: 767px) {
+@media (--kg-viewport-mobile) {
+  .graph-layout-select {
+    min-height: var(--kg-graph-toolbar-height);
+    height: var(--kg-graph-toolbar-height);
+  }
+
+  .knowledge-graph-accessible-list { max-height: var(--kg-graph-accessible-list-max-height-mobile); }
   .graph-page-heading .workspace-copy h1 { font-size: var(--workspace-title-mobile-size); }
+  .app-shell .graph-main-canvas {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
-@media (max-width: 700px) {
+@media (--kg-viewport-graph-compact) {
   .graph-page-optimized .graph-command-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .graph-command-bar__controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .graph-command-bar[data-has-graph-data="false"] .graph-command-bar__controls { grid-template-columns: minmax(0, 1fr); }
   .graph-course-select { width: auto; }
   .graph-command-bar__actions { grid-column: 1 / -1; grid-row: 2; }
-  .app-shell[data-dashboard-01-business]:not([data-dashboard-route="true"]) .graph-page-container { height: auto; max-height: none; overflow: visible; }
+  .app-shell:not([data-dashboard-route="true"]) .graph-page-container { height: auto; max-height: none; overflow: visible; }
   .graph-page-heading.workspace-page-header { align-items: stretch; flex-direction: column; }
   .graph-page-optimized .graph-workspace { flex: none; height: auto; max-height: none; grid-template-rows: auto auto; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-workspace-body { height: auto; grid-template-rows: auto var(--kg-graph-canvas-mobile-height); }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-canvas-shell { align-items: stretch; overflow: hidden; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-canvas-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior: none; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-main-canvas { flex: 0 0 100%; width: var(--workspace-table-min-width); min-width: var(--workspace-table-min-width); max-width: none; height: 100% !important; min-height: 100% !important; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-main-canvas .knowledge-graph-canvas { width: 100%; min-width: var(--workspace-table-min-width); max-width: none; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-mobile-pan-hint { position: absolute; z-index: 18; top: calc(var(--kg-graph-section-gap) + var(--workspace-control-height-compact) + var(--swiss-space-2)); left: var(--kg-graph-section-gap); width: max-content; display: block; margin: 0; padding: var(--swiss-space-1) var(--swiss-space-2); border-radius: var(--workspace-control-radius); background: var(--card); }
+  .app-shell .graph-page-optimized .graph-workspace-body { height: auto; grid-template-rows: auto var(--kg-graph-canvas-mobile-height); }
+  .app-shell .graph-page-optimized .graph-canvas-shell { align-items: stretch; overflow: hidden; }
+  .app-shell .graph-page-optimized .graph-canvas-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior: none; }
+  .app-shell .graph-page-optimized .graph-main-canvas { flex: 0 0 100%; width: var(--workspace-table-min-width); min-width: var(--workspace-table-min-width); max-width: none; height: 100%; min-height: 100%; }
+  .app-shell .graph-page-optimized .graph-main-canvas .knowledge-graph-canvas { width: 100%; min-width: var(--workspace-table-min-width); max-width: none; }
+  .app-shell .graph-page-optimized .graph-mobile-pan-hint { position: absolute; z-index: 18; top: calc(var(--kg-graph-section-gap) + var(--workspace-control-height-compact) + var(--swiss-space-2)); left: var(--kg-graph-section-gap); width: max-content; display: block; margin: 0; padding: var(--swiss-space-1) var(--swiss-space-2); border-radius: var(--workspace-control-radius); background: var(--card); }
   .graph-mobile-pan-hint__desktop { display: none; }
   .graph-mobile-pan-hint__mobile { display: inline; }
   .graph-page-optimized .graph-workspace:fullscreen { height: 100%; max-height: 100%; grid-template-rows: auto minmax(0, 1fr); overflow-y: auto; }
-  .app-shell[data-dashboard-01-business] .graph-page-optimized .graph-workspace:fullscreen .graph-workspace-body { height: 100%; min-height: var(--kg-graph-default-min-height); }
+  .app-shell .graph-page-optimized .graph-workspace:fullscreen .graph-workspace-body { height: 100%; min-height: var(--kg-graph-default-min-height); }
 }

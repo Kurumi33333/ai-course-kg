@@ -319,3 +319,17 @@ const data = [
     </SidebarInset>
   </SidebarProvider>
 </template>
+
+<style src="./page.css"></style>
+
+<style scoped>
+.reference-page-notice {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--kg-page-padding-x);
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font-size: var(--kg-acceptance-mobile-meta-size);
+  font-weight: var(--swiss-weight-medium);
+}
+</style>

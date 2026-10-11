@@ -1,22 +1,7 @@
-import type { ClassValue } from 'clsx'
-import { clsx } from 'clsx'
+import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
-}
-
-/**
- * Ensures a minimum duration for an async operation to prevent a brief loading state from flashing.
- */
-export async function withMinDelay<T>(promise: Promise<T>, minMs = 350): Promise<T> {
-  if (import.meta.env.MODE === 'test') {
-    return promise
-  }
-  const [result] = await Promise.all([
-    promise,
-    new Promise((resolve) => setTimeout(resolve, minMs)),
-  ])
-  return result
 }
 

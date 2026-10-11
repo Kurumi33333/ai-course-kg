@@ -12,8 +12,8 @@ def normalize_node_name(name: str) -> str:
 def keywords_text(keywords: list[str] | None) -> str | None:
     if not keywords:
         return None
-    deduped = []
-    seen = set()
+    deduped: list[str] = []
+    seen: set[str] = set()
     for item in keywords:
         value = item.strip()
         if value and value not in seen:

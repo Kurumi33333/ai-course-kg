@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LearningPathPage from '../LearningPathPage.vue'
 import { courseApi, graphApi } from '../../api'
+import { courseFixture, graphNodeDetailFixture } from '../../__tests__/apiFixtures'
 
 vi.mock('../../api', () => ({
   courseApi: {
@@ -16,7 +17,7 @@ vi.mock('../../api', () => ({
   },
 }))
 
-const course = {
+const course = courseFixture({
   id: 1,
   name: '人工智能导论',
   code: 'AI-101',
@@ -25,7 +26,7 @@ const course = {
   resource_count: 1,
   node_count: 2,
   relation_count: 1,
-}
+})
 
 const path = {
   target_node_id: 2,
@@ -39,9 +40,9 @@ describe('LearningPathPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(courseApi.list).mockResolvedValue({ items: [course], total: 1, page: 1, page_size: 20 })
-    vi.mocked(graphApi.graph).mockResolvedValue({ nodes: [path.path[0]], edges: [] })
+    vi.mocked(graphApi.graph).mockResolvedValue({ nodes: [path.path[0]!], edges: [] })
     vi.mocked(graphApi.path).mockResolvedValue(path)
-    vi.mocked(graphApi.node).mockResolvedValue({ course_id: 1 } as never)
+    vi.mocked(graphApi.node).mockResolvedValue(graphNodeDetailFixture({ course_id: 1 }))
   })
 
   it('renders a path from the formal graph and supports saving it', async () => {
@@ -59,7 +60,6 @@ describe('LearningPathPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -102,7 +102,6 @@ describe('LearningPathPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -136,7 +135,6 @@ describe('LearningPathPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -191,7 +189,6 @@ describe('LearningPathPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },
@@ -228,7 +225,6 @@ describe('LearningPathPage', () => {
         plugins: [createPinia(), router],
         stubs: {
           AppLayout: { template: '<div><slot /></div>' },
-          PageContainer: { template: '<div><slot /></div>' },
           MotionPage: { template: '<div><slot /></div>' },
         },
       },

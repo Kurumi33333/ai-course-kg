@@ -4,16 +4,26 @@ import { RouterLink } from 'vue-router'
 import {
   IconArrowUpRight,
   IconChevronRight,
-  IconCheck,
-  IconClock,
   IconFileText,
-  IconLoader2,
-  IconX,
   IconUsersGroup,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import type { ExtractionTask, Resource } from '../../types'
+import {
+  isExtractionTaskCompleted,
+  isExtractionTaskFailed,
+  isExtractionTaskRunning,
+  extractionTaskStatusLabel,
+  summarizeExtractionTasks,
+} from '../../domain/extractionTaskModel'
+import {
+  createResourceNameIndex,
+  extractionTaskResourceName,
+} from '../../domain/resourceModel'
+import { formatShortDateTime } from '../../lib/dateFormat'
+import { courseRoutes } from '@/lib/routes'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
+import ExtractionTaskStatusIcon from './ExtractionTaskStatusIcon.vue'
 
 const props = defineProps<{
   courseId: number
@@ -29,25 +39,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{ retry: [] }>()
 
-const resourceNameById = computed(() => new Map(
-  props.resources.map((resource) => [resource.id, resource.original_filename]),
-))
+const resourceNamesById = computed(() => createResourceNameIndex(props.resources))
 
 const recentTasks = computed(() => props.tasks.slice(0, 3))
-const pendingNodeCount = computed(() => props.tasks.reduce(
-  (sum, task) => sum + (task.pending_candidate_node_count ?? 0),
-  0,
-))
-const pendingRelationCount = computed(() => props.tasks.reduce(
-  (sum, task) => sum + (task.pending_candidate_relation_count ?? 0),
-  0,
-))
-const pendingReviewCount = computed(() => pendingNodeCount.value + pendingRelationCount.value)
-const hasActiveTask = computed(() => props.tasks.some(
-  (task) => task.status === 'running' || task.status === 'pending',
-))
-const completedTaskCount = computed(() => props.tasks.filter((task) => task.status === 'completed').length)
-const failedTaskCount = computed(() => props.tasks.filter((task) => task.status === 'failed').length)
+const taskSummary = computed(() => summarizeExtractionTasks(props.tasks))
+const pendingReviewCount = computed(() => taskSummary.value.pendingCandidates)
+const hasActiveTask = computed(() => taskSummary.value.inProgress > 0)
+const completedTaskCount = computed(() => taskSummary.value.completed)
+const failedTaskCount = computed(() => taskSummary.value.failed)
 const extractionState = computed(() => {
   if (props.taskLoading) return 'idle'
   if (hasActiveTask.value) return 'active'
@@ -65,35 +64,20 @@ const resourceState = computed(() => {
 })
 
 function resourceName(task: ExtractionTask) {
-  return resourceNameById.value.get(task.resource_id) || `课程资料 #${task.resource_id}`
-}
-
-function statusLabel(status: string) {
-  if (status === 'completed') return '已完成'
-  if (status === 'running') return '抽取中'
-  if (status === 'failed') return '失败'
-  return '排队中'
+  return extractionTaskResourceName(task, resourceNamesById.value)
 }
 
 function statusDetail(task: ExtractionTask) {
-  if (task.status === 'completed') {
+  if (isExtractionTaskCompleted(task.status)) {
     return `成功抽取 ${task.candidate_node_count} 个知识点`
   }
-  if (task.status === 'failed') return task.error_message || '任务未能完成，可在任务页重试。'
-  if (task.status === 'running') return '正在识别知识点与关系'
+  if (isExtractionTaskFailed(task.status)) return task.error_message || '任务未能完成，可在任务页重试。'
+  if (isExtractionTaskRunning(task.status)) return '正在识别知识点与关系'
   return '等待可用的抽取资源'
 }
 
 function taskTime(task: ExtractionTask) {
-  const value = task.updated_at || task.created_at
-  if (!value) return ''
-  const date = new Date(value)
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return formatShortDateTime(task.updated_at || task.created_at)
 }
 </script>
 
@@ -112,7 +96,7 @@ function taskTime(task: ExtractionTask) {
       </div>
       <RouterLink
         class="course-overview-all-link"
-        :to="`/courses/${courseId}/extraction`"
+        :to="courseRoutes.extraction(courseId)"
       >
         全部任务
         <IconArrowUpRight aria-hidden="true" />
@@ -128,7 +112,7 @@ function taskTime(task: ExtractionTask) {
         <div>
           <RouterLink
             class="course-overview-flow__link"
-            :to="`/courses/${courseId}/resources`"
+            :to="courseRoutes.resources(courseId)"
           >
             <strong>资料</strong>
           </RouterLink>
@@ -143,7 +127,7 @@ function taskTime(task: ExtractionTask) {
         <div>
           <RouterLink
             class="course-overview-flow__link"
-            :to="`/courses/${courseId}/extraction`"
+            :to="courseRoutes.extraction(courseId)"
           >
             <strong>抽取</strong>
           </RouterLink>
@@ -158,7 +142,7 @@ function taskTime(task: ExtractionTask) {
         <div>
           <RouterLink
             class="course-overview-flow__link"
-            :to="`/courses/${courseId}/review`"
+            :to="courseRoutes.review(courseId)"
           >
             <strong>审核</strong>
           </RouterLink>
@@ -170,7 +154,7 @@ function taskTime(task: ExtractionTask) {
         <div>
           <RouterLink
             class="course-overview-flow__link"
-            :to="`/courses/${courseId}/graph`"
+            :to="courseRoutes.graph(courseId)"
             aria-label="查看正式知识图谱"
           >
             <strong>图谱</strong>
@@ -211,10 +195,7 @@ function taskTime(task: ExtractionTask) {
             class="course-overview-task__icon"
             aria-hidden="true"
           >
-            <IconCheck v-if="task.status === 'completed'" />
-            <IconX v-else-if="task.status === 'failed'" />
-            <IconLoader2 v-else-if="task.status === 'running'" />
-            <IconClock v-else />
+            <ExtractionTaskStatusIcon :status="task.status" />
           </span>
           <div class="course-overview-task__copy">
             <div class="course-overview-task__topline">
@@ -224,7 +205,7 @@ function taskTime(task: ExtractionTask) {
               <time v-if="taskTime(task)">{{ taskTime(task) }}</time>
             </div>
             <p>{{ statusDetail(task) }}</p>
-            <span class="course-overview-task__status">{{ statusLabel(task.status) }}</span>
+            <span class="course-overview-task__status">{{ extractionTaskStatusLabel(task.status) }}</span>
           </div>
         </article>
       </div>
@@ -240,7 +221,7 @@ function taskTime(task: ExtractionTask) {
       <RouterLink
         data-slot="button"
         class="course-overview-review__action"
-        :to="`/courses/${courseId}/review`"
+        :to="courseRoutes.review(courseId)"
         :aria-label="`查看审核队列，${pendingReviewCount} 条待审核`"
       >
         <IconUsersGroup aria-hidden="true" />
@@ -250,3 +231,8 @@ function taskTime(task: ExtractionTask) {
     </footer>
   </aside>
 </template>
+
+<style
+  scoped
+  src="./CourseExtractionOverview.css"
+/>

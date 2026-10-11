@@ -1,0 +1,17 @@
+/* Responsive query definitions are the sole source of viewport breakpoints. */
+@custom-media --kg-viewport-dashboard-small (max-width: 639px);
+@custom-media --kg-viewport-phone (max-width: 640px);
+@custom-media --kg-viewport-graph-compact (max-width: 700px);
+@custom-media --kg-viewport-mobile (max-width: 767px);
+@custom-media --kg-viewport-compact (max-width: 960px);
+@custom-media --kg-viewport-dashboard-desktop (min-width: 1024px);
+@custom-media --kg-viewport-content-compact (max-width: 1100px);
+@custom-media --kg-viewport-desktop-down (max-width: 1199px);
+@custom-media --kg-viewport-desktop-up (min-width: 1200px);
+@custom-media --kg-viewport-navigation-compact (max-width: 1279px);
+@custom-media --kg-viewport-tablet (min-width: 768px) and (max-width: 1279px);
+@custom-media --kg-viewport-ultrawide (min-width: 1600px);
+@custom-media --kg-viewport-graph-tall (min-height: 880px) and (min-width: 1200px);
+@custom-media --kg-viewport-graph-large (min-height: 1040px) and (min-width: 1440px);
+@custom-media --kg-viewport-dashboard-short (min-width: 1024px) and (max-height: 900px);
+@custom-media --kg-viewport-review-tablet-wide (min-width: 960px) and (max-width: 1199px);

@@ -1,4 +1,4 @@
-import type { ChartConfig } from "."
+import type { ChartConfig } from "./chartConfig"
 import type { Component } from "vue"
 import { isClient } from "@vueuse/core"
 import { useId } from "reka-ui"

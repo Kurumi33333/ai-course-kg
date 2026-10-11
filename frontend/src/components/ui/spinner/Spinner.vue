@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { Loader2Icon } from "@lucide/vue"
-import { useReducedMotion } from "@/composables/useReducedMotion"
+import { Loader2Icon } from "@/components/icons/lucide-motion-adapter"
+import { useReducedMotion } from "@/design/useReducedMotion"
 import { cn } from "@/lib/utils"
 
 const props = defineProps<{
@@ -13,8 +13,7 @@ const prefersReducedMotion = useReducedMotion()
 
 <template>
   <Loader2Icon
-    role="status"
-    aria-label="Loading"
+    aria-hidden="true"
     :animate="!prefersReducedMotion"
     :animate-on-hover="false"
     :class="cn('size-4', props.class)"

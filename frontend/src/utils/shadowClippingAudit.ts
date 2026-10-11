@@ -46,22 +46,21 @@ function addInsets(target: Insets, value: Insets): void {
   target.left = Math.max(target.left, value.left)
 }
 
+function readShadowLengths(value: string): number[] {
+  return [...value.matchAll(/(-?(?:\d+|\d*\.\d+))px/g)]
+    .flatMap((match) => match[1] === undefined ? [] : [Number(match[1])])
+}
+
 function readBoxShadowInsets(value: string): Insets {
   const result: Insets = { top: 0, right: 0, bottom: 0, left: 0 }
 
   for (const shadow of splitShadowList(value)) {
     if (/\binset\b/i.test(shadow) || /\btransparent\b/i.test(shadow)) continue
 
-    const lengths = [...shadow.matchAll(/(-?(?:\d+|\d*\.\d+))px/g)]
-      .map((match) => Number(match[1]))
-    if (lengths.length < 2) continue
+    const [x, y, blur = 0, spread = 0] = readShadowLengths(shadow)
+    if (x === undefined || y === undefined) continue
 
-    addInsets(result, expandShadow(
-      lengths[0],
-      lengths[1],
-      lengths[2] ?? 0,
-      lengths[3] ?? 0,
-    ))
+    addInsets(result, expandShadow(x, y, blur, spread))
   }
 
   return result
@@ -73,11 +72,10 @@ function readDropShadowInsets(value: string): Insets {
 
   for (const match of value.matchAll(pattern)) {
     const shadow = match[1]
-    if (/\btransparent\b/i.test(shadow)) continue
-    const lengths = [...shadow.matchAll(/(-?(?:\d+|\d*\.\d+))px/g)]
-      .map((length) => Number(length[1]))
-    if (lengths.length < 2) continue
-    addInsets(result, expandShadow(lengths[0], lengths[1], lengths[2] ?? 0, 0))
+    if (shadow === undefined || /\btransparent\b/i.test(shadow)) continue
+    const [x, y, blur = 0] = readShadowLengths(shadow)
+    if (x === undefined || y === undefined) continue
+    addInsets(result, expandShadow(x, y, blur, 0))
   }
 
   return result

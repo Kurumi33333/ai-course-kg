@@ -2,14 +2,18 @@
 import { useRouter } from 'vue-router'
 import {
   IconArrowUpRight,
-  IconCheck,
-  IconClock,
-  IconLoader2,
   IconRefresh,
-  IconX,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import type { ExtractionTask } from '../../types'
+import {
+  extractionTaskStatusLabel,
+  isExtractionTaskCompleted,
+  isExtractionTaskFailed,
+  isExtractionTaskTerminal,
+} from '../../domain/extractionTaskModel'
 import { Button } from '../ui/button'
+import { courseRoutes } from '@/lib/routes'
+import ExtractionTaskStatusIcon from './ExtractionTaskStatusIcon.vue'
 
 const props = defineProps<{
   tasks: ExtractionTask[]
@@ -21,13 +25,6 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-
-function statusLabel(status: string) {
-  if (status === 'completed') return '已完成'
-  if (status === 'running') return '抽取中'
-  if (status === 'failed') return '失败'
-  return '排队中'
-}
 
 function modeLabel(mode: string) {
   if (mode === 'hybrid') return '混合抽取'
@@ -50,23 +47,20 @@ function modeLabel(mode: string) {
         class="course-extraction-task-row__icon"
         aria-hidden="true"
       >
-        <IconCheck v-if="task.status === 'completed'" />
-        <IconX v-else-if="task.status === 'failed'" />
-        <IconLoader2
-          v-else-if="task.status === 'running'"
-          class="animate-spin"
+        <ExtractionTaskStatusIcon
+          :status="task.status"
+          animated
         />
-        <IconClock v-else />
       </span>
 
       <div class="course-extraction-task-row__copy">
         <div class="course-extraction-task-row__heading">
           <h3>抽取任务 #{{ task.id }}</h3>
-          <span class="course-extraction-task-row__status">{{ statusLabel(task.status) }}</span>
+          <span class="course-extraction-task-row__status">{{ extractionTaskStatusLabel(task.status) }}</span>
         </div>
         <div class="course-extraction-task-row__meta">
           <span>{{ modeLabel(task.mode) }}</span>
-          <template v-if="task.status === 'failed' && task.error_message">
+          <template v-if="isExtractionTaskFailed(task.status) && task.error_message">
             <span class="course-extraction-task-row__error">{{ task.error_message }}</span>
           </template>
           <template v-else>
@@ -77,20 +71,20 @@ function modeLabel(mode: string) {
       </div>
 
       <div
-        v-if="task.status === 'completed' || task.status === 'failed'"
+        v-if="isExtractionTaskTerminal(task.status)"
         class="course-extraction-task-row__action"
       >
         <Button
-          v-if="task.status === 'completed'"
+          v-if="isExtractionTaskCompleted(task.status)"
           variant="ghost"
           size="sm"
-          @click="router.push(`/courses/${task.course_id}/review/${task.id}`)"
+          @click="router.push(courseRoutes.review(task.course_id, task.id))"
         >
           进入审核
           <IconArrowUpRight class="size-3.5" />
         </Button>
         <Button
-          v-else-if="task.status === 'failed'"
+          v-else-if="isExtractionTaskFailed(task.status)"
           variant="outline"
           size="sm"
           :disabled="props.retryingId === task.id"
@@ -107,3 +101,8 @@ function modeLabel(mode: string) {
     </article>
   </div>
 </template>
+
+<style
+  scoped
+  src="./ExtractionTaskList.css"
+/>

@@ -7,10 +7,11 @@ import {
   IconFileText,
   IconGraph,
   IconLink,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
+import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
   course: Course
@@ -45,7 +46,7 @@ const overviewMetrics = computed(() => [
           课程概览
         </h2>
         <RouterLink
-          :to="`/courses/${props.course.id}`"
+          :to="courseRoutes.detail(props.course.id)"
           class="dashboard-action-link inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
           @pointerenter="hoverArrow($event, true)"
           @pointerleave="hoverArrow($event, false)"

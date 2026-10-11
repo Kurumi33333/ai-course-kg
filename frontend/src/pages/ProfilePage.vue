@@ -6,7 +6,7 @@ import {
   IconLogout,
   IconMoon,
   IconSun,
-} from '@tabler/icons-vue'
+} from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import AppActionLink from '../components/primitives/AppActionLink.vue'
@@ -16,17 +16,17 @@ import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { vSmoothCorner } from '../directives/smoothCorner'
 import { useAuthStore } from '../stores/auth.store'
 import { useTheme } from '../composables/useTheme'
+import { formatDate } from '../lib/dateFormat'
+import { routePaths } from '../lib/routes'
+import { userRolePresentation, userStatusPresentation } from '../domain/userModel'
 
 const auth = useAuthStore()
 const router = useRouter()
 const { mode, setMode } = useTheme()
 
-const roleLabel = computed(() => auth.user?.role === 'admin' ? '管理员' : '学习者')
-const statusLabel = computed(() => auth.user?.is_active ? '账号正常' : '账号停用')
-const joinedDate = computed(() => {
-  if (!auth.user?.created_at) return '暂无记录'
-  return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(auth.user.created_at))
-})
+const rolePresentation = computed(() => userRolePresentation(auth.user?.role ?? 'user'))
+const statusPresentation = computed(() => userStatusPresentation(auth.user?.is_active ?? false))
+const joinedDate = computed(() => formatDate(auth.user?.created_at, 'long') ?? '暂无记录')
 const permissionDescription = computed(() =>
   auth.isAdmin
     ? '可管理课程、正式知识图谱、抽取审核与系统用户。'
@@ -39,7 +39,7 @@ const avatarInitial = computed(() => {
 
 function logout() {
   auth.logout()
-  router.push('/login')
+  router.push(routePaths.login)
 }
 </script>
 
@@ -76,7 +76,7 @@ function logout() {
               <dt>角色</dt>
               <dd>
                 <StatusBadge
-                  :value="roleLabel"
+                  :value="rolePresentation.label"
                   tone="muted"
                 />
               </dd>
@@ -85,8 +85,8 @@ function logout() {
               <dt>账号状态</dt>
               <dd>
                 <StatusBadge
-                  :value="statusLabel"
-                  :tone="auth.user?.is_active ? 'success' : 'danger'"
+                  :value="statusPresentation.accountLabel"
+                  :tone="statusPresentation.tone"
                 />
               </dd>
             </div>
@@ -158,7 +158,7 @@ function logout() {
             </div>
             <AppActionLink
               v-if="auth.isAdmin"
-              to="/users"
+              :to="routePaths.users"
               label="进入用户管理"
               icon="next"
               size="sm"
@@ -193,3 +193,5 @@ function logout() {
     </main>
   </MotionPage>
 </template>
+
+<style src="../styles/domains/profile.css"></style>

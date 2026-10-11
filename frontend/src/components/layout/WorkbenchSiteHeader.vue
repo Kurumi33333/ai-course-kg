@@ -3,7 +3,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconChevronDown, IconLogout, IconSettings, IconUsers } from '@/components/icons/lucide-motion-adapter'
 import ThemeToggle from '../theme/ThemeToggle.vue'
-import WorkbenchSearchControl from './WorkbenchSearchControl.vue'
+import KnowledgeSearchDialog from '../search/KnowledgeSearchDialog.vue'
+import WorkbenchSearchTrigger from './WorkbenchSearchTrigger.vue'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { routePaths } from '@/lib/routes'
 
 const props = defineProps<{
   pageTitle: string
@@ -139,7 +141,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               as-child
               class="cursor-pointer text-xs"
             >
-              <RouterLink to="/profile">
+              <RouterLink :to="routePaths.profile">
                 <IconSettings class="size-3.5" />
                 账号设置
               </RouterLink>
@@ -149,7 +151,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               as-child
               class="cursor-pointer text-xs"
             >
-              <RouterLink to="/users">
+              <RouterLink :to="routePaths.users">
                 <IconUsers class="size-3.5" />
                 用户管理
               </RouterLink>
@@ -166,7 +168,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
-    <WorkbenchSearchControl
+    <WorkbenchSearchTrigger
+      :open="searchOpen"
+      @open="openSearch"
+    />
+    <KnowledgeSearchDialog
       :open="searchOpen"
       :current-course-id="props.currentCourseId"
       @open="openSearch"

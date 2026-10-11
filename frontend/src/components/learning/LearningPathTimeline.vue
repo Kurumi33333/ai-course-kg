@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { IconArrowRight } from '@tabler/icons-vue'
+import { IconArrowRight } from '@/components/icons/lucide-motion-adapter'
 import type { GraphNode } from '../../types'
 import AppCardLink from '../primitives/AppCardLink.vue'
 import { Badge } from '../ui/badge'
+import { nodeRoutes } from '@/lib/routes'
 
 defineProps<{
   pathNodes: GraphNode[]
@@ -30,7 +31,7 @@ defineProps<{
         :class="{ 'is-target': step.node_id === targetNodeId }"
       >
         <AppCardLink
-          :to="`/nodes/${step.node_id}`"
+          :to="nodeRoutes.detail(step.node_id)"
           :label="`学习第 ${index + 1} 步：${step.label}`"
           class="path-step-card"
         >

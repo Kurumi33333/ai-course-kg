@@ -1,8 +1,11 @@
-from typing import Any
+from typing import Any, TypeVar
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import Select
 from sqlalchemy.sql.elements import ColumnElement
+
+_Row = TypeVar("_Row", bound=tuple[Any, ...])
 
 
 def count_rows(
@@ -14,3 +17,7 @@ def count_rows(
     if criteria:
         statement = statement.where(*criteria)
     return db.scalar(statement) or 0
+
+
+def paginate_statement(statement: Select[_Row], page: int, page_size: int) -> Select[_Row]:
+    return statement.offset((page - 1) * page_size).limit(page_size)

@@ -1,0 +1,12 @@
+/* Keep overlay scroll-lock compensation from shifting the workspace. */
+body[data-scroll-locked],
+body:has(
+  [data-slot="dialog-content"][data-state="open"],
+  [data-slot="sheet-content"][data-state="open"],
+  [data-slot="sidebar"][data-mobile="true"][data-state="open"],
+  [data-slot="select-content"][data-state="open"],
+  [role="dialog"]
+) {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}

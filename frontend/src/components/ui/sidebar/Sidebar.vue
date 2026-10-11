@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { SidebarProps } from "."
+import type { SidebarProps } from "./sidebarTypes"
 import { computed } from "vue"
 import { motion } from "motion-v"
 import { cn } from "@/lib/utils"
-import { useReducedMotion } from "@/composables/useReducedMotion"
+import { useReducedMotion } from "@/design/useReducedMotion"
 import { motionTokens } from "@/design/motion"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import SheetDescription from "@/components/ui/sheet/SheetDescription.vue"

@@ -1,138 +1,89 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courseApi, extractionApi, resourceApi } from '../api'
-import { errorText } from '../api/client'
-import { openUrlInNewTab } from '../lib/open-url'
-import { withMinDelay } from '../lib/utils'
+import { errorText } from '../lib/apiError'
+import { createLatestRequestScope, withMinDelay } from '../lib/async'
 import { formatResourceSize, isExtractableResource } from '../domain/resourceModel'
-import { uiConfig } from '../design/tokens'
+import { isExtractionTaskInProgress, summarizeExtractionTasks } from '../domain/extractionTaskModel'
+import { courseRouteSections, getCourseRouteKind, parsePositiveRouteId, routePaths } from '../lib/routes'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
-import type { Course, ExtractionTask, Resource } from '../types'
+import { useCourseDetailCollection } from './useCourseDetailCollection'
+import { useExtractionTaskPolling } from './useExtractionTaskPolling'
+import { useCourseResourceOperations } from './useCourseResourceOperations'
+import { useResourceOpening } from './useResourceOpening'
+import type { ExtractionTask, Resource } from '../types'
 
 export function useCourseDetailWorkspace() {
   const route = useRoute()
   const router = useRouter()
   const auth = useAuthStore()
   const courseStore = useCourseStore()
-  const courseId = computed(() => Number(route.params.courseId))
+  const courseId = computed(() => parsePositiveRouteId(route.params.courseId) ?? 0)
   const isAdmin = computed(() => auth.isAdmin)
-  const pageCourse = ref<Course | null>(
-    courseStore.courses.find((course) => course.id === Number(route.params.courseId)) || null,
-  )
-  const activeSection = computed(() => (
-    route.path.endsWith('/extraction') ? 'extraction' : 'resources'
+  const pageCourse = computed(() => (
+    courseStore.currentCourse?.id === courseId.value
+      ? courseStore.currentCourse
+      : courseStore.courses.find((course) => course.id === courseId.value) ?? null
   ))
-  const resources = ref<Resource[]>([])
-  const tasks = ref<ExtractionTask[]>([])
+  const activeSection = computed(() => (
+    getCourseRouteKind(route.path) === courseRouteSections.extraction ? 'extraction' : 'resources'
+  ))
   const loading = ref(!pageCourse.value)
-  const uploading = ref(false)
-  const openingResourceId = ref<number | null>(null)
-  const extractingId = ref<number | null>(null)
-  const retryingTaskId = ref<number | null>(null)
   const loadError = ref('')
   const operationError = ref('')
-  const uploadError = ref('')
-  const selectedFile = ref<File | null>(null)
-  const timers = new Map<number, number>()
-  const pollControllers = new Map<number, AbortController>()
-  const resourcePage = ref(1)
-  const resourceTotal = ref(0)
-  const resourcePageSize = ref(0)
-  const resourceLoading = ref(true)
-  const resourcePageError = ref('')
-  const resourcePageErrorPage = ref<number | null>(null)
-  const taskPage = ref(1)
-  const taskTotal = ref(0)
-  const taskPageSize = ref(0)
-  const taskLoading = ref(true)
-  const taskPageError = ref('')
-  const taskPageErrorPage = ref<number | null>(null)
-  let resourceRequestVersion = 0
-  let taskRequestVersion = 0
-  let resourceRequestController: AbortController | null = null
-  let taskRequestController: AbortController | null = null
+  const { openingResourceId, open: openResource } = useResourceOpening(operationError)
+  const courseDetailRequestScope = createLatestRequestScope()
   let pollGeneration = 0
   let componentMounted = false
-  let operationSequence = 0
-  let activeExtractOperationId = 0
-  let activeRetryOperationId = 0
+
+  function isCurrentGeneration(generation: number, requestedCourseId: number) {
+    return componentMounted && generation === pollGeneration && requestedCourseId === courseId.value
+  }
+
+  const resourceCollection = useCourseDetailCollection<Resource>({
+    loadPage: resourceApi.list,
+    isCurrentGeneration,
+  })
+  const taskCollection = useCourseDetailCollection<ExtractionTask>({
+    loadPage: extractionApi.list,
+    isCurrentGeneration,
+  })
+  const resources = resourceCollection.items
+  const tasks = taskCollection.items
+  const taskPolling = useExtractionTaskPolling({
+    isCurrentGeneration,
+    isMounted: () => componentMounted,
+    onTask: (task) => {
+      tasks.value = tasks.value.map((item) => (item.id === task.id ? task : item))
+    },
+    onError: (error) => {
+      operationError.value = errorText(error)
+    },
+  })
 
   const resourceSummary = computed(() => ({
     total: resources.value.length,
     ready: resources.value.filter(isExtractableResource).length,
     size: formatResourceSize(resources.value.reduce((sum, resource) => sum + resource.file_size, 0)),
   }))
-  const taskSummary = computed(() => ({
-    total: tasks.value.length,
-    running: tasks.value.filter((task) => task.status === 'running' || task.status === 'pending').length,
-    completed: tasks.value.filter((task) => task.status === 'completed').length,
-  }))
-  const resourcePageCount = computed(() => pageCount(resourceTotal.value, resourcePageSize.value))
-  const taskPageCount = computed(() => pageCount(taskTotal.value, taskPageSize.value))
-
-  function pageCount(total: number, pageSize: number) {
-    return pageSize > 0 ? Math.max(1, Math.ceil(total / pageSize)) : 1
-  }
-
-  async function openResource(resource: Resource) {
-    openingResourceId.value = resource.id
-    operationError.value = ''
-    try {
-      const result = await resourceApi.open(resource)
-      if (result.kind === 'external') {
-        openUrlInNewTab(result.url)
-        return
-      }
-      const objectUrl = URL.createObjectURL(result.blob)
-      openUrlInNewTab(objectUrl)
-    } catch (err) {
-      operationError.value = errorText(err)
-    } finally {
-      openingResourceId.value = null
+  const taskSummary = computed(() => {
+    const summary = summarizeExtractionTasks(tasks.value)
+    return {
+      total: summary.total,
+      running: summary.inProgress,
+      completed: summary.completed,
     }
-  }
-
-  function isCurrentGeneration(generation: number, requestedCourseId: number) {
-    return componentMounted && generation === pollGeneration && requestedCourseId === courseId.value
-  }
+  })
+  const resourcePageCount = resourceCollection.pageCount
+  const taskPageCount = taskCollection.pageCount
 
   async function loadResourcePage(
     requestedPage: number,
     requestedCourseId = courseId.value,
     generation = pollGeneration,
   ) {
-    const version = ++resourceRequestVersion
-    resourceRequestController?.abort()
-    const controller = new AbortController()
-    resourceRequestController = controller
-    resourceLoading.value = true
-    resourcePageError.value = ''
-    resourcePageErrorPage.value = null
-    const options = {
-      page: requestedPage,
-      ...(resourcePageSize.value > 0 ? { pageSize: resourcePageSize.value } : {}),
-      signal: controller.signal,
-    }
-    try {
-      const response = await resourceApi.list(requestedCourseId, options)
-      if (!isCurrentGeneration(generation, requestedCourseId) || version !== resourceRequestVersion || controller.signal.aborted) return
-      resources.value = response.items
-      resourcePage.value = response.page
-      resourceTotal.value = response.total
-      resourcePageSize.value = response.page_size
-    } catch (err) {
-      if (isCurrentGeneration(generation, requestedCourseId) && version === resourceRequestVersion && !controller.signal.aborted) {
-        resourcePageError.value = errorText(err)
-        resourcePageErrorPage.value = requestedPage
-      }
-      return null
-    } finally {
-      if (resourceRequestController === controller) {
-        resourceRequestController = null
-        if (version === resourceRequestVersion) resourceLoading.value = false
-      }
-    }
+    return resourceCollection.load(requestedPage, requestedCourseId, generation)
   }
 
   async function loadTaskPage(
@@ -140,241 +91,122 @@ export function useCourseDetailWorkspace() {
     requestedCourseId = courseId.value,
     generation = pollGeneration,
   ) {
-    const version = ++taskRequestVersion
-    taskRequestController?.abort()
-    clearTaskPollers()
-    const controller = new AbortController()
-    taskRequestController = controller
-    taskLoading.value = true
-    taskPageError.value = ''
-    taskPageErrorPage.value = null
-    const options = {
-      page: requestedPage,
-      ...(taskPageSize.value > 0 ? { pageSize: taskPageSize.value } : {}),
-      signal: controller.signal,
-    }
-    try {
-      const response = await extractionApi.list(requestedCourseId, options)
-      if (!isCurrentGeneration(generation, requestedCourseId) || version !== taskRequestVersion || controller.signal.aborted) return
-      tasks.value = response.items
-      taskPage.value = response.page
-      taskTotal.value = response.total
-      taskPageSize.value = response.page_size
-      tasks.value
-        .filter((task) => task.status === 'running' || task.status === 'pending')
-        .forEach((task) => pollTask(task.id, requestedCourseId, generation))
-    } catch (err) {
-      if (isCurrentGeneration(generation, requestedCourseId) && version === taskRequestVersion && !controller.signal.aborted) {
-        taskPageError.value = errorText(err)
-        taskPageErrorPage.value = requestedPage
-      }
-      return null
-    } finally {
-      if (taskRequestController === controller) {
-        taskRequestController = null
-        if (version === taskRequestVersion) taskLoading.value = false
-      }
-    }
+    taskPolling.clear()
+    const response = await taskCollection.load(requestedPage, requestedCourseId, generation)
+    if (!response) return null
+
+    response.items
+      .filter((task) => isExtractionTaskInProgress(task.status))
+      .forEach((task) => taskPolling.schedule(task.id, requestedCourseId, generation))
+    return response
   }
 
-  async function load() {
-    const requestedCourseId = Number(route.params.courseId)
-    clearPollers()
-    const generation = pollGeneration
-    resourceLoading.value = true
-    taskLoading.value = true
-    resourcePage.value = 1
-    resourceTotal.value = 0
-    resourcePageSize.value = 0
-    resourcePageError.value = ''
-    resourcePageErrorPage.value = null
-    taskPage.value = 1
-    taskTotal.value = 0
-    taskPageSize.value = 0
-    taskPageError.value = ''
-    taskPageErrorPage.value = null
-    resources.value = []
-    tasks.value = []
-    if (pageCourse.value?.id !== requestedCourseId) {
-      pageCourse.value = courseStore.courses.find((course) => course.id === requestedCourseId) || null
+  async function hasActiveTaskForResource(
+    resourceId: number,
+    requestedCourseId: number,
+    generation: number,
+    signal: AbortSignal,
+  ) {
+    if (signal.aborted) return false
+    if (tasks.value.some((task) => (
+      task.resource_id === resourceId && isExtractionTaskInProgress(task.status)
+    ))) return true
+
+    const pageSize = taskCollection.pageSize.value
+    if (pageSize === 0) {
+      throw new Error('抽取任务列表尚未就绪，请稍后重试。')
     }
+
+    for (let page = 1; page <= taskCollection.pageCount.value; page += 1) {
+      const response = await extractionApi.list(requestedCourseId, { page, pageSize, signal })
+      if (signal.aborted || !isCurrentGeneration(generation, requestedCourseId)) return false
+      if (response.items.some((task) => (
+        task.resource_id === resourceId && isExtractionTaskInProgress(task.status)
+      ))) return true
+    }
+
+    return false
+  }
+
+  const resourceOperations = useCourseResourceOperations({
+    getCourseId: () => courseId.value,
+    getGeneration: () => pollGeneration,
+    isCurrentGeneration,
+    hasActiveTask: hasActiveTaskForResource,
+    operationError,
+    loadTaskPage,
+    reloadWorkspace: load,
+  })
+
+  async function load() {
+    const requestedCourseId = courseId.value
+    clearPollers()
+    const request = courseDetailRequestScope.begin()
+    if (!request) return
+    const generation = pollGeneration
+    resourceCollection.reset()
+    taskCollection.reset()
     if (!pageCourse.value) loading.value = true
     loadError.value = ''
     operationError.value = ''
     try {
-      const fetchPromise = courseApi.detail(requestedCourseId)
+      const fetchPromise = courseApi.detail(requestedCourseId, { signal: request.signal })
       const course = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
-      if (!isCurrentGeneration(generation, requestedCourseId)) return
-      pageCourse.value = course
-      courseStore.currentCourse = course
+      if (!request.isCurrent() || !isCurrentGeneration(generation, requestedCourseId)) return
+      courseStore.setCurrentCourse(course)
       await Promise.all([
         loadResourcePage(1, requestedCourseId, generation),
         loadTaskPage(1, requestedCourseId, generation),
       ])
     } catch (err) {
-      if (isCurrentGeneration(generation, requestedCourseId)) {
+      if (request.isCurrent() && isCurrentGeneration(generation, requestedCourseId)) {
         loadError.value = errorText(err)
-        resourceLoading.value = false
-        taskLoading.value = false
+        resourceCollection.loading.value = false
+        taskCollection.loading.value = false
       }
     } finally {
-      if (isCurrentGeneration(generation, requestedCourseId)) loading.value = false
+      if (request.isCurrent() && isCurrentGeneration(generation, requestedCourseId)) loading.value = false
+      request.release()
     }
   }
 
   function changeResourcePage(page: number) {
-    if (page < 1 || page > resourcePageCount.value || page === resourcePage.value) return
+    if (page < 1 || page > resourcePageCount.value || page === resourceCollection.page.value) return
     void loadResourcePage(page)
   }
 
   function changeTaskPage(page: number) {
-    if (page < 1 || page > taskPageCount.value || page === taskPage.value) return
+    if (page < 1 || page > taskPageCount.value || page === taskCollection.page.value) return
     void loadTaskPage(page)
   }
 
   function retryResourcePage() {
-    void loadResourcePage(resourcePageErrorPage.value ?? resourcePage.value)
+    void loadResourcePage(resourceCollection.errorPage.value ?? resourceCollection.page.value)
   }
 
   function retryTaskPage() {
-    void loadTaskPage(taskPageErrorPage.value ?? taskPage.value)
-  }
-
-  async function upload(file: File) {
-    selectedFile.value = file
-    uploading.value = true
-    uploadError.value = ''
-    try {
-      await resourceApi.upload(courseId.value, file)
-      selectedFile.value = null
-      await load()
-    } catch (err) {
-      uploadError.value = errorText(err)
-    } finally {
-      uploading.value = false
-    }
-  }
-
-  async function extract(resource: Resource) {
-    if (extractingId.value !== null || tasks.value.some((task) => task.resource_id === resource.id && ['running', 'pending'].includes(task.status))) {
-      operationError.value = '该资源已有抽取任务正在处理，请等待当前任务完成。'
-      return
-    }
-    const requestedCourseId = courseId.value
-    const generation = pollGeneration
-    const operationId = ++operationSequence
-    activeExtractOperationId = operationId
-    extractingId.value = resource.id
-    operationError.value = ''
-    try {
-      await extractionApi.start(resource.id)
-      if (!isCurrentOperation(requestedCourseId, generation, operationId, 'extract')) return
-      await loadTaskPage(1, requestedCourseId, generation)
-      if (!isCurrentOperation(requestedCourseId, generation, operationId, 'extract')) return
-    } catch (err) {
-      if (isCurrentOperation(requestedCourseId, generation, operationId, 'extract')) operationError.value = errorText(err)
-    } finally {
-      if (activeExtractOperationId === operationId && isCurrentGeneration(generation, requestedCourseId)) {
-        activeExtractOperationId = 0
-        extractingId.value = null
-      }
-    }
-  }
-
-  async function retry(task: ExtractionTask) {
-    if (retryingTaskId.value !== null || tasks.value.some((item) => item.resource_id === task.resource_id && ['running', 'pending'].includes(item.status))) {
-      operationError.value = '该资源已有抽取任务正在处理，请勿重复发起。'
-      return
-    }
-    const requestedCourseId = courseId.value
-    const generation = pollGeneration
-    const operationId = ++operationSequence
-    activeRetryOperationId = operationId
-    retryingTaskId.value = task.id
-    operationError.value = ''
-    try {
-      await extractionApi.start(task.resource_id)
-      if (!isCurrentOperation(requestedCourseId, generation, operationId, 'retry')) return
-      await loadTaskPage(1, requestedCourseId, generation)
-      if (!isCurrentOperation(requestedCourseId, generation, operationId, 'retry')) return
-    } catch (err) {
-      if (isCurrentOperation(requestedCourseId, generation, operationId, 'retry')) operationError.value = errorText(err)
-    } finally {
-      if (activeRetryOperationId === operationId && isCurrentGeneration(generation, requestedCourseId)) {
-        activeRetryOperationId = 0
-        retryingTaskId.value = null
-      }
-    }
-  }
-
-  function isCurrentOperation(
-    requestedCourseId: number,
-    generation: number,
-    operationId: number,
-    kind: 'extract' | 'retry',
-  ) {
-    return isCurrentGeneration(generation, requestedCourseId)
-      && (kind === 'extract' ? activeExtractOperationId : activeRetryOperationId) === operationId
-  }
-
-  function clearTaskPollers() {
-    timers.forEach((timer) => window.clearTimeout(timer))
-    timers.clear()
-    pollControllers.forEach((controller) => controller.abort())
-    pollControllers.clear()
+    void loadTaskPage(taskCollection.errorPage.value ?? taskCollection.page.value)
   }
 
   function clearPollers() {
     pollGeneration += 1
-    resourceRequestVersion += 1
-    taskRequestVersion += 1
-    resourceRequestController?.abort()
-    taskRequestController?.abort()
-    resourceRequestController = null
-    taskRequestController = null
-    clearTaskPollers()
-    resourceLoading.value = false
-    taskLoading.value = false
-    activeExtractOperationId = 0
-    activeRetryOperationId = 0
-    extractingId.value = null
-    retryingTaskId.value = null
-  }
-
-  function pollTask(taskId: number, requestedCourseId: number, generation = pollGeneration) {
-    if (!isCurrentGeneration(generation, requestedCourseId)) return
-    if (timers.has(taskId) || pollControllers.has(taskId)) return
-    const timer = window.setTimeout(async () => {
-      timers.delete(taskId)
-      if (!isCurrentGeneration(generation, requestedCourseId) || pollControllers.has(taskId)) return
-      const controller = new AbortController()
-      pollControllers.set(taskId, controller)
-      let shouldContinue = true
-      try {
-        const task = await extractionApi.task(taskId, { signal: controller.signal })
-        if (!isCurrentGeneration(generation, requestedCourseId) || controller.signal.aborted) return
-        tasks.value = tasks.value.map((item) => (item.id === task.id ? task : item))
-        if (task.status === 'completed' || task.status === 'failed') {
-          shouldContinue = false
-        }
-      } catch (err) {
-        shouldContinue = false
-        if (isCurrentGeneration(generation, requestedCourseId) && !controller.signal.aborted) operationError.value = errorText(err)
-      } finally {
-        if (pollControllers.get(taskId) === controller) pollControllers.delete(taskId)
-        if (componentMounted && shouldContinue && isCurrentGeneration(generation, requestedCourseId) && !controller.signal.aborted) {
-          pollTask(taskId, requestedCourseId, generation)
-        }
-      }
-    }, uiConfig.extractionPollMs)
-    timers.set(taskId, timer)
+    courseDetailRequestScope.cancel()
+    resourceCollection.cancel()
+    taskCollection.cancel()
+    taskPolling.clear()
+    resourceOperations.cancelExtractionOperations()
   }
 
   function goToCourses() {
-    void router.push('/courses')
+    void router.push(routePaths.courses)
   }
 
-  watch(() => route.params.courseId, load)
+  watch(courseId, (nextCourseId, previousCourseId) => {
+    if (nextCourseId !== previousCourseId) {
+      resourceOperations.resetUpload()
+    }
+    void load()
+  })
   onMounted(() => {
     componentMounted = true
     void load()
@@ -382,6 +214,7 @@ export function useCourseDetailWorkspace() {
   onUnmounted(() => {
     componentMounted = false
     clearPollers()
+    courseDetailRequestScope.dispose()
   })
 
   return {
@@ -393,31 +226,31 @@ export function useCourseDetailWorkspace() {
     resources,
     tasks,
     loading,
-    uploading,
+    uploading: resourceOperations.uploading,
     openingResourceId,
-    extractingId,
-    retryingTaskId,
+    extractingId: resourceOperations.extractingId,
+    retryingTaskId: resourceOperations.retryingTaskId,
     loadError,
     operationError,
-    uploadError,
-    selectedFile,
+    uploadError: resourceOperations.uploadError,
+    selectedFile: resourceOperations.selectedFile,
     resourceSummary,
     taskSummary,
-    resourcePage,
-    resourceTotal,
+    resourcePage: resourceCollection.page,
+    resourceTotal: resourceCollection.total,
     resourcePageCount,
-    resourceLoading,
-    resourcePageError,
-    taskPage,
-    taskTotal,
+    resourceLoading: resourceCollection.loading,
+    resourcePageError: resourceCollection.error,
+    taskPage: taskCollection.page,
+    taskTotal: taskCollection.total,
     taskPageCount,
-    taskLoading,
-    taskPageError,
+    taskLoading: taskCollection.loading,
+    taskPageError: taskCollection.error,
     load,
-    upload,
+    upload: resourceOperations.upload,
     openResource,
-    extract,
-    retry,
+    extract: resourceOperations.extract,
+    retry: resourceOperations.retry,
     retryResourcePage,
     retryTaskPage,
     changeResourcePage,

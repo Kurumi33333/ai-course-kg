@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { IconCheck, IconLoader2, IconRefresh, IconX } from '@tabler/icons-vue'
+import { IconCheck, IconLoader2, IconRefresh, IconX } from '@/components/icons/lucide-motion-adapter'
 import AppButton from '../primitives/AppButton.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
+import { formatDate } from '../../lib/dateFormat'
+import { userInitials, userRolePresentation, userStatusActionLabel, userStatusPresentation } from '../../domain/userModel'
 import type { User } from '../../types'
 
 const props = defineProps<{
@@ -15,13 +17,6 @@ const emit = defineEmits<{
   status: [user: User]
 }>()
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value))
-}
-
-function initials(username: string) {
-  return username.slice(0, 2).toUpperCase()
-}
 </script>
 
 <template>
@@ -38,7 +33,7 @@ function initials(username: string) {
         <span
           class="users-avatar"
           aria-hidden="true"
-        >{{ initials(user.username) }}</span>
+        >{{ userInitials(user.username) }}</span>
         <div>
           <strong>{{ user.username }}</strong>
           <StatusBadge
@@ -50,13 +45,13 @@ function initials(username: string) {
         </div>
       </div>
       <dl class="users-mobile-facts">
-        <div><dt>加入时间</dt><dd>{{ formatDate(user.created_at) }}</dd></div>
+        <div><dt>加入时间</dt><dd>{{ formatDate(user.created_at, 'date') ?? '—' }}</dd></div>
         <div>
           <dt>状态</dt>
           <dd>
             <StatusBadge
-              :value="user.is_active ? '启用' : '停用'"
-              :tone="user.is_active ? 'success' : 'danger'"
+              :value="userStatusPresentation(user.is_active).label"
+              :tone="userStatusPresentation(user.is_active).tone"
             />
           </dd>
         </div>
@@ -64,8 +59,8 @@ function initials(username: string) {
           <dt>权限</dt>
           <dd>
             <StatusBadge
-              :value="user.role === 'admin' ? '管理员' : '学习者'"
-              :tone="user.role === 'admin' ? 'info' : 'muted'"
+              :value="userRolePresentation(user.role).label"
+              :tone="userRolePresentation(user.role).tone"
             />
           </dd>
         </div>
@@ -108,7 +103,7 @@ function initials(username: string) {
             v-else
             class="size-3.5 animate-spin"
           />
-          <span>{{ user.is_active ? '停用' : '启用' }}</span>
+          <span>{{ userStatusActionLabel(user.is_active) }}</span>
         </AppButton>
       </div>
     </li>

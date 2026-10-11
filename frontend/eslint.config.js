@@ -33,6 +33,22 @@ export default typescriptEslint.config(
     },
   },
   {
+    files: [
+      'src/composables/**/*.{ts,vue}',
+      'src/design/**/*.{ts,vue}',
+      'src/domain/**/*.{ts,vue}',
+      'src/lib/**/*.{ts,vue}',
+    ],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/components/**', '**/pages/**', '@/components/**', '@/pages/**'],
+          message: 'Lower-level modules must not depend on UI components or route pages.',
+        }],
+      }],
+    },
+  },
+  {
     files: ['src/components/ui/**/*.vue'],
     rules: {
       // Official shadcn-vue primitives intentionally accept optional class and

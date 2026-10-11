@@ -1,12 +1,19 @@
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Protocol, cast
 
 import jwt
 from passlib.context import CryptContext
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+class PasswordContext(Protocol):
+    def hash(self, secret: str) -> str: ...
+
+    def verify(self, secret: str, hashed: str) -> bool: ...
+
+
+pwd_context = cast(PasswordContext, CryptContext(schemes=["bcrypt"], deprecated="auto"))
 
 
 def hash_password(password: str) -> str:

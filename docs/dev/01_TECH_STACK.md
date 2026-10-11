@@ -12,7 +12,7 @@
 - motion-v
 - Axios
 
-不得引入 Element Plus、Ant Design Vue、GSAP、anime.js、@formkit/auto-animate、@vueuse/motion。
+当前不依赖 Element Plus、Ant Design Vue、GSAP、anime.js、@formkit/auto-animate 或 @vueuse/motion。DOM 动效以 `motion-v` 为主；只有确需 pin/scrub 或复杂多段时间轴时，才评估 GSAP。
 
 ## 后端
 - Python
@@ -28,20 +28,22 @@
 ## 不使用
 Neo4j、Milvus、Redis、Elasticsearch、Celery、Kafka、复杂微服务。MVP 使用 FastAPI BackgroundTasks 处理抽取任务。
 
-## 动画硬规则
-motion-v 是唯一主动画库。页面、卡片、Dialog、Sheet、列表变化、按钮 press 都必须用 motion-v 或封装组件。Tailwind transition 只允许用于颜色、边框、focus 等轻量变化。按钮 press 不允许用 `active:scale-*`。
+## 动画规则
+`motion-v` 是 DOM 动效主库，但不是所有交互都需要动画。按 `frontend/src/design/motion-guidelines.md` 判断场景；普通按钮、导航和弹层不默认添加 spring、bounce、stagger 或缩放。简单颜色过渡可用 CSS。详细规则以仓库根 `AGENTS.md` 和 Motion 场景规范为准。
 
 ## 后端目录
 ```txt
 backend/app/
   main.py
-  core/{config.py,database.py,security.py,deps.py,errors.py}
-  api/{auth.py,users.py,courses.py,resources.py,extraction.py,review.py,nodes.py,relations.py,graph.py,search.py}
+  core/{config.py,database.py,security.py,deps.py,time.py}
+  api/{auth.py,users.py,courses.py,resources.py,extraction.py,review.py,nodes.py,relations.py,graph.py,search.py,error_handlers.py}
   models/{user.py,course.py,resource.py,extraction.py,knowledge.py}
-  schemas/{common.py,auth.py,user.py,course.py,resource.py,extraction.py,review.py,knowledge.py,graph.py,search.py}
-  services/{auth_service.py,user_service.py,course_service.py,resource_service.py,extraction_service.py,review_service.py,knowledge_service.py,graph_service.py,search_service.py}
-  ai/{llm_client.py,prompts.py,prompt_builder.py,local_rules.py,validators.py,normalizer.py,extraction_pipeline.py}
+  contracts/{common.py,auth.py,user.py,course.py,resource.py,extraction.py,knowledge.py,graph.py,search.py}
+  domain/{constants.py,errors.py,knowledge_rules.py,statuses.py}
+  services/{auth_service.py,user_service.py,course_service.py,resource_service.py,extraction_service.py,review_queries.py,review_decisions.py,review_types.py,knowledge_service.py,knowledge_persistence.py,graph_service.py,search_service.py,query.py}
+  ai/{llm_client.py,prompts.py,prompt_builder.py,local_rules.py,validators.py,normalizer.py,extraction_pipeline.py,json_utils.py,types.py}
   utils/{file_parser.py,text_splitter.py}
+  tasks.py
 ```
 
 ## 环境变量

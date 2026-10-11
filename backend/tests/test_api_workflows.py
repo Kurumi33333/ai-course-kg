@@ -9,7 +9,7 @@ from app.models.extraction import (
     ExtractionCandidateRelation,
     ExtractionTask,
 )
-from app.models.resource import CourseResource
+from app.models.resource import CourseResource, ResourceSegment
 from app.models.user import User
 
 
@@ -223,12 +223,26 @@ def test_review_summary_and_candidates_keep_course_scope(
     assert candidates.status_code == 200
     assert [item["name"] for item in candidates.json()["items"]] == ["A node"]
 
+    relation_candidates = client.get(
+        f"/api/courses/{first_course}/review-candidates/relations",
+        headers=admin.headers,
+    )
+    assert relation_candidates.status_code == 200
+    assert [item["source_name"] for item in relation_candidates.json()["items"]] == ["A source"]
+
     cross_course_task = client.get(
         f"/api/courses/{first_course}/review-candidates/nodes?task_id={second_task_id}",
         headers=admin.headers,
     )
     assert cross_course_task.status_code == 404
     assert cross_course_task.json()["detail"]["code"] == "TASK_NOT_FOUND"
+
+    cross_course_relation_task = client.get(
+        f"/api/courses/{first_course}/review-candidates/relations?task_id={second_task_id}",
+        headers=admin.headers,
+    )
+    assert cross_course_relation_task.status_code == 404
+    assert cross_course_relation_task.json()["detail"]["code"] == "TASK_NOT_FOUND"
 
     student_summary = client.get(
         f"/api/courses/{first_course}/review-summary",
@@ -238,7 +252,7 @@ def test_review_summary_and_candidates_keep_course_scope(
     assert student_summary.json()["detail"]["code"] == "ADMIN_REQUIRED"
 
 
-def test_course_list_returns_aggregated_graph_counts(
+def test_course_list_and_detail_return_aggregated_counts(
     client: TestClient,
     session_factory: sessionmaker[Session],
 ) -> None:
@@ -249,6 +263,21 @@ def test_course_list_returns_aggregated_graph_counts(
         username="course-count-admin",
     )
     course_id = create_course(client, admin, "Counted course")
+    with session_factory() as session:
+        session.add(
+            CourseResource(
+                course_id=course_id,
+                filename="source.txt",
+                original_filename="source.txt",
+                file_type="txt",
+                file_path="test/source.txt",
+                file_size=1,
+                parse_status="parsed",
+                uploaded_by=admin.user_id,
+            )
+        )
+        session.commit()
+
     node_ids: list[int] = []
     for name in ["Source", "Target"]:
         response = client.post(
@@ -273,10 +302,52 @@ def test_course_list_returns_aggregated_graph_counts(
     response = client.get("/api/courses", headers=admin.headers)
 
     assert response.status_code == 200
-    course = next(item for item in response.json()["items"] if item["id"] == course_id)
-    assert course["resource_count"] == 0
-    assert course["node_count"] == 2
-    assert course["relation_count"] == 1
+    listed_course = next(item for item in response.json()["items"] if item["id"] == course_id)
+    detail_response = client.get(f"/api/courses/{course_id}", headers=admin.headers)
+
+    assert detail_response.status_code == 200
+    expected_counts = {"resource_count": 1, "node_count": 2, "relation_count": 1}
+    for course in (listed_course, detail_response.json()):
+        assert {key: course[key] for key in expected_counts} == expected_counts
+
+
+def test_relation_cannot_connect_nodes_from_different_courses(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="cross-course-relation-admin",
+    )
+    source_course_id = create_course(client, admin, "Source course")
+    target_course_id = create_course(client, admin, "Target course")
+    source = client.post(
+        f"/api/courses/{source_course_id}/nodes",
+        headers=admin.headers,
+        json={"name": "Source node", "type": "概念"},
+    )
+    target = client.post(
+        f"/api/courses/{target_course_id}/nodes",
+        headers=admin.headers,
+        json={"name": "Target node", "type": "概念"},
+    )
+
+    assert source.status_code == 200
+    assert target.status_code == 200
+    response = client.post(
+        f"/api/courses/{source_course_id}/relations",
+        headers=admin.headers,
+        json={
+            "source_node_id": source.json()["id"],
+            "target_node_id": target.json()["id"],
+            "relation_type": "前置关系",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "COURSE_MISMATCH"
 
 
 def test_candidate_enters_formal_graph_only_after_admin_review(
@@ -478,6 +549,54 @@ def test_admin_can_toggle_another_users_active_status(
     )
     assert enabled.status_code == 200
     assert enabled.json()["is_active"] is True
+
+
+def test_resource_list_returns_preview_from_first_segment(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="resource-preview-admin",
+    )
+    course_id = create_course(client, admin, "Resource preview course")
+    content = "人工智能基础 第一章 基础：机器学习用于分析数据。后续内容不应进入预览。"
+
+    with session_factory() as session:
+        resource = CourseResource(
+            course_id=course_id,
+            filename="ai.txt",
+            original_filename="人工智能基础.txt",
+            file_type="txt",
+            file_path="test/ai.txt",
+            file_size=len(content),
+            parse_status="parsed",
+            uploaded_by=admin.user_id,
+        )
+        session.add(resource)
+        session.flush()
+        session.add(
+            ResourceSegment(
+                course_id=course_id,
+                resource_id=resource.id,
+                segment_index=0,
+                title="第一章 基础",
+                content=content,
+                position_label="第一章 基础",
+                char_count=len(content),
+            )
+        )
+        session.commit()
+
+    response = client.get(
+        f"/api/courses/{course_id}/resources",
+        headers=admin.headers,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["items"][0]["preview_text"] == "机器学习用于分析数据。"
 
 
 def test_resource_open_returns_external_links_and_local_files(

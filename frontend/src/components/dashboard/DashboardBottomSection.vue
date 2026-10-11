@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconClock, IconFileText, IconGraph } from '@tabler/icons-vue'
+import { IconClock, IconFileText, IconGraph } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import type { Course, ExtractionTask, KnowledgeNode, Resource } from '../../types'
-import { uiConfig } from '../../design/tokens'
+import {
+  extractionTaskReviewStatusLabel,
+  isExtractionTaskFailed,
+  pendingCandidateCount,
+} from '../../domain/extractionTaskModel'
+import { appConfig } from '../../config'
+import { dateTimestamp, formatShortDateTime } from '../../lib/dateFormat'
+import { courseRoutes, nodeRoutes, routePaths } from '@/lib/routes'
 
 const props = withDefaults(defineProps<{
   course?: Course | null
@@ -40,74 +47,47 @@ const recentActivity = computed<ActivityItem[]>(() => {
     title: resource.original_filename,
     meta: `资料 · ${resource.file_type.toUpperCase()} · 已上传`,
     category: '课程资源',
-    route: props.course?.id ? `/courses/${props.course.id}/resources` : '/courses',
+    route: props.course?.id ? courseRoutes.resources(props.course.id) : routePaths.courses,
     icon: IconFileText,
     dateValue: resource.created_at,
-    timestamp: formatTimestamp(resource.created_at),
+    timestamp: formatShortDateTime(resource.created_at),
   }))
   const nodeEvents: ActivityItem[] = props.nodes.map((node) => ({
     id: `node-${node.id}`,
     title: node.name,
     meta: `${node.type}${node.chapter ? ` · ${node.chapter}` : ''}`,
     category: '知识点',
-    route: `/nodes/${node.id}`,
+    route: nodeRoutes.detail(node.id),
     icon: IconGraph,
     dateValue: node.updated_at || node.created_at || '',
-    timestamp: formatTimestamp(node.updated_at || node.created_at),
+    timestamp: formatShortDateTime(node.updated_at || node.created_at),
   }))
   const taskEvents: ActivityItem[] = props.tasks.map((task) => ({
     id: `task-${task.id}`,
     title: `抽取任务 #${task.id}`,
     meta: taskActivityLabel(task),
     category: '抽取任务',
-    route: `/courses/${task.course_id}/extraction`,
+    route: courseRoutes.extraction(task.course_id),
     icon: IconClock,
     dateValue: task.updated_at || task.created_at || '',
-    timestamp: formatTimestamp(task.updated_at || task.created_at),
+    timestamp: formatShortDateTime(task.updated_at || task.created_at),
   }))
 
   return [...resourceEvents, ...nodeEvents, ...taskEvents]
-    .sort((left, right) => toTime(right.dateValue) - toTime(left.dateValue))
-    .slice(0, uiConfig.dashboardActivityLimit)
+    .sort((left, right) => dateTimestamp(right.dateValue) - dateTimestamp(left.dateValue))
+    .slice(0, appConfig.dashboardActivityLimit)
 })
 
-function taskStatusLabel(task: ExtractionTask) {
-  if (task.status === 'failed') return '失败'
-  if (task.pending_candidate_node_count || task.pending_candidate_relation_count) return '待审核'
-  if (task.status === 'running') return '识别中'
-  if (task.status === 'pending') return '排队中'
-  if (task.status === 'completed') return '已完成'
-  return '处理中'
-}
-
 function taskActivityLabel(task: ExtractionTask) {
-  const pendingCount = (task.pending_candidate_node_count || 0) + (task.pending_candidate_relation_count || 0)
-  if (task.status === 'failed') {
+  const pendingCount = pendingCandidateCount(task)
+  if (isExtractionTaskFailed(task.status)) {
     const failure = task.error_message ? `失败 · ${task.error_message}` : '识别失败'
     return pendingCount ? `${failure} · 仍有 ${pendingCount} 个候选待审核` : failure
   }
 
-  return `${taskStatusLabel(task)} · ${task.candidate_node_count} 个知识点 · ${task.candidate_relation_count} 条关系`
+  return `${extractionTaskReviewStatusLabel(task, '识别中')} · ${task.candidate_node_count} 个知识点 · ${task.candidate_relation_count} 条关系`
 }
 
-function toTime(value: string) {
-  const time = new Date(value).getTime()
-  return Number.isNaN(time) ? 0 : time
-}
-
-function formatTimestamp(value?: string) {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-
-  return new Intl.DateTimeFormat('zh-CN', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date)
-}
 </script>
 
 <template>

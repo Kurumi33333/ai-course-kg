@@ -1,0 +1,50 @@
+html:has([data-reference-dashboard-01]) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kg-scrollbar-thumb) var(--kg-scrollbar-track);
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar {
+  display: block;
+  width: var(--kg-scrollbar-width);
+  height: var(--kg-scrollbar-width);
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-track,
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-track-piece {
+  background: var(--kg-scrollbar-track);
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb {
+  min-height: var(--kg-scrollbar-thumb-min-size);
+  border: var(--kg-scrollbar-thumb-inset) solid transparent;
+  border-radius: var(--kg-scrollbar-radius);
+  background: var(--kg-scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-thumb:hover {
+  background: var(--kg-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html:has([data-reference-dashboard-01])::-webkit-scrollbar-corner {
+  background: var(--kg-scrollbar-track);
+}
+
+@media (--kg-viewport-mobile) {
+  html:has([data-reference-dashboard-01]) {
+    scrollbar-width: none;
+  }
+
+  html:has([data-reference-dashboard-01])::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}

@@ -5,118 +5,30 @@
   align-items: center;
   gap: var(--kg-error-content-gap);
 }
+.error-state-description { min-width: 0; }
 .error-state-message { min-width: 0; flex: 1; line-height: 1.5; }
-.empty-state-icon {
-  width: var(--kg-component-state-empty-icon-size, 34px);
-  height: var(--kg-component-state-empty-icon-size, 34px);
-  display: inline-grid;
-  place-items: center;
-  margin-bottom: 12px;
-  color: var(--kg-muted-foreground);
-  border-radius: 50%;
-  background: var(--kg-muted);
+.error-state-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--kg-acceptance-action-gap); }
+
+[data-slot="table-row"] {
+  transition: background-color var(--motion-duration-micro) var(--motion-ease-out);
 }
-.app-form-field-label b { color: var(--kg-danger); }
-.app-form-field-help, .app-form-field-error { line-height: 1.45; }
-.app-form-field-help { color: var(--kg-muted-foreground); font-size: var(--type-overline); font-weight: var(--swiss-weight-medium); }
-.app-form-field-error { color: var(--kg-danger); font-size: var(--type-overline); font-weight: var(--swiss-weight-medium); }
+[data-slot="table-row"]:hover {
+  background-color: var(--muted);
+}
+[data-slot="table-row"][data-state="selected"],
+[data-slot="table-row"][aria-selected="true"] {
+  background-color: var(--accent);
+}
+
 .app-form-field[data-invalid='true'] .field { border-color: var(--kg-danger); }
 .app-form-field[data-invalid='true'] .field:focus-visible { box-shadow: var(--swiss-focus-ring-error); }
 .app-file-picker { min-width: 0; display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--kg-file-picker-content-gap); }
 .app-file-picker-name { min-width: 0; max-width: 280px; overflow: hidden; color: var(--kg-muted-foreground); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .app-file-picker-error { width: 100%; color: var(--kg-danger); font-size: var(--type-overline); }
-.app-metric-item[data-tone='success'] .app-metric-icon { color: var(--kg-success); background: var(--kg-success-soft-surface); }
-.app-metric-item[data-tone='violet'] .app-metric-icon { color: var(--kg-violet); background: var(--kg-violet-soft-surface); }
-.app-metric-item[data-tone='warning'] .app-metric-icon { color: var(--kg-warning); background: var(--kg-warning-soft-surface); }
-.app-metric-item[data-tone='danger'] .app-metric-icon { color: var(--kg-danger); background: var(--kg-danger-soft-surface); }
-
-.side-logo-row { position: relative; display: flex; align-items: center; }
-.side-logo-row .side-logo { flex: 1; }
-.side-close-button { display: none; }
-.side-nav-mobile { display: none; }
-.side-course-card {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 10px;
-  border: 1px solid var(--kg-border);
-  border-radius: var(--kg-radius-lg);
-  padding: 8px;
-  background: var(--swiss-white);
-}
-.side-course-cover { width: 38px; height: 44px; border-radius: var(--kg-radius-sm); }
-.side-course-card > span:not(.course-cover) { min-width: 0; display: grid; gap: 3px; }
-.side-course-card strong, .side-course-card small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.side-course-card strong { font-size: 12px; }
-.side-course-card small { color: var(--kg-muted-foreground); font-size: var(--type-overline); }
-.side-course-card > svg { color: var(--kg-muted-foreground); }
-.side-nav-more-toggle {
-  width: 100%;
-  min-height: var(--kg-nav-compact-height);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 0;
-  border-top: 1px solid var(--kg-border);
-  border-radius: 0;
-  padding: 12px 10px 4px;
-  color: var(--kg-secondary-foreground);
-  background: transparent;
-  font-size: 13px;
-  font-weight: var(--swiss-weight-medium);
-  text-align: left;
-}
-.side-nav-more-toggle > button { width: 100%; justify-content: space-between; }
-.side-nav-more-items { display: grid; gap: 3px; }
-.side-nav-more-toggle[aria-expanded='true'] > svg { transform: rotate(180deg); }
-.topbar-notification { position: relative; display: inline-grid; place-items: center; color: var(--kg-foreground); }
-.topbar-notification b { position: absolute; top: -8px; right: -8px; min-width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; color: var(--swiss-white); background: var(--swiss-red); font-size: var(--type-overline); line-height: 1; }
-.top-search kbd { margin-left: auto; color: var(--kg-muted-foreground); font-size: var(--type-overline); white-space: nowrap; }
-.page-context-title { display: none; }
 
 .app-sheet-panel { max-width: 100vw; }
 
-.course-detail-pagination,
-.course-management-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--kg-fix-page-gap);
-  margin-top: var(--kg-fix-page-gap);
-  border-top: 1px solid var(--kg-border);
-  padding: var(--kg-fix-page-gap) var(--kg-card-padding) 0;
-  color: var(--kg-muted-foreground);
-  font-size: var(--type-overline);
-}
-.course-detail-pagination > div,
-.course-management-pagination > div { display: flex; align-items: center; gap: 8px; }
-
-.course-management-controls .app-form-field-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-  padding: 0;
-}
-
-@media (max-width: 960px) {
-  :root { --kg-sidebar-width: 0px; }
-  .side-nav-desktop { display: none; }
-  .side-nav-mobile { display: grid; }
-  .app-sidebar { width: min(var(--kg-drawer-width), 88vw); }
-  .side-close-button { display: inline-flex; margin-right: 12px; }
-  .side-logo-row .side-logo { border-bottom: 0; }
-  .side-nav-more-toggle { padding-inline: 10px; }
-  .side-account-wrap { padding-bottom: env(safe-area-inset-bottom); }
-}
-
-@media (max-width: 640px) {
+@media (--kg-viewport-phone) {
   .app-sheet-panel {
     top: auto;
     bottom: 0;
@@ -130,11 +42,5 @@
   .error-state { align-items: flex-start; flex-wrap: wrap; }
   .error-state .app-button { margin-left: 28px; }
   .app-file-picker-name { max-width: 100%; }
-  .top-search kbd { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-sidebar { transition: none; }
-  .side-nav-more-toggle > svg { transition: none; }
 }
 

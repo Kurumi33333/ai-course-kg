@@ -5,6 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DashboardPage from '../DashboardPage.vue'
 import { courseApi, extractionApi, graphApi, resourceApi } from '../../api'
 import { useCourseStore } from '../../stores/course.store'
+import {
+  courseFixture,
+  extractionTaskFixture,
+  resourceFixture,
+} from '../../__tests__/apiFixtures'
 
 vi.mock('../../api', () => ({
   courseApi: {
@@ -21,7 +26,7 @@ vi.mock('../../api', () => ({
   },
 }))
 
-const course = {
+const course = courseFixture({
   id: 1,
   name: '人工智能基础',
   code: 'UIQA-AI',
@@ -31,7 +36,7 @@ const course = {
   node_count: 18,
   relation_count: 26,
   updated_at: '2026-08-10T08:00:00Z',
-}
+})
 
 describe('DashboardPage', () => {
   beforeEach(() => {
@@ -45,7 +50,7 @@ describe('DashboardPage', () => {
       edges: [],
     })
     vi.mocked(resourceApi.list).mockResolvedValue({
-      items: [{
+      items: [resourceFixture({
         id: 3,
         course_id: 1,
         original_filename: '人工智能导论.pdf',
@@ -53,14 +58,14 @@ describe('DashboardPage', () => {
         file_size: 2048,
         parse_status: 'completed',
         created_at: '2026-08-10T08:00:00Z',
-      }],
+      })],
       total: 1,
       page: 1,
       page_size: 4,
     })
     vi.mocked(extractionApi.list).mockResolvedValue({
       items: [
-        {
+        extractionTaskFixture({
           id: 7,
           course_id: 1,
           resource_id: 3,
@@ -71,7 +76,7 @@ describe('DashboardPage', () => {
           candidate_relation_count: 4,
           pending_candidate_node_count: 2,
           pending_candidate_relation_count: 1,
-        },
+        }),
       ],
       total: 1,
       page: 1,
@@ -97,9 +102,9 @@ describe('DashboardPage', () => {
           MotionPage: { template: '<div><slot /></div>' },
           DashboardCourseOverview: { props: ['course'], template: '<div data-testid="course-overview"><div data-testid="course-totals">{{ course.resource_count }} resources / {{ course.node_count }} nodes / {{ course.relation_count }} relations</div></div>' },
           DashboardGraphPreview: { template: '<div data-testid="dashboard-graph-preview" />' },
-          DashboardSectionCards: { props: ['items'], template: '<div data-testid="insights">{{ items.map((item) => `${item.label}:${item.value}`).join("|") }}</div>' },
+          DashboardConstructionFlow: { template: '<div data-testid="construction-flow" />' },
           DashboardBottomSection: { props: ['resources'], template: '<div data-testid="recent-activity">{{ resources.length }} resources</div>' },
-          DashboardActivityTable: { props: ['nodes', 'tasks', 'courseNodeCount', 'courseResourceCount', 'canReview'], template: '<div data-testid="activity">{{ nodes.length }} nodes / {{ tasks.length }} tasks / {{ courseNodeCount }} knowledge points / {{ courseResourceCount }} resources / review {{ canReview }}</div>' },
+          DashboardTaskQueue: { props: ['tasks', 'courseResourceCount', 'canReview'], template: '<div data-testid="activity">{{ tasks.length }} tasks / {{ courseResourceCount }} resources / review {{ canReview }}</div>' },
           DashboardTaskDialog: { template: '<div data-testid="task-dialog" />' },
         },
       },
@@ -149,7 +154,7 @@ describe('DashboardPage', () => {
     expect(wrapper.get('[data-testid="course-totals"]').text()).toBe('4 resources / 18 nodes / 26 relations')
     expect(wrapper.get('[data-testid="course-totals"]').text()).not.toContain('103')
     expect(wrapper.get('[data-testid="recent-activity"]').text()).toBe('1 resources')
-    expect(wrapper.get('[data-testid="activity"]').text()).toBe('1 nodes / 1 tasks / 18 knowledge points / 4 resources / review false')
+    expect(wrapper.get('[data-testid="activity"]').text()).toBe('1 tasks / 4 resources / review false')
     expect(wrapper.get('.dashboard-workbench-layout').attributes('data-dashboard-guidance')).toBe('false')
     expect(wrapper.get('.dashboard-workbench-overview').element.parentElement).toBe(wrapper.get('.dashboard-workbench-layout .workspace-context-rail').element)
     expect(wrapper.get('.dashboard-workbench-tasks').element.parentElement).toBe(wrapper.get('.dashboard-workbench-layout .workspace-primary-column').element)

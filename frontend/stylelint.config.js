@@ -5,11 +5,7 @@ export default {
       customSyntax: "postcss-html",
     },
     {
-      files: [
-        "src/styles/domains/dashboard-home-theme.css",
-        "src/styles/tokens/dashboard-theme.css",
-        "src/components/dashboard/DashboardSearchControl.vue",
-      ],
+      files: ["src/styles/tokens/dashboard-theme.css"],
       rules: {
         "declaration-no-important": true,
         "no-duplicate-selectors": true,

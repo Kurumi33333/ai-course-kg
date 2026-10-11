@@ -1,6 +1,6 @@
 # 全站视觉统一：规格、归属与验收
 
-更新：2026-10-07。以下描述当前实现，不沿用旧版组件可达性、页面结构或样式数量。
+更新：2026-10-10。页面结构和样式路径按当前代码核对；下方“检查记录”和“产品成熟度改进”保留 2026-10-07 当时的历史验收结果，不代表 10-10 之后改动的浏览器验收。
 
 ## 共同规格
 
@@ -26,25 +26,24 @@
 | 路由 | 当前结构 | 样式所有者 |
 | --- | --- | --- |
 | /login、/register | AuthShell、共享 Field/InputGroup/Button；独立未登录会话检查 | auth.css、Tokens |
-| /dashboard | 真实下一步与待处理任务优先；课程摘要、学习路径和最近工作为右侧上下文 | domains/dashboard.css、dashboard-home-layout.css、Dashboard Token |
-| /courses | CourseManagementLibrary 网格/紧凑列表 + CourseManagementFeatured；平板/手机端精选课程收为快捷操作并置于列表前 | domains/course-management-layout.css、courses.css |
-| /courses/:courseId、/resources、/extraction | 资源与抽取共用流程入口；真实资源/任务/审核/正式图谱状态与出处 | domains/course-detail-reference.css、courses.css |
-| /courses/:courseId/review/:taskId? | 宽屏三栏；1024px 队列横向收紧、原文与详情并列；手机端横向候选队列、证据与审核操作 | domains/review.css |
+| /dashboard | 真实下一步与待处理任务优先；课程摘要、学习路径和最近工作为右侧上下文 | domains/dashboard.css、dashboard-home-layout.css、dashboard-home-flow.css、dashboard-home-overview.css、dashboard-home-task-board.css、dashboard-home-activity.css、dashboard-home-graph-preview.css、dashboard-home-responsive.css；共享侧栏为 domains/dashboard-sidebar.css |
+| /courses | CourseManagementLibrary 网格/紧凑列表 + CourseManagementFeatured；平板/手机端精选课程收为快捷操作并置于列表前 | domains/course-management-layout.css |
+| /courses/:courseId、/resources、/extraction | 资源与抽取共用流程入口；真实资源/任务/审核/正式图谱状态与出处 | domains/course-detail-page.css |
+| /courses/:courseId/review/:taskId? | 宽屏三栏；1024px 队列横向收紧、原文与详情并列；手机端横向候选队列、证据与审核操作 | domains/review.css、domains/review-workspace.css |
 | /courses/:courseId/graph | GraphCommandBar + GraphCanvasWorkspace：工具栏、主画布、类型筛选；节点详情 Dialog | domains/graph.css、图谱 Token |
-| /search | SearchField、课程范围、轻量起始指引、列表结果；有图谱数据才显示结果关系列 | domains/search.css、嵌入图谱布局 |
 | /learning-path/:nodeId? | LearningPathOverview + LearningPathTimeline；单节点有界单列，多节点保留概览上下文 | domains/learning-path.css |
 | /nodes/:nodeId | 说明与课程资源作为阅读主区，前置与后续关系作为紧凑上下文 | domains/node.css |
 | /profile | 账号摘要 + 设置行；主题、访问范围、会话；桌面最大宽度 880px | domains/profile.css |
 | /users | 标题区紧凑统计 + 完整宽度列表；桌面表格、移动分组；原角色/状态确认流程 | domains/users.css、UsersWorkspace/UsersSummaryStrip |
 
-SearchField 当前被课程管理、搜索与用户管理实际使用。旧 ReviewAgentBubble、ReviewCandidateStack、ReviewCandidateList 及仅针对旧气泡的测试已删除；新审核桌保留人工确认和原业务规则。
+SearchField 当前被课程管理与用户管理使用；知识点全局搜索由 Header 弹窗统一承载。旧 ReviewAgentBubble、ReviewCandidateStack、ReviewCandidateList 及仅针对旧气泡的测试已删除；新审核桌保留人工确认和原业务规则。
 
 ## 级联边界
 
 - 共享标题与说明由 shell.css 承载；首页消费同一标题和页面内边距 Token。
 - 删除深色工作台边框加粗覆盖。Input、InputGroup、SelectTrigger、Button 同源消费控件高度。
 - 课程管理与账号设置域样式已重写；删除视口锁高、嵌套滚动、旧设置侧栏布局及无效审核气泡样式。
-- compat 模块仍参与级联。本轮没有新增 compat 覆盖，没有批量迁移 Cascade Layers；不能宣称旧样式体系已全部清空。
+- `styles/compat/` 已删除，不再参与级联；本轮没有批量迁移 Cascade Layers。删除 compat 目录不等于所有历史样式或未分层规则都已清理。
 - 图谱类别色、置信度进度、G6 绘制与滚动测量保留必要运行时值；没有更换组件框架或引入另一套动画系统。
 
 ## 检查记录

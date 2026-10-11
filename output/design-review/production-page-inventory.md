@@ -1,6 +1,6 @@
-# 生产页面组件与样式审查清单
+# 生产页面组件与样式审查清单（历史快照）
 
-当前静态导入依赖清单（barrel 导出可能包含未渲染的 UI 文件）。浏览器视觉尚未验收；此清单不代表各页优化已完成。
+> 本文保留早期静态导入与样式审查记录。近期整理已重组部分页面、组件和样式，因此文中的文件路径及依赖列表不代表当前结构；当前依赖图以 `cd frontend && pnpm check:architecture` 为准，当前样式归属以 `docs/frontend-visual-unification-matrix.md` 与源码为准。本文记录的浏览器视觉尚未验收结论仍只适用于当时审查范围。
 
 ## 全局来源
 
@@ -277,7 +277,6 @@
 - `frontend/src/components/ui/field/FieldSet.vue`
 - `frontend/src/components/ui/field/FieldTitle.vue`
 - `frontend/src/components/ui/input/Input.vue`
-- `frontend/src/components/ui/progress/Progress.vue`
 - `frontend/src/components/ui/select/Select.vue`
 - `frontend/src/components/ui/select/SelectContent.vue`
 - `frontend/src/components/ui/select/SelectGroup.vue`
@@ -383,62 +382,6 @@
 - `frontend/src/components/primitives/AppButton.vue`
 - `frontend/src/components/primitives/AppIcon.vue`
 - `frontend/src/components/primitives/ErrorState.vue`
-
-### SearchPage
-
-入口：`frontend/src/pages/SearchPage.vue`
-
-- `frontend/src/components/ui/alert/Alert.vue`
-- `frontend/src/components/ui/alert/AlertDescription.vue`
-- `frontend/src/components/ui/alert/AlertTitle.vue`
-- `frontend/src/components/ui/badge/Badge.vue`
-- `frontend/src/components/ui/button/Button.vue`
-- `frontend/src/components/ui/empty/Empty.vue`
-- `frontend/src/components/ui/empty/EmptyContent.vue`
-- `frontend/src/components/ui/empty/EmptyDescription.vue`
-- `frontend/src/components/ui/empty/EmptyHeader.vue`
-- `frontend/src/components/ui/empty/EmptyMedia.vue`
-- `frontend/src/components/ui/empty/EmptyTitle.vue`
-- `frontend/src/components/ui/input-group/InputGroup.vue`
-- `frontend/src/components/ui/input-group/InputGroupAddon.vue`
-- `frontend/src/components/ui/input-group/InputGroupButton.vue`
-- `frontend/src/components/ui/input-group/InputGroupInput.vue`
-- `frontend/src/components/ui/input-group/InputGroupText.vue`
-- `frontend/src/components/ui/input-group/InputGroupTextarea.vue`
-- `frontend/src/components/ui/input/Input.vue`
-- `frontend/src/components/ui/spinner/Spinner.vue`
-- `frontend/src/components/ui/textarea/Textarea.vue`
-- `frontend/src/components/app/PageHeader.vue`
-- `frontend/src/components/graph/KnowledgeGraph.vue`
-- `frontend/src/components/motion/MotionPage.vue`
-- `frontend/src/components/ui/button/Button.vue`
-- `frontend/src/components/primitives/AppActionLink.vue`
-- `frontend/src/components/primitives/AppButton.vue`
-- `frontend/src/components/primitives/AppCardLink.vue`
-- `frontend/src/components/primitives/AppIcon.vue`
-- `frontend/src/components/primitives/EmptyState.vue`
-- `frontend/src/components/primitives/ErrorState.vue`
-- `frontend/src/components/primitives/LoadingState.vue`
-- `frontend/src/components/primitives/StatusBadge.vue`
-- `frontend/src/components/search/SearchField.vue`
-- `frontend/src/components/ui/button/Button.vue`
-- `frontend/src/components/ui/select/Select.vue`
-- `frontend/src/components/ui/select/SelectContent.vue`
-- `frontend/src/components/ui/select/SelectGroup.vue`
-- `frontend/src/components/ui/select/SelectItem.vue`
-- `frontend/src/components/ui/select/SelectItemText.vue`
-- `frontend/src/components/ui/select/SelectLabel.vue`
-- `frontend/src/components/ui/select/SelectScrollDownButton.vue`
-- `frontend/src/components/ui/select/SelectScrollUpButton.vue`
-- `frontend/src/components/ui/select/SelectSeparator.vue`
-- `frontend/src/components/ui/select/SelectTrigger.vue`
-- `frontend/src/components/ui/select/SelectValue.vue`
-- `frontend/src/components/ui/spinner/Spinner.vue`
-- `frontend/src/components/ui/tabs/Tabs.vue`
-- `frontend/src/components/ui/tabs/TabsContent.vue`
-- `frontend/src/components/ui/tabs/TabsIndicator.vue`
-- `frontend/src/components/ui/tabs/TabsList.vue`
-- `frontend/src/components/ui/tabs/TabsTrigger.vue`
 
 ### LearningPathPage
 
@@ -735,7 +678,7 @@
 ## PageHeader 与状态徽标样式所有权
 
 - `PageHeader.vue` 的实际类名为 `workspace-page-header / workspace-page-heading / workspace-copy / workspace-actions`。基础样式及工作台、手机排版现归 `shell.css`，不再由 compat 11/13/14/15 反复定义。
-- 首页专属标题字号和描述排版归 `dashboard-home-layout.css`，删除旧级联中已被覆盖的 44/40/34px 标题声明，保留最终生效的桌面 38px、手机 heading Token。
+- 首页 PageHeader 标题和描述排版归 `dashboard-page-header.css`；主体骨架、流程区、概览、任务表与动态列表依次归 `dashboard-home-layout.css`、`dashboard-home-flow.css`、`dashboard-home-overview.css`、`dashboard-home-task-board.css`、`dashboard-home-activity.css`；图谱预览和断点调整分别归 `dashboard-home-graph-preview.css` 与 `dashboard-home-responsive.css`。删除旧级联中已被覆盖的 44/40/34px 标题声明，保留最终生效的桌面 38px、手机 heading Token。
 - 课程管理、课程详情和图谱的标题排版差异继续保留在各自 domain；业务页面内容及动作顺序未改。
 - `StatusBadge` 实际消费公共 `Badge` 并输出 `data-slot="status-badge"`；源码没有旧 `.status-badge` 类消费者。已删除 primitives/compat 中无效的类选择器皮肤与旧布局选择器，公共 Badge 继续拥有语义颜色。
 - 此批是源代码级联整理；未进行浏览器计算样式和视觉验收。
