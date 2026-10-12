@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { IconBookmark, IconDownload } from '@/components/icons/lucide-motion-adapter'
+import { Bookmark, Download } from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
               :aria-pressed="saved"
               @click="toggleSavedState"
             >
-              <IconBookmark
+              <Bookmark
                 class="size-4"
                 :class="{ 'fill-current': saved }"
               />
@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
               variant="ghost"
               @click="exportPath"
             >
-              <IconDownload class="size-4" />
+              <Download class="size-4" />
               <span>导出路径</span>
             </Button>
           </div>

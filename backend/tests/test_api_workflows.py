@@ -3,12 +3,14 @@ from dataclasses import dataclass
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.ai.llm_client import LLMClient, LLMError
 from app.core.security import hash_password
 from app.models.extraction import (
     ExtractionCandidateNode,
     ExtractionCandidateRelation,
     ExtractionTask,
 )
+from app.models.knowledge import KnowledgeRelation
 from app.models.resource import CourseResource, ResourceSegment
 from app.models.user import User
 
@@ -107,6 +109,61 @@ def test_graph_endpoint_keeps_courses_isolated(
 
     assert response.status_code == 200
     assert [node["label"] for node in response.json()["nodes"]] == ["Node A"]
+
+
+def test_intent_search_fallback_keeps_courses_isolated(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    monkeypatch,
+) -> None:
+    async def fail_parse_search_intent(_client, _messages) -> dict[str, object]:
+        raise LLMError("LLM is not configured")
+
+    monkeypatch.setattr(LLMClient, "parse_search_intent", fail_parse_search_intent)
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="intent-search-admin",
+    )
+    first_course = create_course(client, admin, "Search scope A")
+    second_course = create_course(client, admin, "Search scope B")
+
+    def add_node(course_id: int, name: str) -> int:
+        response = client.post(
+            f"/api/courses/{course_id}/nodes",
+            headers=admin.headers,
+            json={"name": name, "type": "概念"},
+        )
+        assert response.status_code == 200
+        return response.json()["id"]
+
+    course_nodes = [
+        (first_course, add_node(first_course, "梯度下降"), add_node(first_course, "神经网络")),
+        (second_course, add_node(second_course, "概率论"), add_node(second_course, "神经网络")),
+    ]
+    for course_id, source_node_id, target_node_id in course_nodes:
+        response = client.post(
+            f"/api/courses/{course_id}/relations",
+            headers=admin.headers,
+            json={
+                "source_node_id": source_node_id,
+                "target_node_id": target_node_id,
+                "relation_type": "前置关系",
+            },
+        )
+        assert response.status_code == 200
+
+    response = client.post(
+        f"/api/courses/{first_course}/search/intent",
+        headers=admin.headers,
+        json={"query": "学习神经网络之前需要学什么？"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["intent"] == "prerequisite_search"
+    assert response.json()["keyword"] == "神经网络"
+    assert [result["name"] for result in response.json()["results"]] == ["梯度下降"]
 
 
 def test_review_summary_and_candidates_keep_course_scope(
@@ -348,6 +405,80 @@ def test_relation_cannot_connect_nodes_from_different_courses(
 
     assert response.status_code == 400
     assert response.json()["detail"]["code"] == "COURSE_MISMATCH"
+
+
+def test_graph_node_reads_hide_mis_scoped_relation_endpoints(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+) -> None:
+    admin = create_auth_context(
+        client,
+        session_factory,
+        role="admin",
+        username="mis-scoped-graph-admin",
+    )
+    first_course_id = create_course(client, admin, "Graph course A")
+    second_course_id = create_course(client, admin, "Graph course B")
+    course_node = client.post(
+        f"/api/courses/{first_course_id}/nodes",
+        headers=admin.headers,
+        json={"name": "Course A node", "type": "概念"},
+    )
+    foreign_node = client.post(
+        f"/api/courses/{second_course_id}/nodes",
+        headers=admin.headers,
+        json={"name": "Course B node", "type": "概念"},
+    )
+    assert course_node.status_code == 200
+    assert foreign_node.status_code == 200
+
+    with session_factory() as session:
+        session.add(
+            KnowledgeRelation(
+                course_id=first_course_id,
+                source_node_id=foreign_node.json()["id"],
+                target_node_id=course_node.json()["id"],
+                relation_type="前置关系",
+            )
+        )
+        session.commit()
+
+    neighbors = client.get(
+        f"/api/nodes/{course_node.json()['id']}/neighbors",
+        headers=admin.headers,
+    )
+    relations = client.get(
+        f"/api/courses/{first_course_id}/relations",
+        headers=admin.headers,
+    )
+    graph = client.get(
+        f"/api/courses/{first_course_id}/graph",
+        headers=admin.headers,
+    )
+    detail = client.get(
+        f"/api/nodes/{course_node.json()['id']}",
+        headers=admin.headers,
+    )
+    learning_path = client.get(
+        f"/api/nodes/{course_node.json()['id']}/learning-path",
+        headers=admin.headers,
+    )
+
+    assert (
+        neighbors.status_code
+        == relations.status_code
+        == graph.status_code
+        == detail.status_code
+        == learning_path.status_code
+        == 200
+    )
+    assert [node["label"] for node in neighbors.json()["nodes"]] == ["Course A node"]
+    assert neighbors.json()["relations"] == []
+    assert relations.json()["items"] == []
+    assert relations.json()["total"] == 0
+    assert graph.json()["edges"] == []
+    assert detail.json()["prerequisites"] == []
+    assert [node["label"] for node in learning_path.json()["path"]] == ["Course A node"]
 
 
 def test_candidate_enters_formal_graph_only_after_admin_review(

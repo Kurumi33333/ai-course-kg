@@ -31,8 +31,8 @@
 .app-shell:not([data-dashboard-route="true"]) .graph-page-container {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: calc(100dvh - var(--workbench-header-layout-height));
+  max-height: calc(100dvh - var(--workbench-header-layout-height));
   min-height: 0;
   box-sizing: border-box;
   padding-top: calc(var(--dashboard-home-header-edge-height) + var(--dashboard-home-page-inset-y));
@@ -63,7 +63,12 @@
 .graph-page-summary > span {
   display: flex;
   align-items: baseline;
-  gap: var(--swiss-space-1);
+  gap: var(--swiss-space-2);
+  padding: var(--swiss-space-2) var(--swiss-space-3);
+  border: var(--workspace-border-width) solid var(--kg-workbench-border-soft);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-paper-overview);
+  box-shadow: var(--swiss-shadow-xs);
 }
 
 .graph-page-summary > span + span {
@@ -97,9 +102,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  border: var(--workspace-border-width) solid var(--border);
+  border: var(--workspace-border-width) solid var(--kg-workbench-border);
   border-radius: var(--workspace-panel-radius);
-  background: var(--dashboard-paper-overview);
+  background: var(--kg-workbench-surface);
+  box-shadow: var(--swiss-shadow-md);
 }
 
 .graph-page-optimized .graph-command-bar {
@@ -109,7 +115,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--workspace-control-gap);
-  padding: var(--swiss-space-3);
+  padding: var(--swiss-space-3) var(--swiss-space-4);
   border-bottom: var(--workspace-border-width) solid var(--border);
   background: var(--card);
 }
@@ -165,6 +171,7 @@
   min-width: 0;
   min-height: 0;
   padding: var(--swiss-space-4) var(--swiss-space-3);
+  border-inline-start: var(--workspace-border-width) solid var(--kg-workbench-border-soft);
   background: var(--kg-workbench-surface-soft);
   overflow-y: auto;
   overscroll-behavior: none;

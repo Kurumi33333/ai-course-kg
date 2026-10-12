@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconCheck, IconSparkles } from '@/components/icons/lucide-motion-adapter'
+import { Check, Sparkles } from '@/components/icons/lucide-motion-adapter'
 import { confidencePercent } from '../../domain/reviewModel'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
@@ -33,7 +33,7 @@ const emit = defineEmits<{
       <div class="mt-6 space-y-5">
         <div class="flex items-center gap-3 p-4 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/30">
           <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-foreground text-background">
-            <IconSparkles class="size-5" />
+            <Sparkles class="size-5" />
           </div>
           <div class="min-w-0 flex-1">
             <h4 class="text-xs font-bold text-foreground">
@@ -85,7 +85,7 @@ const emit = defineEmits<{
             :disabled="bulkLoading"
             @click="emit('confirm')"
           >
-            <IconCheck class="size-3.5" />
+            <Check class="size-3.5" />
             <span>{{ bulkLoading ? '写入中...' : '确认通过高置信候选' }}</span>
           </Button>
         </div>

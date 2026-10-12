@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
-  IconBan,
-  IconCheck,
-  IconShield,
+  Check,
+  CircleX,
+  Shield,
 } from '@/components/icons/lucide-motion-adapter'
 import { userRolePresentation, userStatusPresentation } from '../../domain/userModel'
 import type { User } from '../../types'
@@ -53,15 +53,15 @@ function updateOpen(value: boolean) {
       <div class="space-y-5 text-xs">
         <div class="flex items-center gap-3 p-3.5 rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40">
           <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-primary text-primary-foreground shrink-0">
-            <IconShield
+            <Shield
               v-if="pendingAction === 'role'"
               class="size-5"
             />
-            <IconBan
+            <CircleX
               v-else-if="pendingUser?.is_active"
               class="size-5"
             />
-            <IconCheck
+            <Check
               v-else
               class="size-5"
             />

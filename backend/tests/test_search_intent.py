@@ -3,7 +3,7 @@ import asyncio
 import pytest
 
 from app.ai.llm_client import LLMClient, LLMError
-from app.services.search_service import _local_intent, _strip_question
+from app.domain.search_intent import infer_search_intent, strip_search_question
 
 
 @pytest.mark.parametrize(
@@ -18,7 +18,7 @@ def test_strip_question_removes_long_tokens_before_short_tokens(
     query: str,
     expected: str,
 ) -> None:
-    assert _strip_question(query) == expected
+    assert strip_search_question(query) == expected
 
 
 @pytest.mark.parametrize(
@@ -32,7 +32,7 @@ def test_strip_question_removes_long_tokens_before_short_tokens(
     ],
 )
 def test_local_intent_rules(query: str, expected: str) -> None:
-    assert _local_intent(query) == expected
+    assert infer_search_intent(query) == expected
 
 
 def test_parse_search_intent_rejects_non_object_payload(monkeypatch) -> None:

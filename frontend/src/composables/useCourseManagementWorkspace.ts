@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { courseApi, extractionApi, graphApi, reviewApi, type PageRequestOptions } from '../api'
 import { errorText } from '../lib/apiError'
-import { createLatestRequestScope, withMinDelay } from '../lib/async'
+import { createLatestRequestScope } from '../lib/async'
 import { exportDashboardReport } from '../lib/dashboardReport'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
@@ -102,8 +102,7 @@ export function useCourseManagementWorkspace() {
       signal: request.signal,
     }
     try {
-      const fetchPromise = courseStore.loadCoursePage(requestedPage, options)
-      const response = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
+      const response = await courseStore.loadCoursePage(requestedPage, options)
       if (!request.isCurrent() || !response) return
       displayCourses.value = response.items
       pageTotal.value = response.total

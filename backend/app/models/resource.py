@@ -34,7 +34,7 @@ class CourseResource(Base):
 
 class ResourceSegment(Base):
     __tablename__ = "resource_segments"
-    __table_args__ = (Index("idx_segments_course_resource", "course_id", "resource_id"),)
+    __table_args__ = (Index("idx_segments_resource_index", "resource_id", "segment_index"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     course_id: Mapped[int] = mapped_column(

@@ -21,7 +21,7 @@
   --radius: var(--kg-apple-radius-control);
   --kg-workbench-canvas-dot-color: color-mix(in srgb, var(--foreground) 8%, transparent);
   --kg-workbench-canvas-dot-size: 1px;
-  --kg-workbench-canvas-dot-spacing: 18px;
+  --kg-workbench-canvas-dot-spacing: 24px;
   --kg-layer-canvas: 0;
   --kg-layer-app: 1;
   --kg-layer-page-loading: 2;

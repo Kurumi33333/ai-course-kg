@@ -35,11 +35,16 @@ const {
 } = useGraphWorkspace(courseId)
 const graphCanvasRef = ref<InstanceType<typeof GraphCanvasWorkspace> | null>(null)
 const graphShell = ref<HTMLElement | null>(null)
-const layoutMode = ref<GraphLayoutMode>('radial')
+const layoutMode = ref<GraphLayoutMode>('antv-dagre')
 const nodeTypes = computed(() => {
-  const types = new Set<string>(knowledgeNodeTypes)
-  graph.value.nodes.forEach((node) => types.add(node.type))
-  return [...types]
+  const presentTypes = new Set(graph.value.nodes.map((node) => node.type))
+  const knownTypeSet = new Set<string>(knowledgeNodeTypes)
+  const knownTypes = knowledgeNodeTypes.filter((type) => presentTypes.has(type))
+  const additionalTypes = [...presentTypes]
+    .filter((type) => !knownTypeSet.has(type))
+    .sort((left, right) => left.localeCompare(right, 'zh-CN'))
+
+  return [...knownTypes, ...additionalTypes]
 })
 const selectedTypes = ref<string[]>([...knowledgeNodeTypes])
 const selectedNode = ref<GraphNode | null>(null)
@@ -160,6 +165,7 @@ onBeforeUnmount(dispose)
     >
       <PageHeader
         class="graph-page-heading"
+        eyebrow="课程知识结构"
         title="知识图谱"
         :description="currentCourse?.name || '当前课程'"
       >

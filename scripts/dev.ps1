@@ -48,7 +48,7 @@ Set-Location '$WorkingDirectory'
 
 $backendCommand = @"
 Set-Location '$backendDir'
-& '$python' -m uvicorn app.main:app --reload
+& '$python' -m uvicorn app.main:app --reload --no-server-header
 "@
 
 $frontendCommand = Get-FrontendCommand -WorkingDirectory $frontendDir

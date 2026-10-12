@@ -1,5 +1,4 @@
 import asyncio
-import re
 from collections.abc import Iterable
 from typing import Literal
 
@@ -10,6 +9,7 @@ from app.ai.llm_client import LLMClient, LLMError
 from app.ai.prompt_builder import build_search_intent_messages
 from app.contracts.search import IntentSearchResponse, SearchResult
 from app.domain.constants import SEARCH_INTENTS, KnowledgeRelationType, SearchIntent
+from app.domain.search_intent import infer_search_intent, strip_search_question
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 
 RelationDirection = Literal["incoming", "outgoing"]
@@ -53,8 +53,8 @@ def intent_search(db: Session, course_id: int, query: str) -> IntentSearchRespon
         if intent not in SEARCH_INTENTS:
             raise ValueError("invalid intent")
     except (LLMError, ValueError):
-        intent = _local_intent(query)
-        keyword = _strip_question(query)
+        intent = infer_search_intent(query)
+        keyword = strip_search_question(query)
     results = _run_intent(db, course_id, intent, keyword)
     return IntentSearchResponse(
         intent=intent,
@@ -159,29 +159,3 @@ def _result(node: KnowledgeNode | None, relation_type: str | None = None) -> Sea
         chapter=node.chapter,
         relation_type=relation_type,
     )
-
-
-def _local_intent(query: str) -> str:
-    if "之前" in query or "前置" in query or "先学" in query:
-        return SearchIntent.PREREQUISITE_SEARCH.value
-    if "之后" in query or "后续" in query:
-        return SearchIntent.SUCCESSOR_SEARCH.value
-    if "相关" in query:
-        return SearchIntent.RELATED_SEARCH.value
-    if "应用" in query or "用于" in query:
-        return SearchIntent.APPLICATION_SEARCH.value
-    return SearchIntent.KEYWORD_SEARCH.value
-
-
-def _strip_question(query: str) -> str:
-    original = query.strip()
-    normalized = original.strip("？?。！!，, ")
-
-    for marker in ("之前", "之后"):
-        if marker in normalized:
-            normalized = normalized.split(marker, maxsplit=1)[0]
-            break
-
-    normalized = re.sub(r"^(?:请问|什么是|学习|学)", "", normalized)
-    normalized = re.sub(r"(?:的)?(?:应用|相关概念|有哪些|是什么|有什么|什么|内容)$", "", normalized)
-    return normalized.strip() or original

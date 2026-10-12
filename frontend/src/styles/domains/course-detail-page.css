@@ -48,6 +48,103 @@
   padding: 0;
 }
 
+.course-workflow-stepper {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.course-workflow-stepper__list {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-workflow-stepper__item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.course-workflow-stepper__item:first-child {
+  flex: 0 1 auto;
+}
+
+.course-workflow-stepper__button {
+  height: auto;
+  min-height: 38px;
+  gap: var(--swiss-space-2);
+  padding: var(--swiss-space-1) var(--swiss-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--workspace-control-radius);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.course-workflow-stepper__button[aria-current="page"] {
+  border-color: var(--border);
+  background: var(--dashboard-home-oil-accent-soft);
+  color: var(--foreground);
+}
+
+.course-workflow-stepper__button:focus-visible {
+  outline: none;
+  box-shadow: var(--kg-field-focus-ring);
+}
+
+.course-workflow-stepper__indicator {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition: color var(--motion-control-transition), background-color var(--motion-control-transition), border-color var(--motion-control-transition);
+}
+
+.course-workflow-stepper__item[data-state="current"] .course-workflow-stepper__indicator {
+  border-color: var(--ring);
+  background: var(--dashboard-home-oil-accent-soft);
+  color: var(--foreground);
+}
+
+.course-workflow-stepper__item[data-state="complete"] .course-workflow-stepper__indicator {
+  border-color: var(--ring);
+  background: var(--ring);
+  color: var(--background);
+}
+
+.course-workflow-stepper__label {
+  color: inherit;
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-medium);
+}
+
+.course-workflow-stepper__connector {
+  display: block;
+  width: clamp(16px, 2.4vw, 36px);
+  height: 1px;
+  flex: 0 1 36px;
+  margin-inline: var(--swiss-space-1);
+  overflow: hidden;
+  background: var(--border);
+}
+
+.course-workflow-stepper__connector-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: var(--ring);
+}
+
 .course-detail-page .app-file-picker .app-button {
   min-height: var(--workspace-control-height);
   padding-inline: var(--workbench-group-gap);
@@ -201,6 +298,16 @@
   .course-detail-page .course-detail-toolbar nav.workspace-actions {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  .course-detail-page .course-detail-toolbar .course-workflow-stepper__item:first-child {
+    flex: 1 1 auto;
+  }
+
+  .course-detail-page .course-detail-toolbar .course-workflow-stepper__connector {
+    width: auto;
+    min-width: 12px;
+    flex: 1 1 16px;
   }
 
   .course-detail-page .course-detail-toolbar > .course-detail-workflow-stats {

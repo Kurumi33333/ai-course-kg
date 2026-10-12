@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 
 from app.contracts.common import OkResponse, Page
 from app.contracts.resource import ResourceRead, SegmentRead
+from app.core.config import settings
 from app.core.deps import AdminUser, CurrentUser, DbSession
 from app.domain.errors import bad_request
 from app.services.resource_service import (
@@ -22,6 +23,10 @@ from app.services.resource_service import (
 router = APIRouter(tags=["resources"])
 
 
+async def _read_upload_with_limit(file: UploadFile) -> bytes:
+    return await file.read(settings.max_upload_size_bytes + 1)
+
+
 @router.post("/courses/{course_id}/resources", response_model=ResourceRead)
 async def upload(
     course_id: int,
@@ -29,7 +34,7 @@ async def upload(
     db: DbSession,
     file: Annotated[UploadFile, File()],
 ):
-    content = await file.read()
+    content = await _read_upload_with_limit(file)
     return create_resource_from_upload(db, course_id, file.filename or "upload", content, admin.id)
 
 

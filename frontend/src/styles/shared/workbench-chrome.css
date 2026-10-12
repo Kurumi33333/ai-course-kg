@@ -1,4 +1,50 @@
-/* One shell geometry and material for every authenticated route. */
+/* Compact three-zone header on content routes; dashboard keeps its floating chrome. */
+.workspace-chrome:not([data-dashboard-home="true"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, var(--workbench-header-search-width)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--workbench-header-control-gap);
+  height: var(--workbench-header-layout-height);
+  min-height: var(--workbench-header-layout-height);
+  padding-inline: var(--workbench-header-inset);
+}
+
+.workspace-chrome:not([data-dashboard-home="true"]) .workspace-chrome-leading {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.workspace-chrome:not([data-dashboard-home="true"]) .dashboard-search-control {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  width: min(100%, var(--workbench-header-search-width));
+  flex: 0 1 var(--workbench-header-search-width);
+}
+
+.workspace-chrome:not([data-dashboard-home="true"]) .workspace-chrome-actions {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--workbench-header-control-gap);
+}
+
+.workspace-chrome:not([data-dashboard-home="true"]) :is(.dashboard-theme-toggle, .workbench-account-trigger) {
+  width: var(--workbench-header-control-size);
+  min-width: var(--workbench-header-control-size);
+  height: var(--workbench-header-control-size);
+  min-height: var(--workbench-header-control-size);
+  border: var(--workspace-border-width) solid var(--workbench-header-border);
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--workbench-header-surface);
+  color: var(--workbench-header-foreground);
+  box-shadow: var(--swiss-shadow-xs);
+}
+
+/* Dashboard shares the controls, but places them over its page canvas. */
 .workspace-chrome[data-dashboard-home="true"] {
   position: fixed;
   inset: 0 0 auto var(--dashboard-home-sidebar-width);
@@ -109,6 +155,34 @@
 }
 
 @media (--kg-viewport-mobile) {
+  .workspace-chrome:not([data-dashboard-home="true"]) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--swiss-space-2);
+    height: var(--workbench-header-control-size);
+    min-height: var(--workbench-header-control-size);
+    padding-inline: var(--kg-page-padding-x);
+  }
+
+  .workspace-chrome:not([data-dashboard-home="true"]) .dashboard-search-control {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: var(--workbench-header-control-size);
+    flex-basis: var(--workbench-header-control-size);
+  }
+
+  .workspace-chrome:not([data-dashboard-home="true"]) .workspace-chrome-actions {
+    grid-column: 3;
+    grid-row: 1;
+    gap: var(--swiss-space-1);
+  }
+
+  .workspace-chrome:not([data-dashboard-home="true"]) .workbench-account-trigger {
+    width: var(--workbench-header-control-size);
+    min-width: var(--workbench-header-control-size);
+    padding: 0;
+  }
+
   .workspace-chrome[data-dashboard-home="true"] {
     --workbench-header-inset: 16px;
     --workbench-header-control-gap: 8px;

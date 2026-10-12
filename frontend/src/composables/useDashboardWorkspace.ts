@@ -8,7 +8,7 @@ import {
 } from '../domain/extractionTaskModel'
 import { groupDashboardTasks, resolveDashboardNextAction } from '../domain/dashboardModel'
 import { courseRoutes, routePaths } from '../lib/routes'
-import { createLatestRequestScope, withMinDelay } from '../lib/async'
+import { createLatestRequestScope } from '../lib/async'
 import { useAuthStore } from '../stores/auth.store'
 import { useCourseStore } from '../stores/course.store'
 import type {
@@ -144,9 +144,7 @@ export function useDashboardWorkspace() {
         recentResourcesPromise,
         recentNodesPromise,
       ])
-      const [graph, taskPage, summary, resourceResult, nodeResult] = loading.value
-        ? await withMinDelay(fetchPromise, 350)
-        : await fetchPromise
+      const [graph, taskPage, summary, resourceResult, nodeResult] = await fetchPromise
       if (!request.isCurrent()) return
 
       graphNodes.value = graph.nodes

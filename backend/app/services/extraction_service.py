@@ -2,13 +2,13 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.ai.extraction_pipeline import run_sync
-from app.ai.normalizer import keywords_text
 from app.ai.prompts import PROMPT_VERSION
 from app.ai.types import SegmentPayload
 from app.contracts.extraction import ExtractionTaskRead
 from app.core.time import utc_now_naive
 from app.domain.constants import EXTRACTION_MODES
 from app.domain.errors import bad_request, not_found
+from app.domain.knowledge_text import keywords_text
 from app.domain.statuses import CandidateStatus, ExtractionTaskStatus, ResourceParseStatus
 from app.models.course import Course
 from app.models.extraction import (

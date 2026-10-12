@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { IconLoader2, IconLogin } from '@/components/icons/lucide-motion-adapter'
+import { LoaderCircle, LogIn } from '@/components/icons/lucide-motion-adapter'
 import { routePaths } from '@/lib/routes'
 import { errorText } from '../lib/apiError'
 import AuthShell from '../components/layout/AuthShell.vue'
@@ -92,11 +92,11 @@ async function submit() {
           class="w-full"
           :disabled="loading"
         >
-          <IconLogin
+          <LogIn
             v-if="!loading"
             class="size-4"
           />
-          <IconLoader2
+          <LoaderCircle
             v-else
             class="size-4 animate-spin"
           />

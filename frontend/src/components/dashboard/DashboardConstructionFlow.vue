@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  IconChevronRight,
-  IconFileText,
-  IconSearch,
-  IconShare,
+  ChevronRight,
+  FileText,
+  Search,
+  Send,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
@@ -25,7 +25,7 @@ const steps = computed(() => [
     title: '上传课程资源',
     line1: '支持 PDF / DOCX / TXT',
     line2: '自动识别内容',
-    icon: IconFileText,
+    icon: FileText,
     route: courseRoutes.resources(props.course.id),
   },
   {
@@ -33,7 +33,7 @@ const steps = computed(() => [
     title: '识别课程知识',
     line1: '自动找出知识点和概念',
     line2: '整理它们之间的关系',
-    icon: IconShare,
+    icon: Send,
     route: courseRoutes.extraction(props.course.id),
   },
   {
@@ -41,7 +41,7 @@ const steps = computed(() => [
     title: '人工审核',
     line1: '检查知识点和关系',
     line2: '审核通过后进入正式知识图谱',
-    icon: IconSearch,
+    icon: Search,
     route: courseRoutes.review(props.course.id),
   },
 ].map((step) => ({
@@ -113,7 +113,7 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           class="dashboard-flow-connector hidden sm:flex items-center justify-center px-0.5 shrink-0 select-none text-muted-foreground/55"
           aria-hidden="true"
         >
-          <IconChevronRight class="size-4 stroke-[2]" />
+          <ChevronRight class="size-4 stroke-[2]" />
         </div>
       </template>
     </div>

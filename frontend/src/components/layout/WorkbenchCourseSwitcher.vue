@@ -10,9 +10,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import {
-  IconChevronDown,
-  IconFolder,
-  IconListDetails,
+  ChevronDown,
+  Folder,
+  List,
 } from '@/components/icons/lucide-motion-adapter'
 import { vSmoothCorner } from '@/directives/smoothCorner'
 import { courseRoutes, routePaths } from '../../lib/routes'
@@ -51,7 +51,7 @@ function selectCourse(courseId: number) {
                   :course="props.currentCourse"
                   class="object-cover"
                 />
-                <IconFolder
+                <Folder
                   v-else
                   class="size-4 text-muted-foreground"
                 />
@@ -60,7 +60,7 @@ function selectCourse(courseId: number) {
                 <span class="dashboard-course-switcher-name truncate">{{ props.currentCourse?.name || '选择课程空间' }}</span>
                 <span class="dashboard-course-switcher-code truncate">{{ props.currentCourse?.code || '点击切换课程' }}</span>
               </div>
-              <IconChevronDown class="dashboard-course-switcher-chevron ml-auto" />
+              <ChevronDown class="dashboard-course-switcher-chevron ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -80,7 +80,7 @@ function selectCourse(courseId: number) {
               @select="selectCourse(course.id)"
             >
               <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
-                <IconFolder class="size-3" />
+                <Folder class="size-3" />
               </div>
               <div class="min-w-0 flex-1 truncate">
                 <span class="font-medium text-foreground">{{ course.name }}</span>
@@ -94,7 +94,7 @@ function selectCourse(courseId: number) {
             >
               <RouterLink :to="routePaths.courses">
                 <div class="flex size-5.5 items-center justify-center rounded-(--kg-apple-radius-compact) border border-border/80 bg-background text-muted-foreground shrink-0">
-                  <IconListDetails class="size-3" />
+                  <List class="size-3" />
                 </div>
                 <span class="font-medium text-foreground">进入课程管理中心</span>
               </RouterLink>

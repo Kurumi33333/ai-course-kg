@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch, type ComputedRef } from 'vue'
 import { courseApi, graphApi, resourceApi } from '../api'
 import { errorText } from '../lib/apiError'
-import { createLatestRequestScope, withMinDelay } from '../lib/async'
+import { createLatestRequestScope } from '../lib/async'
 import type { Course, GraphNodeDetail, Resource } from '../types'
 
 export function useNodeDetailWorkspace(nodeId: ComputedRef<number>) {
@@ -33,10 +33,7 @@ export function useNodeDetailWorkspace(nodeId: ComputedRef<number>) {
     }
 
     try {
-      const nodeData = await withMinDelay(
-        graphApi.node(requestedNodeId, { signal: request.signal }),
-        350,
-      )
+      const nodeData = await graphApi.node(requestedNodeId, { signal: request.signal })
       if (!isCurrentRequest(requestedNodeId, request.isCurrent)) return
 
       const [courseData, resourceData] = await Promise.all([

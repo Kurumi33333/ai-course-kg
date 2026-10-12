@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { IconArrowRight, IconBook2, IconClock } from '@/components/icons/lucide-motion-adapter'
+import { ArrowRight, BookText, Clock } from '@/components/icons/lucide-motion-adapter'
 import {
   Command,
   CommandDialog,
@@ -87,7 +87,7 @@ function selectSuggestion(value: string) {
       />
       <CommandList class="max-h-[min(420px,60vh)] p-1">
         <div class="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
-          <IconBook2
+          <BookText
             class="size-3.5 shrink-0"
             aria-hidden="true"
           />
@@ -104,12 +104,12 @@ function selectSuggestion(value: string) {
             :value="suggestion"
             @select="selectSuggestion(suggestion)"
           >
-            <IconClock
+            <Clock
               class="size-4 text-muted-foreground"
               aria-hidden="true"
             />
             <span class="min-w-0 flex-1 truncate">{{ suggestion }}</span>
-            <IconArrowRight
+            <ArrowRight
               class="size-4 text-muted-foreground"
               aria-hidden="true"
             />
@@ -154,7 +154,7 @@ function selectSuggestion(value: string) {
                 :query="trimmedQuery"
               />
             </span>
-            <IconArrowRight
+            <ArrowRight
               class="size-4 text-muted-foreground"
               aria-hidden="true"
             />

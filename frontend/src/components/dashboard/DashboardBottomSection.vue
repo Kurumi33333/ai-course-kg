@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconClock, IconFileText, IconGraph } from '@/components/icons/lucide-motion-adapter'
+import { Clock, FileText, GitGraph } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import type { Course, ExtractionTask, KnowledgeNode, Resource } from '../../types'
@@ -48,7 +48,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     meta: `资料 · ${resource.file_type.toUpperCase()} · 已上传`,
     category: '课程资源',
     route: props.course?.id ? courseRoutes.resources(props.course.id) : routePaths.courses,
-    icon: IconFileText,
+    icon: FileText,
     dateValue: resource.created_at,
     timestamp: formatShortDateTime(resource.created_at),
   }))
@@ -58,7 +58,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     meta: `${node.type}${node.chapter ? ` · ${node.chapter}` : ''}`,
     category: '知识点',
     route: nodeRoutes.detail(node.id),
-    icon: IconGraph,
+    icon: GitGraph,
     dateValue: node.updated_at || node.created_at || '',
     timestamp: formatShortDateTime(node.updated_at || node.created_at),
   }))
@@ -68,7 +68,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     meta: taskActivityLabel(task),
     category: '抽取任务',
     route: courseRoutes.extraction(task.course_id),
-    icon: IconClock,
+    icon: Clock,
     dateValue: task.updated_at || task.created_at || '',
     timestamp: formatShortDateTime(task.updated_at || task.created_at),
   }))

@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { ref, toRefs, watch } from 'vue'
 import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconLayoutGrid,
-  IconList,
+  CircleDashed,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  List,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Course, CourseSort, CourseSortOption } from '../../types'
 import EmptyState from '../primitives/EmptyState.vue'
@@ -11,8 +13,9 @@ import AppSelectControl from '../primitives/AppSelectControl.vue'
 import CourseCard from './CourseCard.vue'
 import { Button } from '../ui/button'
 import SearchField from '../search/SearchField.vue'
+import CourseDomeGallery from './CourseDomeGallery.vue'
 
-defineProps<{
+const props = defineProps<{
   courses: Course[]
   visibleCourses: Course[]
   featuredId: number | null
@@ -34,8 +37,32 @@ const emit = defineEmits<{
   'select-course': [id: number]
 }>()
 
+const {
+  courses,
+  visibleCourses,
+  featuredId,
+  pageTotal,
+  search,
+  sort,
+  sortOptions,
+  denseGrid,
+  loading,
+  page,
+  pageCount,
+} = toRefs(props)
+const domeMode = ref(false)
+
+watch(() => visibleCourses.value.length, (count) => {
+  if (count < 3) domeMode.value = false
+})
+
 function updateSearch(value: string | number) {
   emit('update:search', String(value))
+}
+
+function selectRegularMode(isDense: boolean) {
+  domeMode.value = false
+  if (props.denseGrid !== isDense) emit('toggle-density')
 }
 </script>
 
@@ -79,25 +106,38 @@ function updateSearch(value: string | number) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              :class="{ 'is-active': !denseGrid }"
+              :class="{ 'is-active': !domeMode && !denseGrid }"
               aria-label="网格视图"
               title="网格视图"
-              :aria-pressed="!denseGrid"
-              @click="denseGrid && $emit('toggle-density')"
+              :aria-pressed="!domeMode && !denseGrid"
+              @click="selectRegularMode(false)"
             >
-              <IconLayoutGrid class="size-3.5" />
+              <LayoutGrid class="size-3.5" />
             </Button>
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
-              :class="{ 'is-active': denseGrid }"
+              :class="{ 'is-active': !domeMode && denseGrid }"
               aria-label="列表视图"
               title="列表视图"
-              :aria-pressed="denseGrid"
-              @click="!denseGrid && $emit('toggle-density')"
+              :aria-pressed="!domeMode && denseGrid"
+              @click="selectRegularMode(true)"
             >
-              <IconList class="size-3.5" />
+              <List class="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              :class="{ 'is-active': domeMode }"
+              aria-label="立体封面视图"
+              :title="visibleCourses.length >= 3 ? '立体封面视图' : '至少需要 3 门可见课程'"
+              :aria-pressed="domeMode"
+              :disabled="visibleCourses.length < 3"
+              @click="domeMode = true"
+            >
+              <CircleDashed class="size-3.5" />
             </Button>
           </div>
 
@@ -144,6 +184,12 @@ function updateSearch(value: string | number) {
         </Button>
       </EmptyState>
     </div>
+    <CourseDomeGallery
+      v-else-if="domeMode"
+      :courses="visibleCourses"
+      :selected-id="featuredId"
+      @select="$emit('select-course', $event)"
+    />
     <div
       v-else
       class="course-management-course-grid-viewport"
@@ -179,7 +225,7 @@ function updateSearch(value: string | number) {
           :disabled="loading || page <= 1"
           @click="$emit('change-page', page - 1)"
         >
-          <IconChevronLeft class="size-3.5" />
+          <ChevronLeft class="size-3.5" />
           <span>上一页</span>
         </Button>
         <Button
@@ -190,7 +236,7 @@ function updateSearch(value: string | number) {
           @click="$emit('change-page', page + 1)"
         >
           <span>下一页</span>
-          <IconChevronRight class="size-3.5" />
+          <ChevronRight class="size-3.5" />
         </Button>
       </div>
     </nav>

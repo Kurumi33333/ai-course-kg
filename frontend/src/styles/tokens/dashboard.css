@@ -25,6 +25,9 @@
   --dashboard-home-page-inset-x: var(--workspace-page-padding-x);
   --dashboard-home-rail-width: 402px;
   --dashboard-home-hero-title-size: clamp(var(--type-page-title), 3vw, 48px);
+  --dashboard-home-hero-min-height: 230px;
+  --dashboard-home-hero-next-step-min-width: 300px;
+  --dashboard-home-hero-next-step-max-width: 360px;
   --dashboard-home-sidebar-nav-height: var(--kg-sidebar-nav-item-height);
   --dashboard-home-sidebar-nav-font-size: var(--kg-sidebar-nav-item-font-size);
   --dashboard-home-header-edge-height: 72px;
@@ -39,7 +42,7 @@
   --dashboard-home-step-upcoming-text: var(--kg-workbench-muted);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
   --dashboard-home-search-width: 568px;
-  --dashboard-home-hero-cover-size: 124px;
+  --dashboard-home-hero-cover-size: 164px;
   --dashboard-home-task-time-column-width: 134px;
   --dashboard-home-task-status-column-width: 64px;
 
@@ -158,6 +161,9 @@ html:not(.dark) body .app-shell[data-dashboard-route="true"] {
 @media (--kg-viewport-dashboard-short) {
   .app-shell[data-dashboard-route="true"] {
     --dashboard-home-page-inset-y: 12px;
+    --dashboard-home-hero-min-height: 180px;
+    --dashboard-home-hero-cover-size: 132px;
+    --dashboard-home-hero-title-size: clamp(var(--type-page-title), 2.7vw, 40px);
   }
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconCheck, IconLoader2, IconRefresh, IconX } from '@/components/icons/lucide-motion-adapter'
+import { Check, LoaderCircle, RefreshCw, X } from '@/components/icons/lucide-motion-adapter'
 import AppButton from '../primitives/AppButton.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import { formatDate } from '../../lib/dateFormat'
@@ -75,11 +75,11 @@ const emit = defineEmits<{
           class="text-xs gap-1.5"
           @click="emit('role', user)"
         >
-          <IconRefresh
+          <RefreshCw
             v-if="props.busy !== user.id"
             class="size-3.5"
           />
-          <IconLoader2
+          <LoaderCircle
             v-else
             class="size-3.5 animate-spin"
           />
@@ -91,15 +91,15 @@ const emit = defineEmits<{
           class="text-xs gap-1.5"
           @click="emit('status', user)"
         >
-          <IconX
+          <X
             v-if="props.busy !== user.id && user.is_active"
             class="size-3.5"
           />
-          <IconCheck
+          <Check
             v-else-if="props.busy !== user.id && !user.is_active"
             class="size-3.5"
           />
-          <IconLoader2
+          <LoaderCircle
             v-else
             class="size-3.5 animate-spin"
           />

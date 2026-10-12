@@ -5,10 +5,10 @@
   min-height: 0;
   overflow: hidden;
   padding: var(--swiss-space-5);
-  border: 0;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   border-radius: var(--workspace-panel-radius);
   background: var(--dashboard-home-surface);
-  box-shadow: var(--dashboard-card-shadow);
+  box-shadow: var(--swiss-shadow-sm);
 }
 
 .task-board-card > .dashboard-glass-card__content {
@@ -125,7 +125,8 @@
 }
 
 .task-board-table-head,
-.dashboard-task-row {
+.dashboard-task-row,
+.task-board-empty-row {
   display: grid;
   grid-template-columns:
     minmax(0, 1fr)
@@ -171,6 +172,22 @@
   border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   color: var(--dashboard-home-foreground);
   text-decoration: none;
+}
+
+.dashboard-task-row:hover {
+  background: var(--dashboard-home-surface-soft);
+}
+
+.task-board-empty-row {
+  min-width: 0;
+  padding: var(--swiss-space-3) var(--swiss-space-5);
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  text-align: center;
+}
+
+.task-board-empty-row [role="cell"] {
+  grid-column: 1 / -1;
 }
 
 .dashboard-task-row__main {

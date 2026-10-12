@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  IconArrowsSort,
-  IconSearch,
+  ArrowUpDown,
+  Search,
 } from '@/components/icons/lucide-motion-adapter'
 import type { ExtractionTask, Resource } from '../../types'
 import { isResourceExtractionActive } from '../../domain/resourceModel'
@@ -90,7 +90,7 @@ function clearFilters() {
       class="course-resource-list__controls"
     >
       <label class="course-resource-search">
-        <IconSearch aria-hidden="true" />
+        <Search aria-hidden="true" />
         <input
           v-model="searchQuery"
           type="search"
@@ -132,12 +132,12 @@ function clearFilters() {
         class="course-resource-table__head"
         role="row"
       >
-        <span role="columnheader">文件名 <IconArrowsSort aria-hidden="true" /></span>
-        <span role="columnheader">类型 <IconArrowsSort aria-hidden="true" /></span>
-        <span role="columnheader">大小 <IconArrowsSort aria-hidden="true" /></span>
-        <span role="columnheader">上传时间 <IconArrowsSort aria-hidden="true" /></span>
-        <span role="columnheader">解析状态 <IconArrowsSort aria-hidden="true" /></span>
-        <span role="columnheader">知识点数 <IconArrowsSort aria-hidden="true" /></span>
+        <span role="columnheader">文件名 <ArrowUpDown aria-hidden="true" /></span>
+        <span role="columnheader">类型 <ArrowUpDown aria-hidden="true" /></span>
+        <span role="columnheader">大小 <ArrowUpDown aria-hidden="true" /></span>
+        <span role="columnheader">上传时间 <ArrowUpDown aria-hidden="true" /></span>
+        <span role="columnheader">解析状态 <ArrowUpDown aria-hidden="true" /></span>
+        <span role="columnheader">知识点数 <ArrowUpDown aria-hidden="true" /></span>
         <span
           class="course-resource-table__actions-heading"
           role="columnheader"

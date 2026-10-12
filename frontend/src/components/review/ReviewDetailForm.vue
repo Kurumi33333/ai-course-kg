@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconFileDescription, IconX } from '@/components/icons/lucide-motion-adapter'
+import { FileText, X } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../ui/button'
 import type { CandidateNodeEditDraft } from '../../domain/reviewModel'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
@@ -42,7 +42,7 @@ const emit = defineEmits<{
       class="flex flex-col items-center justify-center py-20 px-4 text-center my-auto space-y-3"
     >
       <div class="flex size-12 items-center justify-center rounded-(--kg-apple-radius-control) border border-border/60 bg-muted/40 text-muted-foreground shadow-2xs">
-        <IconFileDescription class="size-6" />
+        <FileText class="size-6" />
       </div>
       <div class="space-y-1">
         <h3 class="text-sm font-bold text-foreground">
@@ -79,7 +79,7 @@ const emit = defineEmits<{
           aria-label="关闭候选详情"
           @click="emit('close')"
         >
-          <IconX class="size-4" />
+          <X class="size-4" />
         </Button>
       </header>
 

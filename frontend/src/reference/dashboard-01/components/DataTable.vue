@@ -3,16 +3,15 @@ import { h, ref } from "vue"
 import type { RowSelectionState } from "@tanstack/vue-table"
 import { RestrictToVerticalAxis } from "@dnd-kit/abstract/modifiers"
 import {
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconChevronsLeft,
-  IconChevronsRight,
-  IconCircleCheckFilled,
-  IconDotsVertical,
-  IconLayoutColumns,
-  IconLoader,
-  IconPlus,
+  ChevronDown,
+  ChevronFirst,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  EllipsisVertical,
+  LayoutPanelTop,
+  Loader,
+  Plus,
 } from "@/components/icons/lucide-motion-adapter"
 import {
   createColumnHelper,
@@ -105,8 +104,8 @@ const columns = columnHelper.columns([
       const status = row.getValue("status") as string
       return h("div", { class: "flex items-center gap-2" }, [
         status === "Done"
-          ? h(IconCircleCheckFilled, { class: "h-4 w-4 text-emerald-500" })
-          : h(IconLoader, { class: "h-4 w-4 animate-spin text-muted-foreground" }),
+          ? h(CircleCheck, { class: "h-4 w-4 text-emerald-500" })
+          : h(Loader, { class: "h-4 w-4 animate-spin text-muted-foreground" }),
         h("span", {}, status),
       ])
     },
@@ -171,7 +170,7 @@ const columns = columnHelper.columns([
           }, {
             default: () => [
               h("span", { class: "sr-only" }, "Open menu"),
-              h(IconDotsVertical, { class: "h-4 w-4" }),
+              h(EllipsisVertical, { class: "h-4 w-4" }),
             ],
           }),
         }),
@@ -267,10 +266,10 @@ const table = useTable({
               variant="outline"
               size="sm"
             >
-              <IconLayoutColumns />
+              <LayoutPanelTop />
               <span class="hidden lg:inline">Customize Columns</span>
               <span class="lg:hidden">Columns</span>
-              <IconChevronDown />
+              <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -298,7 +297,7 @@ const table = useTable({
           variant="outline"
           size="sm"
         >
-          <IconPlus />
+          <Plus />
           <span class="hidden lg:inline">Add Section</span>
         </Button>
       </div>
@@ -405,7 +404,7 @@ const table = useTable({
               @click="table.setPageIndex(0)"
             >
               <span class="sr-only">Go to first page</span>
-              <IconChevronsLeft />
+              <ChevronFirst />
             </Button>
             <Button
               variant="outline"
@@ -415,7 +414,7 @@ const table = useTable({
               @click="table.previousPage()"
             >
               <span class="sr-only">Go to previous page</span>
-              <IconChevronLeft />
+              <ChevronLeft />
             </Button>
             <Button
               variant="outline"
@@ -425,7 +424,7 @@ const table = useTable({
               @click="table.nextPage()"
             >
               <span class="sr-only">Go to next page</span>
-              <IconChevronRight />
+              <ChevronRight />
             </Button>
             <Button
               variant="outline"
@@ -435,7 +434,7 @@ const table = useTable({
               @click="table.setPageIndex(table.getPageCount() - 1)"
             >
               <span class="sr-only">Go to last page</span>
-              <IconChevronsRight />
+              <ChevronRight />
             </Button>
           </div>
         </div>

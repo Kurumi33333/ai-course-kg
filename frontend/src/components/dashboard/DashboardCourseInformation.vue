@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { IconBook2, IconClock } from '@/components/icons/lucide-motion-adapter'
+import { BookText, Clock } from '@/components/icons/lucide-motion-adapter'
 import { formatDate } from '../../lib/dateFormat'
 import type { Course } from '../../types'
 
@@ -13,19 +13,19 @@ const courseInformation = computed(() => [
     label: '课程代码',
     value: props.course.code || null,
     datetime: null,
-    icon: IconBook2,
+    icon: BookText,
   },
   {
     label: '创建时间',
     value: formatDate(props.course.created_at, 'date'),
     datetime: props.course.created_at || null,
-    icon: IconClock,
+    icon: Clock,
   },
   {
     label: '最后更新',
     value: formatDate(props.course.updated_at, 'dateTime'),
     datetime: props.course.updated_at || null,
-    icon: IconClock,
+    icon: Clock,
   },
 ].filter((item) => item.value))
 </script>

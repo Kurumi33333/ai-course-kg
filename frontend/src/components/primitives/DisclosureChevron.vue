@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from 'vue'
-import { IconChevronRight } from '@/components/icons/lucide-motion-adapter'
+import { ChevronRight } from '@/components/icons/lucide-motion-adapter'
 import { motion } from 'motion-v'
 import { useReducedMotion } from '@/design/useReducedMotion'
 import { motionTokens } from '@/design/motion'
@@ -25,6 +25,6 @@ const transition = computed(() => reducedMotion.value
     :class="['inline-flex items-center justify-center', props.class]"
     aria-hidden="true"
   >
-    <IconChevronRight class="size-full" />
+    <ChevronRight class="size-full" />
   </motion.span>
 </template>

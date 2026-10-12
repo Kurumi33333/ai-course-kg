@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useAttrs, type CSSProperties } from 'vue'
+import { vPointerSpotlight } from '@/directives/pointerSpotlight'
 
 defineOptions({ inheritAttrs: false })
 
@@ -27,6 +28,7 @@ const cardStyle = computed(() => attrs.style as Partial<CSSProperties> | undefin
 
 <template>
   <div
+    v-pointer-spotlight
     v-bind="cardAttrs"
     :class="cardClass"
     :style="cardStyle"

@@ -2,7 +2,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { courseApi, extractionApi, resourceApi } from '../api'
 import { errorText } from '../lib/apiError'
-import { createLatestRequestScope, withMinDelay } from '../lib/async'
+import { createLatestRequestScope } from '../lib/async'
 import { formatResourceSize, isExtractableResource } from '../domain/resourceModel'
 import { isExtractionTaskInProgress, summarizeExtractionTasks } from '../domain/extractionTaskModel'
 import { courseRouteSections, getCourseRouteKind, parsePositiveRouteId, routePaths } from '../lib/routes'
@@ -150,8 +150,7 @@ export function useCourseDetailWorkspace() {
     loadError.value = ''
     operationError.value = ''
     try {
-      const fetchPromise = courseApi.detail(requestedCourseId, { signal: request.signal })
-      const course = loading.value ? await withMinDelay(fetchPromise, 350) : await fetchPromise
+      const course = await courseApi.detail(requestedCourseId, { signal: request.signal })
       if (!request.isCurrent() || !isCurrentGeneration(generation, requestedCourseId)) return
       courseStore.setCurrentCourse(course)
       await Promise.all([

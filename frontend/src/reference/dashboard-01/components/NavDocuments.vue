@@ -2,10 +2,10 @@
 import type { Component } from "vue"
 
 import {
-  IconDots,
-  IconFolder,
-  IconShare3,
-  IconTrash,
+  Ellipsis,
+  Folder,
+  Send,
+  Trash2,
 } from "@/components/icons/lucide-motion-adapter"
 
 import {
@@ -58,7 +58,7 @@ const { isMobile } = useSidebar()
               show-on-hover
               class="data-[state=open]:bg-accent rounded-sm"
             >
-              <IconDots />
+              <Ellipsis />
               <span class="sr-only">More</span>
             </SidebarMenuAction>
           </DropdownMenuTrigger>
@@ -68,16 +68,16 @@ const { isMobile } = useSidebar()
             :align="isMobile ? 'end' : 'start'"
           >
             <DropdownMenuItem>
-              <IconFolder />
+              <Folder />
               <span>Open</span>
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconShare3 />
+              <Send />
               <span>Share</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive">
-              <IconTrash />
+              <Trash2 />
               <span>Delete</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -85,7 +85,7 @@ const { isMobile } = useSidebar()
       </SidebarMenuItem>
       <SidebarMenuItem>
         <SidebarMenuButton class="text-sidebar-foreground/70">
-          <IconDots class="text-sidebar-foreground/70" />
+          <Ellipsis class="text-sidebar-foreground/70" />
           <span>More</span>
         </SidebarMenuButton>
       </SidebarMenuItem>

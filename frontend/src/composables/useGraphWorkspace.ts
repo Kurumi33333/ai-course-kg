@@ -1,7 +1,7 @@
 import { computed, ref, type ComputedRef } from 'vue'
 import { courseApi, graphApi } from '../api'
 import { errorText } from '../lib/apiError'
-import { createLatestRequestScope, withMinDelay, type LatestRequest } from '../lib/async'
+import { createLatestRequestScope, type LatestRequest } from '../lib/async'
 import { useCourseStore } from '../stores/course.store'
 import type { GraphNodeDetail, GraphResponse } from '../types'
 
@@ -63,10 +63,7 @@ export function useGraphWorkspace(courseId: ComputedRef<number>) {
       if (!allCourses || !isCurrentCourseLoad(request, requestedCourseId)) return null
       courseStore.setCurrentCourse(course)
 
-      const graphResponse = await withMinDelay(
-        graphApi.graph(requestedCourseId, { signal: request.signal }),
-        350,
-      )
+      const graphResponse = await graphApi.graph(requestedCourseId, { signal: request.signal })
       if (!isCurrentCourseLoad(request, requestedCourseId)) return null
       graph.value = graphResponse
       return graphResponse

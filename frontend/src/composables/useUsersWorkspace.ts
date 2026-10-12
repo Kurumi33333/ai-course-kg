@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { userApi } from '../api'
 import { errorText } from '../lib/apiError'
 import { appConfig } from '../config'
-import { createLatestRequestScope, withMinDelay } from '../lib/async'
+import { createLatestRequestScope } from '../lib/async'
 import { useAuthStore } from '../stores/auth.store'
 import { userRolePresentation, userStatusActionLabel } from '../domain/userModel'
 import type { User } from '../types'
@@ -53,7 +53,7 @@ export function useUsersWorkspace() {
     loading.value = true
     error.value = ''
     try {
-      const response = await withMinDelay(userApi.list(page.value, pageSize), 350)
+      const response = await userApi.list(page.value, pageSize)
       if (!request.isCurrent()) return
       users.value = response.items
       total.value = response.total

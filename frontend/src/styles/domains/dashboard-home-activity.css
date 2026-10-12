@@ -7,11 +7,11 @@
 
 .dashboard-recent-activity-card {
   min-width: 0;
-  padding: 0 var(--swiss-space-5);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  padding: var(--swiss-space-5);
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--dashboard-home-surface);
+  box-shadow: var(--swiss-shadow-sm);
 }
 
 .dashboard-recent-activity-card__content {
@@ -34,7 +34,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--swiss-space-2);
-  padding-bottom: var(--swiss-space-2);
+  padding-bottom: var(--swiss-space-3);
   border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
 }
 
@@ -63,7 +63,7 @@
   line-height: var(--swiss-leading-snug);
 }
 
-.dashboard-library-activity-row {
+.dashboard-library-row.dashboard-library-activity-row {
   display: grid;
   min-height: calc(var(--kg-dashboard-node-row-min-height) - var(--swiss-space-1));
   align-items: center;

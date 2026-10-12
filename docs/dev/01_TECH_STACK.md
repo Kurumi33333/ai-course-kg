@@ -20,13 +20,14 @@
 - SQLAlchemy 2.x 或 SQLModel，二选一，不混用
 - Pydantic
 - SQLite
+- Redis (optional course-graph response cache; falls back to SQLite when unavailable)
 - JWT + bcrypt
 - python-docx
 - pypdf
 - OpenAI-compatible LLM Client
 
 ## 不使用
-Neo4j、Milvus、Redis、Elasticsearch、Celery、Kafka、复杂微服务。MVP 使用 FastAPI BackgroundTasks 处理抽取任务。
+Neo4j、Milvus、Elasticsearch、Celery、Kafka、复杂微服务。MVP 使用 FastAPI BackgroundTasks 处理抽取任务。
 
 ## 动画规则
 `motion-v` 是 DOM 动效主库，但不是所有交互都需要动画。按 `frontend/src/design/motion-guidelines.md` 判断场景；普通按钮、导航和弹层不默认添加 spring、bounce、stagger 或缩放。简单颜色过渡可用 CSS。详细规则以仓库根 `AGENTS.md` 和 Motion 场景规范为准。
@@ -54,6 +55,8 @@ DATABASE_URL=sqlite:///./course_kg.db
 JWT_SECRET_KEY=change-me
 JWT_ALGORITHM=HS256
 JWT_EXPIRE_MINUTES=1440
+REDIS_URL=redis://localhost:6379/0
+GRAPH_CACHE_TTL_SECONDS=30
 UPLOAD_DIR=uploads
 MAX_UPLOAD_SIZE_MB=20
 LLM_ENABLED=true

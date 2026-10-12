@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  IconDeviceDesktop,
-  IconLogout,
-  IconMoon,
-  IconSun,
+  LogOut,
+  MonitorCheck,
+  Moon,
+  Sun,
 } from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -122,21 +122,21 @@ function logout() {
                 aria-label="界面主题"
               >
                 <TabsTrigger value="light">
-                  <IconSun
+                  <Sun
                     class="size-4"
                     aria-hidden="true"
                   />
                   <span>浅色</span>
                 </TabsTrigger>
                 <TabsTrigger value="dark">
-                  <IconMoon
+                  <Moon
                     class="size-4"
                     aria-hidden="true"
                   />
                   <span>深色</span>
                 </TabsTrigger>
                 <TabsTrigger value="auto">
-                  <IconDeviceDesktop
+                  <MonitorCheck
                     class="size-4"
                     aria-hidden="true"
                   />
@@ -184,7 +184,7 @@ function logout() {
               size="sm"
               @click="logout"
             >
-              <IconLogout class="size-4" />
+              <LogOut class="size-4" />
               <span>退出登录</span>
             </Button>
           </section>

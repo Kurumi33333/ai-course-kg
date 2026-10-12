@@ -1,6 +1,6 @@
 import pytest
 
-from app.ai.normalizer import clamp_confidence, keywords_text, normalize_node_name
+from app.ai.normalizer import clamp_confidence, normalize_node_name
 from app.ai.validators import validate_node, validate_relation
 
 
@@ -19,9 +19,8 @@ def test_clamp_confidence_handles_untrusted_llm_values(raw: object, expected: fl
     assert clamp_confidence(raw) == expected
 
 
-def test_normalize_node_name_and_keywords_are_stable() -> None:
+def test_normalize_node_name_is_stable() -> None:
     assert normalize_node_name(" 《神经 网络（基础）》 ") == "神经 网络(基础)"
-    assert keywords_text([" 图谱 ", "AI", "图谱", ""]) == "图谱,AI"
 
 
 def test_validate_node_rejects_evidence_missing_from_source() -> None:

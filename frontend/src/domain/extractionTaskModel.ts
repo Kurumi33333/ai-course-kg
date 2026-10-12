@@ -1,5 +1,6 @@
 import {
   extractionTaskStatusValues,
+  type ExtractionMode,
   type ExtractionTask,
   type ExtractionTaskStatus,
 } from '../types/extraction'
@@ -8,6 +9,12 @@ type PendingCandidateCounts = Pick<
   ExtractionTask,
   'pending_candidate_node_count' | 'pending_candidate_relation_count'
 >
+
+const extractionModeLabels: Record<ExtractionMode, string> = {
+  local: '规则抽取',
+  llm: 'AI 抽取',
+  hybrid: '混合抽取',
+}
 
 export type ExtractionTaskSummary = {
   total: number
@@ -78,4 +85,9 @@ export function extractionTaskReviewStatusLabel(
   if (isExtractionTaskFailed(task.status) && hasPendingReviewCandidates(task)) return '失败 · 待审核'
   if (hasPendingReviewCandidates(task)) return '待审核'
   return extractionTaskStatusLabel(task.status, runningLabel)
+}
+
+export function extractionModeLabel(mode: string) {
+  if (mode === 'rule') return extractionModeLabels.local
+  return extractionModeLabels[mode as ExtractionMode] ?? mode
 }

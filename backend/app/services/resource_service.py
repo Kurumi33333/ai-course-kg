@@ -1,5 +1,4 @@
 import logging
-import os
 import re
 import uuid
 from pathlib import Path
@@ -20,11 +19,11 @@ ALLOWED_TYPES = {"txt", "docx", "pdf"}
 logger = logging.getLogger(__name__)
 
 
-def _remove_uncommitted_upload_file(file_path: Path) -> None:
+def _remove_upload_file(file_path: Path) -> None:
     try:
         file_path.unlink(missing_ok=True)
     except OSError:
-        logger.exception("Failed to remove uncommitted upload file")
+        logger.exception("Failed to remove uploaded resource file")
 
 
 def create_resource_from_upload(
@@ -48,7 +47,7 @@ def create_resource_from_upload(
     try:
         file_path.write_bytes(content)
     except OSError:
-        _remove_uncommitted_upload_file(file_path)
+        _remove_upload_file(file_path)
         raise
 
     resource = CourseResource(
@@ -66,7 +65,7 @@ def create_resource_from_upload(
         db.commit()
     except SQLAlchemyError:
         db.rollback()
-        _remove_uncommitted_upload_file(file_path)
+        _remove_upload_file(file_path)
         raise
     db.refresh(resource)
 
@@ -128,8 +127,8 @@ def delete_resource(db: Session, resource_id: int) -> None:
     path = resource.file_path
     db.delete(resource)
     db.commit()
-    if path and os.path.exists(path):
-        os.remove(path)
+    if path:
+        _remove_upload_file(Path(path))
 
 
 def get_segments(db: Session, resource_id: int) -> list[ResourceSegment]:

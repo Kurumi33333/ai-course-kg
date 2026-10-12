@@ -16,6 +16,15 @@
   padding: var(--workspace-panel-padding);
 }
 
+.review-document-page.has-single-section {
+  align-content: center;
+}
+
+.review-document-page.has-single-section .review-document-sections {
+  width: min(100%, var(--workspace-copy-max));
+  justify-self: center;
+}
+
 .review-document-sections {
   display: grid;
   gap: var(--workbench-section-gap);

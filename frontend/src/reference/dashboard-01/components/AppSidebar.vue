@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import {
-  IconCamera,
-  IconChartBar,
-  IconDashboard,
-  IconDatabase,
-  IconFileAi,
-  IconFileDescription,
-  IconFolder,
-  IconHelp,
-  IconInnerShadowTop,
-  IconListDetails,
-  IconReport,
-  IconSearch,
-  IconSettings,
-  IconUsers,
+  Cctv,
+  ChartBar,
+  CircleDashed,
+  CircleHelp,
+  Database,
+  FileChartLine,
+  FileCog,
+  FileText,
+  Folder,
+  LayoutDashboard,
+  List,
+  Search,
+  Settings,
+  Users,
 } from "@/components/icons/lucide-motion-adapter"
 
 import NavDocuments from "@/reference/dashboard-01/components/NavDocuments.vue"
@@ -40,33 +40,33 @@ const data = {
     {
       title: "Dashboard",
       url: "#",
-      icon: IconDashboard,
+      icon: LayoutDashboard,
     },
     {
       title: "Lifecycle",
       url: "#",
-      icon: IconListDetails,
+      icon: List,
     },
     {
       title: "Analytics",
       url: "#",
-      icon: IconChartBar,
+      icon: ChartBar,
     },
     {
       title: "Projects",
       url: "#",
-      icon: IconFolder,
+      icon: Folder,
     },
     {
       title: "Team",
       url: "#",
-      icon: IconUsers,
+      icon: Users,
     },
   ],
   navClouds: [
     {
       title: "Capture",
-      icon: IconCamera,
+      icon: Cctv,
       isActive: true,
       url: "#",
       items: [
@@ -82,7 +82,7 @@ const data = {
     },
     {
       title: "Proposal",
-      icon: IconFileDescription,
+      icon: FileText,
       url: "#",
       items: [
         {
@@ -97,7 +97,7 @@ const data = {
     },
     {
       title: "Prompts",
-      icon: IconFileAi,
+      icon: FileCog,
       url: "#",
       items: [
         {
@@ -115,34 +115,34 @@ const data = {
     {
       title: "Settings",
       url: "#",
-      icon: IconSettings,
+      icon: Settings,
     },
     {
       title: "Get Help",
       url: "#",
-      icon: IconHelp,
+      icon: CircleHelp,
     },
     {
       title: "Search",
       url: "#",
-      icon: IconSearch,
+      icon: Search,
     },
   ],
   documents: [
     {
       name: "Data Library",
       url: "#",
-      icon: IconDatabase,
+      icon: Database,
     },
     {
       name: "Reports",
       url: "#",
-      icon: IconReport,
+      icon: FileChartLine,
     },
     {
       name: "Word Assistant",
       url: "#",
-      icon: IconFileDescription,
+      icon: FileText,
     },
   ],
 }
@@ -158,7 +158,7 @@ const data = {
             class="data-[slot=sidebar-menu-button]:!p-1.5"
           >
             <a href="#">
-              <IconInnerShadowTop class="!size-5" />
+              <CircleDashed class="!size-5" />
               <span class="text-base font-semibold">Acme Inc.</span>
             </a>
           </SidebarMenuButton>

@@ -1,16 +1,3 @@
-/**
- * Keeps an async loading state visible long enough to avoid a brief flash.
- */
-export async function withMinDelay<T>(promise: Promise<T>, minMs = 350): Promise<T> {
-  if (import.meta.env.MODE === 'test') return promise
-
-  const [result] = await Promise.all([
-    promise,
-    new Promise((resolve) => setTimeout(resolve, minMs)),
-  ])
-  return result
-}
-
 export type LatestRequest = {
   signal: AbortSignal
   isCurrent: () => boolean

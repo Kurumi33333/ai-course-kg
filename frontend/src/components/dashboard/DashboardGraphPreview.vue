@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useId } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconArrowUpRight, IconGraph } from '@/components/icons/lucide-motion-adapter'
+import { ArrowUpRight, GitGraph } from '@/components/icons/lucide-motion-adapter'
 import type { GraphEdge, GraphNode } from '../../types'
 import { createDashboardGraphPreview } from './graphPreviewLayout'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { courseRoutes } from '@/lib/routes'
+import ThreadsBackground from '../motion/ThreadsBackground.vue'
 
 const props = withDefaults(defineProps<{
   courseId: number
@@ -73,13 +74,14 @@ const diagramAriaLabel = computed(() => {
     class="dashboard-graph-preview"
     content-class="dashboard-graph-preview__content"
   >
+    <ThreadsBackground class="dashboard-graph-preview__threads" />
     <header class="dashboard-graph-preview__header">
       <div class="dashboard-graph-preview__heading">
         <h2
           id="dashboard-graph-preview-title"
           class="dashboard-section-title"
         >
-          <IconGraph
+          <GitGraph
             class="dashboard-section-title-icon"
             aria-hidden="true"
           />
@@ -210,7 +212,7 @@ const diagramAriaLabel = computed(() => {
       </div>
       <RouterLink :to="courseRoutes.graph(courseId)">
         打开图谱
-        <IconArrowUpRight aria-hidden="true" />
+        <ArrowUpRight aria-hidden="true" />
       </RouterLink>
     </footer>
   </AppMaterialCard>

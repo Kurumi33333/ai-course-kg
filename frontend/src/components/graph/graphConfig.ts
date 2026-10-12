@@ -291,6 +291,8 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
             type: 'radial',
             unitRadius: 160,
             preventOverlap: true,
+            maxIteration: 100,
+            maxPreventOverlapIteration: 50,
             nodeSize: [120, 40],
           }
           : layoutMode === 'force'
@@ -316,7 +318,7 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
             }
             : {
               type: 'antv-dagre',
-              rankdir: 'TB',
+              rankdir: viewportWidth / viewportHeight >= 1.8 ? 'LR' : 'TB',
               nodesep: graphDesign.dagNodeGap,
               ranksep: capAutomaticZoom ? (dagRankGap ?? graphDesign.dagRankGap) : graphDesign.dagRankGap,
               controlPoints: true,

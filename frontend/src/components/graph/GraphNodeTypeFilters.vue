@@ -25,10 +25,6 @@ const filterSummary = computed(() => {
   if (!props.selectedTypes.length) return '未选类型 · 画布为空'
   return `只显示 ${props.selectedTypes.join('、')}`
 })
-
-function nodeCategoryColor(type?: string) {
-  return getGraphNodeCategoryColor(type || '概念')
-}
 </script>
 
 <template>
@@ -64,7 +60,7 @@ function nodeCategoryColor(type?: string) {
         />
         <i
           class="graph-type-swatch"
-          :style="{ backgroundColor: nodeCategoryColor(type) }"
+          :style="{ backgroundColor: getGraphNodeCategoryColor(type) }"
           aria-hidden="true"
         />
         <span class="graph-filter-option__name">{{ type }}</span>

@@ -1,23 +1,39 @@
 .dashboard-graph-preview {
   position: relative;
+  isolation: isolate;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: 0;
-  border-top: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
-  border-radius: 0;
-  background: transparent;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--workspace-control-radius);
+  background: var(--dashboard-home-surface-soft);
   box-shadow: none;
 }
 
 .dashboard-graph-preview__content {
+  position: relative;
   display: grid;
   box-sizing: border-box;
   min-height: 0;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--swiss-space-3);
-  padding: var(--workbench-group-gap) 0 0;
+  padding: var(--swiss-space-4);
   color: var(--dashboard-home-foreground);
+}
+
+.dashboard-graph-preview__content > .dashboard-graph-preview__threads {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.dashboard-graph-preview__content > :not(.dashboard-graph-preview__threads) {
+  position: relative;
+  z-index: 1;
 }
 
 .dashboard-graph-preview__header {

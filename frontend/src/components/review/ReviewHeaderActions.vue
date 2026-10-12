@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { motion } from 'motion-v'
 import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconSparkles,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
 } from '@/components/icons/lucide-motion-adapter'
 import { motionTokens } from '../../design/motion'
 import { Button } from '../ui/button'
@@ -72,7 +72,7 @@ const reviewProgressTransition = computed(() => props.reducedMotion
         aria-label="上一条候选"
         @click="emit('move-candidate', -1)"
       >
-        <IconChevronLeft
+        <ChevronLeft
           class="size-4"
           aria-hidden="true"
         />
@@ -90,7 +90,7 @@ const reviewProgressTransition = computed(() => props.reducedMotion
         @click="emit('move-candidate', 1)"
       >
         <span>下一条</span>
-        <IconChevronRight
+        <ChevronRight
           class="size-4"
           aria-hidden="true"
         />
@@ -111,7 +111,7 @@ const reviewProgressTransition = computed(() => props.reducedMotion
       :disabled="props.bulkDisabled"
       @click="emit('open-bulk-confirm')"
     >
-      <IconSparkles class="size-3.5 text-foreground" />
+      <Sparkles class="size-3.5 text-foreground" />
       <span>通过高置信候选</span>
     </Button>
   </div>

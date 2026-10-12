@@ -3,8 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.normalizer import keywords_text
 from app.domain.constants import KnowledgeNodeType
+from app.domain.knowledge_text import keywords_text
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 
 

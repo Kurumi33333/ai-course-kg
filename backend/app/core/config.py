@@ -1,14 +1,16 @@
 from functools import lru_cache
 from typing import Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "知序 · 课程知识图谱工作台"
-    env: str = "development"
+    env: str = "production"
     database_url: str = "sqlite:///./course_kg.db"
+    redis_url: str | None = None
+    graph_cache_ttl_seconds: int = Field(default=30, ge=1, le=3600)
     jwt_secret_key: str = "change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
@@ -47,8 +49,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def reject_insecure_production_secret(self) -> Self:
-        if self.env.lower() not in {"development", "test"} and self.jwt_secret_key == "change-me":
-            raise ValueError("JWT_SECRET_KEY must be configured outside development and test")
+        self.env = self.env.lower()
+        if self.env not in {"development", "test", "production"}:
+            raise ValueError("ENV must be development, test, or production")
+
+        if self.env == "production" and len(self.jwt_secret_key.encode("utf-8")) < 32:
+            raise ValueError("JWT_SECRET_KEY must be at least 32 bytes in production")
         return self
 
 

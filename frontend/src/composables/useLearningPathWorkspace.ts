@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { graphApi } from '../api'
 import { errorText } from '../lib/apiError'
-import { createLatestRequestScope, withMinDelay, type LatestRequest } from '../lib/async'
+import { createLatestRequestScope, type LatestRequest } from '../lib/async'
 import { useCourseStore } from '../stores/course.store'
 import { learningPathRoutes, parsePositiveRouteId } from '../lib/routes'
 import type { LearningPathResponse } from '../types'
@@ -48,10 +48,7 @@ export function useLearningPathWorkspace() {
       selectedNodeId.value = nodeId
       if (!nodeId) return
 
-      const nextPath = await withMinDelay(
-        graphApi.path(nodeId, { signal: request.signal }),
-        350,
-      )
+      const nextPath = await graphApi.path(nodeId, { signal: request.signal })
       if (!request.isCurrent()) return
       const pathTarget = nextPath.path.at(-1)
       if (nextPath.path.length > 0 && pathTarget?.node_id !== nextPath.target_node_id) {

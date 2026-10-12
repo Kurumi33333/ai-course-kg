@@ -1,0 +1,25 @@
+diff --git a/lib/parse.js b/lib/parse.js
+index 3a6988e629f52aee6609dc5ec290a5e9ff47cecb..b4ee50739d88ca9f2149079093b2a1d769523b5f 100644
+--- a/lib/parse.js
++++ b/lib/parse.js
+@@ -42,5 +42,6 @@ const parse = (input, options = {}) => {
+   const ast = { type: 'root', input, nodes: [] };
+   const stack = [ast];
++  const maxNestingDepth = 64;
+   let block = ast;
+   let prev = ast;
+   let brackets = 0;
+@@ -145,4 +146,7 @@
+     if (value === CHAR_LEFT_PARENTHESES) {
++      if (stack.length >= maxNestingDepth) {
++        throw new SyntaxError(`Pattern nesting exceeds the maximum depth of ${maxNestingDepth}`);
++      }
+       block = push({ type: 'paren', nodes: [] });
+       stack.push(block);
+       push({ type: 'text', value });
+@@ -197,2 +201,5 @@
+     if (value === CHAR_LEFT_CURLY_BRACE) {
++      if (stack.length >= maxNestingDepth) {
++        throw new SyntaxError(`Pattern nesting exceeds the maximum depth of ${maxNestingDepth}`);
++      }
+       depth++;

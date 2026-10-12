@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconArrowRight } from '@/components/icons/lucide-motion-adapter'
+import { ArrowRight } from '@/components/icons/lucide-motion-adapter'
 import type { GraphNode } from '../../types'
 import AppCardLink from '../primitives/AppCardLink.vue'
 import { Badge } from '../ui/badge'
@@ -57,7 +57,7 @@ defineProps<{
             </div>
             <p>{{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}</p>
           </div>
-          <IconArrowRight
+          <ArrowRight
             class="path-step-arrow"
             aria-hidden="true"
           />

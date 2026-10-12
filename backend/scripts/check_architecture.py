@@ -171,6 +171,10 @@ def main() -> int:
         relative_path = path.relative_to(APP_ROOT.parent.parent)
 
         for imported in _imports(tree, module, is_package=path.name == "__init__.py"):
+            if area != "ai" and _is_module_or_submodule(imported, "app.ai.normalizer"):
+                violations.append(
+                    f"{relative_path}: AI normalizers are internal to app.ai ({imported})"
+                )
             if area == "domain" and _is_module_or_submodule(imported, "fastapi"):
                 violations.append(
                     f"{relative_path}: domain modules must not depend on FastAPI ({imported})"

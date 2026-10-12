@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -5,6 +6,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+
+# Keep test configuration independent of a developer's local .env file.
+os.environ["ENV"] = "test"
+os.environ["REDIS_URL"] = ""
 
 from app.core.config import settings
 from app.core.database import Base, get_db

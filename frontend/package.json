@@ -17,6 +17,7 @@
     "build": "vue-tsc -b && vite build",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:security": "node scripts/test-braces-security.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "clsx": "^2.1.1",
     "figma-squircle": "^1.1.0",
     "motion-v": "^2.3.0",
+    "ogl": "^1.0.11",
     "pinia": "^3.0.4",
     "reka-ui": "^2.10.1",
     "tailwind-merge": "^3.6.0",

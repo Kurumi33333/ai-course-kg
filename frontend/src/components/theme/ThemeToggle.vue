@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
-  IconCheck,
-  IconDeviceDesktop,
-  IconMoon,
-  IconSun,
+  Check,
+  MonitorCheck,
+  Moon,
+  Sun,
 } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../ui/button'
 import {
@@ -26,11 +26,11 @@ const { isDark, mode, setMode } = useTheme()
         class="dashboard-theme-toggle cursor-pointer"
         aria-label="切换界面主题模式"
       >
-        <IconSun
+        <Sun
           v-if="isDark"
           class="size-4.5"
         />
-        <IconMoon
+        <Moon
           v-else
           class="size-4.5"
         />
@@ -47,10 +47,10 @@ const { isDark, mode, setMode } = useTheme()
         @click="setMode('light')"
       >
         <div class="flex items-center gap-2">
-          <IconSun class="size-3.5 text-muted-foreground" />
+          <Sun class="size-3.5 text-muted-foreground" />
           <span>浅色模式</span>
         </div>
-        <IconCheck
+        <Check
           v-if="mode === 'light'"
           class="size-3.5 text-primary"
         />
@@ -61,10 +61,10 @@ const { isDark, mode, setMode } = useTheme()
         @click="setMode('dark')"
       >
         <div class="flex items-center gap-2">
-          <IconMoon class="size-3.5 text-muted-foreground" />
+          <Moon class="size-3.5 text-muted-foreground" />
           <span>深色模式</span>
         </div>
-        <IconCheck
+        <Check
           v-if="mode === 'dark'"
           class="size-3.5 text-primary"
         />
@@ -75,10 +75,10 @@ const { isDark, mode, setMode } = useTheme()
         @click="setMode('auto')"
       >
         <div class="flex items-center gap-2">
-          <IconDeviceDesktop class="size-3.5 text-muted-foreground" />
+          <MonitorCheck class="size-3.5 text-muted-foreground" />
           <span>跟随系统</span>
         </div>
-        <IconCheck
+        <Check
           v-if="mode === 'auto'"
           class="size-3.5 text-primary"
         />

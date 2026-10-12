@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  IconArrowUpRight,
-  IconFileText,
-  IconFileTypePdf,
+  ArrowUpRight,
+  FileText,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Resource, ResourceSegment } from '../../types'
 import type { ReviewCandidate } from '../../domain/reviewModel'
@@ -90,8 +89,8 @@ function openResource() {
         class="review-document-file-icon"
         aria-hidden="true"
       >
-        <IconFileTypePdf v-if="resource?.file_type === 'pdf'" />
-        <IconFileText v-else />
+        <FileText v-if="resource?.file_type === 'pdf'" />
+        <FileText v-else />
       </span>
       <div class="review-document-file-copy">
         <h2>内容证据</h2>
@@ -105,7 +104,7 @@ function openResource() {
         @click="openResource"
       >
         <span>{{ openingResource ? '正在打开' : '打开原文' }}</span>
-        <IconArrowUpRight
+        <ArrowUpRight
           class="size-3.5"
           aria-hidden="true"
         />
@@ -114,7 +113,10 @@ function openResource() {
 
     <div
       class="review-document-page"
-      :class="{ 'is-unstructured': !documentSections.length }"
+      :class="{
+        'is-unstructured': !documentSections.length,
+        'has-single-section': documentSections.length === 1,
+      }"
     >
       <ErrorState
         v-if="resourceOpenError"

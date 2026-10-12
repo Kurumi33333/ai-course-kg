@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { IconSearch } from '@/components/icons/lucide-motion-adapter'
+import { Search } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '@/components/ui/button'
+import RotatingText from '@/components/motion/RotatingText.vue'
+
+const searchPrompts = ['知识点…', '相关章节…', '关键词…'] as const
 
 const props = defineProps<{
   open: boolean
@@ -23,12 +26,17 @@ const emit = defineEmits<{
       :aria-expanded="props.open"
       @click="emit('open')"
     >
-      <IconSearch
+      <Search
         class="dashboard-search-trigger-icon shrink-0"
         aria-hidden="true"
       />
       <span class="dashboard-search-trigger-label min-w-0 flex-1 truncate">
-        搜索课程知识点…
+        <span class="dashboard-search-trigger-label-prefix">搜索</span>
+        <RotatingText
+          :texts="searchPrompts"
+          :active="!props.open"
+          class="dashboard-search-trigger-rotating"
+        />
       </span>
       <span
         class="dashboard-search-action-slot shrink-0"
@@ -94,12 +102,26 @@ const emit = defineEmits<{
 }
 
 .dashboard-search-trigger-label {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
   color: var(--workbench-header-muted);
   font-family: inherit;
   font-size: var(--type-body-sm);
   font-weight: var(--swiss-weight-normal, 400);
   line-height: 1.3333;
   letter-spacing: normal;
+}
+
+.dashboard-search-trigger-label-prefix {
+  flex: 0 0 auto;
+}
+
+.dashboard-search-trigger-rotating {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--workbench-header-accent);
+  font-weight: var(--swiss-weight-medium, 500);
 }
 
 .dashboard-search-action-slot {

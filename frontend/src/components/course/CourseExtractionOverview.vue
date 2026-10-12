@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
-  IconArrowUpRight,
-  IconChevronRight,
-  IconFileText,
-  IconUsersGroup,
+  ArrowUpRight,
+  ChevronRight,
+  FileText,
+  UsersRound,
 } from '@/components/icons/lucide-motion-adapter'
 import type { ExtractionTask, Resource } from '../../types'
 import {
@@ -89,7 +89,7 @@ function taskTime(task: ExtractionTask) {
     <header class="course-extraction-overview__header">
       <div>
         <div class="course-extraction-overview__title">
-          <IconFileText aria-hidden="true" />
+          <FileText aria-hidden="true" />
           <h2>抽取概况</h2>
         </div>
         <p>跟踪课程资料的抽取与审核进度。</p>
@@ -99,7 +99,7 @@ function taskTime(task: ExtractionTask) {
         :to="courseRoutes.extraction(courseId)"
       >
         全部任务
-        <IconArrowUpRight aria-hidden="true" />
+        <ArrowUpRight aria-hidden="true" />
       </RouterLink>
     </header>
 
@@ -224,9 +224,9 @@ function taskTime(task: ExtractionTask) {
         :to="courseRoutes.review(courseId)"
         :aria-label="`查看审核队列，${pendingReviewCount} 条待审核`"
       >
-        <IconUsersGroup aria-hidden="true" />
+        <UsersRound aria-hidden="true" />
         查看审核队列
-        <IconChevronRight aria-hidden="true" />
+        <ChevronRight aria-hidden="true" />
       </RouterLink>
     </footer>
   </aside>

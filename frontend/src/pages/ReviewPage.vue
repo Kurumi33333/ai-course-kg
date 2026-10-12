@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { AnimatePresence, motion } from 'motion-v'
-import { IconCheck } from '@/components/icons/lucide-motion-adapter'
+import { Check } from '@/components/icons/lucide-motion-adapter'
 import PageHeader from '../components/app/PageHeader.vue'
 import ReviewBulkConfirmSheet from '../components/review/ReviewBulkConfirmSheet.vue'
 import ReviewCandidateQueue from '../components/review/ReviewCandidateQueue.vue'
@@ -174,7 +174,7 @@ watch(detailOpen, (open, wasOpen) => {
         class="review-bulk-result"
         role="status"
       >
-        <IconCheck class="size-4 shrink-0" />
+        <Check class="size-4 shrink-0" />
         <span>批量通过 {{ bulkResult.accepted_nodes }} 个知识点、{{ bulkResult.accepted_relations }} 个关系。</span>
         <span
           v-if="bulkResult.failed_nodes.length || bulkResult.failed_relations.length"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconFileDescription } from '@/components/icons/lucide-motion-adapter'
+import { FileText } from '@/components/icons/lucide-motion-adapter'
 import type { CandidateNodeEditDraft, ReviewKind } from '../../domain/reviewModel'
 import type { CandidateNode, CandidateRelation, CandidateRelationEdit } from '../../types'
 import ReviewDetailForm from './ReviewDetailForm.vue'
@@ -41,7 +41,7 @@ const emit = defineEmits<{
     >
       <DialogHeader class="pb-3 border-b border-border/50">
         <DialogTitle class="text-base font-bold flex items-center gap-2">
-          <IconFileDescription class="size-5 text-primary" />
+          <FileText class="size-5 text-primary" />
           <span>候选{{ kind === 'nodes' ? '知识点' : '关系' }}详情</span>
         </DialogTitle>
         <DialogDescription class="text-xs text-muted-foreground">

@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { motion } from 'motion-v'
 import {
-  IconArrowRight,
-  IconFileText,
-  IconGitBranch,
-  IconSparkles,
+  ArrowRight,
+  FileText,
+  GitBranch,
+  Sparkles,
 } from '@/components/icons/lucide-motion-adapter'
 import { Badge } from '@/components/ui/badge'
 import type { Course } from '../../types'
@@ -15,6 +15,7 @@ import { vSmoothCorner } from '../../directives/smoothCorner'
 import { useReducedMotion } from '../../design/useReducedMotion'
 import { motionTokens } from '../../design/motion'
 import { courseRoutes } from '@/lib/routes'
+import { vPointerSpotlight } from '@/directives/pointerSpotlight'
 
 const props = withDefaults(defineProps<{
   course: Course
@@ -42,6 +43,7 @@ const cardHover = computed(() => ({
 
 <template>
   <motion.div
+    v-pointer-spotlight
     v-smooth-corner
     :initial="false"
     :while-hover="cardHover"
@@ -98,7 +100,7 @@ const cardHover = computed(() => ({
             class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'课程资源: ' + course.resource_count"
           >
-            <IconFileText
+            <FileText
               class="size-3 shrink-0"
               aria-hidden="true"
             />
@@ -108,7 +110,7 @@ const cardHover = computed(() => ({
             class="course-card-stat course-card-stat-nodes inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'知识点: ' + course.node_count"
           >
-            <IconSparkles
+            <Sparkles
               class="size-3 shrink-0"
               aria-hidden="true"
             />
@@ -118,7 +120,7 @@ const cardHover = computed(() => ({
             class="course-card-stat course-card-stat-relations inline-flex items-center gap-1 text-2xs tabular-nums"
             :aria-label="'知识关系: ' + course.relation_count"
           >
-            <IconGitBranch
+            <GitBranch
               class="size-3 shrink-0"
               aria-hidden="true"
             />
@@ -131,7 +133,7 @@ const cardHover = computed(() => ({
           :aria-label="`进入课程 ${course.name}`"
           @click.stop
         >
-          <IconArrowRight
+          <ArrowRight
             class="size-3.5"
             aria-hidden="true"
           />

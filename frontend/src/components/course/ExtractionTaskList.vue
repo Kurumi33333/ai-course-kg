@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import {
-  IconArrowUpRight,
-  IconRefresh,
+  ArrowUpRight,
+  RefreshCw,
 } from '@/components/icons/lucide-motion-adapter'
 import type { ExtractionTask } from '../../types'
 import {
+  extractionModeLabel,
   extractionTaskStatusLabel,
   isExtractionTaskCompleted,
   isExtractionTaskFailed,
@@ -25,13 +26,6 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
-
-function modeLabel(mode: string) {
-  if (mode === 'hybrid') return '混合抽取'
-  if (mode === 'llm') return 'AI 抽取'
-  if (mode === 'rule') return '规则抽取'
-  return mode
-}
 </script>
 
 <template>
@@ -59,7 +53,7 @@ function modeLabel(mode: string) {
           <span class="course-extraction-task-row__status">{{ extractionTaskStatusLabel(task.status) }}</span>
         </div>
         <div class="course-extraction-task-row__meta">
-          <span>{{ modeLabel(task.mode) }}</span>
+          <span>{{ extractionModeLabel(task.mode) }}</span>
           <template v-if="isExtractionTaskFailed(task.status) && task.error_message">
             <span class="course-extraction-task-row__error">{{ task.error_message }}</span>
           </template>
@@ -81,7 +75,7 @@ function modeLabel(mode: string) {
           @click="router.push(courseRoutes.review(task.course_id, task.id))"
         >
           进入审核
-          <IconArrowUpRight class="size-3.5" />
+          <ArrowUpRight class="size-3.5" />
         </Button>
         <Button
           v-else-if="isExtractionTaskFailed(task.status)"
@@ -91,7 +85,7 @@ function modeLabel(mode: string) {
           :aria-busy="props.retryingId === task.id ? 'true' : undefined"
           @click="emit('retry', task)"
         >
-          <IconRefresh
+          <RefreshCw
             class="size-3.5"
             :class="{ 'animate-spin': props.retryingId === task.id }"
           />

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  IconArrowUpRight,
-  IconCheck,
-  IconEye,
-  IconFileDescription,
-  IconFileText,
-  IconX,
+  ArrowUpRight,
+  Check,
+  Eye,
+  FileText,
+  X,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Resource } from '../../types'
 import { candidateStatusValues } from '../../types/review'
@@ -55,7 +54,7 @@ function openResource() {
       class="review-inspector-avatar"
       aria-hidden="true"
     >
-      <IconFileDescription />
+      <FileText />
     </span>
     <div class="review-inspector-agent">
       <h2>候选内容</h2>
@@ -68,7 +67,7 @@ function openResource() {
       :aria-label="`查看并编辑 ${candidateName(candidate)} 详情`"
       @click="emit('detail', candidate)"
     >
-      <IconEye
+      <Eye
         class="size-3.5"
         aria-hidden="true"
       />
@@ -165,7 +164,7 @@ function openResource() {
           class="review-inspector-source-icon"
           aria-hidden="true"
         >
-          <IconFileText />
+          <FileText />
         </span>
         <span class="review-inspector-source-copy">
           <strong :title="resourceLabel">{{ resourceLabel }}</strong>
@@ -180,7 +179,7 @@ function openResource() {
           @click="openResource"
         >
           <span>{{ openingResource ? '打开中' : '查看' }}</span>
-          <IconArrowUpRight
+          <ArrowUpRight
             class="size-3.5"
             aria-hidden="true"
           />
@@ -200,7 +199,7 @@ function openResource() {
           :aria-label="`拒绝 ${candidateName(candidate)}`"
           @click="emit('decide', false, candidate)"
         >
-          <IconX
+          <X
             class="size-4"
             aria-hidden="true"
           />
@@ -214,7 +213,7 @@ function openResource() {
           :aria-label="`通过 ${candidateName(candidate)}`"
           @click="emit('decide', true, candidate)"
         >
-          <IconCheck
+          <Check
             class="size-4"
             aria-hidden="true"
           />
@@ -228,7 +227,7 @@ function openResource() {
         class="review-inspector-view-detail"
         @click="emit('detail', candidate)"
       >
-        <IconEye
+        <Eye
           class="size-4"
           aria-hidden="true"
         />

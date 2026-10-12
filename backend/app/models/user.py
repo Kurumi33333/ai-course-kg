@@ -9,7 +9,7 @@ from app.domain.constants import UserRole
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (Index("idx_users_role", "role"), Index("idx_users_email", "email"))
+    __table_args__ = (Index("idx_users_role", "role"),)
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useAttrs, type HTMLAttributes } from 'vue'
-import { IconSearch, IconX } from '@/components/icons/lucide-motion-adapter'
+import { Search, X } from '@/components/icons/lucide-motion-adapter'
 import {
   InputGroup,
   InputGroupAddon,
@@ -112,7 +112,7 @@ defineExpose({ focus })
       @update:model-value="updateValue"
     />
     <InputGroupAddon>
-      <IconSearch
+      <Search
         :class="searchIconClass"
         aria-hidden="true"
       />
@@ -130,7 +130,7 @@ defineExpose({ focus })
         title="清除搜索内容"
         @click="clear"
       >
-        <IconX
+        <X
           class="size-3.5"
           aria-hidden="true"
         />

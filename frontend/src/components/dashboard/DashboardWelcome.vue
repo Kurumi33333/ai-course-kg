@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { IconArrowRight } from '@/components/icons/lucide-motion-adapter'
+import { ArrowRight } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '@/components/ui/button'
 import CourseCover from '../course/CourseCover.vue'
+import LightfallBackground from '../motion/LightfallBackground.vue'
+import FoldText from '../motion/FoldText.vue'
 import type { Course, DashboardNextActionView } from '../../types'
+import { vPointerSpotlight } from '@/directives/pointerSpotlight'
 
 defineProps<{
   course: Course
@@ -21,22 +24,34 @@ function handleCreateTask() {
 
 <template>
   <header
+    v-pointer-spotlight
     class="dashboard-welcome-hero"
     aria-label="当前课程"
   >
+    <LightfallBackground
+      class="dashboard-welcome-ambience"
+      :streak-count="3"
+      :streak-width="1.1"
+      :streak-length="1.1"
+      :glow="1.05"
+      :density="0.7"
+      :twinkle="0.55"
+      :opacity="0.78"
+      :background-glow="0"
+    />
     <div class="dashboard-welcome-cover">
       <CourseCover :course="course" />
     </div>
 
     <div class="dashboard-welcome-content">
       <p class="dashboard-welcome-eyebrow">
-        课程工作台
+        课程工作台<span aria-hidden="true"> / </span>{{ course.code || '课程空间' }}
       </p>
       <h1
         id="dashboard-welcome-title"
         class="dashboard-welcome-title"
       >
-        {{ course.name }}
+        <FoldText :text="course.name" />
       </h1>
 
       <p class="dashboard-welcome-course-description">
@@ -57,7 +72,7 @@ function handleCreateTask() {
         >
           <RouterLink :to="nextAction.href">
             <span>{{ nextAction.label }}</span>
-            <IconArrowRight
+            <ArrowRight
               class="size-4 stroke-[2]"
               aria-hidden="true"
             />
@@ -71,7 +86,7 @@ function handleCreateTask() {
           @click="handleCreateTask"
         >
           <span>{{ nextAction.label }}</span>
-          <IconArrowRight
+          <ArrowRight
             class="size-4 stroke-[2]"
             aria-hidden="true"
           />

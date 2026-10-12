@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { IconFileDescription } from '@/components/icons/lucide-motion-adapter'
+import { FileText } from '@/components/icons/lucide-motion-adapter'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { routePaths } from '../lib/routes'
@@ -155,7 +155,7 @@ watch(loading, async (isLoading, wasLoading) => {
       >
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <IconFileDescription class="size-8 text-muted-foreground" />
+            <FileText class="size-8 text-muted-foreground" />
           </EmptyMedia>
           <EmptyTitle>还没有课程</EmptyTitle>
           <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>

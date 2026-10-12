@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { AnimatePresence, Motion } from 'motion-v'
 import {
-  IconArrowRight,
-  IconFileText,
-  IconListDetails,
+  ArrowRight,
+  FileText,
+  List,
 } from '@/components/icons/lucide-motion-adapter'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ExtractionTask, Resource } from '../../types'
@@ -25,6 +26,8 @@ import StatusBadge from '../primitives/StatusBadge.vue'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import { formatShortDateTime } from '../../lib/dateFormat'
 import { courseRoutes } from '@/lib/routes'
+import { motionTokens } from '../../design/motion'
+import { useReducedMotion } from '../../design/useReducedMotion'
 
 const props = withDefaults(defineProps<{
   tasks: ExtractionTask[]
@@ -41,6 +44,7 @@ const props = withDefaults(defineProps<{
 })
 
 const router = useRouter()
+const reducedMotion = useReducedMotion()
 const { bindScope, hoverArrow } = useDashboardMotion()
 const taskFilter = ref<DashboardTaskFilter>('all')
 const resourceNamesById = computed(() => createResourceNameIndex(props.resources))
@@ -56,6 +60,9 @@ const taskListLabel = computed(() => (
 
 const taskGroups = computed(() => groupDashboardTasks(props.tasks))
 const filteredTasks = computed(() => taskGroups.value[taskFilter.value])
+const taskRowTransition = computed(() => reducedMotion.value
+  ? { duration: 0 }
+  : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
 const taskSignals = computed(() => [
   ...(props.pendingCandidateCount > 0
     ? [{ key: 'review', label: '待审核候选', count: props.pendingCandidateCount, tone: 'warning' as const }]
@@ -115,7 +122,7 @@ function taskSource(task: ExtractionTask) {
       <header class="task-board-header">
         <div class="task-board-heading">
           <h2 class="dashboard-section-title text-[14px] font-bold text-foreground tracking-tight">
-            <IconListDetails
+            <List
               class="dashboard-section-title-icon"
               aria-hidden="true"
             />
@@ -133,7 +140,7 @@ function taskSource(task: ExtractionTask) {
           @pointerleave="hoverArrow($event, false)"
         >
           <span>{{ taskListLabel }}</span>
-          <IconArrowRight
+          <ArrowRight
             data-motion-arrow
             class="size-3.5 stroke-[2]"
           />
@@ -206,7 +213,7 @@ function taskSource(task: ExtractionTask) {
 
       <!-- Task List -->
       <div
-        v-if="filteredTasks.length"
+        v-if="props.tasks.length"
         role="table"
         class="task-board-list min-h-0 overflow-y-auto"
         aria-label="待处理抽取任务"
@@ -229,60 +236,72 @@ function taskSource(task: ExtractionTask) {
           </div>
         </div>
         <div role="rowgroup">
-          <RouterLink
-            v-for="task in filteredTasks"
-            :key="task.id"
+          <AnimatePresence :initial="false">
+            <Motion
+              v-for="task in filteredTasks"
+              :key="task.id"
+              as-child
+              role="row"
+              class="dashboard-task-row"
+              :title="taskSource(task)"
+              :initial="reducedMotion ? false : { opacity: 0, y: 6 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :exit="reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }"
+              :layout="reducedMotion ? false : 'position'"
+              :transition="taskRowTransition"
+            >
+              <RouterLink :to="taskAction(task)">
+                <span
+                  role="cell"
+                  class="dashboard-task-row__main"
+                >
+                  <span class="dashboard-task-row__icon">
+                    <FileText class="size-3.5 stroke-[1.8]" />
+                  </span>
+                  <span class="dashboard-task-row__copy">
+                    <span class="dashboard-task-row__title">抽取任务 #{{ task.id }}</span>
+                    <span class="dashboard-task-row__meta">
+                      {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
+                    </span>
+                  </span>
+                </span>
+                <span
+                  role="cell"
+                  class="dashboard-task-row__source"
+                  :title="taskSource(task)"
+                >{{ taskSource(task) }}</span>
+                <time
+                  v-if="task.created_at"
+                  role="cell"
+                  class="dashboard-task-row__time"
+                  :datetime="task.created_at"
+                >{{ formatShortDateTime(task.created_at) ?? '—' }}</time>
+                <span
+                  v-else
+                  role="cell"
+                  class="dashboard-task-row__time"
+                >—</span>
+                <span
+                  role="cell"
+                  class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-medium"
+                >
+                  {{ taskStatus(task) }}
+                </span>
+              </RouterLink>
+            </Motion>
+          </AnimatePresence>
+          <div
+            v-if="!filteredTasks.length"
             role="row"
-            class="dashboard-task-row"
-            :title="taskSource(task)"
-            :to="taskAction(task)"
+            class="task-board-empty-row"
           >
             <span
               role="cell"
-              class="dashboard-task-row__main"
-            >
-              <span class="dashboard-task-row__icon">
-                <IconFileText class="size-3.5 stroke-[1.8]" />
-              </span>
-              <span class="dashboard-task-row__copy">
-                <span class="dashboard-task-row__title">抽取任务 #{{ task.id }}</span>
-                <span class="dashboard-task-row__meta">
-                  {{ task.candidate_node_count }} 个知识点 · {{ task.candidate_relation_count }} 条关系
-                </span>
-              </span>
-            </span>
-            <span
-              role="cell"
-              class="dashboard-task-row__source"
-              :title="taskSource(task)"
-            >{{ taskSource(task) }}</span>
-            <time
-              v-if="task.created_at"
-              role="cell"
-              class="dashboard-task-row__time"
-              :datetime="task.created_at"
-            >{{ formatShortDateTime(task.created_at) ?? '—' }}</time>
-            <span
-              v-else
-              role="cell"
-              class="dashboard-task-row__time"
-            >—</span>
-            <span
-              role="cell"
-              class="task-board-status shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-medium"
-            >
-              {{ taskStatus(task) }}
-            </span>
-          </RouterLink>
+              aria-colspan="4"
+            >当前筛选下暂无任务。</span>
+          </div>
         </div>
       </div>
-      <p
-        v-else-if="props.tasks.length"
-        class="mt-2.5 text-xs text-muted-foreground"
-        role="status"
-      >
-        当前筛选下暂无任务。
-      </p>
       <p
         v-else
         class="mt-2.5 text-xs text-muted-foreground"

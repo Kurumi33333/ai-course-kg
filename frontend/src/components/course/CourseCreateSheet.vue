@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconPlus } from '@/components/icons/lucide-motion-adapter'
+import { Plus } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Button } from '../ui/button'
 import { LiquidButton } from '../ui/liquid-button'
@@ -140,7 +140,7 @@ function updateDescription(event: string | number) {
               type="submit"
               :disabled="saving"
             >
-              <IconPlus class="size-3.5" />
+              <Plus class="size-3.5" />
               <span>{{ saving ? '创建中...' : '创建课程' }}</span>
             </LiquidButton>
           </div>

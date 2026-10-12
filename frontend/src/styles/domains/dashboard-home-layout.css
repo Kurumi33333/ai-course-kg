@@ -39,9 +39,21 @@
 }
 
 .dashboard-welcome-hero {
+  isolation: isolate;
   width: min(100%, var(--dashboard-home-content-max));
   max-width: var(--dashboard-home-content-max);
   margin-inline: auto;
+}
+
+.dashboard-welcome-hero > .dashboard-welcome-ambience {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
 }
 
 .dashboard-workbench-layout :is(h1, h2, h3) {
@@ -70,14 +82,10 @@
   overflow: visible;
   overscroll-behavior: auto;
   padding: var(--swiss-space-5);
-  border: 0;
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   border-radius: var(--workspace-panel-radius);
-  background: linear-gradient(
-    108deg,
-    color-mix(in srgb, var(--dashboard-home-primary) 7%, var(--dashboard-home-surface)) 0%,
-    var(--dashboard-home-surface) 58%
-  );
-  box-shadow: var(--swiss-shadow-md);
+  background: var(--dashboard-home-surface);
+  box-shadow: var(--swiss-shadow-sm);
 }
 
 .dashboard-workbench-tasks {
@@ -89,13 +97,15 @@
 
 .dashboard-welcome-hero {
   display: grid;
-  grid-template-columns: var(--dashboard-home-hero-cover-size) minmax(0, 1fr) minmax(var(--workspace-context-rail-min-width), var(--dashboard-home-rail-width));
-  gap: var(--workbench-group-gap) var(--swiss-space-6);
+  grid-template-columns: var(--dashboard-home-hero-cover-size) minmax(0, 1fr) minmax(var(--dashboard-home-hero-next-step-min-width), var(--dashboard-home-hero-next-step-max-width));
+  gap: var(--swiss-space-7) var(--swiss-space-8);
   align-items: center;
   margin-bottom: var(--workbench-section-gap);
-  padding: var(--swiss-space-6);
-  border: 0;
-  border-radius: var(--workspace-panel-radius);
+  min-height: var(--dashboard-home-hero-min-height);
+  overflow: hidden;
+  padding: var(--swiss-space-8);
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-apple-radius-surface);
   background: linear-gradient(to right, var(--dashboard-home-oil-accent-soft), transparent), var(--dashboard-home-surface);
   box-shadow: var(--swiss-shadow-md);
   color: var(--dashboard-home-foreground);
@@ -105,8 +115,9 @@
   width: var(--dashboard-home-hero-cover-size);
   height: var(--dashboard-home-hero-cover-size);
   overflow: hidden;
-  border-radius: var(--workspace-control-radius);
-  box-shadow: var(--dashboard-card-shadow);
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--kg-apple-radius-control);
+  box-shadow: var(--swiss-shadow-md);
 }
 
 .dashboard-welcome-content {
@@ -117,8 +128,9 @@
   margin: 0 0 var(--swiss-space-1);
   color: var(--dashboard-home-muted);
   font-size: var(--type-caption);
-  font-weight: var(--swiss-weight-medium);
+  font-weight: var(--swiss-weight-semibold);
   line-height: var(--swiss-leading-snug);
+  letter-spacing: var(--swiss-tracking-wide);
 }
 
 h1.dashboard-welcome-title {
@@ -126,7 +138,7 @@ h1.dashboard-welcome-title {
   color: var(--dashboard-home-foreground);
   font-family: var(--swiss-font-serif);
   font-size: var(--dashboard-home-hero-title-size);
-  font-weight: var(--swiss-weight-medium);
+  font-weight: var(--swiss-weight-semibold);
   line-height: var(--swiss-leading-snug);
   letter-spacing: var(--swiss-tracking-normal);
   overflow-wrap: anywhere;
@@ -156,10 +168,12 @@ h1.dashboard-welcome-title {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--swiss-space-2);
-  padding: var(--workspace-panel-padding);
-  border-radius: var(--workspace-control-radius);
+  gap: var(--swiss-space-3);
+  padding: var(--swiss-space-5);
+  border: 0;
+  border-radius: var(--kg-apple-radius-control);
   background: var(--dashboard-home-step-active-surface);
+  box-shadow: var(--swiss-shadow-xs);
 }
 
 .dashboard-welcome-next-copy p {

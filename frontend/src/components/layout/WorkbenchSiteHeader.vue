@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { IconChevronDown, IconLogout, IconSettings, IconUsers } from '@/components/icons/lucide-motion-adapter'
+import { ChevronDown, LogOut, Settings, Users } from '@/components/icons/lucide-motion-adapter'
 import ThemeToggle from '../theme/ThemeToggle.vue'
 import KnowledgeSearchDialog from '../search/KnowledgeSearchDialog.vue'
 import WorkbenchSearchTrigger from './WorkbenchSearchTrigger.vue'
@@ -111,7 +111,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               v-if="props.dashboardRoute"
               class="dashboard-home-account-name"
             >{{ props.displayName }}</span>
-            <IconChevronDown
+            <ChevronDown
               v-if="props.dashboardRoute"
               class="dashboard-home-account-chevron"
               aria-hidden="true"
@@ -142,7 +142,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               class="cursor-pointer text-xs"
             >
               <RouterLink :to="routePaths.profile">
-                <IconSettings class="size-3.5" />
+                <Settings class="size-3.5" />
                 账号设置
               </RouterLink>
             </DropdownMenuItem>
@@ -152,7 +152,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               class="cursor-pointer text-xs"
             >
               <RouterLink :to="routePaths.users">
-                <IconUsers class="size-3.5" />
+                <Users class="size-3.5" />
                 用户管理
               </RouterLink>
             </DropdownMenuItem>
@@ -162,7 +162,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             class="cursor-pointer text-xs text-destructive focus:text-destructive focus:bg-destructive/10"
             @select="emit('logout')"
           >
-            <IconLogout class="size-3.5" />
+            <LogOut class="size-3.5" />
             退出登录
           </DropdownMenuItem>
         </DropdownMenuContent>

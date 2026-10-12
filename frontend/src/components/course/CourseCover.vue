@@ -1,75 +1,23 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { IconBook } from '@/components/icons/lucide-motion-adapter'
+import { BookText } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
+import { resolveCourseCover } from '@/lib/courseCover'
 
-const props = defineProps<{ course: Course }>()
+const props = withDefaults(defineProps<{
+  course: Course
+  loading?: 'lazy' | 'eager'
+}>(), {
+  loading: 'lazy',
+})
 const imageFailed = ref(false)
 
-const fallbackByCode: Record<string, string> = {
-  'UIQA-AI': '/images/course-ai-foundations-v2.png',
-  'UIQA-DS': '/images/course-data-structures-v2.png',
-  'UIQA-ML': '/images/course-machine-learning-v2.png',
-  'UIQA-NET': '/images/course-computer-networks-v2.png',
-  'UIQA-DB': '/images/course-database-principles-v2.png',
-  'UIQA-OS': '/images/course-operating-systems-v2.png',
-}
-
-// Keep the retired paths as migration markers for courses persisted with the old assets.
-const retiredDefaultCovers = new Set([
-  '/images/course-ai-foundations.jpg',
-  '/images/course-data-structures.jpg',
-  '/images/course-machine-learning.jpg',
-  '/images/course-computer-networks.jpg',
-  '/images/course-database-principles.jpg',
-  '/images/course-operating-systems.jpg',
-])
-
-const generatedCoverPaths = new Set(Object.values(fallbackByCode))
-
-function resolveCover(course: Course): string {
-  const url = course.cover_url || ''
-  const code = (course.code || '').toUpperCase()
-  const name = (course.name || '').toLowerCase()
-
-  const isBundledCover = retiredDefaultCovers.has(url) || generatedCoverPaths.has(url)
-
-  if (url && !isBundledCover) {
-    return url
-  }
-
-  if (fallbackByCode[code]) {
-    return fallbackByCode[code]
-  }
-
-  if (code.includes('AI') || name.includes('人工智') || name.includes('ai')) {
-    return '/images/course-ai-foundations-v2.png'
-  }
-  if (code.includes('DS') || name.includes('数据结构')) {
-    return '/images/course-data-structures-v2.png'
-  }
-  if (code.includes('ML') || name.includes('机器学')) {
-    return '/images/course-machine-learning-v2.png'
-  }
-  if (code.includes('NET') || name.includes('网络')) {
-    return '/images/course-computer-networks-v2.png'
-  }
-  if (code.includes('DB') || name.includes('数据库')) {
-    return '/images/course-database-principles-v2.png'
-  }
-  if (code.includes('OS') || name.includes('操作')) {
-    return '/images/course-operating-systems-v2.png'
-  }
-
-  return '/images/course-ai-foundations-v2.png'
-}
-
-const fallbackSrc = computed(() => resolveCover(props.course))
+const fallbackSrc = computed(() => resolveCourseCover(props.course))
 const imageSrc = ref('')
 
 function resetImage() {
   imageFailed.value = false
-  imageSrc.value = resolveCover(props.course)
+  imageSrc.value = resolveCourseCover(props.course)
 }
 
 function handleImageError() {
@@ -97,7 +45,7 @@ watch(
       v-if="imageSrc && !imageFailed"
       :src="imageSrc"
       :alt="props.course.name || '课程封面'"
-      loading="lazy"
+      :loading="props.loading"
       class="size-full object-cover"
       @error="handleImageError"
     >
@@ -109,7 +57,7 @@ watch(
       v-else
       class="flex flex-col items-center justify-center gap-2 text-muted-foreground p-6 text-center"
     >
-      <IconBook class="size-8 stroke-[1.5]" />
+      <BookText class="size-8 stroke-[1.5]" />
       <span class="text-xs font-medium">{{ props.course.code || 'COURSE' }}</span>
     </div>
   </div>

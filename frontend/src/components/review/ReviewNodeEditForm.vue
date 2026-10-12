@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { IconCheck } from '@/components/icons/lucide-motion-adapter'
+import { Check } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../ui/button'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
@@ -174,7 +174,7 @@ const nodeEvidence = computed({
         size="sm"
         :disabled="props.busy === props.candidateId"
       >
-        <IconCheck class="size-3.5" />
+        <Check class="size-3.5" />
         <span>保存并通过</span>
       </Button>
     </div>

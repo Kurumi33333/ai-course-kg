@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  IconArrowLeft,
-  IconArrowRight,
+  ArrowLeft,
+  ArrowRight,
 } from '@/components/icons/lucide-motion-adapter'
 import { groupUsersByRole, userRolePresentation } from '../../domain/userModel'
 import type { Role, User } from '../../types'
@@ -158,7 +158,7 @@ function toggleGroup(role: Role) {
           :disabled="page <= 1"
           @click="emit('change-page', page - 1)"
         >
-          <IconArrowLeft class="size-3.5" />
+          <ArrowLeft class="size-3.5" />
           <span>上一页</span>
         </Button>
         <Button
@@ -168,7 +168,7 @@ function toggleGroup(role: Role) {
           @click="emit('change-page', page + 1)"
         >
           <span>下一页</span>
-          <IconArrowRight class="size-3.5" />
+          <ArrowRight class="size-3.5" />
         </Button>
       </div>
     </div>

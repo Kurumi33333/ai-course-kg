@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { getGraphNodeCategoryColor } from '../../design/graphTheme'
 import type { RelatedGraphNode } from '../../domain/graphModel'
 import type { GraphNode, GraphNodeDetail } from '../../types'
@@ -20,9 +21,8 @@ const emit = defineEmits<{
   close: []
 }>()
 
-function nodeCategoryColor(type?: string) {
-  return getGraphNodeCategoryColor(type || '概念')
-}
+const selectedNodeType = computed(() => props.selectedNodeDetail?.type || props.selectedNode.type)
+const selectedNodeColor = computed(() => getGraphNodeCategoryColor(selectedNodeType.value))
 </script>
 
 <template>
@@ -35,16 +35,16 @@ function nodeCategoryColor(type?: string) {
         <span
           class="graph-category-badge"
           :style="{
-            backgroundColor: `${nodeCategoryColor(props.selectedNodeDetail?.type || props.selectedNode.type)}18`,
-            color: nodeCategoryColor(props.selectedNodeDetail?.type || props.selectedNode.type),
-            borderColor: `${nodeCategoryColor(props.selectedNodeDetail?.type || props.selectedNode.type)}36`,
+            backgroundColor: `${selectedNodeColor}18`,
+            color: selectedNodeColor,
+            borderColor: `${selectedNodeColor}36`,
           }"
         >
           <i
             class="graph-badge-dot"
-            :style="{ backgroundColor: nodeCategoryColor(props.selectedNodeDetail?.type || props.selectedNode.type) }"
+            :style="{ backgroundColor: selectedNodeColor }"
           />
-          {{ props.selectedNodeDetail?.type || props.selectedNode.type || '知识点' }}
+          {{ selectedNodeType || '知识点' }}
         </span>
         <h2 class="graph-inspector-title">
           {{ props.selectedNodeDetail?.name || props.selectedNode.label }}
@@ -101,7 +101,7 @@ function nodeCategoryColor(type?: string) {
           >
             <i
               class="graph-badge-dot"
-              :style="{ backgroundColor: nodeCategoryColor(node.type) }"
+              :style="{ backgroundColor: getGraphNodeCategoryColor(node.type) }"
               aria-hidden="true"
             />
             {{ node.name }}

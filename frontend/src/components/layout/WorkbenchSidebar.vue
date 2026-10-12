@@ -2,14 +2,14 @@
 import { computed, type Component } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
-  IconChartBar,
-  IconFileDescription,
-  IconFolder,
-  IconHome,
-  IconListDetails,
-  IconSettings,
-  IconShieldCheck,
-  IconUsers,
+  ChartBar,
+  FileText,
+  Folder,
+  Home,
+  List,
+  Settings,
+  ShieldCheck,
+  Users,
 } from '@/components/icons/lucide-motion-adapter'
 import AppBrandMark from '../primitives/AppBrandMark.vue'
 import WorkbenchCourseSwitcher from './WorkbenchCourseSwitcher.vue'
@@ -72,26 +72,26 @@ const navSections = computed<NavSection[]>(() => [
   {
     id: 'main',
     items: [
-      { title: routePresentation.dashboard.navigationLabel, to: routePaths.dashboard, icon: IconHome },
-      { title: routePresentation.courses.navigationLabel, to: routePaths.courses, icon: IconListDetails },
+      { title: routePresentation.dashboard.navigationLabel, to: routePaths.dashboard, icon: Home },
+      { title: routePresentation.courses.navigationLabel, to: routePaths.courses, icon: List },
     ],
   },
   {
     id: 'knowledge',
     label: '课程建设与图谱',
     items: [
-      { title: routePresentation.graph.navigationLabel, to: currentCourseRoute(courseRouteSections.graph), icon: IconChartBar },
-      { title: routePresentation.resources.navigationLabel, to: currentCourseRoute(courseRouteSections.resources), icon: IconFolder },
-      ...(props.admin ? [{ title: routePresentation.review.navigationLabel, to: currentCourseRoute(courseRouteSections.review), icon: IconShieldCheck }] : []),
-      { title: routePresentation.learningPath.navigationLabel, to: routePaths.learningPath, icon: IconFileDescription },
+      { title: routePresentation.graph.navigationLabel, to: currentCourseRoute(courseRouteSections.graph), icon: ChartBar },
+      { title: routePresentation.resources.navigationLabel, to: currentCourseRoute(courseRouteSections.resources), icon: Folder },
+      ...(props.admin ? [{ title: routePresentation.review.navigationLabel, to: currentCourseRoute(courseRouteSections.review), icon: ShieldCheck }] : []),
+      { title: routePresentation.learningPath.navigationLabel, to: routePaths.learningPath, icon: FileText },
     ],
   },
   {
     id: 'system',
     label: '系统工具',
     items: [
-      { title: routePresentation.profile.navigationLabel, to: routePaths.profile, icon: IconSettings },
-      ...(props.admin ? [{ title: routePresentation.users.navigationLabel, to: routePaths.users, icon: IconUsers }] : []),
+      { title: routePresentation.profile.navigationLabel, to: routePaths.profile, icon: Settings },
+      ...(props.admin ? [{ title: routePresentation.users.navigationLabel, to: routePaths.users, icon: Users }] : []),
     ],
   },
 ])

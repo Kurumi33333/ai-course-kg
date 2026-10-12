@@ -11,6 +11,7 @@ from app.contracts.extraction import (
     CandidateNodeEdit,
     CandidateRelationEdit,
 )
+from app.core.redis_cache import invalidate_course_graph_cache
 from app.core.time import utc_now_naive
 from app.domain.errors import ApplicationError, bad_request, conflict, not_found
 from app.domain.knowledge_rules import (
@@ -56,6 +57,8 @@ def _commit_candidate_decision(
     candidate.review_note = review_note
     db.commit()
     db.refresh(candidate)
+    if status in {CandidateStatus.ACCEPTED, CandidateStatus.EDITED}:
+        invalidate_course_graph_cache(candidate.course_id)
     return candidate
 
 

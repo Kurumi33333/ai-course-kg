@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
-  IconArrowRight,
-  IconDots,
-  IconInfoCircle,
-  IconFiles,
-  IconDownload,
-  IconShieldCheck,
-  IconSparkles,
-  IconUpload,
+  ArrowRight,
+  CircleHelp,
+  Download,
+  Ellipsis,
+  FileStack,
+  ShieldCheck,
+  Sparkles,
+  Upload,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
@@ -17,6 +17,9 @@ import { Button } from '../ui/button'
 import { Badge } from '@/components/ui/badge'
 import CourseCover from './CourseCover.vue'
 import CourseMoreActionsMenu, { type CourseMoreActionsMenuItem } from './CourseMoreActionsMenu.vue'
+import TiltedCard from '../motion/TiltedCard.vue'
+import PixelSwap from '../motion/PixelSwap.vue'
+import FoldText from '../motion/FoldText.vue'
 import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
@@ -27,21 +30,45 @@ const props = defineProps<{
   exporting: boolean
 }>()
 
+const firstCoverCourse = ref(props.course)
+const secondCoverCourse = ref(props.course)
+const coverSwapActive = ref(false)
+const coverSwapInProgress = ref(false)
+
+watch(() => props.course.id, async () => {
+  await nextTick()
+  const targetSlot = coverSwapInProgress.value
+    ? Number(coverSwapActive.value)
+    : Number(!coverSwapActive.value)
+
+  if (targetSlot === 0) firstCoverCourse.value = props.course
+  else secondCoverCourse.value = props.course
+
+  if (!coverSwapInProgress.value) {
+    coverSwapInProgress.value = true
+    coverSwapActive.value = !coverSwapActive.value
+  }
+})
+
+function finishCoverSwap() {
+  coverSwapInProgress.value = false
+}
+
 defineEmits<{
   export: []
 }>()
 
 const menuItems = computed<CourseMoreActionsMenuItem[]>(() => [
-  { id: 'details', label: '课程详情', icon: IconInfoCircle, to: courseRoutes.detail(props.course.id) },
-  { id: 'resources', label: '管理课程资源', icon: IconFiles, to: courseRoutes.resources(props.course.id) },
+  { id: 'details', label: '课程详情', icon: CircleHelp, to: courseRoutes.detail(props.course.id) },
+  { id: 'resources', label: '管理课程资源', icon: FileStack, to: courseRoutes.resources(props.course.id) },
   ...(props.course.resource_count > 0
-    ? [{ id: 'extraction', label: '自动抽取知识', icon: IconSparkles, to: courseRoutes.extraction(props.course.id) }]
+    ? [{ id: 'extraction', label: '自动抽取知识', icon: Sparkles, to: courseRoutes.extraction(props.course.id) }]
     : []),
   ...(props.isAdmin && props.pendingReviewCount === 0
-    ? [{ id: 'review', label: '审核与优化', icon: IconShieldCheck, to: courseRoutes.review(props.course.id) }]
+    ? [{ id: 'review', label: '审核与优化', icon: ShieldCheck, to: courseRoutes.review(props.course.id) }]
     : []),
   { id: 'divider', label: '', separator: true },
-  { id: 'export', label: props.exporting ? '正在生成报告…' : '导出报告', icon: IconDownload, disabled: props.exporting },
+  { id: 'export', label: props.exporting ? '正在生成报告…' : '导出报告', icon: Download, disabled: props.exporting },
 ])
 
 const primaryAction = computed(() => {
@@ -50,16 +77,16 @@ const primaryAction = computed(() => {
     return {
       to: courseRoutes.review(course.id),
       label: `审核 ${props.pendingReviewCount} 项待处理`,
-      icon: IconShieldCheck,
+      icon: ShieldCheck,
     }
   }
   if (course.resource_count === 0) {
-    return { to: courseRoutes.resources(course.id), label: '上传课程资源', icon: IconUpload }
+    return { to: courseRoutes.resources(course.id), label: '上传课程资源', icon: Upload }
   }
   if (course.node_count === 0) {
-    return { to: courseRoutes.extraction(course.id), label: '开始抽取知识', icon: IconSparkles }
+    return { to: courseRoutes.extraction(course.id), label: '开始抽取知识', icon: Sparkles }
   }
-  return { to: courseRoutes.detail(course.id), label: '进入图谱工作台', icon: IconArrowRight }
+  return { to: courseRoutes.detail(course.id), label: '进入图谱工作台', icon: ArrowRight }
 })
 
 const secondaryAction = computed(() => primaryAction.value.to === courseRoutes.detail(props.course.id)
@@ -91,17 +118,48 @@ const courseMetrics = computed(() => [
             @select="id => id === 'export' && $emit('export')"
           >
             <template #trigger>
-              <IconDots />
+              <Ellipsis />
             </template>
           </CourseMoreActionsMenu>
         </div>
         <div class="course-management-featured-identity">
-          <div class="course-management-featured-cover">
-            <CourseCover :course="course" />
-          </div>
+          <TiltedCard
+            class="course-management-featured-cover"
+            surface-class="course-management-featured-cover__surface"
+            :rotate-amplitude="2.5"
+            :scale-on-hover="1.015"
+          >
+            <PixelSwap
+              class="course-management-featured-cover__swap"
+              trigger="manual"
+              pattern="diagonal"
+              :pixel-size="12"
+              :gap="1"
+              :randomness="0.12"
+              :duration="520"
+              :pixel-duration="340"
+              :pixel-scale="0.45"
+              aspect-ratio="4 / 5"
+              :active="coverSwapActive"
+              @complete="finishCoverSwap"
+            >
+              <template #first>
+                <CourseCover
+                  :course="firstCoverCourse"
+                  loading="eager"
+                />
+              </template>
+              <template #second>
+                <CourseCover
+                  :course="secondCoverCourse"
+                  loading="eager"
+                />
+              </template>
+            </PixelSwap>
+          </TiltedCard>
           <div class="course-management-featured-copy">
             <h2 id="course-management-featured-title">
-              {{ course.name }}
+              <FoldText :text="course.name" />
             </h2>
             <span class="course-management-featured-code">{{ course.code || '课程空间' }}</span>
             <Badge

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
-  IconBan,
-  IconCheck,
-  IconUserCheck,
+  Check,
+  CircleX,
+  UserCheck,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Role, User } from '../../types'
 import { userInitials, userRolePresentation, userStatusActionLabel, userStatusPresentation, type UserRoleGroup } from '../../domain/userModel'
@@ -123,7 +123,7 @@ const emit = defineEmits<{
                       size="sm"
                       @click="emit('role', user)"
                     >
-                      <IconUserCheck class="size-3.5 text-muted-foreground" />
+                      <UserCheck class="size-3.5 text-muted-foreground" />
                       <span>变更角色</span>
                     </AppButton>
                   </div>
@@ -134,11 +134,11 @@ const emit = defineEmits<{
                       :variant="user.is_active ? 'danger-outline' : 'success-outline'"
                       @click="emit('status', user)"
                     >
-                      <IconBan
+                      <CircleX
                         v-if="user.is_active"
                         class="size-3.5"
                       />
-                      <IconCheck
+                      <Check
                         v-else
                         class="size-3.5"
                       />

@@ -1,13 +1,21 @@
+import logging
+import shutil
+from pathlib import Path
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.contracts.course import CourseCreate, CourseRead, CourseUpdate
+from app.core.config import settings
+from app.core.redis_cache import invalidate_course_graph_cache
 from app.domain.errors import not_found
 from app.models.course import Course
 from app.models.knowledge import KnowledgeNode, KnowledgeRelation
 from app.models.resource import CourseResource
 from app.services.query import count_rows, paginate_statement
+
+logger = logging.getLogger(__name__)
 
 
 def _course_metric_columns() -> tuple[
@@ -86,6 +94,15 @@ def delete_course(db: Session, course_id: int) -> None:
     course = get_course(db, course_id)
     db.delete(course)
     db.commit()
+    invalidate_course_graph_cache(course_id)
+    upload_directory = Path(settings.upload_dir) / str(course_id)
+    try:
+        if upload_directory.is_symlink() or upload_directory.is_file():
+            upload_directory.unlink(missing_ok=True)
+        elif upload_directory.exists():
+            shutil.rmtree(upload_directory)
+    except OSError:
+        logger.exception("Failed to remove uploads for deleted course %s", course_id)
 
 
 def course_to_read(db: Session, course: Course) -> CourseRead:

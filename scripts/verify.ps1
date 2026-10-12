@@ -32,6 +32,7 @@ try {
     Invoke-Checked "Backend tests" { & $python -m pytest }
     Invoke-Checked "Backend bytecode compile" { & $python -m compileall -q backend\app }
     Invoke-Checked "Frontend tests" { pnpm --dir $frontend test:run }
+    Invoke-Checked "Dependency security regression" { pnpm --dir $frontend test:security }
     Invoke-Checked "Frontend lint" { pnpm --dir $frontend lint }
     Invoke-Checked "Frontend style lint" { pnpm --dir $frontend lint:styles }
     Invoke-Checked "Frontend CSS token check" { pnpm --dir $frontend check:tokens }

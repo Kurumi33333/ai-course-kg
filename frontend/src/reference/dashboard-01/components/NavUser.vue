@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
-  IconCreditCard,
-  IconDotsVertical,
-  IconLogout,
-  IconNotification,
-  IconUserCircle,
+  Bell,
+  EllipsisVertical,
+  IdCard,
+  LogOut,
+  UserRound,
 } from "@/components/icons/lucide-motion-adapter"
 
 import {
@@ -65,7 +65,7 @@ const { isMobile } = useSidebar()
                 {{ user.email }}
               </span>
             </div>
-            <IconDotsVertical class="ml-auto size-4" />
+            <EllipsisVertical class="ml-auto size-4" />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -96,21 +96,21 @@ const { isMobile } = useSidebar()
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem>
-              <IconUserCircle />
+              <UserRound />
               Account
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconCreditCard />
+              <IdCard />
               Billing
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconNotification />
+              <Bell />
               Notifications
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <IconLogout />
+            <LogOut />
             Log out
           </DropdownMenuItem>
         </DropdownMenuContent>

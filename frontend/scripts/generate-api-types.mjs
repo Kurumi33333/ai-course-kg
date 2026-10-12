@@ -49,6 +49,11 @@ function normalize(source) {
 function readBackendContract() {
   const result = spawnSync(python, ['-c', contractExport], {
     cwd: backendRoot,
+    env: {
+      ...process.env,
+      ENV: 'test',
+      JWT_SECRET_KEY: 'openapi-generation-only-test-signing-key',
+    },
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
   })

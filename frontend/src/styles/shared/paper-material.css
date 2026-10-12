@@ -27,6 +27,43 @@
   border-radius: inherit;
 }
 
+/* Cursor light borrowed from Aceternity's Card Spotlight, tuned for the paper surfaces. */
+:is(.dashboard-glass-card, .workspace-course-card, .dashboard-welcome-hero)[data-pointer-spotlight="true"] {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.dashboard-glass-card, .workspace-course-card, .dashboard-welcome-hero)[data-pointer-spotlight="true"]::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    330px circle at var(--pointer-spotlight-x, -420px) var(--pointer-spotlight-y, -420px),
+    color-mix(in srgb, var(--dashboard-home-primary) 15%, transparent),
+    transparent 74%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+:is(.dashboard-glass-card, .workspace-course-card, .dashboard-welcome-hero)[data-pointer-spotlight="true"][data-pointer-spotlight-active="true"]::before {
+  opacity: 1;
+}
+
+:is(.dashboard-glass-card, .workspace-course-card, .dashboard-welcome-hero)[data-pointer-spotlight="true"] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.dashboard-glass-card, .workspace-course-card, .dashboard-welcome-hero)[data-pointer-spotlight="true"]::before {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .app-frosted-surface,
   .dashboard-glass-card {

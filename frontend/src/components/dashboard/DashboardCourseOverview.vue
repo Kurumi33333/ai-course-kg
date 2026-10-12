@@ -2,15 +2,16 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
-  IconArrowRight,
-  IconChartBar,
-  IconFileText,
-  IconGraph,
-  IconLink,
+  ArrowRight,
+  ChartBar,
+  FileText,
+  GitGraph,
+  Link,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
+import CountUp from '../motion/CountUp.vue'
 import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
@@ -19,9 +20,9 @@ const props = defineProps<{
 const { bindScope, hoverArrow } = useDashboardMotion()
 
 const overviewMetrics = computed(() => [
-  { label: '课程资源', value: props.course.resource_count, unit: '个', icon: IconFileText, tone: 'resource' },
-  { label: '知识点', value: props.course.node_count, unit: '个', icon: IconGraph, tone: 'knowledge' },
-  { label: '知识关系', value: props.course.relation_count, unit: '条', icon: IconLink, tone: 'relation' },
+  { label: '课程资源', value: props.course.resource_count, unit: '个', icon: FileText, tone: 'resource' },
+  { label: '知识点', value: props.course.node_count, unit: '个', icon: GitGraph, tone: 'knowledge' },
+  { label: '知识关系', value: props.course.relation_count, unit: '条', icon: Link, tone: 'relation' },
 ])
 
 </script>
@@ -39,7 +40,7 @@ const overviewMetrics = computed(() => [
     >
       <header class="dashboard-overview-header flex items-center justify-between gap-2">
         <h2 class="dashboard-section-title text-base font-bold text-foreground tracking-tight">
-          <IconChartBar
+          <ChartBar
             class="dashboard-section-title-icon"
             aria-hidden="true"
           />
@@ -52,7 +53,7 @@ const overviewMetrics = computed(() => [
           @pointerleave="hoverArrow($event, false)"
         >
           <span>查看详情</span>
-          <IconArrowRight
+          <ArrowRight
             data-motion-arrow
             class="size-3.5 stroke-[2]"
           />
@@ -74,7 +75,15 @@ const overviewMetrics = computed(() => [
           </span>
           <dl class="dashboard-overview-metric__copy">
             <dt>{{ metric.label }}</dt>
-            <dd><span>{{ metric.value }}</span><small>{{ metric.unit }}</small></dd>
+            <dd>
+              <CountUp
+                :to="metric.value"
+                :duration="0.7"
+                aria-hidden="true"
+              />
+              <span class="sr-only">{{ metric.value }}</span>
+              <small>{{ metric.unit }}</small>
+            </dd>
           </dl>
         </div>
       </div>

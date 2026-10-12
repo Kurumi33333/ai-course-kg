@@ -26,10 +26,11 @@ function viewportAnimation(reduced: boolean, durationToken = '--motion-duration-
   }
 }
 
-async function fitGraphView(instance: Graph | null, capZoom = false, reduced = false) {
+async function fitGraphView(instance: Graph | null, capZoom = false, reduced = false, animate = true) {
   if (!instance) return
+  const animation = animate ? viewportAnimation(reduced) : false
   try {
-    await instance.fitView(undefined, viewportAnimation(reduced))
+    await instance.fitView(undefined, animation)
     if (instance.destroyed) return
     if (
       capZoom
@@ -37,10 +38,10 @@ async function fitGraphView(instance: Graph | null, capZoom = false, reduced = f
       && typeof instance.zoomTo === 'function'
       && instance.getZoom() > 1
     ) {
-      await instance.zoomTo(1, viewportAnimation(reduced))
+      await instance.zoomTo(1, animation)
       if (instance.destroyed) return
     }
-    await instance.fitCenter(viewportAnimation(reduced))
+    await instance.fitCenter(animation)
   } catch (error) {
     if (!instance.destroyed) throw error
   }
@@ -117,7 +118,7 @@ export function useKnowledgeGraphRenderer(
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
       if (!container.value || !container.value.isConnected || version !== renderVersion) return
       const layoutType = getGraphLayoutType(props.layoutMode)
-      if (layoutType) await ensureG6LayoutRegistered(layoutType)
+      await ensureG6LayoutRegistered(layoutType)
       if (!container.value || !container.value.isConnected || version !== renderVersion) return
 
       graph?.destroy()
@@ -148,7 +149,9 @@ export function useKnowledgeGraphRenderer(
         localGraph.destroy()
         return
       }
-      await fitGraphView(localGraph, capAutomaticZoom, reducedMotion.value)
+      // The first render has no previous camera state to transition from. Place
+      // the new graph immediately, while keeping animations for user actions.
+      await fitGraphView(localGraph, capAutomaticZoom, reducedMotion.value, false)
       if (version !== renderVersion) {
         localGraph.destroy()
         return

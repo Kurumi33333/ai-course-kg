@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconPlus } from '@/components/icons/lucide-motion-adapter'
+import { Plus } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '../components/ui/button'
 import ErrorState from '../components/primitives/ErrorState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
@@ -51,8 +51,9 @@ const {
   <MotionPage>
     <main class="workspace-page course-management-reference-page">
       <PageHeader
+        eyebrow="课程工作区"
         title="课程管理"
-        description="选择课程，继续整理资源与构建知识图谱。"
+        description="整理课程资料，查看知识建设进度与下一步操作。"
         class="course-page-header"
       >
         <template
@@ -64,7 +65,7 @@ const {
             class="course-management-create-button shadow-xs"
             @click="openCreateSheet"
           >
-            <IconPlus class="size-4 mr-1.5" />
+            <Plus class="size-4 mr-1.5" />
             <span>创建课程</span>
           </Button>
         </template>

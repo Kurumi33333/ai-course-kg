@@ -1,20 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  IconAlertCircle,
-  IconArrowUpRight,
-  IconBrandYoutube,
-  IconDotsVertical,
-  IconFileDescription,
-  IconFileSpreadsheet,
-  IconFileTypeDoc,
-  IconFileTypePdf,
-  IconFileTypePpt,
-  IconFileTypeTxt,
-  IconFileText,
-  IconLink,
-  IconLoader2,
-  IconSparkles,
+  ArrowUpRight,
+  BadgeAlert,
+  Clapperboard,
+  EllipsisVertical,
+  FileChartLine,
+  FileText,
+  LayoutPanelTop,
+  Link,
+  LoaderCircle,
+  Sparkles,
 } from '@/components/icons/lucide-motion-adapter'
 import {
   formatResourceSize,
@@ -72,14 +68,11 @@ function uploadedAt(value: string) {
 
 function resolveIcon(fileType: string) {
   const type = fileType.toLowerCase()
-  if (type === 'pdf') return IconFileTypePdf
-  if (type === 'doc' || type === 'docx') return IconFileTypeDoc
-  if (type === 'txt') return IconFileTypeTxt
-  if (type === 'pptx' || type === 'ppt') return IconFileTypePpt
-  if (type === 'xlsx' || type === 'xls') return IconFileSpreadsheet
-  if (type === 'mp4' || type === 'video') return IconBrandYoutube
-  if (type === 'link') return IconLink
-  return IconFileDescription
+  if (type === 'pptx' || type === 'ppt') return LayoutPanelTop
+  if (type === 'xlsx' || type === 'xls') return FileChartLine
+  if (type === 'mp4' || type === 'video') return Clapperboard
+  if (type === 'link') return Link
+  return FileText
 }
 </script>
 
@@ -164,12 +157,12 @@ function resolveIcon(fileType: string) {
         >
           <path d="M3 8 6 11 13 5" />
         </svg>
-        <IconLoader2
+        <LoaderCircle
           v-else-if="processingStatus.tone === 'active'"
           class="animate-spin"
         />
-        <IconAlertCircle v-else-if="processingStatus.tone === 'error'" />
-        <IconFileText v-else />
+        <BadgeAlert v-else-if="processingStatus.tone === 'error'" />
+        <FileText v-else />
       </span>
       {{ processingStatus.label }}
     </span>
@@ -194,7 +187,7 @@ function resolveIcon(fileType: string) {
         @click="emit('open', props.resource)"
       >
         <span>{{ props.openingId === props.resource.id ? '打开中...' : '预览' }}</span>
-        <IconArrowUpRight aria-hidden="true" />
+        <ArrowUpRight aria-hidden="true" />
       </Button>
 
       <DropdownMenu v-if="!props.compact">
@@ -205,12 +198,12 @@ function resolveIcon(fileType: string) {
             class="course-resource-more-action"
             :aria-label="`更多操作：${props.resource.original_filename}`"
           >
-            <IconDotsVertical aria-hidden="true" />
+            <EllipsisVertical aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem @select="emit('open', props.resource)">
-            <IconFileText aria-hidden="true" />
+            <FileText aria-hidden="true" />
             打开资料
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -218,7 +211,7 @@ function resolveIcon(fileType: string) {
             :disabled="!isExtractableResource(props.resource) || props.extractingId === props.resource.id || isActive"
             @select="emit('extract', props.resource)"
           >
-            <IconSparkles aria-hidden="true" />
+            <Sparkles aria-hidden="true" />
             {{ extractionLabel }}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -233,7 +226,7 @@ function resolveIcon(fileType: string) {
         :aria-label="`${extractionLabel}：${props.resource.original_filename}`"
         @click="emit('extract', props.resource)"
       >
-        <IconSparkles
+        <Sparkles
           aria-hidden="true"
           :class="{ 'animate-spin': props.extractingId === props.resource.id || isActive }"
         />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconTrendingDown, IconTrendingUp } from "@/components/icons/lucide-motion-adapter"
+import { TrendingDown, TrendingUp } from "@/components/icons/lucide-motion-adapter"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -22,14 +22,14 @@ import {
         </CardTitle>
         <CardAction>
           <Badge variant="outline">
-            <IconTrendingUp />
+            <TrendingUp />
             +12.5%
           </Badge>
         </CardAction>
       </CardHeader>
       <CardFooter class="flex-col items-start gap-1.5 text-sm">
         <div class="line-clamp-1 flex gap-2 font-medium">
-          Trending up this month <IconTrendingUp class="size-4" />
+          Trending up this month <TrendingUp class="size-4" />
         </div>
         <div class="text-muted-foreground">
           Visitors for the last 6 months
@@ -44,14 +44,14 @@ import {
         </CardTitle>
         <CardAction>
           <Badge variant="outline">
-            <IconTrendingDown />
+            <TrendingDown />
             -20%
           </Badge>
         </CardAction>
       </CardHeader>
       <CardFooter class="flex-col items-start gap-1.5 text-sm">
         <div class="line-clamp-1 flex gap-2 font-medium">
-          Down 20% this period <IconTrendingDown class="size-4" />
+          Down 20% this period <TrendingDown class="size-4" />
         </div>
         <div class="text-muted-foreground">
           Acquisition needs attention
@@ -66,14 +66,14 @@ import {
         </CardTitle>
         <CardAction>
           <Badge variant="outline">
-            <IconTrendingUp />
+            <TrendingUp />
             +12.5%
           </Badge>
         </CardAction>
       </CardHeader>
       <CardFooter class="flex-col items-start gap-1.5 text-sm">
         <div class="line-clamp-1 flex gap-2 font-medium">
-          Strong user retention <IconTrendingUp class="size-4" />
+          Strong user retention <TrendingUp class="size-4" />
         </div>
         <div class="text-muted-foreground">
           Engagement exceed targets
@@ -88,14 +88,14 @@ import {
         </CardTitle>
         <CardAction>
           <Badge variant="outline">
-            <IconTrendingUp />
+            <TrendingUp />
             +4.5%
           </Badge>
         </CardAction>
       </CardHeader>
       <CardFooter class="flex-col items-start gap-1.5 text-sm">
         <div class="line-clamp-1 flex gap-2 font-medium">
-          Steady performance increase <IconTrendingUp class="size-4" />
+          Steady performance increase <TrendingUp class="size-4" />
         </div>
         <div class="text-muted-foreground">
           Meets growth projections
