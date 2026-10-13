@@ -6,7 +6,6 @@ import CourseCover from '../course/CourseCover.vue'
 import LightfallBackground from '../motion/LightfallBackground.vue'
 import FoldText from '../motion/FoldText.vue'
 import type { Course, DashboardNextActionView } from '../../types'
-import { vPointerSpotlight } from '@/directives/pointerSpotlight'
 
 defineProps<{
   course: Course
@@ -24,7 +23,6 @@ function handleCreateTask() {
 
 <template>
   <header
-    v-pointer-spotlight
     class="dashboard-welcome-hero"
     aria-label="当前课程"
   >

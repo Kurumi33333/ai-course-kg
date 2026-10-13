@@ -41,7 +41,6 @@
   --dashboard-home-step-upcoming-icon: var(--kg-workbench-muted);
   --dashboard-home-step-upcoming-text: var(--kg-workbench-muted);
   --dashboard-home-task-list-max-height: clamp(160px, 27vh, 248px);
-  --dashboard-home-search-width: 568px;
   --dashboard-home-hero-cover-size: 164px;
   --dashboard-home-task-time-column-width: 134px;
   --dashboard-home-task-status-column-width: 64px;

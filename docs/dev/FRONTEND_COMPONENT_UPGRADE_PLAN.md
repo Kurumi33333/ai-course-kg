@@ -30,7 +30,7 @@
 | Vue Bits 组件 | 现有落点 | 建议适配 | 取舍 |
 | --- | --- | --- | --- |
 | [Stepper](https://vue-bits.dev/components/stepper) | `CourseWorkflowNav.vue` 的资料 → 抽取流程 | **本轮已接入**：保留两个真实路由链接和 `aria-current`，显示当前/已完成/待进行状态；连接线用 Motion 轻量过渡，使用项目 Token。 | 保留自由切换路由，不采用官方霓虹配色和单页表单式导航。 |
-| [Animated List](https://vue-bits.dev/components/animated-list) | `DashboardTaskQueue.vue` | **本轮已接入**：用稳定任务 ID 对任务行做轻量进出场与位置布局过渡；保留 RouterLink、表格行语义和现有键盘导航；尊重减少动态效果偏好。 | 不搬官方全局方向键/Tab 拦截；动画限定在单条任务行。 |
+| [Animated List](https://vue-bits.dev/components/animated-list) | `components/motion/AnimatedList.vue` | **已收口为共享能力**：稳定 key 驱动轻量进入与淡出、位置变化沿用 Motion Token；可透明渲染语义列表、表格行组等结构；尊重减少动态效果偏好。已用于课程、资料、抽取任务、审核、用户、动态和图谱检查器中的数据列表。 | 不加全局方向键/Tab 拦截；静态步骤、图表绘制及高频 Reka Command 搜索结果继续由原有结构处理。 |
 | [Swipe Row](https://vue-bits.dev/micro/swipe-row) | 移动端 `ResourceListRow.vue` | 如果移动端需要更快的常用操作，可在保留“更多操作”按钮的同时测试滑出动作；只露出预览/抽取等非破坏操作。 | 有真实的移动端收益；官方示例含额外 Hugeicons 依赖，且默认整行滑动提交不适合直接用于业务资源。 |
 | [Glare Hover](https://vue-bits.dev/animations/glare-hover)（替代 Magnet） | `DashboardWelcome.vue` 的“建议下一步”主按钮 | 暂不接入。 | 用户明确要求暂缓 hover 装饰；继续评估有实际业务价值的效果。 |
 
@@ -51,11 +51,11 @@
 
 Vue Bits 是源码优先的组件库，不是需要整套安装并运行的 UI 包。官方说明支持手动复制组件源码，也可以通过 CLI 把选中的源码生成到项目里；接入后组件代码归本项目维护。不同组件各自声明依赖，因此只按实际使用的组件补依赖，不安装整套运行时。本轮 Stepper 和 Animated List 都复用项目已有的 `motion-v`，没有新增依赖。
 
-官方说明：[Introduction](https://vue-bits.dev/get-started/introduction) · [Installation](https://vue-bits.dev/get-started/installation)。
+官方说明：[Introduction](https://vue-bits.dev/get-started/introduction) · [Installation](https://vue-bits.dev/get-started/installation)。Vue Bits 是源码优先组件集；本项目把 Animated List 的模式收口到 `components/motion/AnimatedList.vue`，没有安装独立 Vue Bits 运行时。
 
 ### 与项目 Motion 的关系
 
-Stepper 连接线使用现有 Motion for Vue 将 `scaleX` 在 150ms 内缓动；Dashboard 任务行用 `AnimatePresence` 处理移除、用 Motion 处理进入/退出和位置变化。减少动态效果偏好下不做位移且立即结束。页面路由过渡留在稳定的页面容器，任务动效落在子级的 RouterLink；两者控制不同 DOM 节点，任务行现有 CSS 也只负责颜色，不会和 Motion 争用同一节点的 `transform`。如果未来把两种动效放到同一节点、同时驱动 `transform` 或 `opacity`，才需要合并所有权或分层处理。
+Stepper 连接线使用现有 Motion for Vue 将 `scaleX` 在 150ms 内缓动；共享 `AnimatedList` 由稳定 key 驱动 `AnimatePresence`，统一控制进入、淡出和真实位置变化，不添加错峰或 spring。它支持渲染已有子节点，避免改变 RouterLink、表格行和列表语义。减少动态效果偏好下位移关闭且过渡立即结束。页面路由过渡留在稳定的页面容器；共享列表动画只控制对应条目。
 
 - 优先扩展现有 Vue 共享组件和语义 Token；只有在现有依赖无法满足需求且收益明确时才加依赖。
 - 复杂菜单、标签页、对话框和可访问控件继续以 Reka UI 为基础；Motion for Vue 用于有实际交互意义的动效。

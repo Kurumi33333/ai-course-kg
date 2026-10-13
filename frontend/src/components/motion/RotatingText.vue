@@ -1,110 +1,285 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { MotionProps } from 'motion-v'
 import { AnimatePresence, Motion } from 'motion-v'
-import { useReducedMotion } from '@/design/useReducedMotion'
-import { motionTokens } from '@/design/motion'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
-// Vue Bits Rotating Text adaptation: https://vue-bits.dev/text-animations/rotating-text
-const props = withDefaults(defineProps<{
+export type StaggerFrom = 'first' | 'last' | 'center' | 'random' | number
+export type SplitBy = 'characters' | 'words' | 'lines'
+
+type TransitionType = NonNullable<MotionProps['transition']>
+type InitialType = NonNullable<MotionProps['initial']>
+type AnimateType = NonNullable<MotionProps['animate']>
+type ExitType = NonNullable<MotionProps['exit']>
+
+interface WordElement {
+  characters: string[]
+  needsSpace: boolean
+}
+
+interface RotatingTextProps {
   texts: readonly string[]
-  active?: boolean
-  interval?: number
-}>(), {
-  active: true,
-  interval: 3200,
+  transition?: TransitionType
+  initial?: InitialType
+  animate?: AnimateType
+  exit?: ExitType
+  contentInitial?: InitialType
+  contentAnimate?: AnimateType
+  contentExit?: ExitType
+  contentTransition?: TransitionType
+  animatePresenceMode?: 'sync' | 'wait'
+  animatePresenceInitial?: boolean
+  rotationInterval?: number
+  staggerDuration?: number
+  staggerFrom?: StaggerFrom
+  loop?: boolean
+  auto?: boolean
+  splitBy?: SplitBy
+  onNext?: (index: number) => void
+  mainClassName?: string
+  splitLevelClassName?: string
+  elementLevelClassName?: string
+}
+
+const cn = (...classes: (string | undefined | null | boolean)[]): string => {
+  return classes.filter(Boolean).join(' ')
+}
+
+const props = withDefaults(defineProps<RotatingTextProps>(), {
+  transition: () => ({
+    type: 'spring',
+    damping: 25,
+    stiffness: 300,
+  }) as TransitionType,
+  initial: () => ({ y: '100%', opacity: 0 }) as InitialType,
+  animate: () => ({ y: 0, opacity: 1 }) as AnimateType,
+  exit: () => ({ y: '-120%', opacity: 0 }) as ExitType,
+  animatePresenceMode: 'wait',
+  animatePresenceInitial: false,
+  rotationInterval: 2000,
+  staggerDuration: 0,
+  staggerFrom: 'first',
+  loop: true,
+  auto: true,
+  splitBy: 'characters',
+  onNext: undefined,
+  contentInitial: undefined,
+  contentAnimate: undefined,
+  contentExit: undefined,
+  contentTransition: undefined,
+  mainClassName: '',
+  splitLevelClassName: '',
+  elementLevelClassName: '',
 })
 
-const reducedMotion = useReducedMotion()
-const index = ref(0)
-const text = computed(() => props.texts[index.value] ?? props.texts[0] ?? '')
-const initialState = computed(() => reducedMotion.value
-  ? false
-  : { opacity: 0, y: motionTokens.distance.surfaceEnter / 2 })
-const exitState = computed(() => reducedMotion.value
-  ? { opacity: 1, y: 0 }
-  : { opacity: 0, y: -motionTokens.distance.surfaceEnter / 2 })
-const transition = computed(() => ({
-  duration: reducedMotion.value ? 0 : motionTokens.duration.quick,
-  ease: motionTokens.easing.out,
-}))
+const currentTextIndex = ref(0)
+let intervalId: ReturnType<typeof setInterval> | null = null
 
-let rotationTimer: ReturnType<typeof setInterval> | undefined
-let isMounted = false
+const splitIntoCharacters = (text: string): string[] => {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const IntlWithSegmenter = Intl as typeof Intl & {
+      Segmenter: new (
+        locales?: string | string[],
+        options?: { granularity: 'grapheme' | 'word' | 'sentence' }
+      ) => {
+        segment: (text: string) => Iterable<{ segment: string }>
+      }
+    }
+    const segmenter = new IntlWithSegmenter.Segmenter('en', { granularity: 'grapheme' })
+    return [...segmenter.segment(text)].map(({ segment }) => segment)
+  }
 
-function stopRotation() {
-  if (rotationTimer !== undefined) {
-    clearInterval(rotationTimer)
-    rotationTimer = undefined
+  return [...text]
+}
+
+const elements = computed((): WordElement[] => {
+  const currentText = props.texts[currentTextIndex.value]!
+
+  switch (props.splitBy) {
+    case 'characters': {
+      const words = currentText.split(' ')
+      return words.map((word, index) => ({
+        characters: splitIntoCharacters(word),
+        needsSpace: index !== words.length - 1,
+      }))
+    }
+    case 'words': {
+      const words = currentText.split(' ')
+      return words.map((word, index) => ({
+        characters: [word],
+        needsSpace: index !== words.length - 1,
+      }))
+    }
+    case 'lines': {
+      const lines = currentText.split('\n')
+      return lines.map((line, index) => ({
+        characters: [line],
+        needsSpace: index !== lines.length - 1,
+      }))
+    }
+    default: {
+      const parts = currentText.split(props.splitBy!)
+      return parts.map((part, index) => ({
+        characters: [part],
+        needsSpace: index !== parts.length - 1,
+      }))
+    }
+  }
+})
+
+const getStaggerDelay = (index: number, totalChars: number): number => {
+  const { staggerDuration, staggerFrom } = props
+
+  switch (staggerFrom) {
+    case 'first':
+      return index * staggerDuration
+    case 'last':
+      return (totalChars - 1 - index) * staggerDuration
+    case 'center': {
+      const center = Math.floor(totalChars / 2)
+      return Math.abs(center - index) * staggerDuration
+    }
+    case 'random': {
+      const randomIndex = Math.floor(Math.random() * totalChars)
+      return Math.abs(randomIndex - index) * staggerDuration
+    }
+    default:
+      return Math.abs((staggerFrom as number) - index) * staggerDuration
   }
 }
 
-function syncRotation() {
-  stopRotation()
-  if (!isMounted || !props.active || reducedMotion.value || props.texts.length < 2) return
-
-  rotationTimer = setInterval(() => {
-    index.value = (index.value + 1) % props.texts.length
-  }, Math.max(props.interval, 1600))
+const handleIndexChange = (newIndex: number): void => {
+  currentTextIndex.value = newIndex
+  props.onNext?.(newIndex)
 }
 
+const next = (): void => {
+  const isAtEnd = currentTextIndex.value === props.texts.length - 1
+  const nextIndex = isAtEnd ? (props.loop ? 0 : currentTextIndex.value) : currentTextIndex.value + 1
+
+  if (nextIndex !== currentTextIndex.value) {
+    handleIndexChange(nextIndex)
+  }
+}
+
+const previous = (): void => {
+  const isAtStart = currentTextIndex.value === 0
+  const previousIndex = isAtStart
+    ? props.loop
+      ? props.texts.length - 1
+      : currentTextIndex.value
+    : currentTextIndex.value - 1
+
+  if (previousIndex !== currentTextIndex.value) {
+    handleIndexChange(previousIndex)
+  }
+}
+
+const jumpTo = (index: number): void => {
+  const validIndex = Math.max(0, Math.min(index, props.texts.length - 1))
+  if (validIndex !== currentTextIndex.value) {
+    handleIndexChange(validIndex)
+  }
+}
+
+const reset = (): void => {
+  if (currentTextIndex.value !== 0) {
+    handleIndexChange(0)
+  }
+}
+
+const cleanupInterval = (): void => {
+  if (intervalId) {
+    clearInterval(intervalId)
+    intervalId = null
+  }
+}
+
+const startInterval = (): void => {
+  if (props.auto) {
+    intervalId = setInterval(next, props.rotationInterval)
+  }
+}
+
+defineExpose({
+  next,
+  previous,
+  jumpTo,
+  reset,
+})
+
 watch(
-  () => [props.active, props.interval, props.texts, reducedMotion.value],
-  syncRotation,
+  () => props,
+  () => {
+    cleanupInterval()
+    startInterval()
+  },
 )
 
 onMounted(() => {
-  isMounted = true
-  syncRotation()
+  startInterval()
 })
 
-onBeforeUnmount(() => {
-  isMounted = false
-  stopRotation()
+onUnmounted(() => {
+  cleanupInterval()
 })
 </script>
 
 <template>
-  <span
-    class="rotating-text"
-    aria-hidden="true"
+  <Motion
+    as="span"
+    :class="cn('flex flex-wrap whitespace-pre-wrap relative', mainClassName)"
+    v-bind="$attrs"
+    :transition="transition"
+    layout
   >
+    <span class="sr-only">
+      {{ texts[currentTextIndex] }}
+    </span>
+
     <AnimatePresence
-      mode="wait"
-      :initial="false"
+      :mode="animatePresenceMode"
+      :initial="animatePresenceInitial"
     >
       <Motion
-        :key="text"
+        :key="currentTextIndex"
         as="span"
-        class="rotating-text__item"
-        :initial="initialState"
-        :animate="{ opacity: 1, y: 0 }"
-        :exit="exitState"
-        :transition="transition"
+        :class="cn(splitBy === 'lines' ? 'flex flex-col w-full' : 'flex flex-wrap whitespace-pre-wrap relative')"
+        aria-hidden="true"
+        :initial="contentInitial"
+        :animate="contentAnimate"
+        :exit="contentExit"
+        :transition="contentTransition ?? transition"
+        layout
       >
-        {{ text }}
+        <span
+          v-for="(word, wordIndex) in elements"
+          :key="wordIndex"
+          :class="cn('inline-flex', splitLevelClassName)"
+        >
+          <Motion
+            v-for="(character, characterIndex) in word.characters"
+            :key="characterIndex"
+            as="span"
+            :initial="initial"
+            :animate="animate"
+            :exit="exit"
+            :transition="{
+              ...transition,
+              delay: getStaggerDelay(
+                elements.slice(0, wordIndex).reduce((sum, item) => sum + item.characters.length, 0) + characterIndex,
+                elements.reduce((sum, item) => sum + item.characters.length, 0)
+              )
+            }"
+            :class="cn('inline-block', elementLevelClassName)"
+          >
+            {{ character }}
+          </Motion>
+          <span
+            v-if="word.needsSpace"
+            class="whitespace-pre"
+          />
+        </span>
       </Motion>
     </AnimatePresence>
-  </span>
+  </Motion>
 </template>
-
-<style scoped>
-.rotating-text {
-  display: inline-grid;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  vertical-align: bottom;
-  line-height: inherit;
-}
-
-.rotating-text__item {
-  display: inline-block;
-  grid-area: 1 / 1;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: inherit;
-}
-</style>

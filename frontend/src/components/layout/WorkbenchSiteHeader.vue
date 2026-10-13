@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { ChevronDown, LogOut, Settings, Users } from '@/components/icons/lucide-motion-adapter'
+import { LogOut, Settings, Users } from '@/components/icons/lucide-motion-adapter'
 import ThemeToggle from '../theme/ThemeToggle.vue'
 import KnowledgeSearchDialog from '../search/KnowledgeSearchDialog.vue'
 import WorkbenchSearchTrigger from './WorkbenchSearchTrigger.vue'
@@ -99,7 +99,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             variant="ghost"
             size="icon"
             class="workbench-account-trigger cursor-pointer"
-            :class="{ 'dashboard-home-account-trigger': props.dashboardRoute }"
             aria-label="打开个人中心菜单"
           >
             <Avatar class="page-chrome-avatar">
@@ -107,15 +106,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                 {{ props.initials }}
               </AvatarFallback>
             </Avatar>
-            <span
-              v-if="props.dashboardRoute"
-              class="dashboard-home-account-name"
-            >{{ props.displayName }}</span>
-            <ChevronDown
-              v-if="props.dashboardRoute"
-              class="dashboard-home-account-chevron"
-              aria-hidden="true"
-            />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent

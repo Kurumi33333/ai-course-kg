@@ -1,12 +1,12 @@
 :root {
   --workbench-section-gap: var(--workspace-section-gap);
   --workbench-group-gap: var(--workspace-group-gap);
-  --workbench-header-top: 16px;
   --workbench-header-inset: 24px;
   --workbench-header-control-size: 40px;
   --workbench-header-control-gap: 12px;
   --workbench-header-layout-height: 72px;
-  --workbench-header-search-width: 352px;
+  --workbench-header-sidebar-inset: 0px;
+  --workbench-header-search-width: 568px;
   --workbench-header-search-padding: 16px;
   --workbench-header-surface: color-mix(in srgb, var(--dashboard-paper-overview) 82%, transparent);
   --workbench-header-surface-hover: color-mix(in srgb, var(--dashboard-paper-overview) 94%, transparent);
@@ -40,11 +40,18 @@
   --workbench-section-gap: 14px;
   --workbench-group-gap: 10px
 }
-.workspace-chrome[data-dashboard-home="true"] {
-  --workbench-header-search-width: var(--dashboard-home-search-width);
+
+.app-shell:has(> [data-slot="sidebar"][data-state="expanded"]) {
+  --workbench-header-sidebar-inset: var(--app-sidebar-width);
 }
+
+.app-shell:has(> [data-slot="sidebar"][data-state="collapsed"]) {
+  --workbench-header-sidebar-inset: var(--app-sidebar-width-icon);
+}
+
 @media (--kg-viewport-mobile) {
   .app-shell {
+    --workbench-header-layout-height: var(--workbench-header-control-size);
     --workbench-section-gap: 12px;
     --workbench-group-gap: 8px
   }

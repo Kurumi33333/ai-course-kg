@@ -8,7 +8,6 @@ import {
   Send,
 } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
-import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { courseRoutes } from '@/lib/routes'
 
@@ -17,7 +16,6 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
-const { hoverCard } = useDashboardMotion()
 
 const steps = computed(() => [
   {
@@ -83,8 +81,6 @@ function handleStepClick(step: (typeof steps.value)[0]) {
           :class="`dashboard-flow-step--${step.state}`"
           content-class="flex items-center gap-3 min-w-0"
           @click="handleStepClick(step)"
-          @pointerenter="hoverCard($event, true)"
-          @pointerleave="hoverCard($event, false)"
           @keydown.enter="handleStepClick(step)"
           @keydown.space.prevent="handleStepClick(step)"
         >

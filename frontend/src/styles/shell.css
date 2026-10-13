@@ -1,6 +1,10 @@
 .app-shell { min-height: 100vh; }
 .app-shell-content { min-width: 0; }
 
+.app-shell:not([data-dashboard-route="true"]) .app-shell-content {
+  padding-top: var(--workbench-header-layout-height);
+}
+
 .app-main {
   min-height: 100vh;
   min-width: 0;

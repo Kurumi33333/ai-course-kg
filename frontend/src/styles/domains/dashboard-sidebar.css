@@ -169,6 +169,10 @@ html:not(.dark) .dashboard-course-switcher-trigger:not(:active):not([data-state=
   color: var(--dashboard-shell-muted);
 }
 
+.workbench-menu .course-switcher-target[data-target-cursor-active="true"] {
+  cursor: none;
+}
+
 .dashboard-sidebar [data-slot="sidebar-content"] {
   min-height: 0;
   padding: 4px 6px 0 6px;

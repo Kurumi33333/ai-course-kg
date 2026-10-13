@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, toRefs, watch } from 'vue'
+import { toRefs } from 'vue'
 import {
-  CircleDashed,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
@@ -13,7 +12,7 @@ import AppSelectControl from '../primitives/AppSelectControl.vue'
 import CourseCard from './CourseCard.vue'
 import { Button } from '../ui/button'
 import SearchField from '../search/SearchField.vue'
-import CourseDomeGallery from './CourseDomeGallery.vue'
+import AnimatedList from '../motion/AnimatedList.vue'
 
 const props = defineProps<{
   courses: Course[]
@@ -50,18 +49,13 @@ const {
   page,
   pageCount,
 } = toRefs(props)
-const domeMode = ref(false)
-
-watch(() => visibleCourses.value.length, (count) => {
-  if (count < 3) domeMode.value = false
-})
+const courseKey = (course: Course) => course.id
 
 function updateSearch(value: string | number) {
   emit('update:search', String(value))
 }
 
 function selectRegularMode(isDense: boolean) {
-  domeMode.value = false
   if (props.denseGrid !== isDense) emit('toggle-density')
 }
 </script>
@@ -106,10 +100,10 @@ function selectRegularMode(isDense: boolean) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              :class="{ 'is-active': !domeMode && !denseGrid }"
+              :class="{ 'is-active': !denseGrid }"
               aria-label="网格视图"
               title="网格视图"
-              :aria-pressed="!domeMode && !denseGrid"
+              :aria-pressed="!denseGrid"
               @click="selectRegularMode(false)"
             >
               <LayoutGrid class="size-3.5" />
@@ -118,26 +112,13 @@ function selectRegularMode(isDense: boolean) {
               type="button"
               variant="ghost"
               size="icon-sm"
-              :class="{ 'is-active': !domeMode && denseGrid }"
+              :class="{ 'is-active': denseGrid }"
               aria-label="列表视图"
               title="列表视图"
-              :aria-pressed="!domeMode && denseGrid"
+              :aria-pressed="denseGrid"
               @click="selectRegularMode(true)"
             >
               <List class="size-3.5" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              :class="{ 'is-active': domeMode }"
-              aria-label="立体封面视图"
-              :title="visibleCourses.length >= 3 ? '立体封面视图' : '至少需要 3 门可见课程'"
-              :aria-pressed="domeMode"
-              :disabled="visibleCourses.length < 3"
-              @click="domeMode = true"
-            >
-              <CircleDashed class="size-3.5" />
             </Button>
           </div>
 
@@ -165,51 +146,48 @@ function selectRegularMode(isDense: boolean) {
         description="创建第一门课程后，课程资源和知识建设进度会显示在这里。"
       />
     </div>
-    <div
-      v-else-if="!visibleCourses.length"
-      class="course-management-empty-frame app-frosted-surface"
-    >
-      <EmptyState
-        icon="search"
-        title="没有匹配课程"
-        description="调整搜索关键词后重试。"
-      >
-        <Button
-          variant="outline"
-          size="sm"
-          class="mt-2"
-          @click="updateSearch('')"
-        >
-          清空搜索
-        </Button>
-      </EmptyState>
-    </div>
-    <CourseDomeGallery
-      v-else-if="domeMode"
-      :courses="visibleCourses"
-      :selected-id="featuredId"
-      @select="$emit('select-course', $event)"
-    />
-    <div
-      v-else
-      class="course-management-course-grid-viewport"
-    >
+    <template v-else>
       <div
-        class="course-management-course-grid"
-        :class="{ 'is-dense': denseGrid }"
-        role="region"
-        aria-label="课程列表"
-        tabindex="0"
+        v-if="!visibleCourses.length"
+        class="course-management-empty-frame app-frosted-surface"
       >
-        <CourseCard
-          v-for="course in visibleCourses"
-          :key="course.id"
-          :course="course"
-          :featured="course.id === featuredId"
-          @select="$emit('select-course', course.id)"
-        />
+        <EmptyState
+          icon="search"
+          title="没有匹配课程"
+          description="调整搜索关键词后重试。"
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            class="mt-2"
+            @click="updateSearch('')"
+          >
+            清空搜索
+          </Button>
+        </EmptyState>
       </div>
-    </div>
+      <div class="course-management-course-grid-viewport">
+        <AnimatedList
+          class="course-management-course-grid"
+          :class="{ 'is-dense': denseGrid }"
+          :items="visibleCourses"
+          :get-key="courseKey"
+          role="region"
+          aria-label="课程列表"
+          tabindex="0"
+        >
+          <template #default="{ item: course }">
+            <div class="course-management-course-item">
+              <CourseCard
+                :course="course"
+                :featured="course.id === featuredId"
+                @select="$emit('select-course', course.id)"
+              />
+            </div>
+          </template>
+        </AnimatedList>
+      </div>
+    </template>
 
     <nav
       v-if="pageCount > 1"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useSidebar, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar'
 import {
@@ -18,6 +19,8 @@ import { vSmoothCorner } from '@/directives/smoothCorner'
 import { courseRoutes, routePaths } from '../../lib/routes'
 import CourseCover from '../course/CourseCover.vue'
 import type { Course } from '../../types'
+
+const TargetCursor = defineAsyncComponent(() => import('../motion/TargetCursor.vue'))
 
 const props = defineProps<{
   currentCourse: Course | null
@@ -75,7 +78,7 @@ function selectCourse(courseId: number) {
             <DropdownMenuItem
               v-for="course in props.courses"
               :key="course.id"
-              class="gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
+              class="course-switcher-target gap-2 rounded-(--kg-apple-radius-compact) px-2 py-1.5 cursor-pointer text-xs"
               :class="course.id === props.currentCourse?.id ? 'bg-muted font-medium' : ''"
               @select="selectCourse(course.id)"
             >
@@ -87,6 +90,12 @@ function selectCourse(courseId: number) {
               </div>
               <span class="text-2xs text-muted-foreground border border-border/60 bg-muted px-1.5 py-0.2 rounded-(--kg-apple-radius-compact)">{{ course.code || '课程' }}</span>
             </DropdownMenuItem>
+            <Teleport to="body">
+              <TargetCursor
+                target-selector=".workbench-menu .course-switcher-target"
+                :hide-default-cursor="false"
+              />
+            </Teleport>
             <DropdownMenuSeparator class="my-1" />
             <DropdownMenuItem
               as-child

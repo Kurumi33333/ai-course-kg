@@ -7,6 +7,7 @@ import AppIconButton from '../primitives/AppIconButton.vue'
 import AppTextLink from '../primitives/AppTextLink.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Spinner } from '../ui/spinner'
+import AnimatedList from '../motion/AnimatedList.vue'
 import { nodeRoutes } from '@/lib/routes'
 
 const props = defineProps<{
@@ -23,6 +24,7 @@ const emit = defineEmits<{
 
 const selectedNodeType = computed(() => props.selectedNodeDetail?.type || props.selectedNode.type)
 const selectedNodeColor = computed(() => getGraphNodeCategoryColor(selectedNodeType.value))
+const relatedNodeKey = (node: RelatedGraphNode) => node.id
 </script>
 
 <template>
@@ -93,20 +95,22 @@ const selectedNodeColor = computed(() => getGraphNodeCategoryColor(selectedNodeT
         aria-label="关联知识点"
       >
         <h3>关联知识点</h3>
-        <ul>
-          <li
-            v-for="node in props.relatedNodes"
-            :key="node.id"
-            class="graph-related-chip"
-          >
-            <i
-              class="graph-badge-dot"
-              :style="{ backgroundColor: getGraphNodeCategoryColor(node.type) }"
-              aria-hidden="true"
-            />
-            {{ node.name }}
-          </li>
-        </ul>
+        <AnimatedList
+          :items="props.relatedNodes"
+          :get-key="relatedNodeKey"
+          as="ul"
+        >
+          <template #default="{ item: node }">
+            <li class="graph-related-chip">
+              <i
+                class="graph-badge-dot"
+                :style="{ backgroundColor: getGraphNodeCategoryColor(node.type) }"
+                aria-hidden="true"
+              />
+              {{ node.name }}
+            </li>
+          </template>
+        </AnimatedList>
       </section>
     </div>
 

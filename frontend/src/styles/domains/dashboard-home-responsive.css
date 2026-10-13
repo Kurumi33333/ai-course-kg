@@ -84,10 +84,6 @@
   .dashboard-library-activity-type {
     grid-column: 2;
   }
-  .dashboard-home-account-name,
-  .dashboard-home-account-chevron {
-    display: none;
-  }
   .dashboard-library-activity-time {
     grid-column: 1;
     grid-row: 1;

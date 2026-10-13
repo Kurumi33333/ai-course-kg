@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { Clock, FileText, GitGraph } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
+import AnimatedList from '../motion/AnimatedList.vue'
 import type { Course, ExtractionTask, KnowledgeNode, Resource } from '../../types'
 import {
   extractionTaskReviewStatusLabel,
@@ -77,6 +78,7 @@ const recentActivity = computed<ActivityItem[]>(() => {
     .sort((left, right) => dateTimestamp(right.dateValue) - dateTimestamp(left.dateValue))
     .slice(0, appConfig.dashboardActivityLimit)
 })
+const activityKey = (item: ActivityItem) => item.id
 
 function taskActivityLabel(task: ExtractionTask) {
   const pendingCount = pendingCandidateCount(task)
@@ -141,29 +143,35 @@ function taskActivityLabel(task: ExtractionTask) {
             <span>类型</span>
             <span>内容</span>
           </div>
-          <RouterLink
-            v-for="item in recentActivity"
-            :key="item.id"
-            class="dashboard-library-row dashboard-library-activity-row"
-            :to="item.route"
-            :title="`${item.title}：${item.meta}`"
+          <AnimatedList
+            :items="recentActivity"
+            :get-key="activityKey"
+            :as="null"
           >
-            <time
-              class="dashboard-library-activity-time"
-              :datetime="item.dateValue || undefined"
-            >{{ item.timestamp || '—' }}</time>
-            <span class="dashboard-library-activity-type">
-              <component
-                :is="item.icon"
-                aria-hidden="true"
-              />
-              <span>{{ item.category }}</span>
-            </span>
-            <span class="dashboard-library-row__copy dashboard-library-activity-copy">
-              <span class="dashboard-library-row__title">{{ item.title }}</span>
-              <span class="dashboard-library-row__meta">{{ item.meta }}</span>
-            </span>
-          </RouterLink>
+            <template #default="{ item }">
+              <RouterLink
+                class="dashboard-library-row dashboard-library-activity-row"
+                :to="item.route"
+                :title="`${item.title}：${item.meta}`"
+              >
+                <time
+                  class="dashboard-library-activity-time"
+                  :datetime="item.dateValue || undefined"
+                >{{ item.timestamp || '—' }}</time>
+                <span class="dashboard-library-activity-type">
+                  <component
+                    :is="item.icon"
+                    aria-hidden="true"
+                  />
+                  <span>{{ item.category }}</span>
+                </span>
+                <span class="dashboard-library-row__copy dashboard-library-activity-copy">
+                  <span class="dashboard-library-row__title">{{ item.title }}</span>
+                  <span class="dashboard-library-row__meta">{{ item.meta }}</span>
+                </span>
+              </RouterLink>
+            </template>
+          </AnimatedList>
         </div>
         <p
           v-else-if="hasCourseContent && !props.loadError"

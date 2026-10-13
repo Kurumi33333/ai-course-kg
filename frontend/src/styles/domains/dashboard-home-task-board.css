@@ -104,11 +104,6 @@
   white-space: nowrap;
 }
 
-.task-board-filter[data-state="active"] {
-  background: var(--dashboard-paper-overview);
-  color: var(--dashboard-home-foreground);
-}
-
 .task-board-filter__count {
   color: inherit;
   font-variant-numeric: tabular-nums;
@@ -168,7 +163,7 @@
 .dashboard-task-row {
   min-width: 0;
   padding: var(--swiss-space-3) var(--swiss-space-5);
-  border-radius: 0;
+  border-radius: var(--workspace-control-radius);
   border-bottom: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   color: var(--dashboard-home-foreground);
   text-decoration: none;

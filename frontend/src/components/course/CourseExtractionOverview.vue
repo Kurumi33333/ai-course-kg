@@ -24,6 +24,7 @@ import { courseRoutes } from '@/lib/routes'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ExtractionTaskStatusIcon from './ExtractionTaskStatusIcon.vue'
+import AnimatedList from '../motion/AnimatedList.vue'
 
 const props = defineProps<{
   courseId: number
@@ -42,6 +43,7 @@ const emit = defineEmits<{ retry: [] }>()
 const resourceNamesById = computed(() => createResourceNameIndex(props.resources))
 
 const recentTasks = computed(() => props.tasks.slice(0, 3))
+const taskKey = (task: ExtractionTask) => task.id
 const taskSummary = computed(() => summarizeExtractionTasks(props.tasks))
 const pendingReviewCount = computed(() => taskSummary.value.pendingCandidates)
 const hasActiveTask = computed(() => taskSummary.value.inProgress > 0)
@@ -181,34 +183,37 @@ function taskTime(task: ExtractionTask) {
         class="course-overview-loading"
         label="正在加载抽取任务..."
       />
-      <div
+      <AnimatedList
         v-else-if="recentTasks.length"
+        :items="recentTasks"
+        :get-key="taskKey"
+        as="div"
         class="course-overview-task-list"
       >
-        <article
-          v-for="task in recentTasks"
-          :key="task.id"
-          class="course-overview-task"
-          :data-status="task.status"
-        >
-          <span
-            class="course-overview-task__icon"
-            aria-hidden="true"
+        <template #default="{ item: task }">
+          <article
+            class="course-overview-task"
+            :data-status="task.status"
           >
-            <ExtractionTaskStatusIcon :status="task.status" />
-          </span>
-          <div class="course-overview-task__copy">
-            <div class="course-overview-task__topline">
-              <h4 :title="resourceName(task)">
-                {{ resourceName(task) }}
-              </h4>
-              <time v-if="taskTime(task)">{{ taskTime(task) }}</time>
+            <span
+              class="course-overview-task__icon"
+              aria-hidden="true"
+            >
+              <ExtractionTaskStatusIcon :status="task.status" />
+            </span>
+            <div class="course-overview-task__copy">
+              <div class="course-overview-task__topline">
+                <h4 :title="resourceName(task)">
+                  {{ resourceName(task) }}
+                </h4>
+                <time v-if="taskTime(task)">{{ taskTime(task) }}</time>
+              </div>
+              <p>{{ statusDetail(task) }}</p>
+              <span class="course-overview-task__status">{{ extractionTaskStatusLabel(task.status) }}</span>
             </div>
-            <p>{{ statusDetail(task) }}</p>
-            <span class="course-overview-task__status">{{ extractionTaskStatusLabel(task.status) }}</span>
-          </div>
-        </article>
-      </div>
+          </article>
+        </template>
+      </AnimatedList>
       <p
         v-else
         class="course-overview-empty"

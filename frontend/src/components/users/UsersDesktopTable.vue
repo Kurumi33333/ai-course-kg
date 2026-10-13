@@ -11,6 +11,7 @@ import StatusBadge from '../primitives/StatusBadge.vue'
 import AppButton from '../primitives/AppButton.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 import DisclosureChevron from '../primitives/DisclosureChevron.vue'
+import AnimatedList from '../motion/AnimatedList.vue'
 
 const props = defineProps<{
   groups: UserRoleGroup[]
@@ -23,6 +24,8 @@ const emit = defineEmits<{
   status: [user: User]
   'toggle-group': [role: Role]
 }>()
+
+const userKey = (user: User) => user.id
 </script>
 
 <template>
@@ -69,92 +72,97 @@ const emit = defineEmits<{
               </button>
             </TableCell>
           </TableRow>
-          <template v-if="!props.collapsedGroups.includes(group.role)">
-            <TableRow
-              v-for="user in group.users"
-              :key="user.id"
-              class="border-b border-border/40 hover:bg-muted/30 transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
-            >
-              <TableCell class="py-2 px-3">
-                <div class="flex items-center gap-3">
-                  <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground shrink-0">
-                    {{ userInitials(user.username) }}
-                  </div>
-                  <div class="min-w-0 space-y-0.5">
-                    <div class="flex items-center gap-2">
-                      <strong class="font-semibold text-sm text-foreground truncate">{{ user.username }}</strong>
-                      <StatusBadge
-                        v-if="user.id === currentUserId"
-                        value="当前账号"
-                        tone="info"
-                      />
+          <AnimatedList
+            :items="props.collapsedGroups.includes(group.role) ? [] : group.users"
+            :get-key="userKey"
+            :as="null"
+            :layout="false"
+          >
+            <template #default="{ item: user }">
+              <TableRow
+                class="border-b border-border/40 hover:bg-muted/30 transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
+              >
+                <TableCell class="py-2 px-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground shrink-0">
+                      {{ userInitials(user.username) }}
                     </div>
-                    <small class="text-muted-foreground block truncate">{{ user.email }}</small>
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-2">
+                        <strong class="font-semibold text-sm text-foreground truncate">{{ user.username }}</strong>
+                        <StatusBadge
+                          v-if="user.id === currentUserId"
+                          value="当前账号"
+                          tone="info"
+                        />
+                      </div>
+                      <small class="text-muted-foreground block truncate">{{ user.email }}</small>
+                    </div>
                   </div>
-                </div>
-              </TableCell>
+                </TableCell>
 
-              <TableCell class="py-2 px-3 text-muted-foreground">
-                <time :datetime="user.created_at">{{ formatDate(user.created_at, 'date') ?? '—' }}</time>
-              </TableCell>
+                <TableCell class="py-2 px-3 text-muted-foreground">
+                  <time :datetime="user.created_at">{{ formatDate(user.created_at, 'date') ?? '—' }}</time>
+                </TableCell>
 
-              <TableCell class="py-2 px-3">
-                <StatusBadge
-                  :value="userStatusPresentation(user.is_active).label"
-                  :tone="userStatusPresentation(user.is_active).tone"
-                />
-              </TableCell>
+                <TableCell class="py-2 px-3">
+                  <StatusBadge
+                    :value="userStatusPresentation(user.is_active).label"
+                    :tone="userStatusPresentation(user.is_active).tone"
+                  />
+                </TableCell>
 
-              <TableCell class="py-2 px-3">
-                <StatusBadge
-                  :value="userRolePresentation(user.role).label"
-                  :tone="userRolePresentation(user.role).tone"
-                />
-              </TableCell>
+                <TableCell class="py-2 px-3">
+                  <StatusBadge
+                    :value="userRolePresentation(user.role).label"
+                    :tone="userRolePresentation(user.role).tone"
+                  />
+                </TableCell>
 
-              <TableCell class="py-2 px-3 text-right">
-                <div
-                  v-if="user.id !== currentUserId"
-                  class="flex items-center justify-end gap-1.5"
-                >
-                  <div class="users-role-action inline-flex">
-                    <AppButton
-                      variant="secondary-outline"
-                      size="sm"
-                      @click="emit('role', user)"
-                    >
-                      <UserCheck class="size-3.5 text-muted-foreground" />
-                      <span>变更角色</span>
-                    </AppButton>
+                <TableCell class="py-2 px-3 text-right">
+                  <div
+                    v-if="user.id !== currentUserId"
+                    class="flex items-center justify-end gap-1.5"
+                  >
+                    <div class="users-role-action inline-flex">
+                      <AppButton
+                        variant="secondary-outline"
+                        size="sm"
+                        @click="emit('role', user)"
+                      >
+                        <UserCheck class="size-3.5 text-muted-foreground" />
+                        <span>变更角色</span>
+                      </AppButton>
+                    </div>
+
+                    <div class="users-status-action inline-flex">
+                      <AppButton
+                        size="sm"
+                        :variant="user.is_active ? 'danger-outline' : 'success-outline'"
+                        @click="emit('status', user)"
+                      >
+                        <CircleX
+                          v-if="user.is_active"
+                          class="size-3.5"
+                        />
+                        <Check
+                          v-else
+                          class="size-3.5"
+                        />
+                        <span>{{ userStatusActionLabel(user.is_active) }}</span>
+                      </AppButton>
+                    </div>
                   </div>
-
-                  <div class="users-status-action inline-flex">
-                    <AppButton
-                      size="sm"
-                      :variant="user.is_active ? 'danger-outline' : 'success-outline'"
-                      @click="emit('status', user)"
-                    >
-                      <CircleX
-                        v-if="user.is_active"
-                        class="size-3.5"
-                      />
-                      <Check
-                        v-else
-                        class="size-3.5"
-                      />
-                      <span>{{ userStatusActionLabel(user.is_active) }}</span>
-                    </AppButton>
-                  </div>
-                </div>
-                <span
-                  v-else
-                  class="sr-only"
-                >
-                  当前账号不可操作
-                </span>
-              </TableCell>
-            </TableRow>
-          </template>
+                  <span
+                    v-else
+                    class="sr-only"
+                  >
+                    当前账号不可操作
+                  </span>
+                </TableCell>
+              </TableRow>
+            </template>
+          </AnimatedList>
         </template>
 
         <TableRow v-if="!props.groups.length">

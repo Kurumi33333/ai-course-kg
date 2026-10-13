@@ -8,6 +8,7 @@ import type { ExtractionTask, Resource } from '../../types'
 import { isResourceExtractionActive } from '../../domain/resourceModel'
 import { dateTimestamp } from '../../lib/dateFormat'
 import AppSelectControl from '../primitives/AppSelectControl.vue'
+import AnimatedList from '../motion/AnimatedList.vue'
 import ResourceListRow from './ResourceListRow.vue'
 import { Button } from '../ui/button'
 
@@ -66,6 +67,8 @@ const visibleResources = computed(() => {
     })
 })
 
+const resourceKey = (resource: Resource) => resource.id
+
 function latestTask(resourceId: number) {
   return taskByResource.value.get(resourceId)
 }
@@ -122,13 +125,12 @@ function clearFilters() {
     </div>
 
     <div
-      v-if="visibleResources.length"
       class="course-resource-table"
       role="table"
       aria-label="课程资料列表"
     >
       <div
-        v-if="!compact"
+        v-if="!compact && props.resources.length"
         class="course-resource-table__head"
         role="row"
       >
@@ -144,21 +146,28 @@ function clearFilters() {
         >操作</span>
       </div>
 
-      <ResourceListRow
-        v-for="resource in visibleResources"
-        :key="resource.id"
-        :resource="resource"
-        :task="latestTask(resource.id)"
-        :extracting-id="extractingId"
-        :opening-id="openingId"
-        :compact="compact"
-        @extract="$emit('extract', $event)"
-        @open="$emit('open', $event)"
-      />
+      <AnimatedList
+        :items="visibleResources"
+        :get-key="resourceKey"
+        as="div"
+        role="rowgroup"
+      >
+        <template #default="{ item: resource }">
+          <ResourceListRow
+            :resource="resource"
+            :task="latestTask(resource.id)"
+            :extracting-id="extractingId"
+            :opening-id="openingId"
+            :compact="compact"
+            @extract="$emit('extract', $event)"
+            @open="$emit('open', $event)"
+          />
+        </template>
+      </AnimatedList>
     </div>
 
     <div
-      v-else
+      v-if="!visibleResources.length"
       class="course-resource-filter-empty"
       role="status"
     >

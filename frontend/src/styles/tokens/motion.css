@@ -1,4 +1,4 @@
-/* Project motion scale: scene changes use short, non-overshooting transitions. */
+/* Shared motion scale. Landing story progression uses an 820ms, non-overshooting spring response. */
 :root {
   --motion-duration-micro: 100ms;
   --motion-duration-quick: 150ms;
@@ -7,6 +7,9 @@
   --motion-duration-review-dismiss: 180ms;
   --motion-duration-page-transition: 180ms;
   --motion-duration-pulse: 1000ms;
+  --motion-duration-landing-scene: 820ms;
+  --motion-stagger-text-split: 14ms;
+  --motion-stagger-landing-folder-item: 78ms;
   --motion-duration-reduced: 0.01ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-linear: linear;
@@ -15,7 +18,14 @@
   --motion-distance-card-hover: 2px;
   --motion-distance-arrow-hover: 3px;
   --motion-distance-surface-enter: 6px;
+  --motion-blur-text-enter: 20px;
   --motion-distance-page-transition: 16px;
   --motion-distance-review-dismiss: 24px;
   --motion-distance-review-stack: 12px;
+  --motion-spring-landing-scroll-stiffness: 24;
+  --motion-spring-landing-scroll-damping: 10;
+  --motion-spring-landing-scroll-mass: 1;
+  --motion-spring-concept-morph-stiffness: 100;
+  --motion-spring-concept-morph-damping: 22;
+  --motion-spring-concept-morph-mass: 1.5;
 }

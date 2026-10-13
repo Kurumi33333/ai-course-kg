@@ -1,5 +1,6 @@
 export const routePaths = {
   root: '/',
+  landing: '/landing',
   dashboard: '/dashboard',
   courses: '/courses',
   learningPath: '/learning-path',

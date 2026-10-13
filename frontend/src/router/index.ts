@@ -12,6 +12,7 @@ export const router = createRouter({
   },
   routes: [
     { path: routePaths.root, redirect: routePaths.dashboard },
+    { path: routePaths.landing, component: () => import('../pages/LandingPage.vue'), meta: { public: true } },
     { path: routePaths.login, component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
     { path: routePaths.register, component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
     ...(import.meta.env.DEV ? [
@@ -52,6 +53,6 @@ router.beforeEach(async (to) => {
   }
   if (!to.meta.public && !auth.isAuthenticated) return routePaths.login
   if (to.meta.admin && !auth.isAdmin) return routePaths.dashboard
-  if (to.meta.public && auth.isAuthenticated) return routePaths.dashboard
+  if (to.meta.public && auth.isAuthenticated && to.path !== routePaths.landing) return routePaths.dashboard
   return true
 })

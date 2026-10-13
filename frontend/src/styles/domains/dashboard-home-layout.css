@@ -39,6 +39,7 @@
 }
 
 .dashboard-welcome-hero {
+  position: relative;
   isolation: isolate;
   width: min(100%, var(--dashboard-home-content-max));
   max-width: var(--dashboard-home-content-max);
@@ -109,6 +110,24 @@
   background: linear-gradient(to right, var(--dashboard-home-oil-accent-soft), transparent), var(--dashboard-home-surface);
   box-shadow: var(--swiss-shadow-md);
   color: var(--dashboard-home-foreground);
+}
+
+.dashboard-home-page :is(
+  .dashboard-glass-card:not(.dashboard-overview-card),
+  .dashboard-welcome-hero
+) {
+  outline: var(--workspace-border-width) solid transparent;
+  outline-offset: calc(var(--workspace-border-width) * -1);
+  transition: outline-color var(--motion-control-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-home-page :is(
+    .dashboard-glass-card:not(.dashboard-overview-card),
+    .dashboard-welcome-hero
+  ):hover {
+    outline-color: var(--kg-workbench-border);
+  }
 }
 
 .dashboard-welcome-cover {
@@ -192,34 +211,4 @@ h1.dashboard-welcome-title {
 
 .dashboard-welcome-actions > * {
   min-width: max-content;
-}
-
-.workspace-chrome[data-dashboard-home="true"] .dashboard-home-account-trigger {
-  display: inline-flex;
-  width: auto;
-  min-width: var(--workbench-header-control-size);
-  height: var(--workbench-header-control-size);
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--swiss-space-2);
-  padding-inline: var(--swiss-space-2);
-  white-space: nowrap;
-}
-
-.dashboard-home-account-name {
-  max-width: 10ch;
-  overflow: hidden;
-  color: var(--workbench-header-foreground);
-  font-size: var(--type-caption);
-  font-weight: var(--swiss-weight-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dashboard-home-account-chevron {
-  width: var(--type-caption);
-  height: var(--type-caption);
-  flex: 0 0 var(--type-caption);
-  color: var(--workbench-header-muted);
 }

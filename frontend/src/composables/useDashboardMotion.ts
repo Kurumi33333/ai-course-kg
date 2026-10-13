@@ -10,14 +10,6 @@ export function useDashboardMotion() {
     scope.value = element as HTMLElement
   }
 
-  function hoverCard(event: PointerEvent, hovered: boolean) {
-    if (event.pointerType !== 'mouse') return
-    const target = event.currentTarget
-    if (!(target instanceof HTMLElement)) return
-    animate(target, { y: hovered && !reducedMotion.value ? -motionTokens.distance.cardHover : 0 },
-      reducedMotion.value ? { duration: 0 } : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
-  }
-
   function hoverArrow(event: PointerEvent, hovered: boolean) {
     if (event.pointerType !== 'mouse') return
     const target = event.currentTarget
@@ -28,5 +20,5 @@ export function useDashboardMotion() {
       reducedMotion.value ? { duration: 0 } : { duration: motionTokens.duration.quick, ease: motionTokens.easing.out })
   }
 
-  return { scope, bindScope, hoverCard, hoverArrow }
+  return { scope, bindScope, hoverArrow }
 }
