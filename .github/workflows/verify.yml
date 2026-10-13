@@ -1,8 +1,7 @@
 name: Verify
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch: # Manual only. Automatic CI paused to conserve Actions quota.
 
 permissions:
   contents: read
