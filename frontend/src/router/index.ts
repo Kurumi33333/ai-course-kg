@@ -11,7 +11,8 @@ export const router = createRouter({
     return { top: 0 }
   },
   routes: [
-    { path: routePaths.root, redirect: routePaths.dashboard },
+    { path: routePaths.root, redirect: import.meta.env.VITE_PUBLIC_DEMO === 'true' ? '/demo' : routePaths.dashboard },
+    { path: '/demo', component: () => import('../pages/PublicGraphDemo.vue'), meta: { public: true } },
     { path: routePaths.landing, component: () => import('../pages/LandingPage.vue'), meta: { public: true } },
     { path: routePaths.login, component: () => import('../pages/LoginPage.vue'), meta: { public: true } },
     { path: routePaths.register, component: () => import('../pages/RegisterPage.vue'), meta: { public: true } },
