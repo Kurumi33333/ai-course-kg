@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { routePaths } from '@/lib/routes'
 
 type NodeType = '概念' | '协议' | '机制'
 type DemoNode = {
@@ -52,32 +54,55 @@ const colors: Record<NodeType, string> = { '概念': '#234b63', '协议': '#6a88
 <template>
   <div class="demo-root">
     <header class="demo-header">
-      <a class="demo-brand" href="/landing">知序 <span>KNOWLEDGE STUDIO</span></a>
+      <RouterLink
+        class="demo-brand"
+        :to="routePaths.landing"
+      >
+        知序 <span>KNOWLEDGE STUDIO</span>
+      </RouterLink>
       <nav aria-label="页面导航">
         <a href="#graph">交互图谱</a>
         <a href="#about">项目说明</a>
-        <a href="https://status.theoryu.me" rel="noreferrer">更多作品 ↗</a>
+        <a
+          href="https://status.theoryu.me"
+          rel="noreferrer"
+        >更多作品 ↗</a>
       </nav>
     </header>
     <main>
       <section class="demo-intro">
         <div>
-          <p class="eyebrow">COURSE KNOWLEDGE GRAPH / DEMONSTRATION</p>
+          <p class="eyebrow">
+            COURSE KNOWLEDGE GRAPH / DEMONSTRATION
+          </p>
           <h1>让课程知识<br><em>看得见关联。</em></h1>
-          <p class="demo-subtitle">原项目使用规则与大语言模型提取候选知识，经过验证与审核后构建图谱。这是独立的前端展示版本，你可以点击知识节点、搜索与筛选。</p>
-          <a class="primary-link" href="#graph">开始探索 <span>↗</span></a>
+          <p class="demo-subtitle">
+            原项目使用规则与大语言模型提取候选知识，经过验证与审核后构建图谱。这是独立的前端展示版本，你可以点击知识节点、搜索与筛选。
+          </p>
+          <a
+            class="primary-link"
+            href="#graph"
+          >开始探索 <span>↗</span></a>
         </div>
-        <div class="demo-aside" aria-label="本演示的边界">
+        <div
+          class="demo-aside"
+          aria-label="本演示的边界"
+        >
           <span class="small-index">01 / FRONTEND DEMO</span>
           <strong>真实交互，示例数据。</strong>
           <p>为了公开展示，本页不连接数据库、不需要账户，也不会向 AI 接口发送请求。图谱仅用于演示界面和交互设计。</p>
         </div>
       </section>
 
-      <section id="graph" class="demo-graph-section">
+      <section
+        id="graph"
+        class="demo-graph-section"
+      >
         <div class="demo-section-heading">
           <div>
-            <p class="eyebrow">EXPLORE THE STRUCTURE</p>
+            <p class="eyebrow">
+              EXPLORE THE STRUCTURE
+            </p>
             <h2>知识网络</h2>
           </div>
           <span class="demo-counter">{{ visibleNodes.length }} 个节点 / {{ visibleEdges.length }} 条关系</span>
@@ -86,64 +111,133 @@ const colors: Record<NodeType, string> = { '概念': '#234b63', '协议': '#6a88
         <div class="graph-tools">
           <label class="search-field">
             <span class="sr-only">搜索知识点</span>
-            <input v-model="query" type="search" placeholder="搜索知识点…" autocomplete="off">
+            <input
+              v-model="query"
+              type="search"
+              placeholder="搜索知识点…"
+              autocomplete="off"
+            >
           </label>
-          <div class="filter-set" aria-label="按知识类型筛选">
-            <button v-for="type in ['全部', '概念', '协议', '机制'] as const" :key="type" type="button" :aria-pressed="filter === type" @click="filter = type">{{ type }}</button>
+          <div
+            class="filter-set"
+            aria-label="按知识类型筛选"
+          >
+            <button
+              v-for="type in ['全部', '概念', '协议', '机制'] as const"
+              :key="type"
+              type="button"
+              :aria-pressed="filter === type"
+              @click="filter = type"
+            >
+              {{ type }}
+            </button>
           </div>
         </div>
 
         <div class="graph-layout">
-          <div class="graph-canvas" role="region" aria-label="可交互的计算机网络示例知识图谱">
-            <svg viewBox="0 0 960 530" role="img" aria-label="计算机网络知识节点的关系图">
+          <div
+            class="graph-canvas"
+            role="region"
+            aria-label="可交互的计算机网络示例知识图谱"
+          >
+            <svg
+              viewBox="0 0 960 530"
+              role="img"
+              aria-label="计算机网络知识节点的关系图"
+            >
               <defs>
-                <pattern id="graph-dots" width="26" height="26" patternUnits="userSpaceOnUse">
-                  <circle cx="2" cy="2" r="1.1" fill="#ccd4d0" />
+                <pattern
+                  id="graph-dots"
+                  width="26"
+                  height="26"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle
+                    cx="2"
+                    cy="2"
+                    r="1.1"
+                    fill="#ccd4d0"
+                  />
                 </pattern>
               </defs>
-              <rect width="960" height="530" fill="url(#graph-dots)" />
-              <g v-for="edge in visibleEdges" :key="edge.from + '-' + edge.to">
+              <rect
+                width="960"
+                height="530"
+                fill="url(#graph-dots)"
+              />
+              <g
+                v-for="edge in visibleEdges"
+                :key="edge.from + '-' + edge.to"
+              >
                 <line
-                  :x1="nodeById(edge.from).x" :y1="nodeById(edge.from).y"
-                  :x2="nodeById(edge.to).x" :y2="nodeById(edge.to).y"
-                  stroke="#abbdb7" stroke-width="1.5"
+                  :x1="nodeById(edge.from).x"
+                  :y1="nodeById(edge.from).y"
+                  :x2="nodeById(edge.to).x"
+                  :y2="nodeById(edge.to).y"
+                  stroke="#abbdb7"
+                  stroke-width="1.5"
                 />
               </g>
               <g
-                v-for="node in visibleNodes" :key="node.id"
-                class="demo-node" tabindex="0" role="button"
+                v-for="node in visibleNodes"
+                :key="node.id"
+                class="demo-node"
+                tabindex="0"
+                role="button"
                 :aria-label="'查看知识点：' + node.name"
                 :aria-pressed="selectedId === node.id"
                 @click="selectedId = node.id"
                 @keydown.enter.prevent="selectedId = node.id"
                 @keydown.space.prevent="selectedId = node.id"
               >
-                <circle :cx="node.x" :cy="node.y" :r="selectedId === node.id ? 59 : 53"
+                <circle
+                  :cx="node.x"
+                  :cy="node.y"
+                  :r="selectedId === node.id ? 59 : 53"
                   :fill="selectedId === node.id ? colors[node.type] : '#fff'"
-                  :stroke="colors[node.type]" :stroke-width="selectedId === node.id ? 2.5 : 1.5" />
-                <text :x="node.x" :y="node.y + 5" text-anchor="middle"
+                  :stroke="colors[node.type]"
+                  :stroke-width="selectedId === node.id ? 2.5 : 1.5"
+                />
+                <text
+                  :x="node.x"
+                  :y="node.y + 5"
+                  text-anchor="middle"
                   :fill="selectedId === node.id ? 'white' : '#263b3b'"
-                  font-size="16" font-weight="600">{{ node.name }}</text>
+                  font-size="16"
+                  font-weight="600"
+                >{{ node.name }}</text>
               </g>
             </svg>
-            <div class="canvas-footnote">DEMO DATA · 计算机网络课程（示例）</div>
+            <div class="canvas-footnote">
+              DEMO DATA · 计算机网络课程（示例）
+            </div>
           </div>
           <aside class="detail-panel">
             <span class="eyebrow">SELECTED KNOWLEDGE</span>
-            <span class="node-type" :style="{ color: colors[selected.type] }">{{ selected.type }}</span>
+            <span
+              class="node-type"
+              :style="{ color: colors[selected.type] }"
+            >{{ selected.type }}</span>
             <h3>{{ selected.name }}</h3>
             <p>{{ selected.description }}</p>
             <div class="detail-footer">
               <span>相关关系</span>
               <strong>{{ edges.filter(edge => edge.from === selectedId || edge.to === selectedId).length }}</strong>
             </div>
-            <p class="demo-note">当前内容为演示样本，不来自实际课程上传或 AI 实时抽取。</p>
+            <p class="demo-note">
+              当前内容为演示样本，不来自实际课程上传或 AI 实时抽取。
+            </p>
           </aside>
         </div>
       </section>
 
-      <section id="about" class="demo-about">
-        <p class="eyebrow">HOW THE FULL PROJECT WORKS</p>
+      <section
+        id="about"
+        class="demo-about"
+      >
+        <p class="eyebrow">
+          HOW THE FULL PROJECT WORKS
+        </p>
         <h2>从文档到有出处的知识。</h2>
         <div class="about-steps">
           <div><span>01</span><strong>解析</strong><p>上传课程资源，提取和分段文档内容。</p></div>
