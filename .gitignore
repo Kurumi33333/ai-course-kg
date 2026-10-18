@@ -47,5 +47,3 @@ output/*
 /.workbuddy
 /.taste-skill/
 .wrangler/
-# Local junction to .agents/skills (recreate: mklink /J .claude\skills .agents\skills)
-.claude/skills
