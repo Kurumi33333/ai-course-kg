@@ -46,3 +46,4 @@ output/*
 !output/references/
 /.workbuddy
 /.taste-skill/
+.wrangler/
