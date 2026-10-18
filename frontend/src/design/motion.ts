@@ -30,7 +30,6 @@ function readMotionLinearEasing(): string {
 export const motionTokens = {
   stagger: {
     get textSplit() { return readMotionSeconds('--motion-stagger-text-split') },
-    get landingFolderItem() { return readMotionSeconds('--motion-stagger-landing-folder-item') },
   },
   duration: {
     get micro() { return readMotionSeconds('--motion-duration-micro') },
@@ -39,7 +38,6 @@ export const motionTokens = {
     get slow() { return readMotionSeconds('--motion-duration-slow') },
     get reduced() { return readMotionSeconds('--motion-duration-reduced') },
     get pulse() { return readMotionSeconds('--motion-duration-pulse') },
-    get landingScene() { return readMotionSeconds('--motion-duration-landing-scene') },
     get pageTransition() { return readMotionSeconds('--motion-duration-page-transition') },
     get reviewDismiss() { return readMotionSeconds('--motion-duration-review-dismiss') },
   },
@@ -60,13 +58,5 @@ export const motionTokens = {
     get pageTransition() { return readMotionNumber('--motion-distance-page-transition') },
     get reviewDismiss() { return readMotionNumber('--motion-distance-review-dismiss') },
     get reviewStack() { return readMotionNumber('--motion-distance-review-stack') },
-  },
-  spring: {
-    get landingScrollStiffness() { return readMotionNumber('--motion-spring-landing-scroll-stiffness') },
-    get landingScrollDamping() { return readMotionNumber('--motion-spring-landing-scroll-damping') },
-    get landingScrollMass() { return readMotionNumber('--motion-spring-landing-scroll-mass') || 1 },
-    get conceptMorphStiffness() { return readMotionNumber('--motion-spring-concept-morph-stiffness') },
-    get conceptMorphDamping() { return readMotionNumber('--motion-spring-concept-morph-damping') },
-    get conceptMorphMass() { return readMotionNumber('--motion-spring-concept-morph-mass') || 1 },
   },
 } as const

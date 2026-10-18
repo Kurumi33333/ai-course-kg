@@ -14,10 +14,6 @@
   --kg-workbench-accent: #587595;
   --kg-workbench-primary: #456482;
   --kg-workbench-primary-foreground: #ffffff;
-  --kg-folder-back: #78b8f7;
-  --kg-folder-front: #3b82f6;
-  --kg-brand-highlight: #20ef78;
-  --kg-brand-highlight-foreground: #10251a;
 
   /* Legacy Swiss aliases remain for domain styles that still consume them. */
   --swiss-ink-faint: var(--kg-workbench-muted);
