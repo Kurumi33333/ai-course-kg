@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from 'gsap'
+import { sfx } from '@/lib/sound'
 import PaperCrumple from '@/components/vuebits/PaperCrumple.vue'
 import { DEMO_CANDIDATES, SOURCE_SEGMENT, type DemoNodeKey } from './landingDemo'
 
@@ -182,6 +183,7 @@ function play(chips: HTMLElement[]) {
     gsap.set('.landing-paper-mark', { scaleX: 0 })
     gsap.set(chips, { autoAlpha: 0 })
     gsap.from(figure, { y: -260, rotation: 26, opacity: 0, duration: 1.6, ease: 'elastic.out(1, 0.6)', delay: 0.2 })
+    gsap.delayedCall(0.5, () => sfx.page(1))
     if (ready) firstPause = new Promise<void>(resolve => { gsap.delayedCall(1, resolve) })
   }, figure)
 
@@ -194,6 +196,7 @@ async function continuePlay(token: number, figure: HTMLElement, chips: HTMLEleme
   await (firstPause ?? wait(1000))
   if (token !== playToken) return
   paperRef.value?.smooth(1.4)
+  sfx.page(1)
   await wait(1500)
   if (token !== playToken || !ctx) return
 
@@ -203,6 +206,7 @@ async function continuePlay(token: number, figure: HTMLElement, chips: HTMLEleme
     figure.querySelectorAll<HTMLElement>('.landing-paper-mark').forEach((mark) => {
       const order = Number(mark.dataset.order)
       tl.to(mark, { scaleX: 1, duration: 0.42, ease: 'power2.inOut' }, order * 0.32)
+        .call(sfx.highlight, [], order * 0.32)
     })
     chips.forEach((chip) => {
       const order = evidenceOrder(chip.dataset.key as DemoNodeKey)
@@ -220,6 +224,7 @@ async function continuePlay(token: number, figure: HTMLElement, chips: HTMLEleme
         },
         { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 1.1, ease: 'power3.inOut' },
         0.3 + order * 0.32)
+      tl.call(sfx.slip, [], 0.3 + order * 0.32)
     })
   })
 }

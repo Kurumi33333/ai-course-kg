@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { Observer } from 'gsap/Observer'
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin'
 import { SplitText } from 'gsap/SplitText'
+import { sfx } from '@/lib/sound'
 
 gsap.registerPlugin(Observer, SplitText, ScrambleTextPlugin)
 
@@ -77,6 +78,7 @@ export function useLandingScenes(options: SceneOptions) {
       held.push(animation)
     }
     const section = sections[index]
+    let decodes = false
     section?.querySelectorAll('[data-scene-heading]').forEach((heading) => {
       let split = splits.get(heading)
       if (!split) {
@@ -88,6 +90,7 @@ export function useLandingScenes(options: SceneOptions) {
         { yPercent: 0, rotation: 0, duration: 1, ease: 'expo.out', stagger: 0.028, overwrite: true }))
     })
     section?.querySelectorAll<HTMLElement>('[data-scene-lead]').forEach((lead) => {
+      decodes = true
       const text = lead.dataset.text ?? lead.textContent ?? ''
       lead.dataset.text = text
       hold(gsap.to(lead, {
@@ -101,7 +104,11 @@ export function useLandingScenes(options: SceneOptions) {
     const contexts = (Array.isArray(result) ? result : [result])
       .filter((context): context is gsap.Context => Boolean(context))
     contexts.forEach(context => topLevelAnimations(context).forEach(hold))
-    return () => held.forEach(animation => animation.paused(false))
+    return () => {
+      held.forEach(animation => animation.paused(false))
+      // 导语解码时落一串很轻的逐字音。
+      if (decodes) sfx.typeRun(6, 90, 300)
+    }
   }
 
   function goTo(target: number) {
@@ -115,6 +122,7 @@ export function useLandingScenes(options: SceneOptions) {
     animating = true
     const direction = index > previous ? 1 : -1
     current.value = index
+    sfx.scene(direction)
 
     // 每次都重新取场景元素：开发时热更新会整块替换某个场景的 DOM，缓存的引用会失效。
     querySections()

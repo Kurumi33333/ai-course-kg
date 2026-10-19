@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from 'gsap'
+import { sfx } from '@/lib/sound'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import LandingScene from './LandingScene.vue'
 import {
@@ -77,7 +78,8 @@ function measureLink() {
 
 /* 新线：高亮从左往右扫开，随后弧线从节点一侧画到证据句，两端的点依次亮起。 */
 function drawLink(tl: gsap.core.Timeline, at = 0) {
-  tl.fromTo('.landing-k-paper mark', { '--landing-x-sweep': 0 }, { '--landing-x-sweep': 1, duration: 0.45, ease: 'power2.inOut', immediateRender: false }, at)
+  tl.call(sfx.link, [], at)
+    .fromTo('.landing-k-paper mark', { '--landing-x-sweep': 0 }, { '--landing-x-sweep': 1, duration: 0.45, ease: 'power2.inOut', immediateRender: false }, at)
     .fromTo('.landing-k-link-start', { attr: { r: 0 } }, { attr: { r: 4 }, duration: 0.3, ease: 'back.out(3)', immediateRender: false }, at)
     .fromTo('.landing-k-link', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.7, ease: 'power2.inOut', immediateRender: false }, at + 0.15)
     .fromTo('.landing-k-link-end', { attr: { r: 0 } }, { attr: { r: 5 }, duration: 0.35, ease: 'back.out(3)', immediateRender: false }, at + 0.8)
@@ -94,8 +96,10 @@ function play() {
     gsap.set('.landing-k-link-start, .landing-k-link-end', { attr: { r: 0 } })
     const tl = gsap.timeline({ delay: 0.3 })
       .from('.landing-k-node', { scale: 0, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'elastic.out(1, 0.55)' })
+      .call(() => el.querySelectorAll('.landing-k-node').forEach((_, index) => sfx.node(index)), [], 0)
       .fromTo('.landing-k-edge', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.7, stagger: 0.12, ease: 'power2.inOut' }, 0.4)
       .from('.landing-k-paper', { x: 60, rotation: 4, opacity: 0, duration: 1, ease: 'power3.out' }, 0.3)
+      .call(sfx.slip, [], 0.3)
       // 入场动画在转场进行到一半时才放开，此时整屏还在滑动；等转场和纸张入场都结束后再量连线坐标。
       .call(() => { measureLink() }, [], 1.25)
     drawLink(tl, 1.3)
@@ -113,6 +117,7 @@ async function select(key: DemoNodeKey) {
     return
   }
   switching = true
+  sfx.click()
   // 旧线朝证据句一端收回，端点消失。
   await gsap.timeline()
     .to('.landing-k-link-end', { attr: { r: 0 }, duration: 0.15, ease: 'power2.in' }, 0)

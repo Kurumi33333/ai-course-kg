@@ -2,6 +2,7 @@ export const STORAGE_KEYS = {
   authToken: 'kg_token',
   currentCourseId: 'kg.currentCourseId',
   recentSearches: 'kg_recent_searches',
+  sound: 'kg.sound',
 } as const
 
 export function learningPathStorageKey(

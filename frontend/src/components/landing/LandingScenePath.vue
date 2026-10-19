@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { gsap } from 'gsap'
+import { sfx } from '@/lib/sound'
 import TrueFocus from '@/components/vuebits/TrueFocus.vue'
 import LandingScene from './LandingScene.vue'
 import LandingShaderField from './LandingShaderField.vue'
@@ -32,7 +33,10 @@ function play() {
         duration: 5,
         ease: 'none',
         onUpdate: () => {
-          step.value = Math.min(LEARNING_PATH.length - 1, Math.floor(progress.value * LEARNING_PATH.length))
+          const next = Math.min(LEARNING_PATH.length - 1, Math.floor(progress.value * LEARNING_PATH.length))
+          // 焦点每走到下一站，落一粒逐级升高的小钟。
+          if (next !== step.value) sfx.place(next)
+          step.value = next
         },
       }, 0)
   }, el)
@@ -42,6 +46,7 @@ function play() {
 function choose(index: number) {
   ctx?.revert()
   ctx = null
+  if (index !== step.value) sfx.place(index)
   step.value = index
 }
 

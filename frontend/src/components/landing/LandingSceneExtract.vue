@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import { gsap } from 'gsap'
+import { sfx } from '@/lib/sound'
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import Counter from '@/components/vuebits/Counter.vue'
 import LandingScene from './LandingScene.vue'
@@ -48,6 +49,7 @@ function play(from = -1) {
     const tl = gsap.timeline({ delay: 0.25 })
     tl.from('.landing-x-text', { opacity: 0, y: 24, duration: 0.8, ease: 'power3.out' })
       .fromTo('.landing-x-mark', { '--landing-x-sweep': 0 }, { '--landing-x-sweep': 1, duration: 0.55, stagger: 0.32, ease: 'power2.inOut' }, 0.4)
+    el.querySelectorAll('.landing-x-mark').forEach((_, index) => tl.call(sfx.highlight, [], 0.4 + index * 0.32))
     if (from === 0) {
       // 从首屏来：标题下那排短语正飞过来落位（页面在转场里做），这里只在它们到达时接住。
       tl.from('.landing-x-chip', { autoAlpha: 0, duration: 0.3, ease: 'none' }, 0.25)
@@ -55,10 +57,12 @@ function play(from = -1) {
       tl.from('.landing-x-chip', {
         x: -120, y: 30, rotation: -6, scale: 0.8, opacity: 0, duration: 0.8, stagger: 0.18, ease: 'back.out(1.7)',
       }, 0.7)
+      el.querySelectorAll('.landing-x-chip').forEach((_, index) => tl.call(sfx.place, [index], 0.7 + index * 0.18 + 0.3))
     }
     // 圆环画到各自的置信度，而不是画满。
     el.querySelectorAll<SVGElement>('.landing-x-ring-value').forEach((ring, index) => {
       tl.fromTo(ring, { drawSVG: '0%' }, { drawSVG: `${ring.dataset.value ?? 0}%`, duration: 1, ease: 'power2.out' }, 0.9 + index * 0.18)
+        .call(sfx.draw, [], 0.9 + index * 0.18)
     })
     tl.call(() => {
         nodes.value = 31

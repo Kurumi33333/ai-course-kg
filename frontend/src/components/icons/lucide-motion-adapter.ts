@@ -82,6 +82,8 @@ import {
   UserRound as MotionUserRound,
   Users as MotionUsers,
   UsersRound as MotionUsersRound,
+  Volume2 as MotionVolume2,
+  VolumeOff as MotionVolumeOff,
   Workflow as MotionWorkflow,
   X as MotionX,
 } from '@respeak/lucide-motion-vue'
@@ -261,6 +263,8 @@ const UserCheck = adaptIcon(MotionUserCheck, 'UserCheck')
 const UserRound = adaptIcon(MotionUserRound, 'UserRound')
 const Users = adaptIcon(MotionUsers, 'Users')
 const UsersRound = adaptIcon(MotionUsersRound, 'UsersRound')
+const Volume2 = adaptIcon(MotionVolume2, 'Volume2')
+const VolumeOff = adaptIcon(MotionVolumeOff, 'VolumeOff')
 const Workflow = adaptIcon(MotionWorkflow, 'Workflow')
 const X = adaptIcon(MotionX, 'X')
 
@@ -347,6 +351,8 @@ export {
   UserRound,
   Users,
   UsersRound,
+  Volume2,
+  VolumeOff,
   Workflow,
   X,
 }

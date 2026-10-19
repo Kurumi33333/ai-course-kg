@@ -175,6 +175,82 @@
   color: var(--landing-ink-text);
 }
 
+.landing-gate {
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  inset: 0;
+  place-items: center;
+  padding: var(--landing-gutter);
+  background: var(--landing-ink-field);
+  color: var(--landing-ink-text);
+}
+
+.landing-gate-enter-active,
+.landing-gate-leave-active {
+  transition: opacity var(--motion-duration-slow) ease-out;
+}
+
+.landing-gate-enter-from,
+.landing-gate-leave-to {
+  opacity: 0;
+}
+
+.landing-gate-box {
+  display: grid;
+  max-width: 26rem;
+  justify-items: center;
+  gap: var(--swiss-space-4);
+  text-align: center;
+}
+
+.landing-gate-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--swiss-space-2);
+  font-size: var(--type-body-sm);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.landing-gate-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.landing-gate-note {
+  color: color-mix(in srgb, var(--landing-ink-text) 66%, transparent);
+  font-size: var(--type-body-sm);
+  line-height: 1.7;
+}
+
+.landing-gate .landing-gate-cta {
+  background: var(--landing-ink-text);
+  color: var(--landing-ink-field);
+}
+
+.landing-gate .landing-gate-cta:hover {
+  background: var(--landing-ink-accent);
+}
+
+.landing-gate .landing-gate-ghost {
+  color: var(--landing-ink-text);
+}
+
+.landing-gate .landing-gate-ghost:hover {
+  background: var(--landing-ink-soft);
+  color: var(--landing-ink-text);
+}
+
+.landing-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--swiss-space-2);
+  margin-top: var(--swiss-space-2);
+}
+
+
 .landing-nav[data-on-ink] .landing-nav-cta,
 .landing-page .landing-ink-cta {
   background: var(--landing-ink-text);
@@ -1117,21 +1193,42 @@
 }
 
 .landing-ticket-body {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
-  padding: var(--swiss-space-5) var(--swiss-space-6);
+  padding: var(--swiss-space-4) var(--swiss-space-6) var(--swiss-space-4);
+  background:
+    radial-gradient(120% 90% at 8% 0%, rgb(255 255 255 / 55%), transparent 60%),
+    linear-gradient(180deg, transparent 70%, color-mix(in srgb, var(--landing-paper-stub) 55%, transparent));
   color: var(--landing-paper-ink);
   text-align: left;
 }
 
 .landing-ticket-kicker {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  padding-bottom: var(--swiss-space-2);
+  border-bottom: 1px dashed color-mix(in srgb, var(--landing-paper-ink) 24%, transparent);
   margin: 0;
   color: var(--landing-paper-muted);
   font-size: var(--type-caption);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.landing-ticket-brand {
+  display: inline-flex;
+  align-items: center;
+  color: var(--landing-paper-ink);
+  font-weight: var(--swiss-weight-medium);
+  gap: var(--swiss-space-2);
+}
+
+.landing-ticket-mark {
+  width: 14px;
+  height: 14px;
 }
 
 .landing-ticket-title {
@@ -1143,16 +1240,60 @@
   line-height: 1.15;
 }
 
+/* 标题下一道荧光笔：和前面各屏的「证据高亮」同一种语言。 */
+.landing-ticket-title-text {
+  background: linear-gradient(transparent 62%, var(--landing-paper-mark) 62% 90%, transparent 90%);
+  padding-inline: 2px;
+}
+
 .landing-ticket-sub {
-  margin: var(--swiss-space-1) 0 0;
+  margin: var(--swiss-space-2) 0 0;
   color: var(--landing-paper-muted);
   font-size: var(--type-body-sm);
+}
+
+.landing-ticket-seal {
+  position: absolute;
+  top: 44px;
+  right: var(--swiss-space-4);
+  display: grid;
+  width: 58px;
+  height: 58px;
+  align-content: center;
+  border: 2px solid color-mix(in srgb, var(--kg-workbench-primary) 78%, transparent);
+  border-radius: var(--kg-apple-radius-pill);
+  box-shadow: inset 0 0 0 3px var(--landing-paper), inset 0 0 0 4px color-mix(in srgb, var(--kg-workbench-primary) 45%, transparent);
+  color: color-mix(in srgb, var(--kg-workbench-primary) 85%, var(--landing-paper-ink));
+  font-family: var(--swiss-font-serif);
+  font-size: 12px;
+  font-weight: var(--swiss-weight-semibold);
+  justify-items: center;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  rotate: -14deg;
+}
+
+.landing-ticket-seal-sub {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
 }
 
 .landing-ticket-facts {
   display: flex;
   margin: auto 0 0;
-  gap: var(--swiss-space-6);
+}
+
+.landing-ticket-facts > div {
+  padding-inline: var(--swiss-space-4);
+  border-left: 1px solid color-mix(in srgb, var(--landing-paper-ink) 16%, transparent);
+}
+
+.landing-ticket-facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 
 .landing-ticket-facts dt {
@@ -1166,34 +1307,68 @@
   font-size: var(--type-heading);
   font-variant-numeric: tabular-nums;
   font-weight: var(--swiss-weight-semibold);
+  line-height: 1.2;
+}
+
+.landing-ticket-facts small {
+  margin-left: 2px;
+  color: var(--landing-paper-muted);
+  font-size: var(--type-caption);
+  font-weight: 400;
 }
 
 .landing-ticket-stub {
   display: grid;
   height: 100%;
   align-content: center;
+  padding-block: var(--swiss-space-4);
   color: var(--landing-paper-ink);
-  gap: var(--swiss-space-2);
+  gap: var(--swiss-space-3);
   justify-items: center;
+}
+
+.landing-ticket-stub-cap {
+  color: var(--landing-paper-muted);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
 }
 
 .landing-ticket-stub-main {
   font-family: var(--swiss-font-serif);
   font-size: var(--type-title);
   font-weight: var(--swiss-weight-semibold);
-  letter-spacing: 0.2em;
-  writing-mode: vertical-rl;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  text-align: center;
+  text-indent: 0.18em;
 }
 
-.landing-ticket-stub-sub {
-  color: var(--kg-workbench-primary);
+.landing-ticket-stub-go {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px var(--swiss-space-3);
+  border-radius: var(--kg-apple-radius-pill);
+  background: var(--kg-workbench-primary);
+  color: var(--landing-paper);
   font-size: var(--type-caption);
   font-weight: var(--swiss-weight-medium);
+  gap: var(--swiss-space-1);
+}
+
+.landing-ticket-barcode {
+  width: 78px;
+  height: 20px;
+  background:
+    repeating-linear-gradient(90deg, var(--landing-paper-ink) 0 2px, transparent 2px 4px, var(--landing-paper-ink) 4px 5px, transparent 5px 8px, var(--landing-paper-ink) 8px 11px, transparent 11px 13px),
+    repeating-linear-gradient(90deg, transparent 0 5px, var(--landing-paper-stub) 5px 6px);
+  opacity: 0.62;
 }
 
 .landing-ticket-hint {
-  color: var(--landing-ink-muted);
+  color: color-mix(in srgb, var(--landing-ink-text) 62%, transparent);
   font-size: var(--type-caption);
+  letter-spacing: 0.04em;
 }
 
 .landing-footer-name {

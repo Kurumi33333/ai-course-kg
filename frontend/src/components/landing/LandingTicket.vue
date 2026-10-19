@@ -3,8 +3,10 @@ import { onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { gsap } from 'gsap'
 import { useReducedMotion } from '@/design/useReducedMotion'
+import AppBrandMark from '@/components/primitives/AppBrandMark.vue'
 import TearTicket from '@/components/vuebits/TearTicket.vue'
 import { routePaths } from '@/lib/routes'
+import { sfx } from '@/lib/sound'
 import { LEARNING_PATH, SOURCE_SEGMENT } from './landingDemo'
 
 /*
@@ -57,6 +59,7 @@ function stopHint() {
 
 function onPointerDown() {
   engaged = true
+  sfx.slip()
   stopHint()
 }
 
@@ -71,6 +74,7 @@ function onPointerLeave() {
 defineExpose({ startHint, stopHint })
 
 function enter() {
+  sfx.tear()
   window.clearTimeout(timer)
   timer = window.setTimeout(() => {
     void router.push(routePaths.login)
@@ -108,15 +112,25 @@ onBeforeUnmount(() => {
     >
       <div class="landing-ticket-body">
         <p class="landing-ticket-kicker">
-          <span>知序 · 入场券</span>
+          <span class="landing-ticket-brand">
+            <AppBrandMark class="landing-ticket-mark" />
+            知序 · 入场券
+          </span>
           <span>No. 2026-0312</span>
         </p>
         <p class="landing-ticket-title">
-          {{ SOURCE_SEGMENT.course }}
+          <span class="landing-ticket-title-text">{{ SOURCE_SEGMENT.course }}</span>
         </p>
         <p class="landing-ticket-sub">
           {{ SOURCE_SEGMENT.file.replace('.pdf', '') }} · 42 个片段
         </p>
+        <div
+          class="landing-ticket-seal"
+          aria-hidden="true"
+        >
+          <span>已审核</span>
+          <span class="landing-ticket-seal-sub">知序</span>
+        </div>
         <dl class="landing-ticket-facts">
           <div>
             <dt>知识点</dt>
@@ -128,14 +142,22 @@ onBeforeUnmount(() => {
           </div>
           <div>
             <dt>学习路径</dt>
-            <dd>{{ LEARNING_PATH.length }} 站</dd>
+            <dd>{{ LEARNING_PATH.length }}<small>站</small></dd>
           </div>
         </dl>
       </div>
       <template #stub>
         <div class="landing-ticket-stub">
-          <span class="landing-ticket-stub-main">撕开入场</span>
-          <span class="landing-ticket-stub-sub">→ 登录</span>
+          <span class="landing-ticket-stub-cap">凭此票根</span>
+          <span class="landing-ticket-stub-main">撕开<br>入场</span>
+          <span class="landing-ticket-stub-go">
+            <span>登录</span>
+            <span aria-hidden="true">→</span>
+          </span>
+          <span
+            class="landing-ticket-barcode"
+            aria-hidden="true"
+          />
         </div>
       </template>
     </TearTicket>
