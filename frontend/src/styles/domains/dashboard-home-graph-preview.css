@@ -4,9 +4,15 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
-  border-radius: var(--workspace-control-radius);
-  background: var(--dashboard-home-surface-soft);
+  border: 0;
+  border-radius: var(--workspace-panel-radius);
+  background-color: var(--dashboard-home-surface);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--dashboard-home-muted) 34%, transparent) 1px,
+    transparent 1.5px
+  );
+  background-size: var(--swiss-space-5) var(--swiss-space-5);
   box-shadow: none;
 }
 
@@ -19,21 +25,6 @@
   gap: var(--swiss-space-3);
   padding: var(--swiss-space-4);
   color: var(--dashboard-home-foreground);
-}
-
-.dashboard-graph-preview__content > .dashboard-graph-preview__threads {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.22;
-  pointer-events: none;
-}
-
-.dashboard-graph-preview__content > :not(.dashboard-graph-preview__threads) {
-  position: relative;
-  z-index: 1;
 }
 
 .dashboard-graph-preview__header {
@@ -69,7 +60,6 @@
   width: 100%;
   height: auto;
   min-height: 0;
-  max-height: var(--kg-dashboard-overview-height);
   overflow: visible;
   background: transparent;
 }
@@ -184,7 +174,6 @@
   gap: var(--swiss-space-3);
   min-width: 0;
   padding-top: var(--swiss-space-2);
-  border-top: var(--workspace-border-width) solid var(--dashboard-paper-edge);
   color: var(--dashboard-home-muted);
   font-size: var(--type-overline);
   font-variant-numeric: tabular-nums;

@@ -1,30 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import {
-  ArrowRight,
-  ChartBar,
-  FileText,
-  GitGraph,
-  Link,
-} from '@/components/icons/lucide-motion-adapter'
+import { ArrowRight } from '@/components/icons/lucide-motion-adapter'
 import type { Course } from '../../types'
 import { useDashboardMotion } from '../../composables/useDashboardMotion'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import CountUp from '../motion/CountUp.vue'
 import { courseRoutes } from '@/lib/routes'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   course: Course
-}>()
+  pendingCount?: number
+  canReview?: boolean
+}>(), {
+  pendingCount: 0,
+  canReview: false,
+})
 const { bindScope, hoverArrow } = useDashboardMotion()
 
 const overviewMetrics = computed(() => [
-  { label: '课程资源', value: props.course.resource_count, unit: '个', icon: FileText, tone: 'resource' },
-  { label: '知识点', value: props.course.node_count, unit: '个', icon: GitGraph, tone: 'knowledge' },
-  { label: '知识关系', value: props.course.relation_count, unit: '条', icon: Link, tone: 'relation' },
+  { label: '课程资源', value: props.course.resource_count, unit: '个', tone: 'resource' },
+  { label: '知识点', value: props.course.node_count, unit: '个', tone: 'knowledge' },
+  { label: '知识关系', value: props.course.relation_count, unit: '条', tone: 'relation' },
 ])
-
+const reviewLink = computed(() => (
+  props.canReview && props.pendingCount > 0 ? courseRoutes.review(props.course.id) : null
+))
 </script>
 
 <template>
@@ -36,57 +37,66 @@ const overviewMetrics = computed(() => [
   >
     <div
       :ref="bindScope"
-      class="dashboard-overview-card__body"
+      class="dashboard-status-strip"
     >
-      <header class="dashboard-overview-header flex items-center justify-between gap-2">
-        <h2 class="dashboard-section-title text-base font-bold text-foreground tracking-tight">
-          <ChartBar
-            class="dashboard-section-title-icon"
+      <component
+        :is="reviewLink ? RouterLink : 'div'"
+        :to="reviewLink ?? undefined"
+        class="dashboard-status-pending"
+        :data-actionable="reviewLink ? 'true' : undefined"
+        @pointerenter="reviewLink && hoverArrow($event, true)"
+        @pointerleave="reviewLink && hoverArrow($event, false)"
+      >
+        <strong class="dashboard-status-pending__value">
+          <CountUp
+            :to="props.pendingCount"
+            :duration="0.7"
             aria-hidden="true"
           />
-          课程概览
-        </h2>
-        <RouterLink
-          :to="courseRoutes.detail(props.course.id)"
-          class="dashboard-action-link inline-flex items-center gap-1 text-xs font-normal text-muted-foreground"
-          @pointerenter="hoverArrow($event, true)"
-          @pointerleave="hoverArrow($event, false)"
-        >
-          <span>查看详情</span>
-          <ArrowRight
-            data-motion-arrow
-            class="size-3.5 stroke-[2]"
-          />
-        </RouterLink>
-      </header>
+          <span class="sr-only">{{ props.pendingCount }}</span>
+        </strong>
+        <span class="dashboard-status-pending__label">待审核候选</span>
+        <ArrowRight
+          v-if="reviewLink"
+          data-motion-arrow
+          class="dashboard-status-pending__arrow"
+          aria-hidden="true"
+        />
+      </component>
 
-      <div class="dashboard-overview-metrics">
+      <dl class="dashboard-overview-metrics">
         <div
           v-for="metric in overviewMetrics"
           :key="metric.label"
           class="dashboard-overview-metric"
           :data-tone="metric.tone"
         >
-          <span
-            class="dashboard-overview-metric__icon"
-            aria-hidden="true"
-          >
-            <component :is="metric.icon" />
-          </span>
-          <dl class="dashboard-overview-metric__copy">
-            <dt>{{ metric.label }}</dt>
-            <dd>
-              <CountUp
-                :to="metric.value"
-                :duration="0.7"
-                aria-hidden="true"
-              />
-              <span class="sr-only">{{ metric.value }}</span>
-              <small>{{ metric.unit }}</small>
-            </dd>
-          </dl>
+          <dt>{{ metric.label }}</dt>
+          <dd>
+            <CountUp
+              :to="metric.value"
+              :duration="0.7"
+              aria-hidden="true"
+            />
+            <span class="sr-only">{{ metric.value }}</span>
+            <small>{{ metric.unit }}</small>
+          </dd>
         </div>
-      </div>
+      </dl>
+
+      <RouterLink
+        :to="courseRoutes.detail(props.course.id)"
+        class="dashboard-status-detail"
+        @pointerenter="hoverArrow($event, true)"
+        @pointerleave="hoverArrow($event, false)"
+      >
+        <span>课程详情</span>
+        <ArrowRight
+          data-motion-arrow
+          class="size-3.5 stroke-[2]"
+          aria-hidden="true"
+        />
+      </RouterLink>
     </div>
   </AppMaterialCard>
 </template>

@@ -6,7 +6,6 @@ import type { GraphEdge, GraphNode } from '../../types'
 import { createDashboardGraphPreview } from './graphPreviewLayout'
 import AppMaterialCard from '../primitives/AppMaterialCard.vue'
 import { courseRoutes } from '@/lib/routes'
-import ThreadsBackground from '../motion/ThreadsBackground.vue'
 
 const props = withDefaults(defineProps<{
   courseId: number
@@ -74,7 +73,6 @@ const diagramAriaLabel = computed(() => {
     class="dashboard-graph-preview"
     content-class="dashboard-graph-preview__content"
   >
-    <ThreadsBackground class="dashboard-graph-preview__threads" />
     <header class="dashboard-graph-preview__header">
       <div class="dashboard-graph-preview__heading">
         <h2

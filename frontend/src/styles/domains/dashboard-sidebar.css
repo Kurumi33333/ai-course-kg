@@ -6,7 +6,7 @@
 .dashboard-sidebar {
   padding: 0;
   width: var(--dashboard-home-sidebar-width);
-  border-right: 1px solid var(--dashboard-shell-border);
+  border-right: 0;
   background: var(--dashboard-shell-surface);
   color: var(--dashboard-shell-foreground);
 }
@@ -33,8 +33,6 @@
   flex-direction: column;
   gap: 12px;
   padding: 14px 10px 10px;
-  border-bottom: 1px solid var(--dashboard-shell-border);
-  background: var(--dashboard-shell-brand-wash);
 }
 
 .dashboard-brand {
@@ -105,7 +103,7 @@
   min-height: 56px;
   padding: 6px 8px;
   gap: 8px;
-  border: 1px solid var(--dashboard-shell-border);
+  border: 0;
   border-radius: var(--kg-radius-signature);
   background: var(--dashboard-shell-surface-raised);
   color: var(--dashboard-shell-foreground);
@@ -118,19 +116,9 @@ html.dark .dashboard-course-switcher-trigger {
   padding: 8px 10px;
 }
 
+.dashboard-course-switcher-trigger:hover,
 .dashboard-course-switcher-trigger[data-state="open"] {
-  border-color: var(--dashboard-shell-active-border);
-  background: var(--dashboard-shell-surface-soft);
-}
-
-html:not(.dark) .dashboard-course-switcher-trigger {
-  border: 0;
-  border-radius: var(--kg-radius-signature);
-  box-shadow: var(--dashboard-glass-surface-shadow);
-}
-
-html:not(.dark) .dashboard-course-switcher-trigger:not(:active):not([data-state="open"]) {
-  background: var(--dashboard-shell-course-wash), var(--dashboard-shell-surface-raised);
+  background: var(--dashboard-shell-active-surface);
 }
 
 .dashboard-course-cover {
@@ -234,6 +222,7 @@ html:not(.dark) .dashboard-course-switcher-trigger:not(:active):not([data-state=
   border: 0;
   border-radius: var(--kg-radius-signature);
   color: var(--dashboard-shell-muted);
+  transition: background-color var(--motion-control-transition), color var(--motion-control-transition);
   font-size: var(--dashboard-home-sidebar-nav-font-size);
   font-weight: 500;
   line-height: 20px;
@@ -257,6 +246,11 @@ html:not(.dark) .dashboard-course-switcher-trigger:not(:active):not([data-state=
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.dashboard-sidebar .dashboard-nav-item:hover:not([data-active="true"]) {
+  background: var(--dashboard-shell-hover-surface);
+  color: var(--dashboard-shell-foreground);
 }
 
 .dashboard-sidebar .dashboard-nav-item[data-active="true"] {

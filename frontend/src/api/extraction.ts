@@ -30,4 +30,12 @@ export const extractionApi = {
     })
     return mapApiPage(response.data, toExtractionTask)
   },
+  llmStatus: async (options: RequestOptions = {}) => {
+    const response = await apiRequest({ path: '/api/extraction/llm', method: 'get', signal: options.signal })
+    return response.data
+  },
+  testLlm: async () => {
+    const response = await apiRequest({ path: '/api/extraction/llm/test', method: 'post' })
+    return response.data
+  },
 }

@@ -21,39 +21,40 @@ defineProps<{
       <h2>{{ pathNodes.length === 1 ? '学习内容' : '推荐顺序' }}</h2>
       <span class="learning-path-sequence-count">
         <strong>{{ pathNodes.length }}</strong>
-        <span>个知识点</span>
+        <span>步</span>
       </span>
     </header>
     <ol class="path-step-list">
       <li
         v-for="(step, index) in pathNodes"
         :key="step.node_id"
-        :class="{ 'is-target': step.node_id === targetNodeId }"
+        class="path-step"
+        :class="{ 'is-target': step.node_id === targetNodeId, 'is-start': index === 0 }"
       >
+        <span
+          class="path-step-marker"
+          aria-hidden="true"
+        >{{ index + 1 }}</span>
         <AppCardLink
           :to="nodeRoutes.detail(step.node_id)"
           :label="`学习第 ${index + 1} 步：${step.label}`"
           class="path-step-card"
         >
-          <span
-            class="path-step-index"
-            aria-hidden="true"
-          >{{ String(index + 1).padStart(2, '0') }}</span>
           <div class="path-step-copy">
-            <small class="path-step-chapter">
-              {{ step.chapter || (index === 0 ? '起点' : `第 ${index + 1} 步`) }}
+            <small class="path-step-kicker">
+              <span>第 {{ index + 1 }} 步</span>
+              <span v-if="index === 0 && pathNodes.length > 1">起点</span>
+              <span
+                v-if="step.node_id === targetNodeId"
+                class="path-step-target"
+              >目标</span>
+              <span v-if="step.chapter">{{ step.chapter }}</span>
             </small>
             <div class="path-step-heading">
               <h3>{{ step.label }}</h3>
               <Badge variant="secondary">
                 {{ step.type }}
               </Badge>
-              <span
-                v-if="step.node_id === targetNodeId"
-                class="path-step-target"
-              >
-                目标
-              </span>
             </div>
             <p>{{ step.description || '查看知识点详情、关联关系和配套学习资源。' }}</p>
           </div>

@@ -65,6 +65,14 @@ const taskKey = (task: ExtractionTask) => task.id
             <template v-else>
               <span>{{ task.candidate_node_count }} 候选知识点</span>
               <span>{{ task.candidate_relation_count }} 候选关系</span>
+              <span
+                v-if="task.error_message"
+                class="course-extraction-task-row__error"
+              >AI 抽取未成功，已退回规则抽取：{{ task.error_message }}</span>
+              <span
+                v-else-if="!task.candidate_node_count"
+                class="course-extraction-task-row__error"
+              >未抽取到知识点，请确认资料是课程内容</span>
             </template>
           </div>
         </div>

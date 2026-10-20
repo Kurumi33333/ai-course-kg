@@ -1,10 +1,11 @@
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session
 
 from app.ai.extraction_pipeline import run_sync
 from app.ai.prompts import PROMPT_VERSION
 from app.ai.types import SegmentPayload
 from app.contracts.extraction import ExtractionTaskRead
+from app.core.config import settings
 from app.core.time import utc_now_naive
 from app.domain.constants import EXTRACTION_MODES
 from app.domain.errors import bad_request, not_found
@@ -107,8 +108,11 @@ def process_extraction_task(db: Session, task_id: int) -> None:
                     status=CandidateStatus.PENDING.value,
                 )
             )
+        _supersede_earlier_pending(db, task)
         task.status = ExtractionTaskStatus.COMPLETED.value
         task.error_message = warning
+        if warning is None and task.mode != "local" and settings.llm_enabled:
+            task.model_name = settings.llm_model or None
         task.finished_at = utc_now_naive()
     except Exception as exc:
         db.rollback()
@@ -118,6 +122,25 @@ def process_extraction_task(db: Session, task_id: int) -> None:
             failed_task.error_message = str(exc)
             failed_task.finished_at = utc_now_naive()
     db.commit()
+
+
+def _supersede_earlier_pending(db: Session, task: ExtractionTask) -> None:
+    """A newer run of the same resource replaces its earlier unreviewed candidates."""
+    for model in (ExtractionCandidateNode, ExtractionCandidateRelation):
+        db.execute(
+            update(model)
+            .where(
+                model.resource_id == task.resource_id,
+                model.task_id != task.id,
+                model.status == CandidateStatus.PENDING.value,
+            )
+            .values(
+                status=CandidateStatus.REJECTED.value,
+                reviewed_by=task.created_by,
+                reviewed_at=utc_now_naive(),
+                review_note="已被同一资料的新一轮抽取取代",
+            )
+        )
 
 
 def get_task(db: Session, task_id: int) -> ExtractionTask:

@@ -29,7 +29,7 @@
 }
 
 .app-shell .workspace-page:not(.dashboard-home-page) {
-  padding-top: calc(var(--workspace-page-padding-y) + var(--dashboard-home-header-edge-height));
+  padding-top: var(--workspace-page-padding-y);
   background: transparent;
   color: var(--foreground);
 }

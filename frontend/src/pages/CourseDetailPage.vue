@@ -150,6 +150,7 @@ function retryUpload() {
             :extracting-id="extractingId"
             :opening-id="openingResourceId"
             :upload-error="uploadError"
+            :operation-error="operationError"
             :page-error="resourcePageError"
             :page="resourcePage"
             :page-count="resourcePageCount"

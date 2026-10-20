@@ -1,14 +1,14 @@
 :root {
   /* Canonical workbench palette shared by the shell and routed pages. */
-  --kg-workbench-background: #f7f4ef;
-  --kg-workbench-sidebar: #f8f3ea;
-  --kg-workbench-surface: #fffdf7;
-  --kg-workbench-surface-strong: #fffefa;
-  --kg-workbench-surface-soft: #f3eee5;
+  --kg-workbench-background: #eee8dc;
+  --kg-workbench-sidebar: #e8e1d3;
+  --kg-workbench-surface: #faf7f0;
+  --kg-workbench-surface-strong: #fffdf8;
+  --kg-workbench-surface-soft: #f0ebdf;
   --kg-workbench-interactive-surface: var(--kg-workbench-surface-soft);
-  --kg-workbench-border: #e5ded2;
-  --kg-workbench-border-soft: #eee8de;
-  --kg-workbench-border-strong: #d9d0c2;
+  --kg-workbench-border: #ddd5c5;
+  --kg-workbench-border-soft: #e5ded0;
+  --kg-workbench-border-strong: #cdc3b0;
   --kg-workbench-foreground: #202938;
   --kg-workbench-muted: #5e6a79;
   --kg-workbench-accent: #587595;
@@ -17,7 +17,6 @@
 
   /* Legacy Swiss aliases remain for domain styles that still consume them. */
   --swiss-ink-faint: var(--kg-workbench-muted);
-  --swiss-blue: var(--kg-workbench-primary);
   --swiss-sand: var(--kg-workbench-border);
   --swiss-red: #a84f4a;
   --swiss-red-soft: #f4e9e7;
@@ -64,7 +63,6 @@
   --swiss-space-8: 32px;
   --swiss-space-10: 40px;
   --swiss-space-12: 48px;
-  --swiss-space-14: 56px;
   --swiss-space-16: 64px;
   /* --radius is declared once above; keep this layer for legacy Swiss aliases. */
   --swiss-radius-full: var(--kg-apple-radius-pill);

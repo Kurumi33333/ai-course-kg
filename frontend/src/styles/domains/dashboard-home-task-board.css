@@ -5,10 +5,9 @@
   min-height: 0;
   overflow: hidden;
   padding: var(--swiss-space-5);
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border: 0;
   border-radius: var(--workspace-panel-radius);
   background: var(--dashboard-home-surface);
-  box-shadow: var(--swiss-shadow-sm);
 }
 
 .task-board-card > .dashboard-glass-card__content {
@@ -254,4 +253,20 @@
   font-size: var(--type-caption);
   color: var(--dashboard-home-warning);
   background: color-mix(in srgb, var(--dashboard-home-warning) 14%, transparent);
+}
+
+@container dashboard-tasks (max-width: 560px) {
+  .task-board-table-head,
+  .dashboard-task-row,
+  .task-board-empty-row {
+    grid-template-columns: minmax(0, 1fr) var(--dashboard-home-task-status-column-width);
+    padding-inline: var(--swiss-space-3);
+  }
+
+  .task-board-source-heading,
+  .dashboard-task-row__source,
+  .task-board-time-heading,
+  .dashboard-task-row__time {
+    display: none;
+  }
 }

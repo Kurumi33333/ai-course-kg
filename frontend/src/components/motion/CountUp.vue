@@ -149,5 +149,32 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="element">{{ formatNumber(reducedMotion ? props.to : props.from) }}</span>
+  <!-- The hidden sizer holds the final value's width, so counting never reflows neighbours. -->
+  <span class="count-up">
+    <span
+      class="count-up__sizer"
+      aria-hidden="true"
+    >{{ formatNumber(props.to) }}</span>
+    <span
+      ref="element"
+      class="count-up__value"
+    >{{ formatNumber(reducedMotion ? props.to : props.from) }}</span>
+  </span>
 </template>
+
+<style scoped>
+.count-up {
+  display: inline-grid;
+  justify-items: start;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-up__sizer,
+.count-up__value {
+  grid-area: 1 / 1;
+}
+
+.count-up__sizer {
+  visibility: hidden;
+}
+</style>

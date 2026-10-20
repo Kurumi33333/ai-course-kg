@@ -1,7 +1,14 @@
 from fastapi import APIRouter, BackgroundTasks, Query
 
+from app.ai.llm_client import LLMClient, LLMError, llm_missing_settings, llm_provider_host
 from app.contracts.common import Page
-from app.contracts.extraction import ExtractionStartRequest, ExtractionTaskRead
+from app.contracts.extraction import (
+    ExtractionStartRequest,
+    ExtractionTaskRead,
+    LLMStatus,
+    LLMTestResult,
+)
+from app.core.config import settings
 from app.core.deps import AdminUser, CurrentUser, DbSession
 from app.services.extraction_service import (
     get_task,
@@ -13,6 +20,29 @@ from app.services.extraction_service import (
 from app.tasks import run_extraction_task
 
 router = APIRouter(tags=["extraction"])
+
+
+@router.get("/extraction/llm", response_model=LLMStatus)
+def llm_status(_: CurrentUser):
+    missing = llm_missing_settings()
+    return LLMStatus(
+        enabled=settings.llm_enabled,
+        configured=settings.llm_enabled and not missing,
+        provider_host=llm_provider_host(),
+        model=settings.llm_model or None,
+        missing=missing,
+    )
+
+
+@router.post("/extraction/llm/test", response_model=LLMTestResult)
+async def llm_test(_: AdminUser):
+    if not settings.llm_enabled or llm_missing_settings():
+        return LLMTestResult(ok=False, message="大模型尚未配置，请检查后端 LLM_* 环境变量。")
+    try:
+        latency_ms = await LLMClient().ping()
+    except LLMError as exc:
+        return LLMTestResult(ok=False, message=f"调用失败：{exc}")
+    return LLMTestResult(ok=True, latency_ms=latency_ms, message="大模型连接正常。")
 
 
 @router.post("/resources/{resource_id}/extract", response_model=ExtractionTaskRead)

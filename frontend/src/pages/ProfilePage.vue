@@ -53,8 +53,7 @@ function logout() {
 
       <div class="profile-settings-layout">
         <section
-          v-smooth-corner
-          class="workspace-section profile-account-card"
+          class="profile-account-card"
           aria-label="当前账号"
         >
           <div class="profile-summary-identity">

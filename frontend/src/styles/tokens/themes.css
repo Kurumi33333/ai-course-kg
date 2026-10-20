@@ -31,18 +31,18 @@
   --kg-graph-edge-label-background-fill: var(--kg-graph-node-surface-fill);
   --kg-graph-edge-label-background-stroke: var(--kg-graph-edge-muted-stroke);
   /* One blue-charcoal palette feeds shell, controls, and routed workspaces. */
-  --kg-workbench-background: #111923;
-  --kg-workbench-sidebar: #0d151f;
-  --kg-workbench-surface: #18232f;
-  --kg-workbench-surface-strong: #202c39;
-  --kg-workbench-surface-soft: #1c2936;
+  --kg-workbench-background: var(--kg-ink-field);
+  --kg-workbench-sidebar: color-mix(in srgb, var(--kg-ink-field) 70%, black);
+  --kg-workbench-surface: var(--kg-ink-raised);
+  --kg-workbench-surface-strong: var(--kg-ink-soft);
+  --kg-workbench-surface-soft: color-mix(in srgb, var(--kg-ink-raised) 60%, var(--kg-ink-soft));
   --kg-workbench-interactive-surface: #253548;
-  --kg-workbench-border: #334251;
-  --kg-workbench-border-soft: #293642;
+  --kg-workbench-border: var(--kg-ink-line);
+  --kg-workbench-border-soft: color-mix(in srgb, var(--kg-ink-line) 78%, var(--kg-ink-field));
   --kg-workbench-border-strong: #45596e;
-  --kg-workbench-foreground: #edf2f7;
-  --kg-workbench-muted: #a3b0bf;
-  --kg-workbench-accent: #9bb5d0;
+  --kg-workbench-foreground: var(--kg-ink-text);
+  --kg-workbench-muted: var(--kg-ink-muted);
+  --kg-workbench-accent: var(--kg-ink-accent);
   --kg-workbench-primary: #90abc8;
   --kg-workbench-primary-foreground: #122031;
 
@@ -89,7 +89,6 @@
 
   /* Legacy Swiss aliases remain for domain styles that still consume them. */
   --swiss-ink-faint: var(--kg-workbench-muted);
-  --swiss-blue: var(--kg-workbench-primary);
   --swiss-sand: var(--kg-workbench-border);
   --swiss-red: #c3837b;
   --swiss-red-soft: rgb(195 131 123 / 14%);

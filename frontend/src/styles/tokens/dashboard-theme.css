@@ -4,8 +4,7 @@
   --dashboard-paper-edge: rgb(168 198 229 / 34%);
   --dashboard-home-oil-accent-soft: color-mix(in srgb, var(--kg-workbench-accent) 16%, transparent);
   --dashboard-glass-surface: var(--kg-workbench-surface);
-  --dashboard-glass-surface-hover: var(--kg-workbench-surface-strong);
-  --dashboard-glass-surface-shadow: 0 16px 32px rgb(0 0 0 / 18%);
+  --dashboard-glass-surface-shadow: none;
 }
 
 .dark .app-shell {
@@ -26,7 +25,6 @@
 }
 
 .dark .app-shell[data-dashboard-route="true"] {
-  --dashboard-overview-relation-bar: color-mix(in srgb, #756887 72%, white);
   --card: var(--kg-workbench-surface);
   --card-foreground: var(--dashboard-home-foreground);
   --muted: var(--dashboard-home-surface-soft);

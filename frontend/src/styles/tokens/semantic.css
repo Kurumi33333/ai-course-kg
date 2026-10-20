@@ -28,6 +28,30 @@
 
   --kg-brand-mark-surface: #ffffff;
 
+  /*
+   * 墨场：landing 的深色舞台与工作台暗色主题共用的一套蓝黑（themes.css 的 .dark 引用它们）。
+   * LandingShaderField.vue 的 WebGL 颜色按这些字面值人工同步。
+   */
+  --kg-ink-field: #0d131b;
+  --kg-ink-raised: #151e29;
+  --kg-ink-soft: #1d2835;
+  --kg-ink-line: #2c3a4a;
+  --kg-ink-text: #eef2f7;
+  --kg-ink-muted: #9aa8b8;
+  --kg-ink-accent: #9fb8d4;
+  --kg-ink-confirm: #8cbb99;
+
+  /*
+   * 讲义纸：landing 与工作台共用的阅读面（证据原文、出处），明暗主题下都是同一张纸。
+   * 首屏 WebGL 贴图（LandingHeroPaper.vue）按这些字面值人工同步。
+   */
+  --kg-paper: #f6f2ea;
+  --kg-paper-ink: #202938;
+  --kg-paper-muted: #6b7686;
+  --kg-paper-mark: rgb(88 117 149 / 28%);
+  --kg-paper-stub: #ece5d8;
+  --kg-paper-rule: color-mix(in srgb, var(--kg-paper-muted) 40%, transparent);
+
   --sidebar-background: var(--kg-workbench-sidebar);
   --sidebar-foreground: var(--kg-workbench-foreground);
   --sidebar-primary: var(--kg-workbench-primary);
@@ -94,11 +118,8 @@
   --workspace-control-radius: var(--kg-apple-radius-control);
   --dashboard-card-radius: var(--kg-apple-radius-surface);
   --dashboard-glass-surface: var(--kg-workbench-surface);
-  --dashboard-glass-surface-hover: var(--kg-workbench-surface-strong);
-  --dashboard-glass-surface-shadow: var(--swiss-shadow-sm);
+  --dashboard-glass-surface-shadow: none;
   --task-copy-measure: 68ch;
-  --kg-shadow-card: var(--swiss-shadow-sm);
-  --dashboard-card-shadow: var(--swiss-shadow-sm);
-  --dashboard-card-shadow-hover: var(--swiss-shadow-md);
+  --kg-shadow-card: none;
   --kg-dashboard-focus-ring: var(--swiss-focus-ring);
 }

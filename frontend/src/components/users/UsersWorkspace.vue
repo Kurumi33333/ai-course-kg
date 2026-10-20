@@ -6,7 +6,6 @@ import {
 } from '@/components/icons/lucide-motion-adapter'
 import { groupUsersByRole, userRolePresentation } from '../../domain/userModel'
 import type { Role, User } from '../../types'
-import { vSmoothCorner } from '../../directives/smoothCorner'
 import UsersDesktopTable from './UsersDesktopTable.vue'
 import UserList from './UserList.vue'
 import { Button } from '../ui/button'
@@ -52,11 +51,8 @@ function toggleGroup(role: Role) {
 </script>
 
 <template>
-  <section
-    v-smooth-corner
-    class="users-directory-surface workspace-section w-full overflow-hidden space-y-0"
-  >
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 px-4 py-3 border-b border-border/60 bg-card">
+  <section class="users-directory-surface w-full space-y-0">
+    <div class="users-directory-toolbar flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
       <div class="space-y-0.5">
         <h2 class="users-directory-title font-semibold tracking-tight text-foreground">
           系统用户列表
@@ -149,11 +145,11 @@ function toggleGroup(role: Role) {
       </p>
     </div>
 
-    <div class="flex items-center justify-between px-4 py-3 border-t border-border/60 bg-muted/10 text-xs">
+    <div class="users-directory-footer flex items-center justify-between text-xs">
       <span class="text-muted-foreground font-medium">第 {{ page }} / {{ pageCount }} 页，共 {{ total }} 个账号</span>
       <div class="flex items-center gap-2">
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           :disabled="page <= 1"
           @click="emit('change-page', page - 1)"
@@ -162,7 +158,7 @@ function toggleGroup(role: Role) {
           <span>上一页</span>
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           :disabled="page >= pageCount"
           @click="emit('change-page', page + 1)"

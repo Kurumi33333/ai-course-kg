@@ -3,7 +3,7 @@
   --dashboard-home-content-max: calc(var(--workspace-content-max) + var(--swiss-space-1));
   --dashboard-home-page-inset-x: max(
     var(--workspace-page-padding-x),
-    calc((100vw - var(--app-sidebar-width) - var(--workspace-content-max)) / 2 + var(--workspace-page-padding-x))
+    calc((100% - var(--workspace-content-max)) / 2)
   );
 }
 
@@ -16,7 +16,7 @@
   min-height: 100svh;
   margin-inline: 0;
   padding-block: calc(var(--dashboard-home-header-edge-height) + var(--dashboard-home-page-inset-y)) var(--workspace-page-padding-bottom);
-  padding-inline: var(--dashboard-home-page-inset-x) var(--workspace-page-padding-x);
+  padding-inline: var(--dashboard-home-page-inset-x);
   overflow: visible;
   background: transparent;
   color: var(--dashboard-home-foreground);
@@ -25,17 +25,17 @@
 @media (--kg-viewport-desktop-up) {
   .dashboard-home-page {
     padding-top: calc(var(--dashboard-home-header-edge-height) + var(--dashboard-home-page-inset-y) - var(--workbench-group-gap));
-    padding-right: calc(var(--workspace-page-padding-x) - var(--swiss-space-3));
   }
 }
 
-.dashboard-workbench-layout {
-  --workspace-context-rail-width: var(--dashboard-home-rail-width);
+.dashboard-workbench-layout,
+.dashboard-workbench-overview,
+.dashboard-workbench-flow,
+.dashboard-course-information {
   width: min(100%, var(--dashboard-home-content-max));
   max-width: var(--dashboard-home-content-max);
   min-width: 0;
   margin-inline: auto;
-  align-items: start;
 }
 
 .dashboard-welcome-hero {
@@ -52,8 +52,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.65;
-  mix-blend-mode: soft-light;
+  opacity: 0.26;
   pointer-events: none;
 }
 
@@ -61,39 +60,51 @@
   font-family: var(--swiss-font-text);
 }
 
-.dashboard-workbench-primary {
+/* 主区：图谱预览是页面的主视觉（宽），任务与动态在右侧竖排成一条流（窄）。 */
+.dashboard-workbench-layout {
   display: grid;
-  align-content: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--workbench-section-gap);
-  padding: 0;
+}
+
+.dashboard-workbench-layout[data-has-graph="false"] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dashboard-workbench-overview {
-  min-width: 0;
+  margin-bottom: var(--workbench-section-gap);
 }
 
 .dashboard-workbench-flow {
-  min-width: 0;
-}
-
-.dashboard-workbench-context {
-  align-content: start;
-  gap: var(--workbench-section-gap);
-  max-height: none;
-  overflow: visible;
-  overscroll-behavior: auto;
+  margin-bottom: var(--workbench-section-gap);
   padding: var(--swiss-space-5);
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   border-radius: var(--workspace-panel-radius);
   background: var(--dashboard-home-surface);
-  box-shadow: var(--swiss-shadow-sm);
+}
+
+.dashboard-workbench-graph {
+  position: sticky;
+  top: calc(var(--dashboard-home-header-edge-height) + var(--workbench-group-gap));
+  min-width: 0;
 }
 
 .dashboard-workbench-tasks {
   min-width: 0;
+  container: dashboard-tasks / inline-size;
   display: grid;
   align-content: start;
   gap: var(--workbench-section-gap);
+}
+
+@media (--kg-viewport-desktop-down) {
+  .dashboard-workbench-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-workbench-graph {
+    position: static;
+  }
 }
 
 .dashboard-welcome-hero {
@@ -105,11 +116,18 @@
   min-height: var(--dashboard-home-hero-min-height);
   overflow: hidden;
   padding: var(--swiss-space-8);
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border: 0;
   border-radius: var(--kg-apple-radius-surface);
-  background: linear-gradient(to right, var(--dashboard-home-oil-accent-soft), transparent), var(--dashboard-home-surface);
-  box-shadow: var(--swiss-shadow-md);
-  color: var(--dashboard-home-foreground);
+  background: var(--kg-ink-field);
+  color: var(--kg-ink-text);
+  /* 横幅是页面里的「墨场」：两种主题下都是深色舞台，文字与按钮取墨场配色。 */
+  --dashboard-home-foreground: var(--kg-ink-text);
+  --dashboard-home-muted: var(--kg-ink-muted);
+  --dashboard-home-accent: var(--kg-ink-accent);
+  --dashboard-home-border-soft: var(--kg-ink-line);
+  --dashboard-home-step-active-surface: var(--kg-ink-raised);
+  --primary: var(--kg-ink-accent);
+  --primary-foreground: var(--kg-ink-field);
 }
 
 .dashboard-home-page :is(
@@ -134,9 +152,7 @@
   width: var(--dashboard-home-hero-cover-size);
   height: var(--dashboard-home-hero-cover-size);
   overflow: hidden;
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
   border-radius: var(--kg-apple-radius-control);
-  box-shadow: var(--swiss-shadow-md);
 }
 
 .dashboard-welcome-content {
@@ -192,7 +208,6 @@ h1.dashboard-welcome-title {
   border: 0;
   border-radius: var(--kg-apple-radius-control);
   background: var(--dashboard-home-step-active-surface);
-  box-shadow: var(--swiss-shadow-xs);
 }
 
 .dashboard-welcome-next-copy p {

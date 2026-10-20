@@ -23,7 +23,8 @@
   min-width: 0;
   margin: 0;
   color: var(--foreground);
-  font-size: var(--type-section-title);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-heading);
   font-weight: var(--swiss-weight-semibold);
   line-height: var(--swiss-leading-snug);
   overflow-wrap: anywhere;
@@ -31,17 +32,31 @@
 
 .review-inspector-confidence {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--workspace-control-gap);
+  grid-template-areas:
+    'label label'
+    'value track';
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--swiss-space-1) var(--workbench-group-gap);
   color: var(--muted-foreground);
   font-size: var(--type-caption);
 }
 
+.review-inspector-confidence > :nth-child(1) { grid-area: label; }
+
 .review-inspector-confidence strong {
+  grid-area: value;
   color: var(--foreground);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--kg-review-numeral-size);
   font-weight: var(--swiss-weight-medium);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.review-inspector-confidence-track {
+  grid-area: track;
+  align-self: center;
 }
 
 .review-inspector-confidence-note {
@@ -65,7 +80,6 @@
 .review-inspector-section {
   display: grid;
   gap: var(--workspace-control-gap);
-  border-top: var(--workspace-border-width) solid var(--border);
   padding-top: var(--workbench-group-gap);
 }
 
@@ -132,12 +146,23 @@
   flex: none;
   display: grid;
   gap: var(--workspace-control-gap);
-  border-top: var(--workspace-border-width) solid var(--border);
   padding: var(--workspace-panel-padding);
 }
 
 .review-inspector-actions { display: flex; gap: var(--workspace-control-gap); }
-.review-inspector-actions > button { flex: 1; }
+.review-inspector-actions > button {
+  height: var(--kg-review-accept-height);
+  flex: 1;
+  font-size: var(--type-body);
+}
+
+.review-inspector-actions > .review-inspector-accept { flex: 2; }
+
+.review-inspector-reject:not(:hover) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+}
 
 .review-inspector-reject:hover {
   border-color: var(--kg-danger-border);
@@ -146,8 +171,8 @@
 }
 
 .review-inspector-actions kbd {
-  border: var(--workspace-border-width) solid color-mix(in srgb, currentColor 20%, transparent);
   border-radius: var(--kg-apple-radius-compact);
+  background: color-mix(in srgb, currentColor 14%, transparent);
   padding-inline: var(--swiss-space-1);
   font-family: inherit;
   font-size: var(--type-overline);

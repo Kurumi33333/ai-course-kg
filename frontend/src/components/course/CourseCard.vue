@@ -2,12 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { motion } from 'motion-v'
-import {
-  ArrowRight,
-  FileText,
-  GitBranch,
-  Sparkles,
-} from '@/components/icons/lucide-motion-adapter'
+import { ArrowRight } from '@/components/icons/lucide-motion-adapter'
 import { Badge } from '@/components/ui/badge'
 import type { Course } from '../../types'
 import CourseCover from './CourseCover.vue'
@@ -84,52 +79,42 @@ const cardHover = computed(() => ({
       </div>
       <p>{{ course.description || '上传资料，开始建设课程知识图谱。' }}</p>
       <div class="workspace-context-line">
-        <Badge
-          v-if="isUninitialized"
-          variant="warning"
-          shape="pill"
-          class="px-2 font-normal"
-        >
-          未初始化
-        </Badge>
-        <div
-          v-if="!isUninitialized"
-          class="course-card-stats inline-flex items-center gap-2.5 text-muted-foreground text-xs"
-        >
-          <span
-            class="course-card-stat course-card-stat-resources inline-flex items-center gap-1 text-2xs tabular-nums"
-            :aria-label="'课程资源: ' + course.resource_count"
+        <div class="course-card-stats">
+          <Badge
+            v-if="isUninitialized"
+            variant="warning"
+            shape="pill"
+            class="px-2 font-normal"
           >
-            <FileText
-              class="size-3 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{{ course.resource_count }}</span>
-          </span>
-          <span
-            class="course-card-stat course-card-stat-nodes inline-flex items-center gap-1 text-2xs tabular-nums"
-            :aria-label="'知识点: ' + course.node_count"
-          >
-            <Sparkles
-              class="size-3 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{{ course.node_count }}</span>
-          </span>
-          <span
-            class="course-card-stat course-card-stat-relations inline-flex items-center gap-1 text-2xs tabular-nums"
-            :aria-label="'知识关系: ' + course.relation_count"
-          >
-            <GitBranch
-              class="size-3 shrink-0"
-              aria-hidden="true"
-            />
-            <span>{{ course.relation_count }}</span>
-          </span>
+            未初始化
+          </Badge>
+          <template v-else>
+            <span
+              class="course-card-stat course-card-stat-resources"
+              :aria-label="'课程资源: ' + course.resource_count"
+            >
+              <span class="course-card-stat__value">{{ course.resource_count }}</span>
+              <span class="course-card-stat__label">资源</span>
+            </span>
+            <span
+              class="course-card-stat course-card-stat-nodes"
+              :aria-label="'知识点: ' + course.node_count"
+            >
+              <span class="course-card-stat__value">{{ course.node_count }}</span>
+              <span class="course-card-stat__label">知识点</span>
+            </span>
+            <span
+              class="course-card-stat course-card-stat-relations"
+              :aria-label="'知识关系: ' + course.relation_count"
+            >
+              <span class="course-card-stat__value">{{ course.relation_count }}</span>
+              <span class="course-card-stat__label">关系</span>
+            </span>
+          </template>
         </div>
         <RouterLink
           :to="courseRoutes.detail(course.id)"
-          class="ml-auto inline-flex items-center text-muted-foreground group-hover:text-foreground transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
+          class="course-card-arrow"
           :aria-label="`进入课程 ${course.name}`"
           @click.stop
         >

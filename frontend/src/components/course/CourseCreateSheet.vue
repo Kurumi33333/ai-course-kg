@@ -2,7 +2,6 @@
 import { Plus } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Button } from '../ui/button'
-import { LiquidButton } from '../ui/liquid-button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
@@ -136,13 +135,13 @@ function updateDescription(event: string | number) {
             >
               取消
             </Button>
-            <LiquidButton
+            <Button
               type="submit"
               :disabled="saving"
             >
               <Plus class="size-3.5" />
               <span>{{ saving ? '创建中...' : '创建课程' }}</span>
-            </LiquidButton>
+            </Button>
           </div>
         </form>
       </div>

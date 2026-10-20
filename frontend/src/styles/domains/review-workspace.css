@@ -32,9 +32,12 @@
 }
 
 .review-header-pending strong {
+  margin-right: var(--swiss-space-1);
   color: var(--foreground);
-  font-size: var(--type-title-sm);
-  font-weight: var(--swiss-weight-semibold);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--kg-review-header-numeral-size);
+  font-weight: var(--swiss-weight-medium);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
@@ -124,7 +127,6 @@
   display: flex;
   align-items: center;
   gap: var(--workspace-control-gap);
-  border-bottom: var(--workspace-border-width) solid var(--border);
   padding: var(--swiss-space-3) var(--workspace-panel-padding);
 }
 

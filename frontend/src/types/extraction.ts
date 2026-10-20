@@ -10,3 +10,6 @@ export type ExtractionTaskStatus = ApiExtractionTask['status']
 export const extractionTaskStatuses = Object.values(extractionTaskStatusValues) satisfies ExtractionTaskStatus[]
 
 export type ExtractionTask = ApiExtractionTask
+
+export type LlmStatus = components['schemas']['LLMStatus']
+export type LlmTestResult = components['schemas']['LLMTestResult']

@@ -1,4 +1,7 @@
+import json
+
 from app.ai.prompts import (
+    HINTS_USER_PROMPT_TEMPLATE,
     JSON_REPAIR_SYSTEM_PROMPT,
     JSON_REPAIR_USER_PROMPT_TEMPLATE,
     KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT,
@@ -25,11 +28,20 @@ def build_segments_text(segments: list[SegmentPayload]) -> str:
     return "\n\n---\n\n".join(parts)
 
 
+def build_hints_text(hints: dict[str, list[dict[str, object]]] | None) -> str:
+    if not hints or not (hints.get("nodes") or hints.get("relations")):
+        return ""
+    return HINTS_USER_PROMPT_TEMPLATE.format(
+        hints_json=json.dumps(hints, ensure_ascii=False, separators=(",", ":"))
+    )
+
+
 def build_extraction_messages(
     course_name: str,
     resource_name: str,
     batch_index: int,
     segments: list[SegmentPayload],
+    hints: dict[str, list[dict[str, object]]] | None = None,
 ) -> list[ChatMessage]:
     return [
         {"role": "system", "content": KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT},
@@ -40,6 +52,7 @@ def build_extraction_messages(
                 resource_name=resource_name,
                 batch_index=batch_index,
                 segments_text=build_segments_text(segments),
+                hints_text=build_hints_text(hints),
             ),
         },
     ]

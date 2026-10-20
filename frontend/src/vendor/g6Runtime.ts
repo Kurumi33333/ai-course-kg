@@ -6,6 +6,7 @@ import {
 } from '@antv/g6/esm/behaviors'
 import { CanvasEvent, EdgeEvent, NodeEvent } from '@antv/g6/esm/constants'
 import {
+  CubicHorizontal,
   CubicVertical,
   Line,
 } from '@antv/g6/esm/elements/edges'
@@ -18,6 +19,7 @@ import { light } from '@antv/g6/esm/themes'
 
 register('node', 'rect', Rect)
 register('edge', 'line', Line)
+register('edge', 'cubic-horizontal', CubicHorizontal)
 register('edge', 'cubic-vertical', CubicVertical)
 register('behavior', 'drag-canvas', DragCanvas)
 register('behavior', 'drag-element', DragElement)

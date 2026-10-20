@@ -45,8 +45,9 @@
   min-width: 0;
   margin: 0;
   color: var(--foreground);
+  font-family: var(--swiss-font-serif);
   font-size: var(--type-section-title);
-  font-weight: var(--swiss-weight-semibold);
+  font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-snug);
   overflow-wrap: anywhere;
 }
@@ -83,7 +84,6 @@
   display: grid;
   min-width: 0;
   gap: var(--workspace-control-gap);
-  border-top: var(--workspace-border-width) solid var(--border);
   padding-top: var(--workbench-group-gap);
 }
 
@@ -132,23 +132,21 @@
   display: flex;
   min-width: 0;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--workbench-group-gap);
-  border-bottom: var(--workspace-border-width) solid var(--border);
-  padding-bottom: var(--workspace-control-gap);
+  gap: var(--workspace-control-gap);
+  padding-bottom: var(--workbench-group-gap);
 }
 
 .learning-path-sequence-header h2 {
   margin: 0;
   color: var(--foreground);
+  font-family: var(--swiss-font-serif);
   font-size: var(--workspace-section-title-size);
-  font-weight: var(--swiss-weight-semibold);
+  font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-snug);
 }
 
 .learning-path-sequence-count {
   display: inline-flex;
-  flex: none;
   align-items: baseline;
   gap: var(--swiss-space-1);
   color: var(--muted-foreground);
@@ -161,6 +159,7 @@
   font-weight: var(--swiss-weight-medium);
 }
 
+/* One rail, numbered stops: the line runs marker to marker, the target stop is filled. */
 .path-step-list {
   display: grid;
   margin: 0;
@@ -168,47 +167,86 @@
   list-style: none;
 }
 
-.path-step-list > li {
+.path-step {
+  --path-marker-size: 2.25rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--path-marker-size) minmax(0, 1fr);
+  column-gap: var(--workbench-group-gap);
   min-width: 0;
   list-style: none;
 }
 
-.path-step-list > li + li {
-  border-top: var(--workspace-border-width) solid var(--border);
+.path-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--path-marker-size) + var(--workspace-control-gap) + var(--swiss-space-1)) calc(var(--swiss-space-1) * -1);
+  inset-inline-start: calc(var(--path-marker-size) / 2 - 0.5px);
+  width: 1px;
+  background: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+
+.path-step-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: var(--path-marker-size);
+  height: var(--path-marker-size);
+  margin-top: var(--workbench-group-gap);
+  border-radius: var(--swiss-radius-full);
+  background: var(--dashboard-shell-active-surface);
+  color: var(--foreground);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.path-step.is-target .path-step-marker {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .path-step-card {
   display: block;
   min-width: 0;
+  padding-bottom: var(--swiss-space-2);
 }
 
 .path-step-card > .app-card-link {
   display: grid;
-  grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--workbench-group-gap);
   min-width: 0;
   border-radius: var(--kg-apple-radius-compact);
-  padding: var(--workbench-group-gap) var(--workspace-control-gap);
+  padding: var(--workbench-group-gap);
   color: inherit;
   transition: background-color var(--motion-control-transition);
 }
 
 .path-step-card > .app-card-link:hover {
-  background: color-mix(in srgb, var(--foreground) 4%, transparent);
-}
-
-.path-step-index {
-  color: var(--muted-foreground);
-  font-size: var(--type-caption);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  background: var(--dashboard-shell-hover-surface);
 }
 
 .path-step-copy {
   display: grid;
   min-width: 0;
   gap: var(--swiss-space-1);
+}
+
+.path-step-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--swiss-space-1) var(--workspace-control-gap);
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+}
+
+.path-step-kicker > span + span::before {
+  content: "·";
+  margin-inline-end: var(--workspace-control-gap);
 }
 
 .path-step-heading {
@@ -223,7 +261,8 @@
   min-width: 0;
   margin: 0;
   color: var(--foreground);
-  font-size: var(--type-body-sm);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-section-title);
   font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-snug);
   overflow-wrap: anywhere;
@@ -237,20 +276,14 @@
 
 .path-step-target {
   color: var(--primary);
-  font-size: var(--type-caption);
   font-weight: var(--swiss-weight-medium);
-}
-
-.path-step-chapter {
-  color: var(--muted-foreground);
-  font-size: var(--type-caption);
 }
 
 .path-step-copy p {
   max-width: var(--workspace-copy-max);
   margin: 0;
   color: var(--muted-foreground);
-  font-size: var(--type-caption);
+  font-size: var(--type-body-sm);
   line-height: var(--swiss-leading-normal);
   overflow-wrap: anywhere;
 }
@@ -261,9 +294,16 @@
   color: var(--muted-foreground);
 }
 
-.is-target .path-step-index,
-.is-target .path-step-arrow {
+.path-step.is-target .path-step-arrow {
   color: var(--primary);
+}
+
+/* The goal sits on the page as one paper panel instead of a ruled sidebar. */
+.learning-path-workspace > .workspace-context-rail {
+  padding: var(--workbench-section-gap);
+  border: 0;
+  border-radius: var(--workspace-panel-radius);
+  background: var(--kg-workbench-surface);
 }
 
 @media (--kg-viewport-phone) {
@@ -271,10 +311,13 @@
     gap: var(--workspace-control-gap);
   }
 
+  .path-step {
+    --path-marker-size: 1.875rem;
+    column-gap: var(--workspace-control-gap);
+  }
+
   .path-step-card > .app-card-link {
-    grid-template-columns: var(--workspace-control-height-compact) minmax(0, 1fr) var(--swiss-space-4);
-    gap: var(--workspace-control-gap);
-    padding-inline: var(--swiss-space-1);
+    padding-inline: var(--workspace-control-gap);
   }
 
   .path-step-heading [data-slot="badge"] {

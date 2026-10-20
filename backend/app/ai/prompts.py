@@ -1,6 +1,6 @@
 from app.domain.constants import KnowledgeNodeType, KnowledgeRelationType, SearchIntent
 
-PROMPT_VERSION = "kg-extraction-v1"
+PROMPT_VERSION = "kg-extraction-v3"
 
 KNOWLEDGE_EXTRACTION_SYSTEM_PROMPT = "".join(
     (
@@ -17,6 +17,7 @@ evidence_text,source_segment_index。
 每条关系必须包含 source,target,relation_type,confidence,evidence_text,source_segment_index。
 evidence_text 必须是输入文本中的原句或短语。找不到 evidence_text 就不要输出。
 confidence 必须是 0 到 1。
+description 不超过 40 字，keywords 不超过 3 个，保持输出精炼。
 如果没有可抽取内容，返回 {"nodes":[],"relations":[]}。
 """,
         (
@@ -39,7 +40,13 @@ KNOWLEDGE_EXTRACTION_USER_PROMPT_TEMPLATE = """请从以下课程文本中抽取
 资源名称：{resource_name}
 batch_index: {batch_index}
 输入片段：{segments_text}
-请严格输出 JSON，不要输出 JSON 以外的任何内容。
+{hints_text}请严格输出 JSON，不要输出 JSON 以外的任何内容。
+"""
+
+HINTS_USER_PROMPT_TEMPLATE = """规则引擎预抽取线索（仅供参考，可能有断句错误、过长或无意义的词）：
+{hints_json}
+请逐条判断：保留正确的；删除或修正错误的（例如被断开的半句话、不是知识点的短语）；补充线索遗漏的。
+最终输出以你的判断为准，仍须满足上述全部格式与证据要求。
 """
 
 JSON_REPAIR_SYSTEM_PROMPT = "你只负责把输入修复成合法 JSON 对象。只能输出 JSON，不得输出解释。"

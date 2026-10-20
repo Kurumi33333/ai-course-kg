@@ -94,6 +94,8 @@ route('get', '/resources/:resourceId/open', ({ params }) => {
     .join('\n\n')
   return new Blob([`${resource.original_filename}\n\n${text || '（演示环境未保存这份文件的原件）'}`], { type: 'text/plain;charset=utf-8' })
 })
+route('get', '/extraction/llm', () => ({ enabled: true, configured: false, provider_host: null, model: null, missing: ['LLM_BASE_URL', 'LLM_API_KEY', 'LLM_MODEL'] }))
+route('post', '/extraction/llm/test', () => ({ ok: false, latency_ms: null, message: '演示环境不连接真实大模型。' }))
 route('post', '/resources/:resourceId/extract', ({ params }) => db.taskRead(db.startExtraction(id(params, 'resourceId'))))
 route('get', '/extraction-tasks/:taskId', ({ params }) => db.taskRead(db.task(id(params, 'taskId'))))
 route('get', '/courses/:courseId/extraction-tasks', ({ params, query }) => {

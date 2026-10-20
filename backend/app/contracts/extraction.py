@@ -151,3 +151,19 @@ class BulkAcceptResponse(BaseModel):
     accepted_relations: int
     failed_nodes: list[BulkAcceptFailure]
     failed_relations: list[BulkAcceptFailure]
+
+
+class LLMStatus(BaseModel):
+    """Whether the LLM provider is configured. Never carries the API key."""
+
+    enabled: bool
+    configured: bool
+    provider_host: str | None = None
+    model: str | None = None
+    missing: list[str] = []
+
+
+class LLMTestResult(BaseModel):
+    ok: bool
+    latency_ms: int | None = None
+    message: str

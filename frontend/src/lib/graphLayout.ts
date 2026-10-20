@@ -4,7 +4,7 @@ type LayoutGraphNode = GraphNode & { central?: boolean }
 
 export function graphNodePillSize(label: string): [number, number] {
   const charLength = [...label].length
-  return [Math.max(96, Math.min(168, charLength * 14 + 36)), 36]
+  return [Math.max(84, Math.min(150, charLength * 11 + 24)), 26]
 }
 
 export function computeSmartInitialLayout(

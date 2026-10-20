@@ -1,30 +1,31 @@
-/* Settings are a readable form, with a compact account summary above the actions. */
+/* Account: identity on the canvas at the left, one paper panel of settings at the right. */
 .profile-settings-layout {
   display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  align-items: start;
   gap: var(--workbench-section-gap);
-  width: min(100%, var(--workspace-settings-max-width));
+  width: 100%;
   min-width: 0;
 }
 .profile-account-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
   gap: var(--workbench-section-gap);
+  min-width: 0;
 }
 .profile-summary-identity {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: var(--workbench-group-gap);
   min-width: 0;
 }
 .profile-summary-avatar {
   display: grid;
-  flex: 0 0 var(--kg-profile-avatar-size);
   width: var(--kg-profile-avatar-size);
   height: var(--kg-profile-avatar-size);
   place-items: center;
-  background: var(--muted);
+  background: var(--dashboard-shell-active-surface);
   color: var(--foreground);
+  font-family: var(--swiss-font-serif);
   font-size: var(--type-title);
   font-weight: var(--swiss-weight-medium);
 }
@@ -35,7 +36,16 @@
   gap: var(--swiss-space-1);
   min-width: 0;
 }
-.profile-page :is(.profile-identity-copy, .profile-settings-panel-copy, .profile-session-copy) h2 {
+.profile-page .profile-identity-copy h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-section-title);
+  font-weight: var(--swiss-weight-medium);
+  line-height: var(--swiss-leading-snug);
+  overflow-wrap: anywhere;
+}
+.profile-page :is(.profile-settings-panel-copy, .profile-session-copy) h2 {
   margin: 0;
   color: var(--foreground);
   font-family: var(--swiss-font-text);
@@ -52,15 +62,15 @@
   overflow-wrap: anywhere;
 }
 .profile-account-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--workbench-section-gap);
+  display: grid;
+  gap: var(--workbench-group-gap);
   margin: 0;
 }
 .profile-account-fact {
-  display: grid;
-  align-content: start;
-  gap: var(--swiss-space-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--workbench-group-gap);
 }
 .profile-account-fact dt {
   color: var(--muted-foreground);
@@ -71,16 +81,20 @@
   color: var(--foreground);
   font-size: var(--type-body-sm);
 }
-.profile-settings-board { padding-block: 0; }
+.profile-settings-board {
+  padding: var(--workbench-group-gap) var(--workbench-section-gap);
+  border: 0;
+  background: var(--kg-workbench-surface);
+  box-shadow: none;
+}
 .profile-settings-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--workbench-section-gap);
-  padding-block: var(--swiss-space-5);
-  border-bottom: var(--workspace-border-width) solid var(--border);
+  padding-block: var(--workbench-section-gap);
 }
-.profile-settings-row:last-child { border-bottom: 0; }
+.profile-settings-row + .profile-settings-row { padding-top: var(--workbench-group-gap); }
 .profile-theme-tabs { min-width: 0; max-width: 100%; }
 .profile-theme-list.workspace-tabs-list {
   display: grid;
@@ -98,13 +112,14 @@
 }
 .profile-access-section .app-action-link { white-space: nowrap; }
 @media (--kg-viewport-compact) {
-  .profile-account-card { grid-template-columns: minmax(0, 1fr); }
-  .profile-account-facts {
-    padding-top: var(--workbench-group-gap);
-    border-top: var(--workspace-border-width) solid var(--border);
-  }
+  .profile-settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .profile-summary-identity { grid-auto-flow: column; justify-content: start; align-items: center; }
+  .profile-account-facts { grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--workbench-section-gap); }
+  .profile-account-fact { display: grid; justify-content: start; gap: var(--swiss-space-1); }
 }
 @media (--kg-viewport-mobile) {
+  .profile-account-facts { grid-template-columns: minmax(0, 1fr); }
+  .profile-account-fact { display: flex; justify-content: space-between; }
   .profile-settings-row {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

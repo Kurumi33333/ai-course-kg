@@ -157,6 +157,7 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
   const viewportWidth = measuredWidth || graphDesign.layoutReferenceWidth
   const viewportHeight = measuredHeight || 560
   const capAutomaticZoom = shouldCapAutomaticZoom(layoutMode, appearance)
+  const dagreHorizontal = viewportWidth / viewportHeight >= 1.8
   const viewportScale = Math.min(1, Math.max(0.62, viewportWidth / graphDesign.layoutReferenceWidth))
   const viewportPadding = viewportWidth < graphDesign.compactViewportWidth
     ? graphDesign.compactViewportPadding
@@ -201,7 +202,7 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
               : nodeSizeById.get(node.id) || [120, 36],
             radius: isPreset
               ? (visualNode.central ? graphDesign.presetCenterNodeRadius : graphDesign.presetNodeRadius)
-              : 18,
+              : 13,
             ...stateStyle,
             labelFontFamily: fontFamily,
             labelFontSize: graphDesign.labelSize,
@@ -244,7 +245,7 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          type: isDagre ? 'cubic-vertical' : 'line',
+          type: isDagre ? (dagreHorizontal ? 'cubic-horizontal' : 'cubic-vertical') : 'line',
           data: edge,
           style: {
             ...visibleEdgeStyle,
@@ -258,9 +259,15 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
       'drag-canvas',
       'drag-element',
       'hover-activate',
+      // G6 only fires a wheel zoom when the held modifier keys exactly match `trigger`,
+      // so Ctrl and ⌘ each need their own binding; the keyless one serves trackpad pinch
+      // (browsers report it as a wheel event with ctrlKey and no key held).
+      { key: 'zoom-canvas-ctrl', type: 'zoom-canvas', trigger: ['Control'], sensitivity: 0.5, preventDefault: false },
+      { key: 'zoom-canvas-meta', type: 'zoom-canvas', trigger: ['Meta'], sensitivity: 0.5, preventDefault: false },
       {
         key: 'zoom-canvas',
         type: 'zoom-canvas',
+        sensitivity: 0.5,
         enable: (event: unknown) => {
           const currentEvent = event as {
             ctrlKey?: boolean
@@ -283,7 +290,7 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
         ? {
           type: 'circular',
           preventOverlap: true,
-          nodeSize: [120, 40],
+          nodeSize: [110, 34],
           radius: circularRadius,
         }
         : layoutMode === 'radial'
@@ -293,23 +300,23 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
             preventOverlap: true,
             maxIteration: 100,
             maxPreventOverlapIteration: 50,
-            nodeSize: [120, 40],
+            nodeSize: [110, 34],
           }
           : layoutMode === 'force'
             ? {
               type: 'd3-force',
               center: [viewportWidth / 2, viewportHeight / 2],
               link: {
-                distance: 140,
+                distance: 110,
                 strength: 0.6,
               },
               manyBody: {
-                strength: -300,
+                strength: -450,
                 distanceMin: 40,
                 distanceMax: 400,
               },
               collide: {
-                radius: 60,
+                radius: 48,
                 strength: 0.95,
                 iterations: 4,
               },
@@ -318,10 +325,10 @@ export function createKnowledgeGraphConfig(input: KnowledgeGraphConfigInput): G6
             }
             : {
               type: 'antv-dagre',
-              rankdir: viewportWidth / viewportHeight >= 1.8 ? 'LR' : 'TB',
+              rankdir: dagreHorizontal ? 'LR' : 'TB',
               nodesep: graphDesign.dagNodeGap,
               ranksep: capAutomaticZoom ? (dagRankGap ?? graphDesign.dagRankGap) : graphDesign.dagRankGap,
-              controlPoints: true,
+              controlPoints: false,
               nodeSize: (node) => nodeSizeById.get(node.id) || [120, 36],
             },
     }),

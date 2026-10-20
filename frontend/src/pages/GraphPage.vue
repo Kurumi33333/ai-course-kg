@@ -58,10 +58,10 @@ const courseOptions = computed(() => courseStore.courses.map((course) => ({
   label: course.name,
 })))
 const layoutOptions = [
-  { value: 'antv-dagre', label: '知识分层树 (DAG)' },
-  { value: 'force', label: '力导向星云' },
-  { value: 'radial', label: '辐射向心' },
-  { value: 'circular', label: '环形星状' },
+  { value: 'antv-dagre', label: '分层树' },
+  { value: 'force', label: '力导向' },
+  { value: 'radial', label: '辐射' },
+  { value: 'circular', label: '环形' },
 ] as const
 const nodeTypeCounts = computed(() => Object.fromEntries(
   nodeTypes.value.map((type) => [type, graph.value.nodes.filter((node) => node.type === type).length]),
@@ -165,7 +165,6 @@ onBeforeUnmount(dispose)
     >
       <PageHeader
         class="graph-page-heading"
-        eyebrow="课程知识结构"
         title="知识图谱"
         :description="currentCourse?.name || '当前课程'"
       >

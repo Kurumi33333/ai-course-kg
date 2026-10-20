@@ -8,7 +8,7 @@
 }
 
 .course-resource-table {
-  --course-resource-table-columns: minmax(0, 1fr) 56px 60px 74px 90px 104px 84px;
+  --course-resource-table-columns: minmax(0, 1fr) 56px 60px 74px 90px 104px minmax(13rem, auto);
 }
 
 .course-resource-table__head {

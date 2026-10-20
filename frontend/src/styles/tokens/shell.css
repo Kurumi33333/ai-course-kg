@@ -8,14 +8,14 @@
   --workbench-header-sidebar-inset: 0px;
   --workbench-header-search-width: 568px;
   --workbench-header-search-padding: 16px;
-  --workbench-header-surface: color-mix(in srgb, var(--dashboard-paper-overview) 82%, transparent);
-  --workbench-header-surface-hover: color-mix(in srgb, var(--dashboard-paper-overview) 94%, transparent);
+  --workbench-header-surface: var(--dashboard-paper-overview);
+  --workbench-header-surface-hover: var(--kg-workbench-surface-strong);
   --workbench-header-border: var(--dashboard-paper-edge);
   --workbench-header-border-hover: color-mix(in srgb, var(--kg-workbench-accent) 38%, var(--dashboard-paper-edge));
   --workbench-header-foreground: var(--kg-workbench-foreground);
   --workbench-header-muted: color-mix(in srgb, var(--kg-workbench-foreground) 64%, transparent);
   --workbench-header-accent: var(--kg-workbench-accent);
-  --workbench-header-blur: 14px;
+  --workbench-header-blur: 0px;
   /* Chrome is solid and dimensionally stable in every state. */
   --page-chrome-height: 48px;
   --page-chrome-search-icon-size: 18px;
@@ -30,8 +30,8 @@
   --kg-scrollbar-thumb-min-size: 2.5rem;
   --kg-scrollbar-radius: var(--swiss-radius-full);
   --kg-scrollbar-track: transparent;
-  --kg-scrollbar-thumb: color-mix(in srgb, var(--swiss-blue) 30%, transparent);
-  --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--swiss-blue) 46%, transparent);
+  --kg-scrollbar-thumb: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --kg-scrollbar-thumb-hover: color-mix(in srgb, var(--foreground) 40%, transparent);
 
 }
 

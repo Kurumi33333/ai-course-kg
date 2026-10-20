@@ -138,7 +138,7 @@ function selectRegularMode(isDense: boolean) {
 
     <div
       v-if="!courses.length"
-      class="course-management-empty-frame app-frosted-surface"
+      class="course-management-empty-frame"
     >
       <EmptyState
         icon="course"
@@ -149,7 +149,7 @@ function selectRegularMode(isDense: boolean) {
     <template v-else>
       <div
         v-if="!visibleCourses.length"
-        class="course-management-empty-frame app-frosted-surface"
+        class="course-management-empty-frame"
       >
         <EmptyState
           icon="search"

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { courseRoutes } from '@/lib/routes'
 import {
   ArrowUpRight,
   BadgeAlert,
   Clapperboard,
-  EllipsisVertical,
   FileChartLine,
   FileText,
   LayoutPanelTop,
@@ -27,12 +28,6 @@ import {
 import type { ExtractionTask, Resource } from '../../types'
 import { formatDate } from '../../lib/dateFormat'
 import { Button } from '../ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
 
 const props = withDefaults(defineProps<{
   resource: Resource
@@ -52,6 +47,9 @@ const emit = defineEmits<{
   open: [resource: Resource]
 }>()
 
+const pendingReviewCount = computed(() => (
+  (props.task?.pending_candidate_node_count ?? 0) + (props.task?.pending_candidate_relation_count ?? 0)
+))
 const isActive = computed(() => isResourceExtractionActive(props.task))
 const processingStatus = computed(() => resourceProcessingStatus(props.resource, props.task))
 const previewText = computed(() => resourcePreviewText(props.resource, props.task))
@@ -190,36 +188,18 @@ function resolveIcon(fileType: string) {
         <ArrowUpRight aria-hidden="true" />
       </Button>
 
-      <DropdownMenu v-if="!props.compact">
-        <DropdownMenuTrigger as-child>
-          <Button
-            variant="ghost"
-            size="icon"
-            class="course-resource-more-action"
-            :aria-label="`更多操作：${props.resource.original_filename}`"
-          >
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem @select="emit('open', props.resource)">
-            <FileText aria-hidden="true" />
-            打开资料
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="supportsResourceExtraction(props.resource)"
-            :disabled="!isExtractableResource(props.resource) || props.extractingId === props.resource.id || isActive"
-            @select="emit('extract', props.resource)"
-          >
-            <Sparkles aria-hidden="true" />
-            {{ extractionLabel }}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RouterLink
+        v-if="pendingReviewCount > 0 && !isActive"
+        data-slot="button"
+        class="course-resource-review-action"
+        :to="courseRoutes.review(props.resource.course_id)"
+      >
+        去审核 · {{ pendingReviewCount }}
+      </RouterLink>
 
       <Button
-        v-else-if="supportsResourceExtraction(props.resource)"
-        variant="secondary"
+        v-if="supportsResourceExtraction(props.resource)"
+        :variant="pendingReviewCount > 0 && !isActive ? 'ghost' : 'default'"
         size="sm"
         :disabled="!isExtractableResource(props.resource) || props.extractingId === props.resource.id || isActive"
         :aria-busy="props.extractingId === props.resource.id || isActive ? 'true' : undefined"

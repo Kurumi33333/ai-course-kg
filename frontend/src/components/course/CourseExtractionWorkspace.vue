@@ -4,6 +4,7 @@ import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ExtractionTaskList from './ExtractionTaskList.vue'
+import ExtractionLlmStatus from './ExtractionLlmStatus.vue'
 import type { ExtractionTask } from '../../types'
 
 type TaskSummary = {
@@ -44,6 +45,7 @@ const emit = defineEmits<{
     :loading="loading"
     @change-page="emit('change-page', $event)"
   >
+    <ExtractionLlmStatus />
     <ErrorState
       v-if="operationError"
       :message="operationError"

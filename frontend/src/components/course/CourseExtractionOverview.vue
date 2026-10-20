@@ -49,6 +49,12 @@ const pendingReviewCount = computed(() => taskSummary.value.pendingCandidates)
 const hasActiveTask = computed(() => taskSummary.value.inProgress > 0)
 const completedTaskCount = computed(() => taskSummary.value.completed)
 const failedTaskCount = computed(() => taskSummary.value.failed)
+const nextAction = computed(() => {
+  if (props.taskLoading || hasActiveTask.value) return null
+  if (pendingReviewCount.value > 0) return { label: `下一步：去审核 ${pendingReviewCount.value} 项`, to: courseRoutes.review(props.courseId) }
+  if (props.nodeCount > 0) return { label: '下一步：查看知识图谱', to: courseRoutes.graph(props.courseId) }
+  return null
+})
 const extractionState = computed(() => {
   if (props.taskLoading) return 'idle'
   if (hasActiveTask.value) return 'active'
@@ -71,6 +77,8 @@ function resourceName(task: ExtractionTask) {
 
 function statusDetail(task: ExtractionTask) {
   if (isExtractionTaskCompleted(task.status)) {
+    if (task.error_message) return `AI 抽取未成功，已退回规则抽取（${task.candidate_node_count} 个知识点）`
+    if (!task.candidate_node_count) return '未抽取到知识点，请确认资料是课程内容'
     return `成功抽取 ${task.candidate_node_count} 个知识点`
   }
   if (isExtractionTaskFailed(task.status)) return task.error_message || '任务未能完成，可在任务页重试。'
@@ -222,15 +230,17 @@ function taskTime(task: ExtractionTask) {
       </p>
     </section>
 
-    <footer class="course-overview-review">
+    <footer
+      v-if="nextAction"
+      class="course-overview-review"
+    >
       <RouterLink
         data-slot="button"
         class="course-overview-review__action"
-        :to="courseRoutes.review(courseId)"
-        :aria-label="`查看审核队列，${pendingReviewCount} 条待审核`"
+        :to="nextAction.to"
       >
         <UsersRound aria-hidden="true" />
-        查看审核队列
+        {{ nextAction.label }}
         <ChevronRight aria-hidden="true" />
       </RouterLink>
     </footer>

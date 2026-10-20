@@ -9,8 +9,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--workspace-control-gap);
-  border-bottom: var(--workspace-border-width) solid var(--border);
-  padding: var(--workspace-panel-padding);
+  padding: var(--swiss-space-4) var(--swiss-space-4) var(--swiss-space-2);
 }
 
 .review-candidate-queue-heading > span {
@@ -39,13 +38,13 @@
   align-items: flex-start;
   justify-content: flex-start;
   gap: var(--workspace-control-gap);
-  padding: var(--swiss-space-3) var(--swiss-space-2);
+  padding: var(--swiss-space-3);
   text-align: left;
   white-space: normal;
 }
 
 .review-queue-item[aria-current='true'] {
-  background: var(--accent);
+  background: var(--kg-workbench-surface-strong);
   color: var(--accent-foreground);
 }
 
@@ -73,7 +72,8 @@
 .review-queue-item-copy strong {
   overflow: hidden;
   color: var(--foreground);
-  font-size: var(--type-label);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-title-sm);
   font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-normal);
   text-overflow: ellipsis;
@@ -91,6 +91,7 @@
 }
 
 .review-queue-item-source {
+  display: none;
   overflow: hidden;
   color: var(--muted-foreground);
   font-size: var(--type-overline);

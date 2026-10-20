@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Motion } from 'motion-v'
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
-import { Check } from '@/components/icons/lucide-motion-adapter'
-import { motionTokens } from '@/design/motion'
 import { courseRoutes } from '@/lib/routes'
 
 const props = defineProps<{
@@ -18,13 +15,13 @@ const steps = computed(() => {
   return [
     {
       key: 'resources',
-      label: '准备资料',
+      label: '资料',
       to: courseRoutes.resources(props.courseId),
       state: currentIndex > 0 ? 'complete' : 'current',
     },
     {
       key: 'extraction',
-      label: '抽取与审核',
+      label: '抽取任务',
       to: courseRoutes.extraction(props.courseId),
       state: currentIndex === 1 ? 'current' : 'upcoming',
     },
@@ -35,11 +32,11 @@ const steps = computed(() => {
 <template>
   <nav
     class="workspace-actions course-workflow-stepper"
-    aria-label="课程建设流程"
+    aria-label="课程资料与抽取"
   >
     <ol class="course-workflow-stepper__list">
       <li
-        v-for="(step, index) in steps"
+        v-for="step in steps"
         :key="step.key"
         class="course-workflow-stepper__item"
         :data-state="step.state"
@@ -54,35 +51,9 @@ const steps = computed(() => {
             :to="step.to"
             :aria-current="props.active === step.key ? 'page' : undefined"
           >
-            <span
-              class="course-workflow-stepper__indicator"
-              aria-hidden="true"
-            >
-              <Check
-                v-if="step.state === 'complete'"
-                class="size-3.5 stroke-[2.2]"
-              />
-              <span v-else>{{ index + 1 }}</span>
-            </span>
             <span class="course-workflow-stepper__label">{{ step.label }}</span>
-            <span class="sr-only">
-              {{ step.state === 'complete' ? '已完成' : step.state === 'current' ? '当前步骤' : '待进行' }}
-            </span>
           </RouterLink>
         </Button>
-        <span
-          v-if="index < steps.length - 1"
-          class="course-workflow-stepper__connector"
-          aria-hidden="true"
-        >
-          <Motion
-            as="span"
-            class="course-workflow-stepper__connector-fill"
-            :initial="false"
-            :animate="{ scaleX: step.state === 'complete' ? 1 : 0 }"
-            :transition="{ duration: motionTokens.duration.quick, ease: motionTokens.easing.out }"
-          />
-        </span>
       </li>
     </ol>
   </nav>

@@ -5,7 +5,35 @@ import { errorText } from '../lib/apiError'
 import { createLatestRequestScope, type LatestRequest } from '../lib/async'
 import { useCourseStore } from '../stores/course.store'
 import { learningPathRoutes, parsePositiveRouteId } from '../lib/routes'
-import type { LearningPathResponse } from '../types'
+import type { GraphResponse, LearningPathResponse } from '../types'
+
+// With no node in the route, aim at the knowledge point that depends on the most
+// prerequisites, so the default page shows a real multi-step path, not a lone root.
+function deepestPrerequisiteTarget(graph: GraphResponse) {
+  const prerequisitesOf = new Map<string, string[]>()
+  graph.edges.forEach((edge) => {
+    if (edge.relation_type !== '前置关系') return
+    prerequisitesOf.set(edge.target, [...(prerequisitesOf.get(edge.target) ?? []), edge.source])
+  })
+  const countAncestors = (start: string) => {
+    const seen = new Set<string>()
+    const stack = [...(prerequisitesOf.get(start) ?? [])]
+    while (stack.length) {
+      const id = stack.pop()!
+      if (id === start || seen.has(id)) continue
+      seen.add(id)
+      stack.push(...(prerequisitesOf.get(id) ?? []))
+    }
+    return seen.size
+  }
+  let best = graph.nodes[0] ?? null
+  let bestCount = best ? countAncestors(best.id) : 0
+  graph.nodes.forEach((node) => {
+    const count = countAncestors(node.id)
+    if (count > bestCount) { best = node; bestCount = count }
+  })
+  return best?.node_id ?? null
+}
 
 export function useLearningPathWorkspace() {
   const route = useRoute()
@@ -29,7 +57,7 @@ export function useLearningPathWorkspace() {
     if (!course) return { nodeId: null, courseId: null }
     const graph = await graphApi.graph(course.id, { signal: request.signal })
     if (!request.isCurrent()) return { nodeId: null, courseId: null }
-    return { nodeId: graph.nodes[0]?.node_id || null, courseId: course.id }
+    return { nodeId: deepestPrerequisiteTarget(graph), courseId: course.id }
   }
 
   async function load() {

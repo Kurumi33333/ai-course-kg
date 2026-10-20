@@ -5,6 +5,11 @@
   flex: 1 1 auto;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+  /* 纸面在明暗主题下都是同一张纸，内部文字统一改用纸上的墨色。 */
+  --foreground: var(--kg-paper-ink);
+  --muted-foreground: var(--kg-paper-muted);
+  --border: var(--kg-paper-rule);
+  --muted: var(--kg-paper-stub);
 }
 
 .review-document-page {
@@ -13,7 +18,7 @@
   align-content: start;
   overflow: auto;
   overscroll-behavior: none;
-  padding: var(--workspace-panel-padding);
+  padding: var(--kg-review-paper-padding);
 }
 
 .review-document-page.has-single-section {
@@ -21,18 +26,19 @@
 }
 
 .review-document-page.has-single-section .review-document-sections {
-  width: min(100%, var(--workspace-copy-max));
+  width: min(100%, var(--kg-review-paper-measure));
   justify-self: center;
 }
 
 .review-document-sections {
+  width: min(100%, var(--kg-review-paper-measure));
+  margin-inline: auto;
   display: grid;
-  gap: var(--workbench-section-gap);
+  gap: calc(var(--workbench-section-gap) * 2.5);
 }
 
 .review-document-section {
   min-width: 0;
-  border-bottom: var(--workspace-border-width) solid var(--border);
   padding-bottom: var(--workbench-section-gap);
 }
 
@@ -42,6 +48,7 @@
   margin: 0 0 var(--workspace-control-gap);
   color: var(--muted-foreground);
   font-size: var(--type-label);
+  font-family: var(--swiss-font-serif);
   font-weight: var(--swiss-weight-medium);
   line-height: var(--swiss-leading-normal);
 }
@@ -54,8 +61,9 @@
 .review-document-note {
   margin: 0;
   color: var(--foreground);
-  font-size: var(--workspace-body-size);
-  line-height: var(--swiss-leading-relaxed);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-section-title);
+  line-height: 1.9;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -72,7 +80,11 @@
 .review-document-copy mark,
 .review-document-evidence-note mark {
   border-radius: var(--kg-radius-text-highlight);
-  background: color-mix(in srgb, var(--primary) 14%, var(--card));
+  background-color: transparent;
+  background-image: linear-gradient(var(--kg-paper-mark), var(--kg-paper-mark));
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  background-size: 100% 62%;
   box-decoration-break: clone;
   color: inherit;
 }
@@ -85,6 +97,7 @@
   background: var(--muted);
   padding: var(--workspace-panel-padding);
   color: var(--foreground);
+  font-family: var(--swiss-font-serif);
   font-size: var(--workspace-body-size);
   line-height: var(--swiss-leading-relaxed);
   overflow-wrap: anywhere;
@@ -92,6 +105,7 @@
 
 .review-document-evidence-note > span {
   color: var(--muted-foreground);
+  font-family: var(--swiss-font-text);
   font-size: var(--type-caption);
   font-weight: var(--swiss-weight-medium);
 }

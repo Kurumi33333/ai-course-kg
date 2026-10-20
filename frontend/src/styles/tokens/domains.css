@@ -11,23 +11,23 @@
   --landing-lead-size: clamp(17px, 1.4vw, 20px);
   /*
    * Ink fields (hero, review demo, close) stay dark in both themes: they are the
-   * page's "chaos → order" stages. WebGL shader colours in LandingShaderField.vue
+   * page's "chaos → order" stages. 字面值在 semantic.css 的 --kg-ink-*，工作台暗色主题共用同一套。WebGL shader colours in LandingShaderField.vue
    * and the paper texture in LandingHeroPaper.vue mirror these by hand.
    */
-  --landing-ink-field: #0d131b;
-  --landing-ink-raised: #151e29;
-  --landing-ink-soft: #1d2835;
-  --landing-ink-line: #2c3a4a;
-  --landing-ink-text: #eef2f7;
-  --landing-ink-muted: #9aa8b8;
-  --landing-ink-accent: #9fb8d4;
-  --landing-ink-confirm: #8cbb99;
-  /* 讲义纸：在明暗两种主题下都是同一张纸（与首屏 WebGL 纸面的贴图色一致）。 */
-  --landing-paper: #f6f2ea;
-  --landing-paper-ink: #202938;
-  --landing-paper-muted: #6b7686;
-  --landing-paper-mark: rgb(88 117 149 / 28%);
-  --landing-paper-stub: #ece5d8;
+  --landing-ink-field: var(--kg-ink-field);
+  --landing-ink-raised: var(--kg-ink-raised);
+  --landing-ink-soft: var(--kg-ink-soft);
+  --landing-ink-line: var(--kg-ink-line);
+  --landing-ink-text: var(--kg-ink-text);
+  --landing-ink-muted: var(--kg-ink-muted);
+  --landing-ink-accent: var(--kg-ink-accent);
+  --landing-ink-confirm: var(--kg-ink-confirm);
+  /* 讲义纸的字面值在 semantic.css 的 --kg-paper-*（工作台共用）；landing 沿用同一张纸。 */
+  --landing-paper: var(--kg-paper);
+  --landing-paper-ink: var(--kg-paper-ink);
+  --landing-paper-muted: var(--kg-paper-muted);
+  --landing-paper-mark: var(--kg-paper-mark);
+  --landing-paper-stub: var(--kg-paper-stub);
 
   /* Preserved layout and route tokens, deduplicated from the legacy layers. */
   --kg-layout-sidebar-width: 192px;
@@ -40,7 +40,6 @@
   --kg-sidebar-nav-item-font-size-wide: 14px;
   --kg-sidebar-rail-width: 84px;
   --kg-page-padding-x: 32px;
-  --kg-card-padding: var(--workspace-panel-padding);
   --kg-control-height: var(--workspace-control-height);
   --kg-auth-content-max: var(--workspace-auth-width);
   --kg-auth-layout-columns: minmax(0, 1fr) minmax(0, var(--workspace-auth-form-width));
@@ -53,12 +52,16 @@
   --kg-auth-section-gap: 24px;
   --kg-auth-form-gap: 18px;
   --kg-auth-mobile-padding: 20px;
-  --kg-profile-avatar-size: var(--swiss-space-12);
-  --workspace-settings-max-width: 880px;
+  --kg-profile-avatar-size: 4.5rem;
   --kg-users-filter-control-width: 168px;
   --kg-users-filter-control-height: var(--workspace-control-height);
   --kg-review-section-gap: 20px;
-  --kg-review-queue-min-width: 216px;
+  --kg-review-queue-min-width: 248px;
+  --kg-review-numeral-size: clamp(48px, 4.4vw, 72px);
+  --kg-review-header-numeral-size: 36px;
+  --kg-review-paper-padding: clamp(24px, 3.2vw, 56px);
+  --kg-review-paper-measure: 40em;
+  --kg-review-accept-height: 52px;
   --kg-review-confidence-height: 5px;
   --kg-hero-action-min-width: 148px;
   --kg-graph-filter-sidebar-width: 196px;
@@ -105,15 +108,11 @@
   --kg-graph-edge-label-fill: #667085;
   --kg-graph-edge-label-background-fill: rgba(255, 255, 255, 0.96);
   --kg-graph-edge-label-background-stroke: rgba(40, 50, 72, 0.08);
-  --kg-graph-dag-rank-gap: 32px;
-  --kg-graph-inspector-width: 280px;
+  --kg-graph-dag-rank-gap: 56px;
+  --kg-graph-inspector-width: 340px;
   --kg-graph-inspector-mobile-height: 280px;
-  --kg-graph-toolbar-height: 32px;
   --kg-graph-default-min-height: 400px;
   --kg-graph-canvas-mobile-height: 520px;
-  --kg-graph-section-gap: var(--swiss-space-3);
-  --kg-graph-grid-size: 32px;
-  --kg-graph-grid-line: color-mix(in srgb, var(--muted-foreground) 20%, transparent);
   --kg-graph-mini-map-width: 220px;
   --kg-graph-mini-map-height: 148px;
   --kg-dashboard-metric-icon-size: 36px;
@@ -127,7 +126,6 @@
   --kg-dashboard-section-meta-size: var(--type-caption);
   --kg-dashboard-section-link-offset: 3px;
   --kg-dashboard-node-row-padding: 2px;
-  --kg-course-management-card-height: 128px;
   --kg-course-management-card-cover-width: 80px;
   --kg-sheet-width: 440px;
   --kg-sheet-padding: 24px;
@@ -169,7 +167,6 @@
   --workspace-control-gap: 8px;
   --workspace-control-height: 36px;
   --workspace-control-height-compact: 32px;
-  --workspace-card-gap: 12px;
   --layout-control-height: var(--workspace-control-height-compact);
   --workspace-title-size: var(--type-workspace-title);
   --workspace-title-mobile-size: var(--type-heading);
@@ -177,7 +174,7 @@
   --workspace-body-size: var(--type-body-sm);
   --workspace-copy-max: 68ch;
   --workspace-border-width: 1px;
-  --kg-review-workspace-height: clamp(360px, calc(100dvh - 300px), 600px);
+  --kg-review-workspace-height: clamp(520px, calc(100dvh - 276px), 960px);
   --workspace-table-min-width: 720px;
   --workspace-detail-width: 340px;
   --workspace-auth-width: 1040px;
@@ -196,15 +193,11 @@
 
 @media (--kg-viewport-graph-tall) {
   :root {
-    --kg-graph-toolbar-height: 38px;
-    --kg-graph-section-gap: var(--swiss-space-4);
   }
 }
 
 @media (--kg-viewport-graph-large) {
   :root {
-    --kg-graph-toolbar-height: 40px;
-    --kg-graph-section-gap: var(--workspace-section-gap);
   }
 }
 
@@ -237,7 +230,6 @@
 @media (--kg-viewport-phone) {
   :root {
     --kg-page-padding-x: 16px;
-    --kg-card-padding: var(--workspace-panel-padding);
     --kg-dashboard-metric-icon-size: 32px;
     --kg-dashboard-course-cover-size: 72px;
     --kg-auth-page-padding: var(--kg-auth-mobile-padding);

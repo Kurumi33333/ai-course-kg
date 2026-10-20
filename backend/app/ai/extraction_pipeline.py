@@ -17,6 +17,8 @@ from app.ai.validators import validate_node, validate_relation
 from app.core.config import settings
 from app.domain.constants import DEFAULT_EXTRACTION_MODE, ExtractionMode
 
+HYBRID_FALLBACK_CONFIDENCE_CAP = 0.5
+
 
 async def run(
     course_name: str,
@@ -29,20 +31,32 @@ async def run(
     raw_relations: list[object] = []
     error_message: str | None = None
 
+    local: dict[str, list[object]] = {"nodes": [], "relations": []}
     if mode in {ExtractionMode.LOCAL.value, ExtractionMode.HYBRID.value}:
         local = run_local_extraction(segments)
-        raw_nodes.extend(local["nodes"])
-        raw_relations.extend(local["relations"])
 
+    llm_succeeded = False
     if mode in {ExtractionMode.LLM.value, ExtractionMode.HYBRID.value}:
+        # Hybrid: the rules pre-read the text and only hand the LLM hints to judge.
+        hints = local if mode == ExtractionMode.HYBRID.value else None
         try:
-            llm_result = await _run_llm(course_name, resource_name, segments)
+            llm_result = await _run_llm(course_name, resource_name, segments, hints)
             raw_nodes.extend(llm_result["nodes"])
             raw_relations.extend(llm_result["relations"])
+            llm_succeeded = True
         except (LLMError, json.JSONDecodeError) as exc:
             error_message = str(exc)
             if mode == ExtractionMode.LLM.value:
                 raise
+
+    if not llm_succeeded:
+        # Local mode, or hybrid fallback. The fallback is unjudged, so cap its confidence.
+        cap = HYBRID_FALLBACK_CONFIDENCE_CAP if mode == ExtractionMode.HYBRID.value else None
+        for item in [*local["nodes"], *local["relations"]]:
+            if cap is not None and isinstance(item, dict):
+                item["confidence"] = min(float(item.get("confidence", cap)), cap)
+        raw_nodes.extend(local["nodes"])
+        raw_relations.extend(local["relations"])
 
     nodes = [node for node in (validate_node(item, segment_by_index) for item in raw_nodes) if node]
     relations = [
@@ -64,13 +78,18 @@ def run_sync(
 
 
 async def _run_llm(
-    course_name: str, resource_name: str, segments: list[SegmentPayload]
+    course_name: str,
+    resource_name: str,
+    segments: list[SegmentPayload],
+    hints: dict[str, list[object]] | None = None,
 ) -> dict[str, list[object]]:
     client = LLMClient()
     batches = _batch_segments(segments)
     result: dict[str, list[object]] = {"nodes": [], "relations": []}
     for batch_index, batch in enumerate(batches):
-        messages = build_extraction_messages(course_name, resource_name, batch_index, batch)
+        messages = build_extraction_messages(
+            course_name, resource_name, batch_index, batch, _batch_hints(hints, batch)
+        )
         raw = await client.extract_knowledge_graph(messages)
         data = await _parse_json(raw, client)
         result["nodes"].extend(_candidate_values(data, "nodes"))
@@ -85,8 +104,52 @@ async def _parse_json(raw: str, client: LLMClient) -> object:
                 return json.loads(candidate)
             except json.JSONDecodeError:
                 pass
+    salvaged = _salvage_truncated_json(raw)
+    if salvaged is not None:
+        return salvaged
     repaired = await client.repair_json(build_json_repair_messages(raw))
     return json.loads(repaired)
+
+
+def _salvage_truncated_json(raw: str) -> object | None:
+    """Keep the complete items of an output cut off mid-JSON (e.g. by the token limit)."""
+    start = raw.find("{")
+    if start < 0:
+        return None
+    text = raw[start:]
+    for end in range(len(text) - 1, 0, -1):
+        if text[end] != "}":
+            continue
+        for tail in ("]}", '],"relations":[]}', "}]}"):
+            try:
+                data = json.loads(text[: end + 1] + tail)
+            except json.JSONDecodeError:
+                continue
+            if as_json_object(data) is not None:
+                return data
+    return None
+
+
+def _batch_hints(
+    hints: dict[str, list[object]] | None, batch: list[SegmentPayload]
+) -> dict[str, list[dict[str, object]]] | None:
+    if not hints:
+        return None
+    indexes = {seg["segment_index"] for seg in batch}
+
+    def pick(items: list[object], fields: tuple[str, ...]) -> list[dict[str, object]]:
+        return [
+            {key: item[key] for key in fields if key in item}
+            for item in items
+            if isinstance(item, dict) and item.get("source_segment_index") in indexes
+        ]
+
+    return {
+        "nodes": pick(hints["nodes"], ("name", "type", "source_segment_index")),
+        "relations": pick(
+            hints["relations"], ("source", "target", "relation_type", "source_segment_index")
+        ),
+    }
 
 
 def _extract_json_object(raw: str) -> str | None:

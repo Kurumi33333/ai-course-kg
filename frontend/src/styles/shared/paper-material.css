@@ -12,7 +12,6 @@
   .workspace-section,
   .workspace-course-card,
   .review-candidate-queue,
-  .review-evidence-document,
   .review-evidence-inspector,
   .graph-workspace
 ) {
@@ -71,4 +70,13 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* 审核页的原文证据是一张讲义纸：纸色、宋体、笔痕高亮与 landing 同源。 */
+.app-shell .review-evidence-document {
+  border: 0;
+  border-radius: var(--workspace-panel-radius);
+  background: var(--kg-paper);
+  box-shadow: var(--dashboard-glass-surface-shadow);
+  color: var(--kg-paper-ink);
 }

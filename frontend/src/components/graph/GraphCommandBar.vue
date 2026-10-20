@@ -46,16 +46,22 @@ const emit = defineEmits<{
       </div>
       <div
         v-if="hasGraphData"
-        class="graph-layout-select"
+        class="graph-layout-switch"
+        role="radiogroup"
+        aria-label="图谱布局"
       >
-        <span class="graph-control-label">画布布局</span>
-        <AppSelectControl
-          :model-value="layoutMode"
-          aria-label="图谱布局"
-          :options="layoutOptions"
-          placeholder="力导向拓扑"
-          @update:model-value="emit('change-layout', $event)"
-        />
+        <button
+          v-for="option in layoutOptions"
+          :key="option.value"
+          type="button"
+          role="radio"
+          class="graph-layout-switch__option"
+          :aria-checked="layoutMode === option.value"
+          :data-active="layoutMode === option.value || undefined"
+          @click="emit('change-layout', option.value)"
+        >
+          {{ option.label }}
+        </button>
       </div>
     </div>
     <div

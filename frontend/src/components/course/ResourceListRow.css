@@ -144,8 +144,8 @@
 .course-resource-row__actions .course-resource-preview-action { color: var(--primary); }
 .course-resource-row__actions [data-variant="secondary"] { background: var(--dashboard-home-oil-accent-soft); color: var(--foreground); box-shadow: none; }
 .course-resource-row__actions [data-variant="secondary"]:hover:not(:disabled) { background: var(--accent); }
-.course-resource-row__actions .course-resource-more-action { width: 28px; height: 28px; min-height: 28px; padding: 0; color: var(--muted-foreground); }
-.course-resource-row__actions .course-resource-more-action svg { width: 15px; height: 15px; }
+.course-resource-row__actions .course-resource-review-action { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: var(--kg-apple-radius-compact); background: var(--dashboard-shell-active-surface); color: var(--foreground); font-size: 13px; font-weight: var(--swiss-weight-medium); white-space: nowrap; }
+.course-resource-row__actions .course-resource-review-action:hover { background: var(--dashboard-shell-hover-surface); }
 .course-resource-row__mobile-meta { display: none; }
 
 @media (--kg-viewport-compact) {

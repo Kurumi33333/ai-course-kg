@@ -1,5 +1,4 @@
 :root {
-  --kg-dashboard-overview-height: clamp(160px, 18vw, 208px);
   --type-display-sm: 28px;
 
   /* Dashboard homepage reference geometry and semantic palette. */
@@ -11,7 +10,6 @@
   --dashboard-home-accent: var(--kg-workbench-accent);
   --dashboard-home-primary: var(--kg-workbench-primary);
   --dashboard-home-primary-foreground: var(--kg-workbench-primary-foreground);
-  --dashboard-overview-relation-bar: #756887;
   --dashboard-paper-overview: var(--kg-workbench-surface);
   --dashboard-paper-edge: var(--kg-workbench-border);
   --dashboard-home-oil-accent-soft: color-mix(in srgb, var(--kg-workbench-accent) 13%, transparent);
@@ -23,7 +21,6 @@
   --dashboard-home-page-inset-y: var(--workspace-page-padding-y);
   --dashboard-home-sidebar-width: var(--kg-layout-sidebar-width);
   --dashboard-home-page-inset-x: var(--workspace-page-padding-x);
-  --dashboard-home-rail-width: 402px;
   --dashboard-home-hero-title-size: clamp(var(--type-page-title), 3vw, 48px);
   --dashboard-home-hero-min-height: 230px;
   --dashboard-home-hero-next-step-min-width: 300px;
@@ -55,14 +52,11 @@
   --dashboard-shell-muted: var(--dashboard-home-muted);
   --dashboard-shell-faint: var(--dashboard-home-faint);
   --dashboard-shell-accent: var(--dashboard-home-accent);
-  --dashboard-shell-active-surface: var(--dashboard-home-step-active-surface);
-  --dashboard-shell-active-border: var(--dashboard-home-step-active-border);
+  --dashboard-shell-active-surface: color-mix(in srgb, var(--dashboard-shell-foreground) 12%, transparent);
   --dashboard-shell-active-foreground: var(--dashboard-home-step-active-text);
-  --dashboard-shell-active-icon-foreground: var(--dashboard-home-accent);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-active-foreground);
   --dashboard-shell-nav-icon: var(--dashboard-shell-muted);
   --dashboard-shell-radius: var(--kg-apple-radius-control);
-  --dashboard-shell-brand-wash: transparent;
-  --dashboard-shell-course-wash: none;
 
   /* Light dashboard shell: cream warmth with a restrained bubble-gold echo. */
   --dashboard-shell-cream-surface-raised: var(--kg-workbench-surface);
@@ -72,12 +66,8 @@
   --dashboard-shell-cream-muted: var(--kg-workbench-muted);
   --dashboard-shell-cream-faint: var(--kg-workbench-muted);
   --dashboard-shell-cream-accent: var(--kg-workbench-accent);
-  --dashboard-shell-cream-active-border: color-mix(in srgb, var(--kg-workbench-accent) 28%, transparent);
   --dashboard-shell-cream-active-foreground: var(--sidebar-accent-foreground);
-  --dashboard-shell-cream-active-icon-foreground: var(--sidebar-accent-foreground);
   --dashboard-shell-cream-nav-icon: #91877a;
-  --dashboard-shell-cream-brand-wash: transparent;
-  --dashboard-shell-cream-course-wash: none;
 }
 
 .app-shell {
@@ -100,14 +90,12 @@
   --dashboard-shell-muted: var(--dashboard-home-muted);
   --dashboard-shell-faint: var(--dashboard-home-faint);
   --dashboard-shell-accent: var(--dashboard-home-accent);
-  --dashboard-shell-active-surface: var(--dashboard-home-step-active-surface);
-  --dashboard-shell-active-border: var(--dashboard-home-step-active-border);
+  --dashboard-shell-active-surface: color-mix(in srgb, var(--dashboard-shell-foreground) 12%, transparent);
+  --dashboard-shell-hover-surface: color-mix(in srgb, var(--dashboard-shell-foreground) 6%, transparent);
   --dashboard-shell-active-foreground: var(--dashboard-home-step-active-text);
-  --dashboard-shell-active-icon-foreground: var(--dashboard-home-accent);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-active-foreground);
   --dashboard-shell-nav-icon: var(--dashboard-home-muted);
   --dashboard-shell-radius: var(--kg-apple-radius-control);
-  --dashboard-shell-brand-wash: transparent;
-  --dashboard-shell-course-wash: none;
 }
 
 html:not(.dark) body .app-shell {
@@ -126,14 +114,11 @@ html:not(.dark) body .app-shell {
   --dashboard-shell-muted: var(--dashboard-shell-cream-muted);
   --dashboard-shell-faint: var(--dashboard-shell-cream-faint);
   --dashboard-shell-accent: var(--dashboard-shell-cream-accent);
-  --dashboard-shell-active-surface: var(--sidebar-accent);
-  --dashboard-shell-active-border: var(--dashboard-shell-cream-active-border);
+  --dashboard-shell-active-surface: color-mix(in srgb, var(--dashboard-shell-foreground) 12%, transparent);
   --dashboard-shell-active-foreground: var(--dashboard-shell-cream-active-foreground);
-  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-cream-active-icon-foreground);
+  --dashboard-shell-active-icon-foreground: var(--dashboard-shell-cream-active-foreground);
   --dashboard-shell-nav-icon: var(--dashboard-shell-cream-nav-icon);
-  --dashboard-shell-brand-wash: var(--dashboard-shell-cream-brand-wash);
-  --dashboard-shell-course-wash: var(--dashboard-shell-cream-course-wash);
-  --dashboard-glass-surface-shadow: 0 1px 2px rgb(71 52 35 / 5%), 0 14px 32px rgb(71 52 35 / 10%);
+  --dashboard-glass-surface-shadow: none;
 }
 
 html:not(.dark) body .app-shell[data-dashboard-route="true"] {
@@ -154,7 +139,6 @@ html:not(.dark) body .app-shell[data-dashboard-route="true"] {
   --input: var(--dashboard-home-border-soft);
   --ring: var(--dashboard-home-accent);
   --dashboard-glass-surface: var(--kg-workbench-surface);
-  --dashboard-glass-surface-hover: var(--kg-workbench-surface);
 }
 
 @media (--kg-viewport-dashboard-short) {

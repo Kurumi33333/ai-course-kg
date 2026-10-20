@@ -2,6 +2,7 @@ import type { ExtractionTask, Resource } from '../types'
 import { extractionTaskStatusValues } from '../types/extraction'
 import { resourceParseStatusValues } from '../types/resource'
 import {
+  isExtractionTaskCompleted,
   isExtractionTaskFailed,
   extractionTaskStatusLabel,
   isExtractionTaskInProgress,
@@ -86,12 +87,13 @@ export function resourcePreviewText(resource: Resource, task?: ExtractionTask) {
   if (!supportsResourceExtraction(resource)) return '课件用于补充参考，可直接预览。'
   if (task?.status === extractionTaskStatusValues.running) return '正在识别知识点与关系，完成后可进入审核。'
   if (task?.status === extractionTaskStatusValues.pending) return '抽取任务正在排队，完成后会显示候选知识点。'
-  if (isExtractionTaskFailed(task?.status)) return '上次抽取未完成，可从更多操作中重新发起。'
+  if (isExtractionTaskFailed(task?.status)) return '上次抽取未完成，可点击「开始抽取」重新发起。'
   if (isParsedResource(resource)) return '内容已完成解析，可继续进行知识抽取。'
   return '文件上传后将解析正文，并生成可审核的知识点。'
 }
 
 export function resourceExtractionActionLabel(task?: ExtractionTask) {
   if (task && isExtractionTaskInProgress(task.status)) return extractionTaskStatusLabel(task.status)
-  return '智能抽取'
+  if (task && isExtractionTaskCompleted(task.status)) return '重新抽取'
+  return '开始抽取'
 }

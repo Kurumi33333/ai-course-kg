@@ -13,31 +13,6 @@
 
 }
 
-.dashboard-workbench-context .dashboard-workbench-flow {
-  padding-top: var(--workbench-group-gap);
-  border-top: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
-}
-
-.dashboard-workbench-context .dashboard-flow-section > h2 {
-  font-size: var(--type-body-sm);
-}
-
-.dashboard-workbench-context .dashboard-flow-steps {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--swiss-space-1);
-  margin-top: var(--swiss-space-2);
-}
-
-.dashboard-workbench-context .dashboard-flow-step {
-  min-height: var(--workspace-control-height-compact);
-  padding: var(--swiss-space-1) 0;
-}
-
-.dashboard-workbench-context .dashboard-flow-step__detail,
-.dashboard-workbench-context .dashboard-flow-connector {
-  display: none;
-}
-
 @media (--kg-viewport-dashboard-small) {
   h1.dashboard-welcome-title {
     font-size: var(--workspace-title-mobile-size);

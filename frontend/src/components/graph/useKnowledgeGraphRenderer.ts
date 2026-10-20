@@ -26,6 +26,9 @@ function viewportAnimation(reduced: boolean, durationToken = '--motion-duration-
   }
 }
 
+// Sparse graphs may magnify to fill the canvas, but never beyond this.
+const AUTO_ZOOM_CAP = 1.5
+
 async function fitGraphView(instance: Graph | null, capZoom = false, reduced = false, animate = true) {
   if (!instance) return
   const animation = animate ? viewportAnimation(reduced) : false
@@ -36,9 +39,9 @@ async function fitGraphView(instance: Graph | null, capZoom = false, reduced = f
       capZoom
       && typeof instance.getZoom === 'function'
       && typeof instance.zoomTo === 'function'
-      && instance.getZoom() > 1
+      && instance.getZoom() > AUTO_ZOOM_CAP
     ) {
-      await instance.zoomTo(1, animation)
+      await instance.zoomTo(AUTO_ZOOM_CAP, animation)
       if (instance.destroyed) return
     }
     await instance.fitCenter(animation)

@@ -25,10 +25,9 @@ function createCourseDetailRouter() {
 }
 
 async function openResourceExtractionAction(wrapper: VueWrapper, filename: string) {
-  await wrapper.get(`button[aria-label="更多操作：${filename}"]`).trigger('click')
   await flushPromises()
-  return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')]
-    .find((item) => item.textContent?.includes('智能抽取'))
+  return ([...(wrapper.element as HTMLElement).querySelectorAll('button')] as HTMLButtonElement[])
+    .find((button) => button.getAttribute('aria-label')?.endsWith(`：${filename}`))
 }
 
 vi.mock('../../api', () => ({
@@ -163,8 +162,8 @@ describe('CourseDetailPage', () => {
     })
     await flushPromises()
 
-    const workflow = () => wrapper.get('nav[aria-label="课程建设流程"]')
-    expect(workflow().get('[aria-current="page"]').text()).toContain('准备资料')
+    const workflow = () => wrapper.get('nav[aria-label="课程资料与抽取"]')
+    expect(workflow().get('[aria-current="page"]').text()).toContain('资料')
     expect(wrapper.get('a[aria-label="查看正式知识图谱"]').text()).toContain('图谱')
     expect(wrapper.get('.course-overview-flow').text()).toContain('2 个正式节点')
     expect(wrapper.findAll('.course-overview-flow li')[1]!.attributes('data-state')).toBe('error')
@@ -172,7 +171,7 @@ describe('CourseDetailPage', () => {
 
     await router.push('/courses/1/extraction')
     await flushPromises()
-    expect(workflow().get('[aria-current="page"]').text()).toContain('抽取与审核')
+    expect(workflow().get('[aria-current="page"]').text()).toContain('抽取任务')
     wrapper.unmount()
   })
 
@@ -310,13 +309,13 @@ describe('CourseDetailPage', () => {
     })
     await flushPromises()
     const oldCourseExtractAction = await openResourceExtractionAction(wrapper, resource.original_filename)
-    expect(oldCourseExtractAction?.getAttribute('aria-disabled')).not.toBe('true')
+    expect(oldCourseExtractAction?.disabled).toBe(false)
     oldCourseExtractAction?.click()
     await flushPromises()
     await router.push('/courses/2')
     await flushPromises()
     const newCourseExtractAction = await openResourceExtractionAction(wrapper, nextResource.original_filename)
-    expect(newCourseExtractAction?.getAttribute('aria-disabled')).not.toBe('true')
+    expect(newCourseExtractAction?.disabled).toBe(false)
     newCourseExtractAction?.click()
     await flushPromises()
     expect(starts).toHaveLength(2)
@@ -324,7 +323,7 @@ describe('CourseDetailPage', () => {
     starts[0]!.resolve({ ...failedTask, id: 9, status: 'pending' })
     await flushPromises()
     const activeExtractAction = await openResourceExtractionAction(wrapper, nextResource.original_filename)
-    expect(activeExtractAction?.getAttribute('aria-disabled')).toBe('true')
+    expect(activeExtractAction?.disabled).toBe(true)
     expect(wrapper.text()).not.toContain('#9')
 
     nextTaskVisible = true

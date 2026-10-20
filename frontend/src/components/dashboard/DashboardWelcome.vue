@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 import { ArrowRight } from '@/components/icons/lucide-motion-adapter'
 import { Button } from '@/components/ui/button'
 import CourseCover from '../course/CourseCover.vue'
-import LightfallBackground from '../motion/LightfallBackground.vue'
+import LetterGlitchBackground from '../motion/LetterGlitchBackground.vue'
 import FoldText from '../motion/FoldText.vue'
 import type { Course, DashboardNextActionView } from '../../types'
 
@@ -26,16 +26,9 @@ function handleCreateTask() {
     class="dashboard-welcome-hero"
     aria-label="当前课程"
   >
-    <LightfallBackground
+    <LetterGlitchBackground
       class="dashboard-welcome-ambience"
-      :streak-count="3"
-      :streak-width="1.1"
-      :streak-length="1.1"
-      :glow="1.05"
-      :density="0.7"
-      :twinkle="0.55"
-      :opacity="0.78"
-      :background-glow="0"
+      :glitch-speed="60"
     />
     <div class="dashboard-welcome-cover">
       <CourseCover :course="course" />

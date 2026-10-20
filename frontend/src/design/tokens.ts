@@ -1,8 +1,8 @@
 export const graphDesign = {
-  labelSize: 16,
+  labelSize: 12,
   labelOpticalOffsetY: 3,
-  dagNodeGap: 16,
-  dagRankGap: 32,
+  dagNodeGap: 6,
+  dagRankGap: 56,
   presetNodeWidth: 126,
   presetNodeHeight: 42,
   presetNodeRadius: 21,

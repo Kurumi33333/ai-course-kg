@@ -32,7 +32,7 @@ const userKey = (user: User) => user.id
   <div class="users-table-scroll overflow-x-auto">
     <Table class="users-data-table w-full text-xs">
       <TableHeader>
-        <TableRow class="border-b border-border/60 hover:bg-transparent bg-muted/20">
+        <TableRow class="hover:bg-transparent">
           <TableHead class="py-3 px-4 font-semibold text-muted-foreground text-left">
             用户
           </TableHead>
@@ -80,11 +80,11 @@ const userKey = (user: User) => user.id
           >
             <template #default="{ item: user }">
               <TableRow
-                class="border-b border-border/40 hover:bg-muted/30 transition-colors duration-(--motion-duration-quick) ease-[var(--motion-ease-out)]"
+                class="users-data-row"
               >
                 <TableCell class="py-2 px-3">
                   <div class="flex items-center gap-3">
-                    <div class="flex size-8 items-center justify-center rounded-(--kg-apple-radius-control) bg-muted border border-border/60 font-bold text-xs text-foreground shrink-0">
+                    <div class="users-avatar flex size-8 items-center justify-center rounded-full font-bold text-xs text-foreground shrink-0">
                       {{ userInitials(user.username) }}
                     </div>
                     <div class="min-w-0 space-y-0.5">

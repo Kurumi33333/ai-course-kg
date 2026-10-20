@@ -8,10 +8,9 @@
 .dashboard-recent-activity-card {
   min-width: 0;
   padding: var(--swiss-space-5);
-  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border: 0;
   border-radius: var(--workspace-panel-radius);
   background: var(--dashboard-home-surface);
-  box-shadow: var(--swiss-shadow-sm);
 }
 
 .dashboard-recent-activity-card__content {
@@ -201,3 +200,32 @@
 }
 
 
+
+@container dashboard-tasks (max-width: 560px) {
+  .dashboard-activity-table-head {
+    display: none;
+  }
+
+  .dashboard-library-row.dashboard-library-activity-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--swiss-space-3);
+    row-gap: var(--swiss-space-1);
+    padding-block: var(--swiss-space-3);
+  }
+
+  .dashboard-library-activity-time {
+    grid-column: 1;
+    grid-row: 1;
+    white-space: nowrap;
+  }
+
+  .dashboard-library-activity-type {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .dashboard-library-activity-copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

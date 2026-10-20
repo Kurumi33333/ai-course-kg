@@ -16,7 +16,6 @@ import DashboardTaskDialog from '../components/dashboard/DashboardTaskDialog.vue
 import DashboardWelcome from '../components/dashboard/DashboardWelcome.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
-import WorkspaceColumns from '../components/layout/WorkspaceColumns.vue'
 import { usePageEntryMotion } from '../composables/usePageEntryMotion'
 import { useDashboardWorkspace } from '../composables/useDashboardWorkspace'
 
@@ -94,13 +93,41 @@ watch(loading, async (isLoading, wasLoading) => {
           @create-task="taskDialogOpen = true"
         />
 
-        <WorkspaceColumns
-          class="dashboard-workbench-layout relative isolate w-full min-w-0"
-          main-class="dashboard-workbench-primary"
-          context-class="dashboard-workbench-context"
-          context-label="课程上下文"
-          :data-dashboard-guidance="showConstructionGuide ? 'true' : 'false'"
+        <div class="dashboard-workbench-overview">
+          <DashboardCourseOverview
+            :course="currentCourse"
+            :pending-count="taskOverview.pending"
+            :can-review="auth.isAdmin"
+          />
+        </div>
+
+        <div
+          v-if="showConstructionGuide"
+          class="dashboard-workbench-flow"
         >
+          <DashboardConstructionFlow
+            :course="currentCourse"
+          />
+        </div>
+
+        <div
+          class="dashboard-workbench-layout"
+          :data-dashboard-guidance="showConstructionGuide ? 'true' : 'false'"
+          :data-has-graph="currentCourse.node_count > 0 ? 'true' : 'false'"
+        >
+          <div
+            v-if="currentCourse.node_count > 0"
+            class="dashboard-workbench-graph"
+          >
+            <DashboardGraphPreview
+              :course-id="currentCourse.id"
+              :nodes="graphNodes"
+              :edges="featuredEdges"
+              :node-count="currentCourse.node_count"
+              :relation-count="currentCourse.relation_count"
+            />
+          </div>
+
           <div class="dashboard-workbench-tasks">
             <DashboardTaskQueue
               :tasks="actionableTasks"
@@ -120,33 +147,9 @@ watch(loading, async (isLoading, wasLoading) => {
               @retry="load"
             />
           </div>
+        </div>
 
-          <template #context>
-            <div class="dashboard-workbench-overview">
-              <DashboardCourseOverview
-                :course="currentCourse"
-              />
-            </div>
-            <div
-              v-if="showConstructionGuide"
-              class="dashboard-workbench-flow"
-            >
-              <DashboardConstructionFlow
-                :course="currentCourse"
-              />
-            </div>
-            <DashboardGraphPreview
-              v-if="currentCourse.node_count > 0"
-              :course-id="currentCourse.id"
-              :nodes="graphNodes"
-              :edges="featuredEdges"
-              :node-count="currentCourse.node_count"
-              :relation-count="currentCourse.relation_count"
-              compact
-            />
-            <DashboardCourseInformation :course="currentCourse" />
-          </template>
-        </WorkspaceColumns>
+        <DashboardCourseInformation :course="currentCourse" />
       </template>
 
       <Empty

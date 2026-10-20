@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { getGraphNodeCategoryColor } from '../../design/graphTheme'
-import { Checkbox } from '../ui/checkbox'
 
 const props = defineProps<{
   nodeTypes: readonly string[]
@@ -29,35 +28,31 @@ const filterSummary = computed(() => {
 
 <template>
   <fieldset class="graph-type-filters">
-    <legend>
-      <span>节点类型</span>
-      <small>{{ props.selectedTypes.length }} / {{ props.nodeTypes.length }}</small>
+    <legend class="sr-only">
+      节点类型 {{ props.selectedTypes.length }} / {{ props.nodeTypes.length }}
     </legend>
     <div class="graph-type-filters__options">
-      <label
+      <button
+        type="button"
         class="graph-filter-option graph-filter-option--all"
         :data-active="allTypesSelected || undefined"
+        :aria-pressed="allTypesSelected"
+        aria-label="筛选全部节点类型"
+        @click="emit('toggle-all-types')"
       >
-        <Checkbox
-          :model-value="allTypesSelected ? true : props.selectedTypes.length ? 'indeterminate' : false"
-          :aria-checked="allTypesSelected ? 'true' : props.selectedTypes.length ? 'mixed' : 'false'"
-          aria-label="筛选全部节点类型"
-          @update:model-value="emit('toggle-all-types')"
-        />
         <span class="graph-filter-option__name">全部</span>
         <small>{{ props.totalNodeCount }}</small>
-      </label>
-      <label
+      </button>
+      <button
         v-for="type in props.nodeTypes"
         :key="type"
+        type="button"
         class="graph-filter-option"
         :data-active="props.selectedTypes.includes(type) || undefined"
+        :aria-pressed="props.selectedTypes.includes(type)"
+        :aria-label="`筛选${type}节点`"
+        @click="emit('toggle-type', type)"
       >
-        <Checkbox
-          :model-value="props.selectedTypes.includes(type)"
-          :aria-label="`筛选${type}节点`"
-          @update:model-value="emit('toggle-type', type)"
-        />
         <i
           class="graph-type-swatch"
           :style="{ backgroundColor: getGraphNodeCategoryColor(type) }"
@@ -65,15 +60,13 @@ const filterSummary = computed(() => {
         />
         <span class="graph-filter-option__name">{{ type }}</span>
         <small>{{ props.nodeTypeCounts[type] ?? 0 }}</small>
-      </label>
+      </button>
     </div>
     <p
-      class="graph-filter-summary"
+      class="sr-only"
       aria-live="polite"
     >
-      <span>{{ filterSummary }}</span>
-      <strong>{{ props.visibleNodeCount }} / {{ props.totalNodeCount }}</strong>
-      <span>个节点</span>
+      {{ filterSummary }}，{{ props.visibleNodeCount }} / {{ props.totalNodeCount }} 个节点
     </p>
   </fieldset>
 </template>

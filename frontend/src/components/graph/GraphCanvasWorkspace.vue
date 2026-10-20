@@ -106,32 +106,20 @@ defineExpose({ fitView, focusNode })
 <template>
   <div
     class="graph-workspace-body"
-    :data-panel="!hasGraphData ? 'empty' : detailOpen && selectedNode ? 'inspector' : 'filters'"
+    :data-panel="!hasGraphData ? 'empty' : detailOpen && selectedNode ? 'inspector' : 'canvas'"
   >
     <aside
-      v-if="hasGraphData"
-      class="graph-type-sidebar"
-      :class="{ 'graph-node-inspector': detailOpen && selectedNode }"
-      :aria-label="detailOpen && selectedNode ? '知识点详情与筛选' : '节点类型筛选'"
+      v-if="hasGraphData && detailOpen && selectedNode"
+      class="graph-node-inspector"
+      aria-label="知识点详情"
     >
       <GraphNodeInspector
-        v-if="detailOpen && selectedNode"
         :selected-node="selectedNode"
         :selected-node-detail="selectedNodeDetail"
         :related-nodes="relatedNodes"
         :loading="detailLoading"
         :error="detailError"
         @close="emit('update:detail-open', false)"
-      />
-
-      <GraphNodeTypeFilters
-        :node-types="nodeTypes"
-        :selected-types="selectedTypes"
-        :node-type-counts="nodeTypeCounts"
-        :total-node-count="totalNodeCount"
-        :visible-node-count="visibleNodeCount"
-        @toggle-type="emit('toggle-type', $event)"
-        @toggle-all-types="emit('toggle-all-types')"
       />
     </aside>
     <div class="graph-canvas-shell">
@@ -181,6 +169,17 @@ defineExpose({ fitView, focusNode })
           @canvas-click="handleCanvasClick"
         />
       </div>
+      <GraphNodeTypeFilters
+        v-if="hasGraphData"
+        class="graph-type-bar"
+        :node-types="nodeTypes"
+        :selected-types="selectedTypes"
+        :node-type-counts="nodeTypeCounts"
+        :total-node-count="totalNodeCount"
+        :visible-node-count="visibleNodeCount"
+        @toggle-type="emit('toggle-type', $event)"
+        @toggle-all-types="emit('toggle-all-types')"
+      />
       <GraphCanvasControls
         v-if="hasGraphData && nodes.length"
         :nodes="nodes"
