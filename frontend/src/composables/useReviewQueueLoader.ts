@@ -108,7 +108,9 @@ export function useReviewQueueLoader(options: ReviewQueueLoaderOptions) {
       taskId: options.taskId.value,
       page: options.page.value,
     }
-    loading.value = true
+    // Refreshing after a single decision keeps the desk mounted and only swaps the data.
+    const silent = nodes.value.length + relations.value.length > 0
+    if (!silent) loading.value = true
     loadError.value = ''
 
     try {

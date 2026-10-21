@@ -54,6 +54,14 @@ export const useCourseStore = defineStore('course', () => {
     allCoursesRequest = null
   }
 
+  function removeCourse(id: number) {
+    courseCache.delete(id)
+    const before = courses.value.length
+    courses.value = courses.value.filter((item) => item.id !== id)
+    if (courses.value.length < before && courseTotal.value > 0) courseTotal.value -= 1
+    if (currentCourse.value?.id === id) setCurrentCourse(courses.value[0] ?? null)
+  }
+
   function storedCourseId() {
     if (typeof window === 'undefined') return null
     const value = Number(window.localStorage.getItem(STORAGE_KEYS.currentCourseId))
@@ -168,6 +176,7 @@ export const useCourseStore = defineStore('course', () => {
     currentCourse,
     setCurrentCourse,
     addCourse,
+    removeCourse,
     coursesByKnowledgeSize,
     featuredCourse,
     loadAllCourses,

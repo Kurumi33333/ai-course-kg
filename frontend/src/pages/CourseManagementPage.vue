@@ -5,6 +5,7 @@ import ErrorState from '../components/primitives/ErrorState.vue'
 import MotionPage from '../components/motion/MotionPage.vue'
 import PageHeader from '../components/app/PageHeader.vue'
 import CourseCreateSheet from '../components/course/CourseCreateSheet.vue'
+import CourseDeleteDialog from '../components/course/CourseDeleteDialog.vue'
 import CourseManagementFeatured from '../components/course/CourseManagementFeatured.vue'
 import CourseManagementLibrary from '../components/course/CourseManagementLibrary.vue'
 import LoadingState from '../components/primitives/LoadingState.vue'
@@ -14,10 +15,18 @@ import { useCourseManagementWorkspace } from '../composables/useCourseManagement
 const {
   changePage,
   changeSort,
+  cancelDelete,
   closeCreateSheet,
   code,
-  createCourse,
+  confirmDelete,
   createError,
+  deleteError,
+  deleteTarget,
+  deleting,
+  editingId,
+  openEditSheet,
+  requestDelete,
+  submitCourse,
   createOpen,
   currentCourseId,
   denseGrid,
@@ -118,6 +127,8 @@ const {
             :pending-review-count="featuredReviewPendingCount"
             :exporting="exporting"
             @export="exportReport"
+            @edit="openEditSheet"
+            @delete="requestDelete"
           />
         </template>
       </WorkspaceColumns>
@@ -125,6 +136,7 @@ const {
 
     <CourseCreateSheet
       :open="createOpen"
+      :mode="editingId === null ? 'create' : 'edit'"
       :saving="saving"
       :name="name"
       :code="code"
@@ -135,8 +147,15 @@ const {
       @update:name="name = $event"
       @update:code="code = $event"
       @update:description="description = $event"
-      @submit="createCourse"
+      @submit="submitCourse"
       @close="closeCreateSheet"
+    />
+    <CourseDeleteDialog
+      :course="deleteTarget"
+      :deleting="deleting"
+      :error="deleteError"
+      @confirm="confirmDelete"
+      @cancel="cancelDelete"
     />
   </MotionPage>
 </template>

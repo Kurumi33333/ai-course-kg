@@ -41,6 +41,7 @@ interface NavItem {
   title: string
   to: string
   icon: Component
+  courseScoped?: boolean
 }
 
 interface NavSection {
@@ -80,9 +81,9 @@ const navSections = computed<NavSection[]>(() => [
     id: 'knowledge',
     label: '课程建设与图谱',
     items: [
-      { title: routePresentation.graph.navigationLabel, to: currentCourseRoute(courseRouteSections.graph), icon: ChartBar },
-      { title: routePresentation.resources.navigationLabel, to: currentCourseRoute(courseRouteSections.resources), icon: Folder },
-      ...(props.admin ? [{ title: routePresentation.review.navigationLabel, to: currentCourseRoute(courseRouteSections.review), icon: ShieldCheck }] : []),
+      { title: routePresentation.graph.navigationLabel, to: currentCourseRoute(courseRouteSections.graph), icon: ChartBar, courseScoped: true },
+      { title: routePresentation.resources.navigationLabel, to: currentCourseRoute(courseRouteSections.resources), icon: Folder, courseScoped: true },
+      ...(props.admin ? [{ title: routePresentation.review.navigationLabel, to: currentCourseRoute(courseRouteSections.review), icon: ShieldCheck, courseScoped: true }] : []),
       { title: routePresentation.learningPath.navigationLabel, to: routePaths.learningPath, icon: FileText },
     ],
   },
@@ -96,7 +97,9 @@ const navSections = computed<NavSection[]>(() => [
   },
 ])
 
-function isActive(to: string) {
+function isActive(item: NavItem) {
+  const to = item.to
+  if (item.courseScoped && !currentCourseId.value) return false
   if (to === routePaths.dashboard || to === routePaths.courses) return route.path === to
   if (to === routePaths.profile || to === routePaths.users) return route.path === to
   if (to === routePaths.learningPath) {
@@ -177,7 +180,7 @@ function isActive(to: string) {
                 as-child
                 size="lg"
                 class="dashboard-nav-item cursor-pointer"
-                :is-active="isActive(item.to)"
+                :is-active="isActive(item)"
                 :tooltip="item.title"
               >
                 <RouterLink

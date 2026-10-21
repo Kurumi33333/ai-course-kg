@@ -68,6 +68,9 @@ route('patch', '/users/:userId/status', ({ params, body }) =>
 route('get', '/courses', ({ query }) => page(db.courses.map((course) => db.courseRead(course)), query, 20))
 route('post', '/courses', ({ body }) => db.createCourse(body as ApiSchemas['CourseCreate']))
 route('get', '/courses/:courseId', ({ params }) => db.courseRead(db.course(id(params, 'courseId'))))
+route('patch', '/courses/:courseId', ({ params, body }) =>
+  db.updateCourse(id(params, 'courseId'), body as ApiSchemas['CourseUpdate']))
+route('delete', '/courses/:courseId', ({ params }) => db.deleteCourse(id(params, 'courseId')))
 
 /* ---------------------------------------------------------------- resources & extraction */
 

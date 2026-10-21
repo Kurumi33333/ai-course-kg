@@ -7,6 +7,12 @@ TITLE_RE = re.compile(
     r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+(?:\.\d+)*[\.、]?)\s*(.+)?$"
 )
 
+MARKDOWN_TITLE_RE = re.compile(r"^#{1,6}\s+(.+)$")
+# A numbered heading line inside a block (PDF text has no blank lines between sections).
+INLINE_HEADING_RE = re.compile(
+    r"^(第[一二三四五六七八九十\d]+[章节]|[一二三四五六七八九十]+、|\d+(?:\.\d+)+)\s*\S.{0,38}$"
+)
+
 
 class TextSegment(TypedDict):
     segment_index: int
@@ -27,7 +33,7 @@ def split_text(text: str) -> list[TextSegment]:
     text = clean_text(text)
     if not text:
         return []
-    blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", _separate_headings(text)) if b.strip()]
     segments: list[TextSegment] = []
     current: list[str] = []
     current_title: str | None = None
@@ -49,7 +55,12 @@ def split_text(text: str) -> list[TextSegment]:
 
     for block in blocks:
         first_line = block.splitlines()[0].strip()
-        is_title = bool(TITLE_RE.match(first_line)) and len(first_line) <= 80
+        markdown_title = MARKDOWN_TITLE_RE.match(first_line)
+        if markdown_title:
+            first_line = markdown_title.group(1).strip()
+            block = "\n".join([first_line, *block.splitlines()[1:]])
+        numbered_title = bool(TITLE_RE.match(first_line)) and len(first_line) <= 80
+        is_title = bool(markdown_title) or numbered_title
         current_len = sum(len(x) for x in current)
         if is_title and current:
             flush()
@@ -82,3 +93,18 @@ def split_text(text: str) -> list[TextSegment]:
                     }
                 )
     return normalized
+
+
+def _separate_headings(text: str) -> str:
+    """Start a new block at heading lines that are glued to the previous paragraph."""
+    lines = text.split("\n")
+    out: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        is_heading = MARKDOWN_TITLE_RE.match(stripped) or (
+            INLINE_HEADING_RE.match(stripped) and not stripped.endswith(("。", "；", "，"))
+        )
+        if is_heading and out and out[-1].strip():
+            out.append("")
+        out.append(line)
+    return "\n".join(out)

@@ -7,6 +7,10 @@ extend-exclude = ["backend/alembic/versions"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+# Prompt prose is read by the model; hard-wrapping it mid-sentence changes the prompt.
+"backend/app/ai/prompts.py" = ["E501"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"

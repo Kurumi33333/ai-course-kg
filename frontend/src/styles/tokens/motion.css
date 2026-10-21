@@ -7,6 +7,8 @@
   --motion-duration-review-dismiss: 180ms;
   --motion-duration-page-transition: 180ms;
   --motion-duration-pulse: 1000ms;
+  --motion-duration-dots: 960ms;
+  --motion-delay-dots-step: 140ms;
   --motion-stagger-text-split: 14ms;
   --motion-duration-reduced: 0.01ms;
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);

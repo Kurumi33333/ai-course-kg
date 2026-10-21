@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_temperature: float = 0.2
     llm_max_tokens: int = 8192
+    # Reasoning models (e.g. deepseek-flash) can spend the whole budget thinking.
+    # "disabled" sends thinking={"type":"disabled"}; empty sends nothing (provider default).
+    llm_thinking: str = ""
+    # Optional reasoning_effort for providers that support it (e.g. "low").
+    llm_reasoning_effort: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

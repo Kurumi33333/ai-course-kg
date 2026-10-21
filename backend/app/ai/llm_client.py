@@ -1,5 +1,6 @@
 import json
 import time
+from collections.abc import Callable
 from urllib.parse import urlparse
 
 import httpx
@@ -7,6 +8,9 @@ import httpx
 from app.ai.json_utils import as_json_array, as_json_object
 from app.ai.types import ChatMessage
 from app.core.config import settings
+
+# Called while streaming with (answer text so far, provider reasoning text so far).
+StreamCallback = Callable[[str, str], None]
 
 
 class LLMError(RuntimeError):
@@ -34,7 +38,12 @@ class LLMClient:
         await self._chat([{"role": "user", "content": "Reply with: ok"}], max_tokens=8)
         return round((time.monotonic() - started) * 1000)
 
-    async def _chat(self, messages: list[ChatMessage], max_tokens: int | None = None) -> str:
+    async def _chat(
+        self,
+        messages: list[ChatMessage],
+        max_tokens: int | None = None,
+        on_chunk: StreamCallback | None = None,
+    ) -> str:
         if not settings.llm_enabled or llm_missing_settings():
             raise LLMError("LLM is not configured")
         url = settings.llm_base_url.rstrip("/") + "/chat/completions"
@@ -44,10 +53,18 @@ class LLMClient:
             "temperature": settings.llm_temperature,
             "max_tokens": max_tokens or settings.llm_max_tokens,
         }
+        if settings.llm_thinking:
+            payload["thinking"] = {"type": settings.llm_thinking}
+        if settings.llm_reasoning_effort:
+            payload["reasoning_effort"] = settings.llm_reasoning_effort
+        if on_chunk:
+            payload["stream"] = True
         headers = {
             "Authorization": f"Bearer {settings.llm_api_key}",
             "Content-Type": "application/json",
         }
+        if on_chunk:
+            return await self._chat_stream(url, headers, payload, on_chunk)
         try:
             async with httpx.AsyncClient(timeout=60) as client:
                 response = await client.post(url, headers=headers, json=payload)
@@ -65,8 +82,54 @@ class LLMClient:
             raise LLMError("Invalid LLM response: empty content")
         return content
 
-    async def extract_knowledge_graph(self, messages: list[ChatMessage]) -> str:
-        return await self._chat(messages)
+    async def _chat_stream(
+        self,
+        url: str,
+        headers: dict[str, str],
+        payload: dict[str, object],
+        on_chunk: StreamCallback,
+    ) -> str:
+        parts: list[str] = []
+        reasoning: list[str] = []
+        try:
+            async with (
+                httpx.AsyncClient(timeout=60) as client,
+                client.stream("POST", url, headers=headers, json=payload) as response,
+            ):
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    event = as_json_object(json.loads(data))
+                    choices = as_json_array(event.get("choices")) if event else None
+                    first = as_json_object(choices[0]) if choices else None
+                    delta = first.get("delta") if first else None
+                    if not isinstance(delta, dict):
+                        continue
+                    thought = delta.get("reasoning_content")
+                    if isinstance(thought, str) and thought:
+                        reasoning.append(thought)
+                    piece = delta.get("content")
+                    if isinstance(piece, str) and piece:
+                        parts.append(piece)
+                    if thought or piece:
+                        on_chunk("".join(parts), "".join(reasoning))
+        except (
+            httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError
+        ) as exc:
+            raise LLMError(f"Invalid LLM response: {exc}") from exc
+        content = "".join(parts)
+        if not content.strip():
+            raise LLMError("Invalid LLM response: empty content")
+        return content
+
+    async def extract_knowledge_graph(
+        self, messages: list[ChatMessage], on_chunk: StreamCallback | None = None
+    ) -> str:
+        return await self._chat(messages, on_chunk=on_chunk)
 
     async def repair_json(self, messages: list[ChatMessage]) -> str:
         return await self._chat(messages)

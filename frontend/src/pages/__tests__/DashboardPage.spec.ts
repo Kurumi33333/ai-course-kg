@@ -169,8 +169,8 @@ describe('DashboardPage', () => {
     vi.mocked(courseApi.list).mockResolvedValue({ items: [], total: 0, page: 1, page_size: 100 })
     const { wrapper } = await mountPage()
 
-    expect(wrapper.text()).toContain('还没有课程')
-    expect(wrapper.text()).toContain('进入课程管理')
+    expect(wrapper.text()).toContain('开始建设')
+    expect(wrapper.text()).toContain('人工审核')
     wrapper.unmount()
   })
 
@@ -180,7 +180,7 @@ describe('DashboardPage', () => {
 
     expect(wrapper.text()).toContain('工作台加载失败')
     expect(wrapper.text()).toContain('课程服务暂不可用')
-    expect(wrapper.text()).not.toContain('还没有课程')
+    expect(wrapper.text()).not.toContain('开始建设')
     wrapper.unmount()
   })
 

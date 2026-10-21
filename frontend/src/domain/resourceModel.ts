@@ -4,6 +4,7 @@ import { resourceParseStatusValues } from '../types/resource'
 import {
   isExtractionTaskCompleted,
   isExtractionTaskFailed,
+  extractionTaskProgress,
   extractionTaskStatusLabel,
   isExtractionTaskInProgress,
 } from './extractionTaskModel'
@@ -61,7 +62,9 @@ export function resourceProcessingStatus(
   task?: ExtractionTask,
 ): { label: string; tone: ResourceStatusTone } {
   if (task && isExtractionTaskInProgress(task.status)) {
-    return { label: extractionTaskStatusLabel(task.status), tone: 'active' }
+    const progress = extractionTaskProgress(task)
+    const label = extractionTaskStatusLabel(task.status)
+    return { label: progress ? `${label} ${progress.percent}%` : label, tone: 'active' }
   }
   if (isExtractionTaskFailed(task?.status)) return { label: '抽取失败', tone: 'error' }
   if (!supportsResourceExtraction(resource)) return { label: '参考资料', tone: 'neutral' }

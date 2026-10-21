@@ -165,11 +165,55 @@ def extract_relations(segments: list[SegmentPayload]) -> list[RelationCandidate]
     return relations
 
 
+LIST_ROW_RE = re.compile(r"^([^|｜。]{1,20}?)\s*[|｜]\s*(.+)$")
+LIST_ITEM_SPLIT_RE = re.compile(r"\s*[·•、,，/;；]\s*")
+
+
+def extract_list_rows(segments: list[SegmentPayload]) -> ExtractionResult:
+    """Table/list rows such as "前端开发 | React · Vue 3 · TypeScript": a category and its items.
+
+    Runs on the raw text because the row structure lives in line breaks.
+    """
+    nodes: list[NodeCandidate] = []
+    relations: list[RelationCandidate] = []
+    for seg in segments:
+        for line in seg["content"].splitlines():
+            line = line.strip()
+            match = LIST_ROW_RE.match(line)
+            if not match:
+                continue
+            category = _clean_name(match.group(1))
+            items = [item.strip() for item in LIST_ITEM_SPLIT_RE.split(match.group(2))]
+            items = [item for item in items if 0 < len(item) <= 30 and "。" not in item]
+            if not category or len(items) < 2:
+                continue
+            for name in [category, *items]:
+                nodes.append(
+                    {
+                        "name": name,
+                        "type": KnowledgeNodeType.CONCEPT.value,
+                        "chapter": seg["title"],
+                        "description": None,
+                        "keywords": [],
+                        "confidence": 0.7,
+                        "evidence_text": line,
+                        "source_segment_index": seg["segment_index"],
+                    }
+                )
+            for item in items:
+                if item != category:
+                    relations.append(
+                        _rel(category, item, KnowledgeRelationType.CONTAINS.value, 0.78, line, seg)
+                    )
+    return {"nodes": nodes, "relations": relations}
+
+
 def run_local_extraction(segments: list[SegmentPayload]) -> ExtractionResult:
+    rows = extract_list_rows(segments)
     segments = preprocess_segments(segments)
     return {
-        "nodes": extract_title_candidates(segments) + match_terms(segments),
-        "relations": extract_relations(segments),
+        "nodes": extract_title_candidates(segments) + match_terms(segments) + rows["nodes"],
+        "relations": extract_relations(segments) + rows["relations"],
     }
 
 

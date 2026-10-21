@@ -6,6 +6,7 @@ import EmptyState from '../primitives/EmptyState.vue'
 import ErrorState from '../primitives/ErrorState.vue'
 import LoadingState from '../primitives/LoadingState.vue'
 import ResourceList from './ResourceList.vue'
+import ExtractionRitual from './ExtractionRitual.vue'
 import ExtractionLlmStatus from './ExtractionLlmStatus.vue'
 import { FolderUp } from '../icons/lucide-motion-adapter'
 import { useReducedMotion } from '../../design/useReducedMotion'
@@ -70,6 +71,11 @@ const uploadIconTransition = computed(() => ({
     :loading="loading"
     @change-page="emit('change-page', $event)"
   >
+    <ExtractionRitual
+      v-if="!compact"
+      :tasks="tasks"
+      :resources="resources"
+    />
     <ExtractionLlmStatus v-if="!compact" />
     <ErrorState
       v-if="operationError"

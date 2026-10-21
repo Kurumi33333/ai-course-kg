@@ -74,6 +74,7 @@ import {
   SlidersHorizontal as MotionSlidersHorizontal,
   Sparkles as MotionSparkles,
   Sun as MotionSun,
+  SquarePen as MotionSquarePen,
   Trash2 as MotionTrash2,
   TrendingDown as MotionTrendingDown,
   TrendingUp as MotionTrendingUp,
@@ -255,6 +256,7 @@ const ShieldCheck = adaptIcon(MotionShieldCheck, 'ShieldCheck')
 const SlidersHorizontal = adaptIcon(MotionSlidersHorizontal, 'SlidersHorizontal')
 const Sparkles = adaptIcon(MotionSparkles, 'Sparkles')
 const Sun = adaptIcon(MotionSun, 'Sun')
+const SquarePen = adaptIcon(MotionSquarePen, 'SquarePen')
 const Trash2 = adaptIcon(MotionTrash2, 'Trash2')
 const TrendingDown = adaptIcon(MotionTrendingDown, 'TrendingDown')
 const TrendingUp = adaptIcon(MotionTrendingUp, 'TrendingUp')
@@ -343,6 +345,7 @@ export {
   SlidersHorizontal,
   Sparkles,
   Sun,
+  SquarePen,
   Trash2,
   TrendingDown,
   TrendingUp,

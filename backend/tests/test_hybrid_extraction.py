@@ -32,7 +32,7 @@ def test_hybrid_gives_rule_hints_to_the_llm_and_uses_only_its_judgement(
 ) -> None:
     seen: dict[str, object] = {}
 
-    async def fake_llm(_course, _resource, _segments, hints=None):
+    async def fake_llm(_course, _resource, _segments, hints=None, _on_progress=None):
         seen["hints"] = hints
         return {"nodes": [LLM_NODE], "relations": []}
 
@@ -82,3 +82,30 @@ def test_truncated_llm_output_keeps_the_complete_items() -> None:
 
 def test_unrecoverable_output_is_not_salvaged() -> None:
     assert pipeline._salvage_truncated_json("not json at all") is None
+
+
+def test_llm_run_reports_progress_per_batch(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeClient:
+        async def extract_knowledge_graph(self, _messages, on_chunk=None):
+            if on_chunk:
+                on_chunk('{"name": "栈"}', '')
+            return '{"nodes": [], "relations": []}'
+
+    monkeypatch.setattr(pipeline, "LLMClient", FakeClient)
+    monkeypatch.setattr(pipeline.settings, "extraction_batch_size", 1)
+    segments: list[SegmentPayload] = [
+        {"segment_index": i, "title": "t", "content": "内容", "position_label": str(i)}
+        for i in range(3)
+    ]
+    calls: list[tuple[int, int, float, str]] = []
+    asyncio.run(
+        pipeline._run_llm(
+            "课", "r.txt", segments, None, lambda d, t, p, n: calls.append((d, t, p, n))
+        )
+    )
+
+    assert [(c[0], c[1], round(c[2], 3)) for c in calls] == [
+        (0, 3, 0.0), (0, 3, 0.003), (1, 3, 0.0), (1, 3, 0.003), (2, 3, 0.0), (2, 3, 0.003),
+        (3, 3, 0.0),
+    ]
+    assert "已识别 1 个知识点：栈" in calls[1][3]

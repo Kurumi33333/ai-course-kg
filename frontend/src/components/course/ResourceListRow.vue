@@ -10,7 +10,6 @@ import {
   FileText,
   LayoutPanelTop,
   Link,
-  LoaderCircle,
   Sparkles,
 } from '@/components/icons/lucide-motion-adapter'
 import {
@@ -27,6 +26,7 @@ import {
 } from '../../domain/resourceModel'
 import type { ExtractionTask, Resource } from '../../types'
 import { formatDate } from '../../lib/dateFormat'
+import { Spinner } from '@/components/ui/spinner'
 import { Button } from '../ui/button'
 
 const props = withDefaults(defineProps<{
@@ -155,10 +155,7 @@ function resolveIcon(fileType: string) {
         >
           <path d="M3 8 6 11 13 5" />
         </svg>
-        <LoaderCircle
-          v-else-if="processingStatus.tone === 'active'"
-          class="animate-spin"
-        />
+        <Spinner v-else-if="processingStatus.tone === 'active'" />
         <BadgeAlert v-else-if="processingStatus.tone === 'error'" />
         <FileText v-else />
       </span>
@@ -206,9 +203,10 @@ function resolveIcon(fileType: string) {
         :aria-label="`${extractionLabel}：${props.resource.original_filename}`"
         @click="emit('extract', props.resource)"
       >
+        <Spinner v-if="props.extractingId === props.resource.id || isActive" />
         <Sparkles
+          v-else
           aria-hidden="true"
-          :class="{ 'animate-spin': props.extractingId === props.resource.id || isActive }"
         />
         <span>{{ extractionLabel }}</span>
       </Button>

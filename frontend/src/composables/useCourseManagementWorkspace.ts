@@ -19,6 +19,10 @@ export function useCourseManagementWorkspace() {
   const loading = ref(courseStore.courses.length === 0)
   const saving = ref(false)
   const createOpen = ref(false)
+  const editingId = ref<number | null>(null)
+  const deleteTarget = ref<Course | null>(null)
+  const deleting = ref(false)
+  const deleteError = ref('')
   const loadError = ref('')
   const createError = ref('')
   const exporting = ref(false)
@@ -151,21 +155,25 @@ export function useCourseManagementWorkspace() {
     }
   }
 
-  async function createCourse() {
+  async function submitCourse() {
     nameError.value = name.value.trim() ? '' : '课程名称不能为空。'
     if (nameError.value) return
     saving.value = true
     createError.value = ''
+    const payload = {
+      name: name.value.trim(),
+      code: code.value.trim(),
+      description: description.value.trim(),
+    }
     try {
-      const createdCourse = await courseApi.create({
-        name: name.value.trim(),
-        code: code.value.trim(),
-        description: description.value.trim(),
-      })
-      courseStore.addCourse(createdCourse)
-      name.value = ''
-      code.value = ''
-      description.value = ''
+      if (editingId.value !== null) {
+        const updated = await courseApi.update(editingId.value, payload)
+        courseStore.addCourse(updated)
+        if (courseStore.currentCourse?.id === updated.id) courseStore.setCurrentCourse(updated)
+      } else {
+        courseStore.addCourse(await courseApi.create(payload))
+      }
+      resetForm()
       await load()
       createOpen.value = false
     } catch (err) {
@@ -175,7 +183,25 @@ export function useCourseManagementWorkspace() {
     }
   }
 
+  function resetForm() {
+    name.value = ''
+    code.value = ''
+    description.value = ''
+    editingId.value = null
+  }
+
   function openCreateSheet() {
+    resetForm()
+    createError.value = ''
+    nameError.value = ''
+    createOpen.value = true
+  }
+
+  function openEditSheet(course: Course) {
+    editingId.value = course.id
+    name.value = course.name
+    code.value = course.code ?? ''
+    description.value = course.description ?? ''
     createError.value = ''
     nameError.value = ''
     createOpen.value = true
@@ -183,6 +209,34 @@ export function useCourseManagementWorkspace() {
 
   function closeCreateSheet() {
     if (!saving.value) createOpen.value = false
+  }
+
+  function requestDelete(course: Course) {
+    deleteError.value = ''
+    deleteTarget.value = course
+  }
+
+  function cancelDelete() {
+    if (!deleting.value) deleteTarget.value = null
+  }
+
+  async function confirmDelete() {
+    const target = deleteTarget.value
+    if (!target || deleting.value) return
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      await courseApi.remove(target.id)
+      courseStore.removeCourse(target.id)
+      if (selectedCourseId.value === target.id) selectedCourseId.value = null
+      deleteTarget.value = null
+      const lastPage = Math.max(1, Math.ceil((pageTotal.value - 1) / Math.max(pageSize.value, 1)))
+      await load(Math.min(page.value, lastPage))
+    } catch (err) {
+      deleteError.value = errorText(err)
+    } finally {
+      deleting.value = false
+    }
   }
 
   onMounted(load)
@@ -194,8 +248,16 @@ export function useCourseManagementWorkspace() {
   return {
     closeCreateSheet,
     code,
-    createCourse,
+    cancelDelete,
+    confirmDelete,
+    submitCourse,
     createError,
+    deleteError,
+    deleteTarget,
+    deleting,
+    editingId,
+    openEditSheet,
+    requestDelete,
     createOpen,
     currentCourseId,
     denseGrid,

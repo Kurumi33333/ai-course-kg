@@ -1,0 +1,95 @@
+.dashboard-empty-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--swiss-space-6);
+  align-items: center;
+  padding: var(--swiss-space-6);
+  border: var(--workspace-border-width) dashed var(--dashboard-home-border-soft);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--dashboard-home-surface);
+  color: var(--dashboard-home-foreground);
+}
+
+.dashboard-empty-intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--swiss-space-3);
+}
+
+.dashboard-empty-eyebrow {
+  color: var(--dashboard-home-accent);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-semibold);
+  letter-spacing: var(--swiss-tracking-tight);
+}
+
+.dashboard-empty-intro h2 {
+  margin: 0;
+  font-size: var(--type-title-sm);
+  font-weight: var(--swiss-weight-semibold);
+  line-height: var(--swiss-leading-snug);
+}
+
+.dashboard-empty-intro p {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-body-sm);
+  line-height: var(--swiss-leading-snug);
+}
+
+.dashboard-empty-action {
+  margin-top: var(--swiss-space-3);
+}
+
+.dashboard-empty-steps {
+  display: grid;
+  gap: var(--swiss-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-empty-step {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--swiss-space-3);
+  align-items: center;
+  padding: var(--swiss-space-3) var(--swiss-space-4);
+  border: var(--workspace-border-width) solid var(--dashboard-home-border-soft);
+  border-radius: var(--workspace-panel-radius);
+}
+
+.dashboard-empty-step-index {
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-empty-step-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--dashboard-home-accent);
+}
+
+.dashboard-empty-step > div {
+  display: grid;
+  gap: 2px;
+}
+
+.dashboard-empty-step strong {
+  font-size: var(--type-body-sm);
+  font-weight: var(--swiss-weight-semibold);
+}
+
+.dashboard-empty-step span {
+  color: var(--dashboard-home-muted);
+  font-size: var(--type-caption);
+  line-height: var(--swiss-leading-snug);
+}
+
+@media (max-width: 800px) {
+  .dashboard-empty-state {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

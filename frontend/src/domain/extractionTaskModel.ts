@@ -44,6 +44,42 @@ export function isExtractionTaskTerminal(status: ExtractionTaskStatus | null | u
   return isExtractionTaskCompleted(status) || isExtractionTaskFailed(status)
 }
 
+/** Real batch progress reported by the backend while the model works; null when not tracked. */
+export function extractionTaskProgress(task: Pick<ExtractionTask, 'status' | 'progress_done' | 'progress_total' | 'progress_partial'>) {
+  if (!isExtractionTaskRunning(task.status)) return null
+  const total = task.progress_total ?? 0
+  if (total <= 0) return null
+  const done = Math.min(Math.max(task.progress_done ?? 0, 0), total)
+  const partial = done < total ? Math.min(Math.max(task.progress_partial ?? 0, 0), 1) : 0
+  return { done, total, percent: Math.round(((done + partial) / total) * 100) }
+}
+
+export const extractionStages = ['阅读资料', '规则预扫', '模型分析', '校验入库'] as const
+
+type StageFields = Pick<
+  ExtractionTask,
+  'status' | 'progress_done' | 'progress_total' | 'progress_partial' | 'progress_note'
+>
+
+/** Which ritual step a task is in, derived from the backend's real progress fields. */
+export function extractionTaskStage(task: StageFields) {
+  if (isExtractionTaskCompleted(task.status)) return extractionStages.length
+  if (!isExtractionTaskRunning(task.status)) return 0
+  const total = task.progress_total ?? 0
+  if (total <= 0) return 0
+  const note = task.progress_note ?? ''
+  if (note.includes('校验') || (task.progress_done ?? 0) >= total) return 3
+  if ((task.progress_partial ?? 0) > 0 || note.startsWith('已识别') || note.startsWith('思考')) return 2
+  return 1
+}
+
+/** Knowledge points the model has visibly produced so far, parsed from the live note. */
+export function extractionLiveFindings(task: Pick<ExtractionTask, 'progress_note'>) {
+  const match = /^已识别 (\d+) 个知识点：(.+)$/.exec(task.progress_note ?? '')
+  if (!match) return { count: 0, names: [] as string[] }
+  return { count: Number(match[1]), names: (match[2] ?? '').split('、').filter(Boolean) }
+}
+
 export function pendingCandidateCount(task: PendingCandidateCounts) {
   return (task.pending_candidate_node_count ?? 0) + (task.pending_candidate_relation_count ?? 0)
 }

@@ -26,6 +26,10 @@ class ExtractionTaskRead(BaseModel):
     prompt_version: str | None
     model_name: str | None
     error_message: str | None
+    progress_done: int | None = None
+    progress_total: int | None = None
+    progress_partial: float | None = None
+    progress_note: str | None = None
     candidate_node_count: int = 0
     candidate_relation_count: int = 0
     pending_candidate_node_count: int = 0

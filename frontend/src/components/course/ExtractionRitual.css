@@ -1,0 +1,224 @@
+.extraction-ritual-shell {
+  /* Clips only while the height animates; the card keeps its seal and sheet shadow inside its padding. */
+  overflow: clip;
+  padding-bottom: var(--swiss-space-4);
+}
+
+.extraction-ritual {
+  display: grid;
+  grid-template-columns: var(--extraction-ritual-sheet-width) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--swiss-space-6);
+  min-width: 0;
+  padding: var(--swiss-space-5) var(--swiss-space-6);
+  border: var(--workspace-border-width) solid var(--border);
+  border-radius: var(--workspace-panel-radius);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* ---- the sheet being read ---- */
+
+.extraction-ritual__sheet {
+  position: relative;
+  width: var(--extraction-ritual-sheet-width);
+  height: var(--extraction-ritual-sheet-height);
+}
+
+.extraction-ritual__page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--swiss-space-2);
+  padding: var(--swiss-space-3);
+  overflow: hidden;
+  border: var(--workspace-border-width) solid var(--kg-paper-rule);
+  border-radius: var(--kg-radius-sm);
+  background: var(--kg-paper);
+  box-shadow: var(--swiss-shadow-sm);
+}
+
+.extraction-ritual__line {
+  position: relative;
+  width: var(--ritual-line-width);
+  height: var(--extraction-ritual-line-height);
+  flex-shrink: 0;
+  border-radius: var(--kg-radius-indicator);
+  background: var(--extraction-ritual-unread);
+  transition: background-color var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.extraction-ritual__line[data-read="true"] { background: var(--extraction-ritual-ink); }
+
+/* A highlighter stroke behind a line the model pulled a knowledge point from. */
+.extraction-ritual__line::before {
+  content: "";
+  position: absolute;
+  inset: -3px -2px;
+  border-radius: var(--kg-radius-indicator);
+  background: var(--extraction-ritual-highlight);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.extraction-ritual__line[data-marked="true"]::before { transform: scaleX(1); }
+.extraction-ritual__line[data-marked="true"] { background: var(--primary); }
+
+.extraction-ritual__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--ritual-scan) * 100% - var(--extraction-ritual-scan-height) / 2);
+  height: var(--extraction-ritual-scan-height);
+  border-bottom: var(--workspace-border-width) solid var(--primary);
+  background: linear-gradient(to bottom, transparent, var(--extraction-ritual-scan));
+  pointer-events: none;
+  transition: top var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.extraction-ritual__seal {
+  position: absolute;
+  right: calc(var(--swiss-space-2) * -1);
+  bottom: calc(var(--swiss-space-2) * -1);
+  width: var(--extraction-ritual-seal-size);
+  height: var(--extraction-ritual-seal-size);
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--success);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kg-paper) 88%, transparent);
+  box-shadow: inset 0 0 0 3px var(--kg-paper), inset 0 0 0 4px var(--extraction-ritual-seal-ink);
+  border-color: var(--extraction-ritual-seal-ink);
+  color: var(--extraction-ritual-seal-ink);
+  font-family: var(--swiss-font-serif);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-semibold);
+  letter-spacing: var(--swiss-tracking-wide);
+  rotate: var(--extraction-ritual-seal-tilt);
+}
+
+/* ---- the copy ---- */
+
+.extraction-ritual__body { min-width: 0; display: grid; gap: var(--swiss-space-3); }
+.extraction-ritual__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--swiss-space-4); }
+.extraction-ritual__title { min-width: 0; display: grid; gap: 2px; }
+
+.extraction-ritual__eyebrow {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.extraction-ritual[data-state="done"] .extraction-ritual__eyebrow { color: var(--success); font-weight: var(--swiss-weight-semibold); }
+
+.extraction-ritual__title h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--type-title-sm);
+  font-weight: var(--swiss-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extraction-ritual__percent {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: var(--extraction-ritual-figure-size);
+  font-weight: var(--swiss-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--swiss-tracking-tight);
+  line-height: 1;
+}
+
+.extraction-ritual__percent small { margin-left: 2px; color: var(--muted-foreground); font-size: var(--type-body-sm); }
+
+.extraction-ritual__note {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--swiss-space-2);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--type-body-sm);
+}
+
+.extraction-ritual__dots { width: 1.125rem; height: 1.125rem; color: var(--primary); }
+.extraction-ritual__note > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.extraction-ritual__findings { display: flex; flex-wrap: wrap; gap: var(--swiss-space-2); margin: 0; padding: 0; list-style: none; }
+
+.extraction-ritual__findings li {
+  padding: 1px var(--swiss-space-2);
+  border-radius: var(--kg-radius-sm);
+  background: var(--extraction-ritual-highlight);
+  color: var(--primary);
+  font-size: var(--type-caption);
+  font-weight: var(--swiss-weight-medium);
+}
+
+.extraction-ritual__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--swiss-space-1); }
+
+.extraction-ritual__segment {
+  height: var(--extraction-ritual-line-height);
+  border-radius: var(--kg-radius-indicator);
+  background: var(--muted);
+  transition: background-color var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.extraction-ritual__segment[data-status="done"] { background: var(--primary); }
+.extraction-ritual__segment[data-status="active"] {
+  background:
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 55%, transparent), transparent) 0 0 / 50% 100% no-repeat,
+    color-mix(in srgb, var(--primary) 30%, var(--muted));
+  animation: extraction-ritual-sheen var(--motion-duration-dots) linear infinite;
+}
+
+/* The step in flight carries a slow sheen so the bar never reads as stalled. */
+@keyframes extraction-ritual-sheen {
+  from { background-position: -100% 0, 0 0; }
+  to { background-position: 200% 0, 0 0; }
+}
+
+.extraction-ritual__figures { display: flex; align-items: baseline; gap: var(--swiss-space-6); margin: 0; }
+.extraction-ritual__figures > div { display: flex; align-items: baseline; gap: var(--swiss-space-1); }
+
+.extraction-ritual__figures dd {
+  margin: 0;
+  font-size: var(--extraction-ritual-figure-size);
+  font-weight: var(--swiss-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--swiss-tracking-tight);
+  line-height: 1;
+}
+
+.extraction-ritual__figures dt { color: var(--muted-foreground); font-size: var(--type-body-sm); }
+
+.extraction-ritual__footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--swiss-space-3); }
+.extraction-ritual__footer p { margin: 0; color: var(--muted-foreground); font-size: var(--type-body-sm); }
+.extraction-ritual__actions { display: flex; align-items: center; gap: var(--swiss-space-2); }
+.extraction-ritual__actions a { display: inline-flex; align-items: center; gap: 6px; }
+
+.extraction-ritual-fade-enter-active,
+.extraction-ritual-fade-leave-active { transition: opacity var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-quick) var(--motion-ease-out); }
+.extraction-ritual-fade-enter-from { opacity: 0; transform: translateY(var(--motion-distance-surface-enter)); }
+.extraction-ritual-fade-leave-to { opacity: 0; }
+.extraction-ritual-fade-leave-active:is(li) { position: absolute; }
+
+@media (--kg-viewport-phone) {
+  .extraction-ritual { grid-template-columns: minmax(0, 1fr); padding: var(--swiss-space-4); }
+  .extraction-ritual__sheet { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extraction-ritual__line,
+  .extraction-ritual__line::before,
+  .extraction-ritual__scan,
+  .extraction-ritual__segment,
+  .extraction-ritual-fade-enter-active,
+  .extraction-ritual-fade-leave-active { transition: none; }
+  .extraction-ritual__segment[data-status="active"] { animation: none; }
+}

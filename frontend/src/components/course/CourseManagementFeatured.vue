@@ -6,6 +6,8 @@ import {
   CircleHelp,
   Download,
   Ellipsis,
+  SquarePen,
+  Trash2,
   FileStack,
   ShieldCheck,
   Sparkles,
@@ -54,9 +56,17 @@ function finishCoverSwap() {
   coverSwapInProgress.value = false
 }
 
-defineEmits<{
+const emit = defineEmits<{
   export: []
+  edit: [course: Course]
+  delete: [course: Course]
 }>()
+
+function selectMenuItem(id: string) {
+  if (id === 'export') emit('export')
+  if (id === 'edit') emit('edit', props.course)
+  if (id === 'delete') emit('delete', props.course)
+}
 
 const menuItems = computed<CourseMoreActionsMenuItem[]>(() => [
   { id: 'details', label: '课程详情', icon: CircleHelp, to: courseRoutes.detail(props.course.id) },
@@ -69,6 +79,13 @@ const menuItems = computed<CourseMoreActionsMenuItem[]>(() => [
     : []),
   { id: 'divider', label: '', separator: true },
   { id: 'export', label: props.exporting ? '正在生成报告…' : '导出报告', icon: Download, disabled: props.exporting },
+  ...(props.isAdmin
+    ? [
+        { id: 'divider-manage', label: '', separator: true },
+        { id: 'edit', label: '编辑课程', icon: SquarePen },
+        { id: 'delete', label: '删除课程', icon: Trash2, destructive: true },
+      ]
+    : []),
 ])
 
 const primaryAction = computed(() => {
@@ -115,7 +132,7 @@ const courseMetrics = computed(() => [
           <CourseMoreActionsMenu
             :items="menuItems"
             label="更多课程操作"
-            @select="id => id === 'export' && $emit('export')"
+            @select="selectMenuItem"
           >
             <template #trigger>
               <Ellipsis />

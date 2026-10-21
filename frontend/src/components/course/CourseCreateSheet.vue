@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Plus } from '@/components/icons/lucide-motion-adapter'
 import ErrorState from '../primitives/ErrorState.vue'
 import { Button } from '../ui/button'
@@ -7,8 +8,9 @@ import { Input } from '../ui/input'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../ui/sheet'
 import { Textarea } from '../ui/textarea'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
+  mode?: 'create' | 'edit'
   saving: boolean
   name: string
   code: string
@@ -25,6 +27,8 @@ const emit = defineEmits<{
   submit: []
   close: []
 }>()
+
+const isEdit = computed(() => props.mode === 'edit')
 
 function updateText(event: string | number, field: 'name' | 'code' | 'description') {
   const value = String(event)
@@ -57,10 +61,10 @@ function updateDescription(event: string | number) {
     >
       <SheetHeader class="space-y-1 text-left">
         <SheetTitle class="text-lg font-bold text-foreground">
-          创建课程空间
+          {{ isEdit ? '编辑课程' : '创建课程空间' }}
         </SheetTitle>
         <SheetDescription class="text-xs text-muted-foreground">
-          添加课程基础信息，后续可继续上传资源并自动构建领域知识图谱。
+          {{ isEdit ? '修改课程名称、代码与描述，不影响已有资源和知识图谱。' : '添加课程基础信息，后续可继续上传资源并自动构建领域知识图谱。' }}
         </SheetDescription>
       </SheetHeader>
       <div class="mt-6">
@@ -139,8 +143,11 @@ function updateDescription(event: string | number) {
               type="submit"
               :disabled="saving"
             >
-              <Plus class="size-3.5" />
-              <span>{{ saving ? '创建中...' : '创建课程' }}</span>
+              <Plus
+                v-if="!isEdit"
+                class="size-3.5"
+              />
+              <span>{{ isEdit ? (saving ? '保存中...' : '保存修改') : (saving ? '创建中...' : '创建课程') }}</span>
             </Button>
           </div>
         </form>

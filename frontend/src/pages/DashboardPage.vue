@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { FileText } from '@/components/icons/lucide-motion-adapter'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { routePaths } from '../lib/routes'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import DashboardEmptyState from '../components/dashboard/DashboardEmptyState.vue'
 import DashboardTaskQueue from '../components/dashboard/DashboardTaskQueue.vue'
 import DashboardBottomSection from '../components/dashboard/DashboardBottomSection.vue'
 import DashboardCourseInformation from '../components/dashboard/DashboardCourseInformation.vue'
@@ -152,24 +151,11 @@ watch(loading, async (isLoading, wasLoading) => {
         <DashboardCourseInformation :course="currentCourse" />
       </template>
 
-      <Empty
+      <DashboardEmptyState
         v-else
-        class="dashboard-home-empty text-center"
-      >
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileText class="size-8 text-muted-foreground" />
-          </EmptyMedia>
-          <EmptyTitle>还没有课程</EmptyTitle>
-          <EmptyDescription>创建课程并上传资源后，这里会显示真实的课程建设数据。</EmptyDescription>
-        </EmptyHeader>
-        <Button
-          size="sm"
-          @click="router.push(routePaths.courses)"
-        >
-          进入课程管理
-        </Button>
-      </Empty>
+        :can-create="auth.isAdmin"
+        @start="router.push(routePaths.courses)"
+      />
 
       <DashboardTaskDialog
         v-if="currentCourse"
@@ -188,4 +174,5 @@ watch(loading, async (isLoading, wasLoading) => {
 <style src="../styles/domains/dashboard-home-task-board.css"></style>
 <style src="../styles/domains/dashboard-home-activity.css"></style>
 <style src="../styles/domains/dashboard-home-graph-preview.css"></style>
+<style src="../styles/domains/dashboard-home-empty.css"></style>
 <style src="../styles/domains/dashboard-home-responsive.css"></style>

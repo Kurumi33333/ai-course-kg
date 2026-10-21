@@ -933,6 +933,14 @@ export interface components {
             model_name: string | null;
             /** Error Message */
             error_message: string | null;
+            /** Progress Done */
+            progress_done?: number | null;
+            /** Progress Total */
+            progress_total?: number | null;
+            /** Progress Partial */
+            progress_partial?: number | null;
+            /** Progress Note */
+            progress_note?: string | null;
             /**
              * Candidate Node Count
              * @default 0

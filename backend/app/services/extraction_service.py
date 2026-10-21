@@ -1,3 +1,5 @@
+import time
+
 from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import Session
 
@@ -74,6 +76,7 @@ def process_extraction_task(db: Session, task_id: int) -> None:
             resource.original_filename if resource else "",
             segment_payloads,
             task.mode,
+            ProgressSaver(db, task),
         )
         for node in result["nodes"]:
             db.add(
@@ -122,6 +125,30 @@ def process_extraction_task(db: Session, task_id: int) -> None:
             failed_task.error_message = str(exc)
             failed_task.finished_at = utc_now_naive()
     db.commit()
+
+
+class ProgressSaver:
+    """Persists streamed progress, skipping updates too small or too frequent to matter."""
+
+    def __init__(self, db: Session, task: ExtractionTask) -> None:
+        self.db = db
+        self.task = task
+        self.last_saved = 0.0
+
+    def __call__(self, done: int, total: int, partial: float, note: str) -> None:
+        task = self.task
+        now = time.monotonic()
+        same_batch = (task.progress_done, task.progress_total) == (done, total)
+        if same_batch and partial > 0 and now - self.last_saved < 0.8:
+            return
+        if same_batch and partial > 0 and note == task.progress_note:
+            return
+        task.progress_done = done
+        task.progress_total = total
+        task.progress_partial = partial
+        task.progress_note = note
+        self.db.commit()
+        self.last_saved = now
 
 
 def _supersede_earlier_pending(db: Session, task: ExtractionTask) -> None:

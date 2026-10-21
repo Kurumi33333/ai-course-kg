@@ -189,6 +189,20 @@
   --dashboard-outline-variant: var(--swiss-sand);
   --workspace-empty-min-height: 240px;
   --workspace-panel-padding: 14px;
+  /* Extraction ritual: a sheet of the source being read, then sealed. */
+  --extraction-ritual-sheet-width: 84px;
+  --extraction-ritual-sheet-height: 108px;
+  --extraction-ritual-line-height: 4px;
+  --extraction-ritual-scan-height: 22px;
+  --extraction-ritual-seal-size: 58px;
+  --extraction-ritual-seal-tilt: -12deg;
+  /* The seal is ink on paper, so it keeps the light-theme green in both themes. */
+  --extraction-ritual-seal-ink: #56775e;
+  --extraction-ritual-figure-size: var(--type-page-title);
+  --extraction-ritual-ink: color-mix(in srgb, var(--kg-paper-ink) 72%, transparent);
+  --extraction-ritual-unread: color-mix(in srgb, var(--kg-paper-muted) 22%, transparent);
+  --extraction-ritual-highlight: color-mix(in srgb, var(--primary) 20%, transparent);
+  --extraction-ritual-scan: color-mix(in srgb, var(--primary) 16%, transparent);
 }
 
 @media (--kg-viewport-graph-tall) {

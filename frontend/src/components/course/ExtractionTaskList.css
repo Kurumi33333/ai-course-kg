@@ -35,6 +35,15 @@
 
 .course-extraction-task-row__meta { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; color: var(--muted-foreground); font-size: var(--type-caption); }
 .course-extraction-task-row__meta > span + span::before { content: "·"; margin-right: 12px; color: var(--border); }
+.course-extraction-task-row__progress-text { color: var(--muted-foreground); font-size: var(--type-caption); font-variant-numeric: tabular-nums; }
+.course-extraction-task-row__progress { height: 3px; margin-block: 6px; overflow: hidden; border-radius: var(--kg-radius-indicator); background: var(--border); }
+.course-extraction-task-row__progress > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--motion-duration-slow) var(--motion-ease-out); }
+.course-extraction-task-row__thinking { min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--muted-foreground); font-size: var(--type-caption); }
+.course-extraction-task-row__thinking > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.course-extraction-note-enter-active, .course-extraction-note-leave-active { transition: opacity var(--motion-duration-quick) var(--motion-ease-out), transform var(--motion-duration-quick) var(--motion-ease-out); }
+.course-extraction-note-enter-from { opacity: 0; transform: translateY(var(--motion-distance-surface-enter)); }
+.course-extraction-note-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .course-extraction-note-enter-active, .course-extraction-note-leave-active { transition: none; } }
 .course-extraction-task-row__error { min-width: 0; overflow: hidden; color: var(--destructive); text-overflow: ellipsis; white-space: nowrap; }
 .course-extraction-task-row__action { display: flex; align-items: center; justify-content: flex-end; }
 .course-extraction-task-row__action [data-variant="outline"] { background: var(--dashboard-glass-surface); box-shadow: none; }

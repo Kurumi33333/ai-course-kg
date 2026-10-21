@@ -25,6 +25,8 @@ type CandidateRelation = ApiSchemas['CandidateRelationRead']
 type User = ApiSchemas['UserRead']
 type ReviewCounts = ApiSchemas['ReviewCounts']
 
+const MOCK_NOTES = ['正在阅读资料，等待模型开始分析…', '模型正在组织输出…', '已识别 3 个知识点：栈、队列、线性表', '已识别 7 个知识点：二叉树、堆、图', '本批分析完成，校验中…']
+
 export class DemoApiError extends Error {
   readonly status: number
 
@@ -206,6 +208,10 @@ class MockDatabase {
       prompt_version: PROMPT_VERSION,
       model_name: MODEL_NAME,
       error_message: null,
+      progress_done: null,
+      progress_total: null,
+      progress_partial: null,
+      progress_note: null,
       created_at: at,
       updated_at: at,
     }
@@ -418,6 +424,8 @@ class MockDatabase {
     if (elapsed < EXTRACTION_QUEUE_MS) return task
     if (elapsed < EXTRACTION_QUEUE_MS + EXTRACTION_RUN_MS) {
       if (task.status !== 'running') Object.assign(task, { status: 'running', updated_at: now() })
+      const share = (elapsed - EXTRACTION_QUEUE_MS) / EXTRACTION_RUN_MS
+      Object.assign(task, { progress_total: 1, progress_done: 0, progress_partial: share < 0.2 ? 0 : Math.min(0.95, share), progress_note: MOCK_NOTES[Math.min(MOCK_NOTES.length - 1, Math.floor(share * MOCK_NOTES.length))] })
       return task
     }
     this.taskStartedAt.delete(task.id)
@@ -550,6 +558,30 @@ class MockDatabase {
     }
     this.courses.push(course)
     return this.courseRead(course)
+  }
+
+  updateCourse(id: number, payload: ApiSchemas['CourseUpdate']) {
+    const course = this.course(id)
+    if (payload.name != null) course.name = payload.name
+    if (payload.code !== undefined) course.code = payload.code || null
+    if (payload.description !== undefined) course.description = payload.description || null
+    course.updated_at = now()
+    return this.courseRead(course)
+  }
+
+  deleteCourse(id: number) {
+    this.course(id)
+    const taskIds = new Set(this.tasks.filter((item) => item.course_id === id).map((item) => item.id))
+    const resourceIds = new Set(this.resources.filter((item) => item.course_id === id).map((item) => item.id))
+    this.courses = this.courses.filter((item) => item.id !== id)
+    this.resources = this.resources.filter((item) => item.course_id !== id)
+    this.segments = this.segments.filter((item) => !resourceIds.has(item.resource_id))
+    this.nodes = this.nodes.filter((item) => item.course_id !== id)
+    this.relations = this.relations.filter((item) => item.course_id !== id)
+    this.tasks = this.tasks.filter((item) => item.course_id !== id)
+    this.candidateNodes = this.candidateNodes.filter((item) => !taskIds.has(item.task_id))
+    this.candidateRelations = this.candidateRelations.filter((item) => !taskIds.has(item.task_id))
+    return { ok: true }
   }
 
   resource(id: number) {

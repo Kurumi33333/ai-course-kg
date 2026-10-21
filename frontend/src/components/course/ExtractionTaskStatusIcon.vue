@@ -3,9 +3,9 @@ import { computed, type Component } from 'vue'
 import {
   Check,
   Clock,
-  LoaderCircle,
   X,
 } from '@/components/icons/lucide-motion-adapter'
+import { Spinner } from '@/components/ui/spinner'
 import type { ExtractionTaskStatus } from '../../types'
 import { isExtractionTaskRunning } from '../../domain/extractionTaskModel'
 
@@ -18,18 +18,21 @@ const props = withDefaults(defineProps<{
 
 const iconByStatus = {
   pending: Clock,
-  running: LoaderCircle,
   completed: Check,
   failed: X,
-} satisfies Record<ExtractionTaskStatus, Component>
+} satisfies Partial<Record<ExtractionTaskStatus, Component>>
 
-const statusIcon = computed(() => iconByStatus[props.status])
+const statusIcon = computed(() => iconByStatus[props.status as keyof typeof iconByStatus])
 </script>
 
 <template>
+  <Spinner
+    v-if="isExtractionTaskRunning(status)"
+    class="size-[1em]"
+  />
   <component
     :is="statusIcon"
-    :class="{ 'animate-spin': animated && isExtractionTaskRunning(status) }"
+    v-else
     aria-hidden="true"
   />
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Check, LoaderCircle, RefreshCw, X } from '@/components/icons/lucide-motion-adapter'
+import { Spinner } from '@/components/ui/spinner'
+import { Check, RefreshCw, X } from '@/components/icons/lucide-motion-adapter'
 import AppButton from '../primitives/AppButton.vue'
 import StatusBadge from '../primitives/StatusBadge.vue'
 import { formatDate } from '../../lib/dateFormat'
@@ -82,9 +83,9 @@ const userKey = (user: User) => user.id
               v-if="props.busy !== user.id"
               class="size-3.5"
             />
-            <LoaderCircle
+            <Spinner
               v-else
-              class="size-3.5 animate-spin"
+              class="size-3.5"
             />
             <span>变更角色</span>
           </AppButton>
@@ -102,9 +103,9 @@ const userKey = (user: User) => user.id
               v-else-if="props.busy !== user.id && !user.is_active"
               class="size-3.5"
             />
-            <LoaderCircle
+            <Spinner
               v-else
-              class="size-3.5 animate-spin"
+              class="size-3.5"
             />
             <span>{{ userStatusActionLabel(user.is_active) }}</span>
           </AppButton>

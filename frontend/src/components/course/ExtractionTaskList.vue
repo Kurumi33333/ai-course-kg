@@ -7,12 +7,15 @@ import {
 import type { ExtractionTask } from '../../types'
 import {
   extractionModeLabel,
+  extractionTaskProgress,
+  isExtractionTaskRunning,
   extractionTaskStatusLabel,
   isExtractionTaskCompleted,
   isExtractionTaskFailed,
   isExtractionTaskTerminal,
 } from '../../domain/extractionTaskModel'
 import { Button } from '../ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { courseRoutes } from '@/lib/routes'
 import ExtractionTaskStatusIcon from './ExtractionTaskStatusIcon.vue'
 import AnimatedList from '../motion/AnimatedList.vue'
@@ -56,7 +59,35 @@ const taskKey = (task: ExtractionTask) => task.id
           <div class="course-extraction-task-row__heading">
             <h3>抽取任务 #{{ task.id }}</h3>
             <span class="course-extraction-task-row__status">{{ extractionTaskStatusLabel(task.status) }}</span>
+            <span
+              v-if="extractionTaskProgress(task)"
+              class="course-extraction-task-row__progress-text"
+            >{{ extractionTaskProgress(task)?.percent }}%</span>
           </div>
+          <div
+            v-if="extractionTaskProgress(task)"
+            class="course-extraction-task-row__progress"
+            role="progressbar"
+            aria-label="抽取进度"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-valuenow="extractionTaskProgress(task)?.percent"
+          >
+            <span :style="{ width: `${extractionTaskProgress(task)?.percent ?? 0}%` }" />
+          </div>
+          <p
+            v-if="isExtractionTaskRunning(task.status)"
+            class="course-extraction-task-row__thinking"
+            aria-live="polite"
+          >
+            <Spinner class="size-3.5" />
+            <Transition
+              name="course-extraction-note"
+              mode="out-in"
+            >
+              <span :key="task.progress_note ?? 'idle'">{{ task.progress_note || '模型思考中…' }}</span>
+            </Transition>
+          </p>
           <div class="course-extraction-task-row__meta">
             <span>{{ extractionModeLabel(task.mode) }}</span>
             <template v-if="isExtractionTaskFailed(task.status) && task.error_message">
@@ -98,9 +129,13 @@ const taskKey = (task: ExtractionTask) => task.id
             :aria-busy="props.retryingId === task.id ? 'true' : undefined"
             @click="emit('retry', task)"
           >
-            <RefreshCw
+            <Spinner
+              v-if="props.retryingId === task.id"
               class="size-3.5"
-              :class="{ 'animate-spin': props.retryingId === task.id }"
+            />
+            <RefreshCw
+              v-else
+              class="size-3.5"
             />
             重试抽取
           </Button>
