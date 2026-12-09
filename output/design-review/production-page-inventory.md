@@ -703,7 +703,7 @@
 
 - LoadingState 复用 workspace-section 材质和已有 workspace-empty-min-height；EmptyState 同样消费该高度 Token，不再各自写死 260px。加载状态补齐 status/live 语义。
 - profile domain 中旧 profile-workspace/identity-card 等响应式类没有当前 Vue 消费者，删除其失效声明；现行 profile-settings-grid 与 account-values 保留。
-- 用户提供三张浅色桌面截图：资源与抽取 `codex-clipboard-431bf696-7a93-4167-be48-a438814c0470.png`、课程管理 `codex-clipboard-1c6e0922-d0bd-439b-a1c7-05c324ab24fb.png`、学习路径 `codex-clipboard-4e68f2f9-fd6e-4c1f-a55b-b1c021e77123.png`，均位于 C:/Users/USER/AppData/Local/Temp/。
+- 用户提供三张浅色桌面截图：资源与抽取 `codex-clipboard-431bf696-7a93-4167-be48-a438814c0470.png`、课程管理 `codex-clipboard-1c6e0922-d0bd-439b-a1c7-05c324ab24fb.png`、学习路径 `codex-clipboard-4e68f2f9-fd6e-4c1f-a55b-b1c021e77123.png`，均位于 %USERPROFILE%/AppData/Local/Temp/。
 - 改前截图显示：资源页主次清晰、当前截图未见重叠；课程展示占高过大，首屏课程列表不足；学习路径只有一个步骤时，右侧多层卡片形成更重的视觉重心。
 - 根据截图压缩课程 hero Token 和操作栏行高，实际内容区减少 padding/gap，骨架使用相同高度；保留纸质材质、封面和所有动作。
 - 学习路径右栏统一为单一 workspace-section，内部 section 以分隔线分组；减少嵌套表面，描述允许换行，骨架同步结构。
